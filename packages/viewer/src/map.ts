@@ -21,7 +21,7 @@ export class WorldMap {
 
   readonly #canvas: HTMLCanvasElement;
   readonly #bar: HTMLElement;
-  readonly #picture = document.createElement("canvas");
+  #picture = document.createElement("canvas");
   readonly #pointers = new Map<number, { x: number; y: number }>();
   #world: Size | undefined;
   #spacing = 1;
@@ -44,10 +44,8 @@ export class WorldMap {
   }
 
   /** Shows a new picture. The view stays where it is if the world has the same size as before. */
-  show(picture: ImageData, { columns, rows, spacing }: GridInfo): void {
-    this.#picture.width = picture.width;
-    this.#picture.height = picture.height;
-    this.#picture.getContext("2d")!.putImageData(picture, 0, 0);
+  show(picture: HTMLCanvasElement, { columns, rows, spacing }: GridInfo): void {
+    this.#picture = picture;
     const world = { width: columns * spacing, height: rows * spacing };
     const same = this.#world?.width === world.width && this.#world.height === world.height;
     this.#world = world;

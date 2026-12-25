@@ -152,13 +152,16 @@ function showPoint(position: { x: number; y: number } | undefined): void {
     return;
   }
   const { columns, spacing } = height.info;
-  const column = Math.floor(position.x / spacing);
-  const metres = height.values[Math.floor(position.y / spacing) * columns + column]!;
+  const i = Math.floor(position.y / spacing) * columns + Math.floor(position.x / spacing);
+  const metres = height.values[i]!;
   const km = (value: number) => Math.round(value / 1000).toLocaleString("en-GB");
   const amount = Math.round(Math.abs(metres)).toLocaleString("en-GB");
-  pointed.textContent =
-    `${km(position.x)} km east, ${km(position.y)} km south: ` +
-    (metres < 0 ? `sea, ${amount} m deep` : `land, ${amount} m high`);
+  const details = [metres < 0 ? `sea, ${amount} m deep` : `land, ${amount} m high`];
+  const temperature = grids.get("temperature")?.values[i];
+  if (temperature !== undefined) details.push(`${Math.round(temperature / 10)} °C`);
+  const rainfall = grids.get("rainfall")?.values[i];
+  if (rainfall !== undefined) details.push(`${rainfall.toLocaleString("en-GB")} mm of rain`);
+  pointed.textContent = `${km(position.x)} km east, ${km(position.y)} km south: ${details.join(", ")}`;
 }
 
 function showFailure(message: string): void {
@@ -192,6 +195,7 @@ function showFacts(manifest: Manifest | undefined): void {
     ["Seed", settings.seed],
     ["Size", `${km(settings.size.columns)} × ${km(settings.size.rows)} km`],
     ["Sea", `${Math.round(settings.seaShare * 100)}%`],
+    ["Latitude", `${latitude(settings.latitude.north)} to ${latitude(settings.latitude.south)}`],
     ["Year", `${settings.calendar.daysPerYear} days`],
     ["Generator", manifest.generatorVersion],
     ["Files", manifest.files.map((file) => file.path).join(", ")],
@@ -203,4 +207,8 @@ function showFacts(manifest: Manifest | undefined): void {
     detail.textContent = value;
     facts.append(term, detail);
   }
+}
+
+function latitude(degrees: number): string {
+  return `${Math.abs(degrees)}°${degrees > 0 ? " N" : degrees < 0 ? " S" : ""}`;
 }
