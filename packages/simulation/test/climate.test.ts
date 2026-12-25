@@ -1,7 +1,7 @@
 import type { GridInfo, Settings } from "@world-generator/schemas";
 import { expect, test } from "vitest";
 import { RandomStreams, resolveSettings } from "../src/index.ts";
-import { createClimate } from "../src/land/climate.ts";
+import { createClimate, openClimateNoise } from "../src/land/climate.ts";
 
 const SIZE = 128;
 const SPACING = 5000;
@@ -32,7 +32,7 @@ function climateOf(
   const height = Float32Array.from({ length: SIZE * SIZE }, (_, i) =>
     heightAt((i % SIZE) * km, Math.floor(i / SIZE) * km),
   );
-  const climate = createClimate(settings, new RandomStreams(seed), info, height);
+  const climate = createClimate(settings, openClimateNoise(new RandomStreams(seed)), info, height);
   /** The average of one map over a rectangle, given in km. */
   const average = (
     map: "temperature" | "temperatureRange" | "rainfall",

@@ -1,3 +1,5 @@
+import { decodeText } from "./text.ts";
+
 /**
  * Writes JSON the same way every time: keys sorted by code unit, two-space indents, and a final line
  * break. Values that JSON would silently change, such as NaN, are errors.
@@ -16,6 +18,17 @@ export function formatNdjson(values: Iterable<unknown>): string {
   let text = "";
   for (const value of values) text += formatJsonLine(value) + "\n";
   return text;
+}
+
+/** Reads a file with one value per line. Throws if a line is not valid JSON. */
+export function* readLines(bytes: Uint8Array): Generator<unknown, void, undefined> {
+  const text = decodeText(bytes);
+  for (let start = 0; start < text.length;) {
+    let end = text.indexOf("\n", start);
+    if (end < 0) end = text.length;
+    yield JSON.parse(text.slice(start, end));
+    start = end + 1;
+  }
 }
 
 /** Compares text by code unit, which does not depend on the computer's language. */

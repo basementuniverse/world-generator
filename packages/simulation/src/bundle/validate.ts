@@ -1,5 +1,12 @@
-import { bundleFileSchemas, FORMAT_VERSION, Manifest, Ruleset } from "@world-generator/schemas";
+import {
+  bundleFileSchemas,
+  bundleLineSchemas,
+  FORMAT_VERSION,
+  Manifest,
+  Ruleset,
+} from "@world-generator/schemas";
 import { sha256Hex } from "../basics/sha256.ts";
+import { readLines } from "../basics/json.ts";
 import { decodeText } from "../basics/text.ts";
 import { type Bundle, createWorldId, MANIFEST_PATH, RULESET_PATH } from "./bundle.ts";
 import { findMismatches } from "./check.ts";
@@ -48,6 +55,24 @@ export function validateBundle(bundle: Bundle): ValidationResult {
     return mismatches.length === 0 ? value : undefined;
   };
 
+  const checkLines = (path: string): void => {
+    const bytes = bundle.get(path);
+    if (!bytes) return;
+    const schema = Object.hasOwn(bundleLineSchemas, path) ? bundleLineSchemas[path] : undefined;
+    if (!schema) return report(path, "has no schema");
+    let line = 0;
+    try {
+      for (const value of readLines(bytes)) {
+        line++;
+        for (const mismatch of findMismatches(schema, value)) {
+          report(path, `line ${line}: ${mismatch}`);
+        }
+      }
+    } catch {
+      report(path, `line ${line + 1} is not valid JSON`);
+    }
+  };
+
   if (!bundle.has(MANIFEST_PATH)) {
     report(MANIFEST_PATH, "is missing");
     return { problems };
@@ -70,6 +95,7 @@ export function validateBundle(bundle: Bundle): ValidationResult {
       report(file.path, "has changed since the bundle was made");
     }
     if (file.path.endsWith(".json") && file.path !== RULESET_PATH) readJson(file.path);
+    if (file.path.endsWith(".ndjson")) checkLines(file.path);
   }
   for (const path of bundle.keys()) {
     if (!listed.has(path)) report(path, "is not listed in the manifest");

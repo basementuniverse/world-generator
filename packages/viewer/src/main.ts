@@ -1,7 +1,14 @@
-import { type Manifest, type Preset, presets } from "@world-generator/schemas";
-import { type Bundle, decodeGrid } from "@world-generator/simulation";
+import {
+  type Lake,
+  type Manifest,
+  type Preset,
+  presets,
+  type River,
+} from "@world-generator/schemas";
+import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
 import { type Grid, type Grids, type Layer, layers } from "./layers.ts";
-import { WorldMap } from "./map.ts";
+import { type Overlay, WorldMap } from "./map.ts";
+import { drawWater } from "./water.ts";
 import type { Reply, Request } from "./worker.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -10,6 +17,7 @@ const seed = element<HTMLInputElement>("seed");
 const size = element<HTMLSelectElement>("size");
 const folder = element<HTMLInputElement>("folder");
 const layerChoice = element<HTMLSelectElement>("layer");
+const waterChoice = element<HTMLInputElement>("water");
 const legend = element("legend");
 const mapArea = element("map-area");
 const pointed = element("pointed");
@@ -19,6 +27,7 @@ const facts = element("facts");
 
 const map = new WorldMap(element<HTMLCanvasElement>("map"), element("scale"));
 let grids: Grids = new Map();
+let water: Overlay | undefined;
 let worker: Worker | undefined;
 // Only the newest request may change the page.
 let latest = 0;
@@ -38,6 +47,7 @@ folder.addEventListener("change", () => {
   if (files.length > 0) void openFolder(files);
 });
 layerChoice.addEventListener("change", showLayer);
+waterChoice.addEventListener("change", showWater);
 element("zoom-in").addEventListener("click", () => map.zoomIn());
 element("zoom-out").addEventListener("click", () => map.zoomOut());
 element("fit").addEventListener("click", () => map.fit());
@@ -120,6 +130,11 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     if (bytes) found.set(info.layer, { info, values: decodeGrid(info, bytes) });
   }
   grids = found;
+  const lines = (path: string) => [...readLines(bundle.get(path) ?? new Uint8Array())];
+  const rivers = lines("land/rivers.ndjson") as River[];
+  const lakes = lines("land/lakes.ndjson") as Lake[];
+  water = rivers.length + lakes.length > 0 ? drawWater(rivers, lakes) : undefined;
+  showWater();
   showFacts(manifest);
   const chosen = layerChoice.value;
   const available = layers.filter(({ needs }) => needs.every((name) => grids.has(name)));
@@ -127,6 +142,10 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   if (available.some(({ id }) => id === chosen)) layerChoice.value = chosen;
   showLayer();
   mapArea.setAttribute("aria-busy", "false");
+}
+
+function showWater(): void {
+  map.setOverlay(waterChoice.checked ? water : undefined);
 }
 
 function showLayer(): void {
@@ -166,6 +185,8 @@ function showPoint(position: { x: number; y: number } | undefined): void {
 
 function showFailure(message: string): void {
   grids = new Map();
+  water = undefined;
+  showWater();
   layerChoice.replaceChildren();
   showLayer();
   mapArea.setAttribute("aria-busy", "false");

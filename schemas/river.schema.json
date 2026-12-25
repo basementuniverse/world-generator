@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "from": {
+      "description": "The lake that it flows out of. Other rivers start at springs.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "points": {
+      "description": "The course, from its start to its end. A river that ends in another ends at one of that river's points.",
+      "items": {
+        "properties": {
+          "flow": {
+            "description": "Cubic metres a second, as a yearly average.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "height": {
+            "description": "Height of the water in metres. It never rises.",
+            "type": "number"
+          },
+          "width": {
+            "description": "Metres from bank to bank.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "x": {
+            "description": "Metres east of the world's north-west corner.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Metres south of the world's north-west corner.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "height",
+          "width",
+          "flow"
+        ],
+        "type": "object"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "to": {
+      "properties": {
+        "id": {
+          "description": "The lake or river. The sea has no id yet.",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "sea",
+            "lake",
+            "river"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "to",
+    "points"
+  ],
+  "title": "River",
+  "type": "object"
+}

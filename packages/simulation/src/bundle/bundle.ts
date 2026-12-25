@@ -7,7 +7,7 @@ import {
   type Settings,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
-import { compareText, formatJson } from "../basics/json.ts";
+import { compareText, formatJson, formatNdjson } from "../basics/json.ts";
 import { sha256Hex } from "../basics/sha256.ts";
 import { encodeText } from "../basics/text.ts";
 import { encodeGrid, type GridValues } from "./grid.ts";
@@ -34,6 +34,11 @@ export class BundleWriter {
 
   addJson(path: string, value: unknown): void {
     this.#add(path, encodeText(formatJson(value)));
+  }
+
+  /** Adds a file with one value on each line. */
+  addLines(path: string, values: Iterable<unknown>): void {
+    this.#add(path, encodeText(formatNdjson(values)));
   }
 
   addGrid(info: GridInfo, values: GridValues): void {
