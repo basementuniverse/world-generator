@@ -1,0 +1,32 @@
+{
+  "name": "world-generator",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "worldgen": "node packages/cli/src/main.ts",
+    "viewer": "vite packages/viewer",
+    "viewer:build": "vite build packages/viewer",
+    "schemas": "node scripts/write-schemas.ts",
+    "stored": "node scripts/update-stored.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p packages/schemas && tsc -p packages/simulation && tsc -p packages/cli && tsc -p packages/viewer && tsc -p tsconfig.tests.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run format:check && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "ajv": "^8.20.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
