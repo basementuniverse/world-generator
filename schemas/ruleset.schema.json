@@ -3,12 +3,399 @@
   "additionalProperties": false,
   "description": "Describes a kind of world. It can be shared between worlds.",
   "properties": {
+    "biomes": {
+      "description": "The first one whose conditions hold is used. Land, lake and sea must each have one without conditions, after the others.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "on": {
+            "description": "Where it occurs. The default is land.",
+            "enum": [
+              "land",
+              "lake",
+              "sea"
+            ]
+          },
+          "soil": {
+            "description": "How well crops grow on flat ground here. Rivers improve it, unless it is 0, when nothing can grow.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "travel": {
+            "description": "Effort of crossing it on foot, or by boat on water. Open, dry ground is 1.",
+            "maximum": 100,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "when": {
+            "additionalProperties": false,
+            "description": "Every condition given here must hold.",
+            "properties": {
+              "coldest": {
+                "additionalProperties": false,
+                "description": "Average in the middle of winter, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "height": {
+                "additionalProperties": false,
+                "description": "Metres above the sea. Below 0, it is the depth of the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "rainfall": {
+                "additionalProperties": false,
+                "description": "Millimetres a year.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "slope": {
+                "additionalProperties": false,
+                "description": "Metres of climb for each metre along.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "temperature": {
+                "additionalProperties": false,
+                "description": "Average over the year, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "variation": {
+                "additionalProperties": false,
+                "description": "A random value from 0 to 1 that changes gradually from place to place. It gives variety where nothing else differs.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "warmest": {
+                "additionalProperties": false,
+                "description": "Average in the middle of summer, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "wetness": {
+                "additionalProperties": false,
+                "description": "Rainfall as a multiple of what could evaporate. Deserts are below about 0.2, and forests are usually above 0.7.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "colour",
+          "soil",
+          "travel"
+        ],
+        "type": "object"
+      },
+      "minItems": 3,
+      "type": "array"
+    },
     "description": {
       "type": "string"
     },
     "name": {
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "type": "string"
+    },
+    "resources": {
+      "items": {
+        "anyOf": [
+          {
+            "additionalProperties": false,
+            "description": "Found in particular spots, where it can be mined.",
+            "properties": {
+              "colour": {
+                "description": "For maps that people look at, such as `#4a7c3f`.",
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "density": {
+                "description": "Deposits for each 100,000 square km of land. Every world has at least one.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "id": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "deposit",
+                "type": "string"
+              },
+              "regions": {
+                "description": "Share of the suitable places that have it, gathered into regions. Low values make it something to trade.",
+                "exclusiveMinimum": 0,
+                "maximum": 1,
+                "type": "number"
+              },
+              "rocks": {
+                "description": "The rocks that it is found in.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "uses": {
+                "description": "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "colour",
+              "uses",
+              "regions",
+              "kind",
+              "rocks",
+              "density"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Spread over the land or sea, such as timber, fish or building stone. If it has both biomes and rocks, a place needs both.",
+            "properties": {
+              "biomes": {
+                "description": "How much of it each biome has, from 0 to 1.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "colour": {
+                "description": "For maps that people look at, such as `#4a7c3f`.",
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "id": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "cover",
+                "type": "string"
+              },
+              "regions": {
+                "description": "Share of the suitable places that have it, gathered into regions. Low values make it something to trade.",
+                "exclusiveMinimum": 0,
+                "maximum": 1,
+                "type": "number"
+              },
+              "regrows": {
+                "description": "Whether it comes back after it is used.",
+                "type": "boolean"
+              },
+              "rocks": {
+                "description": "How much of it each rock has, from 0 to 1.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "uses": {
+                "description": "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "colour",
+              "uses",
+              "regions",
+              "kind",
+              "regrows"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "type": "array"
+    },
+    "rocks": {
+      "description": "The first one whose conditions hold is used, so the last must have none.",
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "when": {
+            "additionalProperties": false,
+            "description": "Every condition given here must hold.",
+            "properties": {
+              "height": {
+                "additionalProperties": false,
+                "description": "Metres above the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "oldMountains": {
+                "additionalProperties": false,
+                "description": "The same for ranges that wore down long ago.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "rift": {
+                "additionalProperties": false,
+                "description": "How strongly plates pull apart, from 0 to about 1.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "variation": {
+                "additionalProperties": false,
+                "description": "A random value from 0 to 1 that changes gradually from place to place. It gives variety where nothing else differs.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "youngMountains": {
+                "additionalProperties": false,
+                "description": "How strongly plates push the ground up today, from 0 to about 1.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "colour"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
     },
     "version": {
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
@@ -17,7 +404,10 @@
   },
   "required": [
     "name",
-    "version"
+    "version",
+    "rocks",
+    "biomes",
+    "resources"
   ],
   "title": "World generator ruleset",
   "type": "object"

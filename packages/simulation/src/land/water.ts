@@ -12,6 +12,7 @@ export interface Water {
   /** The ground, with no hollows left except lake beds. */
   height: Float32Array<ArrayBuffer>;
   lakes: Lake[];
+  isLake: Uint8Array;
   rivers: River[];
 }
 
@@ -38,7 +39,8 @@ export function createWater(
   const flow = accumulate(drainage, supply);
   const least = LEAST_FLOW * size * size;
   const rivers = findRivers(seed, drainage, flow, isSea, lakeAt, lakes, columns, spacing, least);
-  return { height, lakes, rivers };
+  const isLake = Uint8Array.from(lakeAt, (lake) => (lake < 0 ? 0 : 1));
+  return { height, lakes, isLake, rivers };
 }
 
 interface Lakes {

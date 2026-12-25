@@ -34,6 +34,12 @@ export const GridInfo = Type.Object(
     layer: Type.String({ description: "What the map shows, such as `height`." }),
     meaning: Type.String({ description: "What each number means, for people to read." }),
     unit: Type.Optional(Type.String()),
+    names: Type.Optional(
+      Type.Array(Type.String(), {
+        description:
+          "For maps of kinds, such as biomes: what each number stands for, counted from 0. The ruleset defines the names.",
+      }),
+    ),
     numberType: Type.Enum(Object.keys(numberTypes) as NumberType[]),
     columns: Type.Integer({ minimum: 1 }),
     rows: Type.Integer({ minimum: 1 }),

@@ -50,3 +50,18 @@ export const Lake = Type.Object(
   { title: "Lake" },
 );
 export type Lake = Type.Static<typeof Lake>;
+
+export const Deposit = Type.Object(
+  {
+    id: Id,
+    resource: Type.String({ description: "The name of the resource in the ruleset." }),
+    x: Point.properties.x,
+    y: Point.properties.y,
+    amount: Type.Number({
+      exclusiveMinimum: 0,
+      description: "Size, where 1 is a typical deposit of this resource.",
+    }),
+  },
+  { title: "Deposit" },
+);
+export type Deposit = Type.Static<typeof Deposit>;

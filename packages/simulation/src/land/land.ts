@@ -1,9 +1,17 @@
-import type { GridInfo, Lake, River, Settings } from "@world-generator/schemas";
+import type { Deposit, GridInfo, Lake, River, Ruleset, Settings } from "@world-generator/schemas";
 import type { Random, RandomStreams } from "../basics/random.ts";
-import { type Climate, createClimate, openClimateNoise } from "./climate.ts";
+import {
+  type Climate,
+  type LandMap,
+  createClimate,
+  evaporationLimit,
+  openClimateNoise,
+} from "./climate.ts";
 import { erode } from "./erosion.ts";
 import { createHeight, limit, measureLand, smoothStep } from "./height.ts";
 import { Noise } from "./noise.ts";
+import { createResources } from "./resources.ts";
+import { createSurface, type Ground, type Surface } from "./surface.ts";
 import { createWater } from "./water.ts";
 
 export interface Land {
@@ -11,11 +19,14 @@ export interface Land {
   climate: Climate;
   lakes: Lake[];
   rivers: River[];
+  surface: Surface;
+  deposits: Deposit[];
+  covers: LandMap[];
 }
 
-/** Makes the land: its shape, its weather and its water. */
-export function createLand(settings: Settings, streams: RandomStreams): Land {
-  const { info, values: uplifted } = createHeight(settings, streams);
+/** Makes the land: its shape, weather, water, rock, biomes, soil and resources. */
+export function createLand(settings: Settings, ruleset: Ruleset, streams: RandomStreams): Land {
+  const { info, values: uplifted, geology } = createHeight(settings, streams);
   const { size, relief } = measureLand(settings);
   const isSea = new Uint8Array(uplifted.length);
   for (let i = 0; i < isSea.length; i++) if (uplifted[i]! < 0) isSea[i] = 1;
@@ -40,7 +51,7 @@ export function createLand(settings: Settings, streams: RandomStreams): Land {
   digBasins(eroded, isSea, info, temperature, { size, relief }, streams.open("land/basins"));
 
   const wet = createClimate(settings, noise, info, eroded);
-  const { height, lakes, rivers } = createWater(
+  const { height, lakes, isLake, rivers } = createWater(
     settings.seed,
     info,
     eroded,
@@ -48,7 +59,27 @@ export function createLand(settings: Settings, streams: RandomStreams): Land {
     findRunoff(wet),
     size,
   );
-  return { height: { info, values: height }, climate: wet, lakes, rivers };
+  const ground: Ground = {
+    info,
+    height,
+    isSea,
+    isLake,
+    rivers,
+    climate: wet,
+    geology,
+    size,
+  };
+  const surface = createSurface(ruleset, ground, streams);
+  const { deposits, covers } = createResources(settings, ruleset, ground, surface, streams);
+  return {
+    height: { info, values: height },
+    climate: wet,
+    lakes,
+    rivers,
+    surface,
+    deposits,
+    covers,
+  };
 }
 
 /** Rain as a multiple of the average on land. */
@@ -72,8 +103,7 @@ function findRunoff({ rainfall, temperature }: Climate): Float32Array {
   for (let i = 0; i < result.length; i++) {
     const mm = rainfall.values[i]!;
     const degrees = temperature.values[i]! / 10;
-    const most = Math.max(200, 300 + 25 * degrees + 0.05 * degrees * degrees * degrees);
-    const ratio = mm / most;
+    const ratio = mm / evaporationLimit(degrees);
     result[i] = Math.max(0, mm - mm / Math.sqrt(0.9 + ratio * ratio));
   }
   return result;

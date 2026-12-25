@@ -1,9 +1,9 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { presets, Ruleset, type SettingsFile } from "@world-generator/schemas";
+import { presets, type SettingsFile } from "@world-generator/schemas";
 import {
-  assertMatches,
+  assertUsableRuleset,
   createWorldId,
   GENERATOR_VERSION,
   generateWorld,
@@ -77,7 +77,7 @@ async function generate(args: string[], print: (line: string) => void): Promise<
   // Resolved by itself first, so that a file that is not an object is reported properly.
   const settings = resolveSettings({ ...resolveSettings(file), ...chosen });
   const ruleset = await readJson(options.ruleset ?? DEFAULT_RULESET);
-  assertMatches(Ruleset, ruleset, "The ruleset");
+  assertUsableRuleset(ruleset);
 
   const folder = options.out ?? join("worlds", folderName(settings.seed));
   const bundle = generateWorld(settings, ruleset);

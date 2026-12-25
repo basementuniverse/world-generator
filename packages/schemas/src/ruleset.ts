@@ -1,14 +1,157 @@
 import Type from "typebox";
 import { Version } from "./common.ts";
 
-export const Ruleset = Type.Object(
+// Rulesets are written by people, so unknown properties are rejected, as in settings.
+const strict = { additionalProperties: false };
+
+/** The names that a ruleset gives to its own kinds of things, such as `boreal-forest`. */
+const Name = Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" });
+const Share = Type.Number({ minimum: 0, maximum: 1 });
+const Colour = Type.String({
+  pattern: "^#[0-9a-f]{6}$",
+  description: "For maps that people look at, such as `#4a7c3f`.",
+});
+
+const Range = (description: string) =>
+  Type.Optional(
+    Type.Object(
+      { min: Type.Optional(Type.Number()), max: Type.Optional(Type.Number()) },
+      { ...strict, description },
+    ),
+  );
+
+const variation = Range(
+  "A random value from 0 to 1 that changes gradually from place to place. It gives variety where nothing else differs.",
+);
+
+export const Rock = Type.Object(
   {
-    name: Type.String({ pattern: "^[a-z0-9]+(-[a-z0-9]+)*$" }),
-    version: Version,
-    description: Type.Optional(Type.String()),
+    id: Name,
+    colour: Colour,
+    when: Type.Optional(
+      Type.Object(
+        {
+          youngMountains: Range("How strongly plates push the ground up today, from 0 to about 1."),
+          oldMountains: Range("The same for ranges that wore down long ago."),
+          rift: Range("How strongly plates pull apart, from 0 to about 1."),
+          height: Range("Metres above the sea."),
+          variation,
+        },
+        { ...strict, description: "Every condition given here must hold." },
+      ),
+    ),
+  },
+  strict,
+);
+export type Rock = Type.Static<typeof Rock>;
+
+export const Biome = Type.Object(
+  {
+    id: Name,
+    colour: Colour,
+    on: Type.Optional(
+      Type.Enum(["land", "lake", "sea"], { description: "Where it occurs. The default is land." }),
+    ),
+    when: Type.Optional(
+      Type.Object(
+        {
+          temperature: Range("Average over the year, in °C."),
+          warmest: Range("Average in the middle of summer, in °C."),
+          coldest: Range("Average in the middle of winter, in °C."),
+          rainfall: Range("Millimetres a year."),
+          wetness: Range(
+            "Rainfall as a multiple of what could evaporate. Deserts are below about 0.2, and forests are usually above 0.7.",
+          ),
+          height: Range("Metres above the sea. Below 0, it is the depth of the sea."),
+          slope: Range("Metres of climb for each metre along."),
+          variation,
+        },
+        { ...strict, description: "Every condition given here must hold." },
+      ),
+    ),
+    soil: Type.Number({
+      minimum: 0,
+      maximum: 1,
+      description:
+        "How well crops grow on flat ground here. Rivers improve it, unless it is 0, when nothing can grow.",
+    }),
+    travel: Type.Number({
+      minimum: 0.1,
+      maximum: 100,
+      description: "Effort of crossing it on foot, or by boat on water. Open, dry ground is 1.",
+    }),
+  },
+  strict,
+);
+export type Biome = Type.Static<typeof Biome>;
+
+const resource = {
+  id: Name,
+  colour: Colour,
+  uses: Type.Array(Name, {
+    minItems: 1,
+    description: "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
+  }),
+  regions: Type.Number({
+    exclusiveMinimum: 0,
+    maximum: 1,
+    description:
+      "Share of the suitable places that have it, gathered into regions. Low values make it something to trade.",
+  }),
+};
+
+export const DepositResource = Type.Object(
+  {
+    ...resource,
+    kind: Type.Literal("deposit"),
+    rocks: Type.Array(Name, { minItems: 1, description: "The rocks that it is found in." }),
+    density: Type.Number({
+      exclusiveMinimum: 0,
+      description: "Deposits for each 100,000 square km of land. Every world has at least one.",
+    }),
+  },
+  { ...strict, description: "Found in particular spots, where it can be mined." },
+);
+export type DepositResource = Type.Static<typeof DepositResource>;
+
+export const CoverResource = Type.Object(
+  {
+    ...resource,
+    kind: Type.Literal("cover"),
+    biomes: Type.Optional(
+      Type.Record(Name, Share, { description: "How much of it each biome has, from 0 to 1." }),
+    ),
+    rocks: Type.Optional(
+      Type.Record(Name, Share, { description: "How much of it each rock has, from 0 to 1." }),
+    ),
+    regrows: Type.Boolean({ description: "Whether it comes back after it is used." }),
   },
   {
-    additionalProperties: false,
+    ...strict,
+    description:
+      "Spread over the land or sea, such as timber, fish or building stone. If it has both biomes and rocks, a place needs both.",
+  },
+);
+export type CoverResource = Type.Static<typeof CoverResource>;
+
+export const Ruleset = Type.Object(
+  {
+    name: Name,
+    version: Version,
+    description: Type.Optional(Type.String()),
+    rocks: Type.Array(Rock, {
+      minItems: 1,
+      description: "The first one whose conditions hold is used, so the last must have none.",
+    }),
+    biomes: Type.Array(Biome, {
+      minItems: 3,
+      description:
+        "The first one whose conditions hold is used. Land, lake and sea must each have one without conditions, after the others.",
+    }),
+    resources: Type.Array(Type.Union([DepositResource, CoverResource])),
+  },
+  {
+    ...strict,
     title: "World generator ruleset",
     description: "Describes a kind of world. It can be shared between worlds.",
   },

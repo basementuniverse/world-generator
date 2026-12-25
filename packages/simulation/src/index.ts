@@ -9,5 +9,6 @@ export { assertMatches } from "./bundle/check.ts";
 export * from "./bundle/grid.ts";
 export * from "./bundle/validate.ts";
 export * from "./generate.ts";
+export * from "./ruleset.ts";
 export * from "./settings.ts";
 export * from "./version.ts";

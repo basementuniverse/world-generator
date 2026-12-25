@@ -1,4 +1,4 @@
-import type { GridInfo } from "@world-generator/schemas";
+import type { Deposit, GridInfo, Ruleset } from "@world-generator/schemas";
 import type { GridValues } from "@world-generator/simulation";
 
 export interface Grid {
@@ -9,13 +9,21 @@ export interface Grid {
 /** The maps in a bundle, by layer name. */
 export type Grids = ReadonlyMap<string, Grid>;
 
+export interface World {
+  grids: Grids;
+  ruleset: Ruleset | undefined;
+  deposits: readonly Deposit[];
+}
+
 export interface Layer {
   id: string;
   label: string;
+  /** The heading that it is listed under. */
+  group: "Land" | "Climate" | "Resources";
   /** Names of the maps it needs. It is offered only for worlds that have them all. */
   needs: readonly string[];
   legend: readonly { colour: string; label: string }[];
-  paint(grids: Grids): HTMLCanvasElement;
+  paint(world: World): HTMLCanvasElement;
 }
 
 type Colour = readonly [number, number, number];
@@ -75,9 +83,79 @@ const rainfalls: Stops = [
   [3500, [36, 58, 112]],
 ];
 
-export const layers: readonly Layer[] = [
+/** Colours by how well crops grow. */
+const soils: Stops = [
+  [0, [214, 205, 190]],
+  [20, [222, 205, 146]],
+  [50, [160, 180, 84]],
+  [100, [42, 104, 48]],
+];
+const amounts: Stops = [
+  [0, [240, 236, 226]],
+  [100, [140, 60, 30]],
+];
+
+/** The layers that this world has the maps for. */
+export function layersOf(world: World): Layer[] {
+  const { ruleset } = world;
+  const all = ruleset ? [...fixedLayers, ...rulesetLayers(ruleset, world.deposits)] : fixedLayers;
+  return all.filter(({ needs }) => needs.every((name) => world.grids.has(name)));
+}
+
+function rulesetLayers(ruleset: Ruleset, deposits: readonly Deposit[]): Layer[] {
+  const kinds = (
+    layer: string,
+    label: string,
+    items: readonly { id: string; colour: string }[],
+  ) => ({
+    id: layer,
+    group: "Land" as const,
+    label,
+    needs: [layer],
+    legend: items.map(({ id, colour }) => ({ colour, label: toWords(id) })),
+    paint: ({ grids }: World) => paintKinds(grids, layer, items),
+  });
+  const mined = ruleset.resources.filter(({ kind }) => kind === "deposit");
+  return [
+    kinds("biome", "Biomes", ruleset.biomes),
+    kinds("rock", "Rock", ruleset.rocks),
+    {
+      id: "deposits",
+      group: "Resources",
+      label: "Deposits",
+      needs: ["height"],
+      legend: mined.map(({ id, colour }) => ({
+        colour,
+        label: `${toWords(id)} (${deposits.filter(({ resource }) => resource === id).length})`,
+      })),
+      paint: ({ grids }) => paintDeposits(grids.get("height")!, deposits, mined),
+    },
+    ...ruleset.resources
+      .filter(({ kind }) => kind === "cover")
+      .map(({ id, uses }): Layer => ({
+        id: `resource-${id}`,
+        group: "Resources",
+        label: toWords(id),
+        needs: ["height", `resource-${id}`],
+        legend: [
+          { colour: css(blend(amounts, 0)), label: "None" },
+          { colour: css(blend(amounts, 100)), label: `Plenty. Used for ${uses.join(", ")}` },
+        ],
+        paint: ({ grids }) => paintScale(grids, `resource-${id}`, amounts, true),
+      })),
+  ];
+}
+
+/** Turns a name in a ruleset, such as `boreal-forest`, into words. */
+export function toWords(name: string): string {
+  const words = name.replaceAll("-", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const fixedLayers: readonly Layer[] = [
   {
     id: "terrain",
+    group: "Land",
     label: "Terrain",
     needs: ["height"],
     legend: [
@@ -88,41 +166,58 @@ export const layers: readonly Layer[] = [
       { colour: css(blend(land, 2400)), label: "Mountains" },
       { colour: css(blend(land, 3600)), label: "Highest peaks" },
     ],
-    paint: (grids) => paintHeight(grids.get("height")!, blended, true),
+    paint: ({ grids }) => paintHeight(grids.get("height")!, blended, true),
   },
   {
     id: "height",
+    group: "Land",
     label: "Height bands",
     needs: ["height"],
     legend: bands.map(({ colour, label }) => ({ colour: css(colour), label })),
-    paint: (grids) => paintHeight(grids.get("height")!, banded, false),
+    paint: ({ grids }) => paintHeight(grids.get("height")!, banded, false),
+  },
+  {
+    id: "soil",
+    group: "Land",
+    label: "Soil",
+    needs: ["height", "soil"],
+    legend: [
+      { colour: css(blend(soils, 0)), label: "Nothing grows" },
+      { colour: css(blend(soils, 20)), label: "Poor" },
+      { colour: css(blend(soils, 50)), label: "Fair" },
+      { colour: css(blend(soils, 100)), label: "Rich" },
+    ],
+    paint: ({ grids }) => paintScale(grids, "soil", soils),
   },
   {
     id: "temperature",
+    group: "Climate",
     label: "Temperature",
     needs: ["height", "temperature"],
     legend: [-20, -10, 0, 8, 16, 24, 30].map((degrees) => ({
       colour: css(blend(temperatures, degrees * 10)),
       label: `${degrees} °C`.replace("-", "−"),
     })),
-    paint: (grids) => paintScale(grids, "temperature", temperatures),
+    paint: ({ grids }) => paintScale(grids, "temperature", temperatures),
   },
   {
     id: "rainfall",
+    group: "Climate",
     label: "Rainfall",
     needs: ["height", "rainfall"],
     legend: rainfalls.map(([mm, colour]) => ({
       colour: css(colour),
       label: `${mm.toLocaleString("en-GB")} mm a year`,
     })),
-    paint: (grids) => paintScale(grids, "rainfall", rainfalls),
+    paint: ({ grids }) => paintScale(grids, "rainfall", rainfalls),
   },
   {
     id: "wind",
+    group: "Climate",
     label: "Wind",
     needs: ["height", "wind-east", "wind-south"],
     legend: [],
-    paint: paintWind,
+    paint: ({ grids }) => paintWind(grids),
   },
 ];
 
@@ -153,23 +248,82 @@ function paintHeight(
 }
 
 /** Colours a map with evenly spaced steps between its stops. The sea is faded, so coasts are clear. */
-function paintScale(grids: Grids, name: string, stops: Stops): HTMLCanvasElement {
+function paintScale(
+  grids: Grids,
+  name: string,
+  stops: Stops,
+  /** Whether to show values at sea as strongly as on land, unless there is nothing there. */
+  showSea = false,
+): HTMLCanvasElement {
   const { info, values } = grids.get(name)!;
-  const height = grids.get("height")!.values;
+  const { info: terrain, values: height } = grids.get("height")!;
   const lowest = stops[0]![0];
   const size = (stops[stops.length - 1]![0] - lowest) / 255;
   const colours = Array.from({ length: 256 }, (_, i) => blend(stops, lowest + i * size));
-  const image = new ImageData(info.columns, info.rows);
-  for (let i = 0; i < values.length; i++) {
-    const at = Math.round((values[i]! - lowest) / size);
+  const image = new ImageData(terrain.columns, terrain.rows);
+  // Some maps have one value for many samples of terrain.
+  const each = info.spacing / terrain.spacing;
+  for (let i = 0; i < height.length; i++) {
+    const row = Math.floor(Math.floor(i / terrain.columns) / each);
+    const value = values[row * info.columns + Math.floor((i % terrain.columns) / each)]!;
+    const at = Math.round((value - lowest) / size);
     const colour = colours[Math.max(0, Math.min(255, at))]!;
-    const isSea = height[i]! < 0;
+    const isFaded = height[i]! < 0 && !(showSea && value > 0);
     for (let c = 0; c < 3; c++) {
-      image.data[i * 4 + c] = isSea ? colour[c]! * 0.3 + SEA_FADE[c]! * 0.7 : colour[c]!;
+      image.data[i * 4 + c] = isFaded ? colour[c]! * 0.3 + SEA_FADE[c]! * 0.7 : colour[c]!;
     }
     image.data[i * 4 + 3] = 255;
   }
   return toCanvas(image);
+}
+
+/** Colours a map of kinds, such as biomes, with the colours in the ruleset. */
+function paintKinds(
+  grids: Grids,
+  name: string,
+  items: readonly { id: string; colour: string }[],
+): HTMLCanvasElement {
+  const { info, values } = grids.get(name)!;
+  const height = grids.get("height")!.values;
+  const colours = info.names!.map((name) => {
+    const colour = items.find(({ id }) => id === name)?.colour ?? "#000000";
+    return [1, 3, 5].map((start) => parseInt(colour.slice(start, start + 2), 16));
+  });
+  const image = new ImageData(info.columns, info.rows);
+  for (let i = 0; i < values.length; i++) {
+    const colour = colours[values[i]!]!;
+    // The sea has biomes of its own, but the rock below it is only a background.
+    const isFaded = height[i]! < 0 && name !== "biome";
+    for (let c = 0; c < 3; c++) {
+      image.data[i * 4 + c] = isFaded ? colour[c]! * 0.3 + SEA_FADE[c]! * 0.7 : colour[c]!;
+    }
+    image.data[i * 4 + 3] = 255;
+  }
+  return toCanvas(image);
+}
+
+/** Draws a dot for each deposit. Larger dots are larger deposits. */
+function paintDeposits(
+  height: Grid,
+  deposits: readonly Deposit[],
+  resources: readonly { id: string; colour: string }[],
+): HTMLCanvasElement {
+  const canvas = paintHeight(height, blended, true);
+  const context = canvas.getContext("2d")!;
+  context.fillStyle = "rgb(255 255 255 / 40%)";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  const unit = Math.max(canvas.width, canvas.height) / 1000;
+  context.lineWidth = unit * 1.5;
+  context.strokeStyle = "white";
+  for (const { resource, x, y, amount } of deposits) {
+    context.fillStyle = resources.find(({ id }) => id === resource)?.colour ?? "#000000";
+    context.beginPath();
+    const { spacing } = height.info;
+    context.arc(x / spacing, y / spacing, unit * (5 + Math.sqrt(amount) * 4), 0, 2 * Math.PI);
+    context.fill();
+    context.stroke();
+  }
+  return canvas;
 }
 
 /** Draws arrows that point the way the wind blows. Longer arrows are stronger winds. */

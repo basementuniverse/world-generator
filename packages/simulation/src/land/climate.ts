@@ -228,6 +228,11 @@ export function createClimate(
   };
 }
 
+/** The most rain that could evaporate in a year, in millimetres. From Turc's formula. */
+export function evaporationLimit(degrees: number): number {
+  return Math.max(200, 300 + 25 * degrees + 0.05 * degrees * degrees * degrees);
+}
+
 interface Wind {
   east: Field;
   south: Field;
