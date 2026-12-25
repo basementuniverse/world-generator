@@ -8,6 +8,7 @@ The output is a **world bundle**: structured data about what exists, where it is
 
 - [Specification](docs/specification.md): what it does and why
 - [Roadmap](docs/roadmap.md): the order of work
+- [Ideas](docs/ideas.md): things to explore later
 
 ## Try it
 
