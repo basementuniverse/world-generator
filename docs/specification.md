@@ -1,0 +1,522 @@
+# World generator specification
+
+**Status:** version 1 of the design, 24 December 2026. Every question raised so far is answered. The [roadmap](roadmap.md) covers the order of work.
+
+The world generator creates fantasy worlds by simulating their history. It makes the land, fills it with peoples, and runs centuries of settlement, trade, war and collapse. Its output is structured data about the world: what exists, where it is, how it came to be, and what must be true about it.
+
+It does not make finished game content. Separate **content generators** read the data and produce town layouts, dungeons, books, characters and so on, in whatever form their game needs.
+
+```
+World generator   ->   world bundle   ->   content generators   ->   game
+(this project)         (data)              (each game's own)
+```
+
+The first user is a 3D RPG, whose content generators will be part of its editor. The same bundle should also suit a 2D farming game or a tabletop campaign.
+
+Section 1 records what is decided. Section 2 lists smaller choices that can still be overruled.
+
+## 1. What is decided
+
+| Topic | Decision |
+| --- | --- |
+| Role | The world generator outputs data. Content generators elsewhere make the content. The game generates nothing while it runs. |
+| Q1 Scale | Data uses realistic distances and times. Content generators rescale it. A ratio of 20 is the first value to test. |
+| Q2 Size | The RPG's world is a few thousand square kilometres in the game. Travel between realms should be a serious journey. |
+| Q3 Places | No layouts. The data states what a place must contain, and content generators design it. |
+| Q4 Ordinary people | Made by content generators, guided by population data, customs and naming data. |
+| Q5 Supernatural | The first histories are mostly mundane, with a few supernatural elements. Gods do not act. |
+| Q6 Text | The generator writes no prose. It describes what a text must say. |
+| Q7 Setting | Peoples and settings are data. The general shape is classic fantasy. |
+| Q8 Control | You choose the starting settings. Steering a history while it runs may come later. |
+| Q9 Repository | Public. `resources/` is ignored by git. |
+| Q10 Names | The world generator names everything it keeps a record of, so all content agrees. It also exports naming data, so content generators can name everything else in a matching style. |
+| Q11 Terrain | The world generator maps continents, regions and realms, with places, roads, trade routes and rivers. Walkable ground is made by a content generator in each game's editor. |
+| Q12 Deep history | Supplied as starting data, not simulated. |
+| Q13 Licence | MIT. |
+
+## 2. Choices I made without asking
+
+| # | Choice | Reason |
+| --- | --- | --- |
+| A1 | A history cell is 10 km by default, and is a setting. | It gives realistic space for realms and trade. Smaller cells suit a single island or valley. |
+| A2 | The simulation advances one season at a time. | Harvests, winters and campaigning seasons then cause events. Yearly steps would be about four times cheaper but much blunter. |
+| A3 | The calendar is a setting. The RPG's settings use its own 112-day year. | Dates and travel times then match the game without conversion. Other worlds can use a longer year. |
+| A4 | Worlds are flat rectangles, surrounded by ocean by default. North to south covers a range of latitudes. | This is simple for games to use. An ocean border avoids an artificial edge. |
+| A5 | Heights are realistic, limited to 5,000 m above or below the sea. | Climate then needs no special treatment. A game can shrink height separately from distance. |
+| A6 | Coastlines and mountains do not change during history. Forests, soil, mines and roads do. | People can change the land, while geology stays simple. |
+| A7 | Rivers come from calculating where water drains, not from dropping random rain. | Every river reaches a lake or the sea, and has a known flow at every point. |
+| A8 | Realms are named records, but their borders emerge from spreading influence. | Rulers, treaties and names need something to belong to. |
+| A9 | The history viewer runs in a web browser, using the same simulation code as the command line. | You can watch a world run live. |
+| A10 | Underground settlements are recorded on the surface cell above them. | Dwarf holds work without a second map. |
+| A11 | The repository includes a general fantasy ruleset. A game's private setting stays in that game's own project. | A public repository would reveal any secrets in a game's story. |
+| A12 | There is no shared code package. This project publishes the bundle schemas, and each user copies the version it supports. | You said a package may not be necessary. |
+
+## 3. Goals and limits
+
+### 3.1 What it must achieve
+
+1. **Everything has a reason.** Any town, ruin, road, artifact or grudge can be traced back to the events and geography that produced it.
+2. **The history is interesting to read and watch** before any game uses it.
+3. **It is repeatable.** The same seed, settings, ruleset and generator version always give the same world.
+4. **It favours no particular game.** The bundle contains nothing specific to one engine, art style or type of game.
+5. **It can be tuned.** Settings and world content are data, and the effects of a change can be measured.
+
+### 3.2 Three tests of success
+
+The generator succeeds when it produces situations like these without any of them being scripted.
+
+**The hero's tomb.** The bundle contains:
+
+- a named hero who mattered in a real war in the event log
+- a weapon the hero owned, with its own record of makers and owners
+- a tomb at a definite place, containing that weapon
+- a book held by an organisation the player could join, whose brief says it must describe the war and how the hero fought
+- a haunting at the tomb, whose weakness is one of the facts the book must include
+
+**The port and the oak.** The bundle contains:
+
+- a port where a busy land route meets the sea
+- a partner port across the water, whose realm separated peacefully from the first port's realm
+- a building material in one port that does not occur nearby
+- trade records showing where the material came from, and when
+
+**The village quarrel.** The bundle contains:
+
+- a village that must have two rival taverns, with the event that made them rivals
+- a mine that must have a hidden section, where bandits are avoiding the city guard
+- a reason the bandits are wanted, in the event log
+
+### 3.3 Not included
+
+- Town, castle, dungeon or building layouts
+- Finished prose, dialogue or scripted quests
+- Ordinary residents as individuals
+- Artwork, models and sound
+- The content generators, and any importer for a particular game
+- Running the simulation inside a game
+
+## 4. How it works
+
+```
+settings + ruleset + seed
+        |
+1. Land           height, climate, rivers, biomes, resources
+        |
+2. Deep history   optional: powers, ancient sites, origins of peoples
+        |
+3. History        settlements, trade, realms, notable people
+        |            writes the event log
+4. Legacy         ruins, artifacts, accounts, local stories, briefs
+        |
+world bundle  ->  viewer, content generators
+```
+
+Each stage reads the output of the earlier ones. The history stage never writes stories. The legacy stage reads the event log and derives them.
+
+### 4.1 Scale
+
+Everything in the bundle uses realistic units: metres, days, and numbers of people. The generator does not know how large the finished game world will be.
+
+A content generator applies its game's scale. These figures use the RPG's starting ratio of 20:
+
+| Preset | History cells | World in the bundle | In the game at 1:20 | Game area |
+| --- | --- | --- | --- | --- |
+| Small (development, tests) | 64 x 64 | 640 km per side | 32 km per side | 1,024 km² |
+| **Standard** | 128 x 128 | 1,280 km per side | 64 km per side | 4,096 km² |
+| Large | 256 x 256 | 2,560 km per side | 128 km per side | 16,384 km² |
+
+- **Standard fits the size you described.** The areas above include sea.
+- **You can change the ratio later without generating a new world.** At 1:10, the same Standard world would be 128 km per side in the game.
+- **The ratio of 20 matches the RPG's clock**, which runs 20 times faster than real time. A journey the history calls "two days on foot" then takes a walking player about two game days. A different ratio would break that match unless the clock changed too.
+- **Travel time also depends on movement speed.** At a steady run of 5 m/s, crossing a 64 km world in a straight line takes about 3.6 hours. At a walk of 1.4 m/s it takes about 12.7 hours. A journey between neighbouring realms is much shorter than that, so if it feels too quick, slower travel or a ratio of 10 would lengthen it.
+- **Height can use its own ratio.** Dividing by 10 fits the 5,000 m limit within the RPG's terrain range of 512 m either way.
+- **Populations need reducing too.** A city of 20,000 people in the bundle may become a few hundred characters in a game. The content generator decides.
+
+### 4.2 Map resolution
+
+| Level | Default spacing | Used for |
+| --- | --- | --- |
+| History cell | 10 km | population, culture, control, resources |
+| Terrain grid | 625 m | landforms, climate, route finding |
+| Lines and shapes | exact positions | rivers, lakes, coastlines, roads |
+
+At 1:20, the terrain grid has one sample about every 31 m in the game. A content generator adds finer ground, such as river beds, road surfaces and level land under towns.
+
+There is no fixed limit on world size in the format. Large maps are split into tiles.
+
+Section 9.3 describes how these combine into maps of continents, regions and realms.
+
+### 4.3 Settings and ruleset
+
+- **Settings** describe one world: seed, size, cell size, years of history, latitude range, amount of sea, calendar and similar values.
+- **The ruleset** describes a kind of world, as in section 5. It can be shared between worlds and replaced by other projects.
+
+Both are JSON files with published schemas, and both are recorded in the bundle.
+
+## 5. The ruleset
+
+| Part | What it defines |
+| --- | --- |
+| Peoples | Lifespan, fertility, preferred terrain and climate, temperament, physical traits, special abilities |
+| Starting cultures | Values, customs, building style, favoured crafts, language |
+| Biomes | Conditions in which each occurs, farming value, travel cost |
+| Resources and goods | Where each occurs, how it is extracted, its uses, whether it regrows |
+| Knowledge | Areas such as farming, metalworking, seafaring, writing and warfare, and what each level makes possible |
+| Organisations | Guilds, orders, temples and similar: why they form, their ranks, what members gain access to |
+| Languages | Sounds, name stems, name structures and how languages change over time |
+| Places and features | Kinds of site and building, and what each can contain |
+| Local stories | Patterns for small events within a settlement or site (section 8.2) |
+| Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
+| Deep history | Optional facts older than the simulation (section 6.2) |
+| Nudges | Optional corrections to the simulation (section 7.7) |
+
+A people is a species or race. A culture is a way of life. They are separate, so one culture can include several peoples, and one people can have many cultures.
+
+The code must not mention any particular people, resource or biome. The included ruleset starts with two contrasting peoples, humans and dwarves, and grows once the simulation is balanced.
+
+## 6. Before history begins
+
+### 6.1 Stage 1: land
+
+1. **Height.** Continents and mountain ranges come from a simple model of moving plates, with noise for variety, followed by erosion.
+2. **Climate.** Temperature comes from latitude and height. Rainfall comes from prevailing winds and distance from the sea, with dry areas behind mountains.
+3. **Water.** Drainage gives rivers and lakes. Rivers are stored as lines with width and flow at each point, and lakes as shapes with a surface height.
+4. **Biomes and soil.** These come from height, temperature and rainfall.
+5. **Resources.** Ores follow geology, timber species follow biome, and fertile soil follows rivers. Some resources must be rare and regional, or there is no reason to trade.
+6. **Useful places.** The stage marks natural harbours, river mouths, confluences, fords, passes and defensible hills, because these shape later history.
+7. **Geographic areas.** The stage divides the world into continents, islands, seas, mountain ranges, forests, river basins and similar regions, each with an outline.
+
+**Requirements**
+
+- **L1.** Every river ends in a lake or the sea and never flows uphill.
+- **L2.** Every world has enough good land for each starting people, or generation stops with a clear message.
+- **L3.** The land stage can be run and viewed by itself.
+- **L4.** Every point on land belongs to a continent or island and to a region, and every point at sea belongs to a sea.
+
+### 6.2 Stage 2: deep history
+
+This stage places facts that are older than the simulation. They come from a file that somebody writes before the run, and nothing here is simulated. The file is optional, and a world without it starts with ordinary peoples on empty land. A deep history can define:
+
+- **Powers:** gods or similar beings, with interests, relationships and the real nature of each
+- **Ancient events:** their order, and what each left behind
+- **Ancient sites and objects:** kinds, number, and where they are likely to be
+- **Arrivals:** where and when each people first appears, and what they remember of their origins
+- **Magic:** its source, who can use it, and which places or materials it depends on
+
+Each fact can be marked **secret**. Nobody in the world knows a secret fact, although their myths may contain a distorted version. Content generators can see the mark and avoid revealing it to players.
+
+Powers do not act during the simulation in version 1. They matter through the religions, sites and conflicts that surround them.
+
+## 7. Stage 3: history
+
+### 7.1 What is simulated
+
+**Cells** hold gradual change: population by people and culture, food, unrest, prosperity, forest, soil, remaining ore, and how strongly each realm influences the area. A cell changes according to its own state and its neighbours. To limit memory and time, a cell tracks at most four population groups, and smaller ones merge into the closest match.
+
+**Named things** hold identity and memory:
+
+| Kind | Examples of what is tracked |
+| --- | --- |
+| Geographic area | Kind, outline, the names each culture gives it |
+| Settlement | Founding, population, goods, construction, damage, past names, owner |
+| Realm | Ruler, laws of succession, core land, relations, parent realm |
+| Culture, language and religion | Values, parent, spread, sacred places |
+| Organisation | Purpose, seat, ranks, leaders, rivals |
+| Notable person | Birth, death, family, traits, deeds, offices, possessions, burial |
+| Route | Path, traffic by period, goods carried, road quality |
+| Artifact | Maker, materials, purpose, every owner, present location |
+| Site | Battlefield, mine, tomb, ruin, lair, monument |
+
+### 7.2 Notable people
+
+A person gets a record when the history needs one: a founder, ruler, general, prophet, inventor, famous maker, rebel or villain. Close family are added when they matter to succession, marriage or a feud. Each has traits that influence their decisions, and a manner of fighting, ruling or creating that content generators can use.
+
+A person who becomes important may gain a legend, which grows or fades after their death depending on who tells the story. Rare figures may become dark lords or similar threats, if the ruleset allows it.
+
+### 7.3 Settlement and growth
+
+Groups move toward good land and away from hunger and danger. A settlement forms where enough people gather, and grows with food, trade and safety. It can shrink, be destroyed or be abandoned, leaving a ruin. Later settlers may build on the same place.
+
+Each settlement keeps a construction record: what kind of thing was built, when, in which style, from which material, and where the material came from. This gives a town generator the reasons for old centres, rebuilt districts and foreign oak.
+
+### 7.4 Trade
+
+Settlements with a surplus supply those with a need, limited by travel cost. Traffic follows the cheapest path over land, river and sea. Use improves a path into a track and then a road, which attracts more traffic. Historical traffic is kept, so an abandoned road can still appear on the final map.
+
+### 7.5 Realms, war and peace
+
+A realm's influence spreads from its settlements and weakens with distance, difficult land and cultural difference. A border lies where influences balance. Realms can ally, trade, marry, demand tribute, fight, conquer, split, unite and collapse.
+
+Wars must have causes in the simulation, such as land, resources, succession, religion or an old grievance. Every conquest, betrayal and broken treaty leaves a grievance that can outlast the people involved.
+
+### 7.6 Eras without fixed ages
+
+There is no "iron age" switch. Developments appear when their conditions are met: steady food surplus allows towns, trade surplus allows roads and ports, and enough literate people allow books and written law. Knowledge spreads by contact and can be lost, so regions can differ at the same time.
+
+The generator identifies eras afterwards, by finding periods in the log that stand out.
+
+### 7.7 Nudges
+
+A nudge is a named rule in the ruleset with a condition and a limited effect, such as making rebellion more likely when one realm has held most of the world for a century. Each can be switched off. Any event influenced by one is marked, so we can tell whether the simulation works by itself.
+
+### 7.8 The event log
+
+The log is the most important output. Everything in stage 4 comes from it.
+
+```json
+{
+  "id": "event-1k9x4m2qz7a",
+  "type": "battle",
+  "scope": "world",
+  "date": { "year": 412, "day": 61 },
+  "place": { "x": 414720, "y": 220160, "site": "site-0c8w3n5rt1e" },
+  "participants": [
+    { "id": "realm-2f7h9k1mb4d", "role": "attacker" },
+    { "id": "realm-6p3s8v0xj5g", "role": "defender" },
+    { "id": "person-4t1y7w2ch9q", "role": "commander", "side": "defender" }
+  ],
+  "causes": ["event-0m5r8d3fk6u"],
+  "outcome": { "victor": "defender", "losses": { "attacker": 2100, "defender": 800 } },
+  "significance": 0.82,
+  "nudges": []
+}
+```
+
+**Requirements**
+
+- **H1.** Every founding, death, birth of a notable person, change of ruler or owner, treaty, war, battle, disaster, discovery, creation and destruction is an event.
+- **H2.** An event caused by earlier events lists them. A cause never has a later date than its effect.
+- **H3.** The present state of every named thing agrees with its events. An automatic check replays the log and compares the two.
+- **H4.** Gradual changes in cells are not events. They are saved as map snapshots at a set interval, every 10 years by default.
+- **H5.** Minor events may be left out of the bundle, but never one that another record refers to.
+- **H6.** The world can be exported as it stood in any simulated year. You could set a game just after a collapse, for example.
+
+Year 0 is the start of the simulation, and day 0 is the spring equinox. Deep history uses negative years.
+
+## 8. Stage 4: legacy
+
+This stage turns the history into things a player might find, and describes them for content generators.
+
+### 8.1 What it derives
+
+| Output | Derived from |
+| --- | --- |
+| Ruins, battlefields, abandoned roads | Destroyed or deserted places, old battles, lost trade |
+| Tombs, monuments, shrines | Deaths, victories, disasters and how people remembered them |
+| Present location of artifacts | Creation, inheritance, theft, burial and loss |
+| Accounts: books, inscriptions, murals, rumours, legends | Events, as seen by somebody with a place, time and loyalty |
+| Lairs and hauntings | Abandoned places, violent or unresolved deaths |
+| Grudges, debts and claims | Unsettled grievances between families, realms and organisations |
+| Hooks | Unresolved tensions, missing artifacts, disputed land |
+
+**Truth and accounts are kept apart.** The event log is always true. An account may be wrong, and the bundle records exactly how. A game can therefore let a player discover that two books disagree, and know which is right.
+
+### 8.2 Local stories
+
+World history is too coarse to include a feud between two taverns. After the simulation ends, this stage adds small events to settlements and sites. They grow from conditions the simulation already produced, such as poverty, crime, a recent war, a closed mine or a divided religion.
+
+They use the same event format, with `"scope": "local"`. They may involve notable people, organisations and world events, but they never change the wider history.
+
+### 8.3 Briefs
+
+A **brief** is a set of instructions for one piece of content. It is how the generator says what must be true without designing the result. Every brief has:
+
+- **subject:** the record it describes
+- **must:** facts and features the content is required to include
+- **may:** suggestions that can be ignored
+- **secret:** facts the content must not reveal
+- **sources:** the events behind it
+
+Features have ids of their own, so events, accounts and other briefs can refer to a tavern before anybody has designed it.
+
+```json
+{
+  "id": "brief-3h8n2v6yk0s",
+  "kind": "settlement",
+  "subject": "settlement-7c2k9x4mq1t",
+  "must": {
+    "features": [
+      { "id": "feature-5d1g7j3wp8r", "kind": "tavern", "founded": 688 },
+      { "id": "feature-9b4z0q6lt2f", "kind": "tavern", "founded": 731 }
+    ],
+    "relations": [
+      {
+        "kind": "rivalry",
+        "between": ["feature-5d1g7j3wp8r", "feature-9b4z0q6lt2f"],
+        "since": "event-8u2e5a9ic7o"
+      }
+    ]
+  },
+  "may": { "mood": ["wary-of-strangers"], "placement": [
+    { "feature": "feature-9b4z0q6lt2f", "near": "harbour" }
+  ] },
+  "secret": [],
+  "sources": ["event-8u2e5a9ic7o"]
+}
+```
+
+| Brief | For a generator of | Main contents |
+| --- | --- | --- |
+| Settlement | Towns, villages, castles | Population, wealth, growth by period, walls, districts, materials, required features |
+| Site | Dungeons, ruins, tombs, mines, lairs | Builder, purpose, age, condition, required areas such as a hidden section, occupants, contents |
+| Account | Books, inscriptions, murals, rumours | Author, date, viewpoint, events covered, facts to include, errors and omissions, where copies are |
+| Community | Ordinary residents | Peoples, cultures, ages, occupations, wealth, customs, family patterns, tensions |
+| Person | Notable characters | Life events, family, traits, appearance, abilities, beliefs, what they know |
+| Artifact | Items | Maker, materials, style, purpose, past owners, reputation |
+| Hook | Quests | The tension, who is involved, what each side wants, clues and where they are |
+
+**Requirements**
+
+- **G1.** Every legacy record and brief lists the events it came from.
+- **G2.** The `must` facts across all briefs never contradict each other or the event log.
+- **G3.** Every clue needed by a hook is required by at least one reachable account or person.
+- **G4.** Accounts state their differences from the truth as data.
+- **G5.** A brief is complete enough to use by itself, by following the ids it contains. It never depends on another content generator running first.
+- **G6.** The number of legendary items and sites is limited, so that they remain special.
+
+### 8.4 Languages and names
+
+For each culture, the bundle has naming data: sounds, spelling patterns, stems with meanings, rules for people, families and places, and lists of sample names. The samples can train a Markov-chain name generator. Notes on dialect, such as forms of address, common sayings and borrowed words, help with writing dialogue.
+
+Languages change with their cultures. When a culture splits, its languages drift apart, so place names in a conquered region can show who lived there before.
+
+Named records, such as realms, settlements, notable people and artifacts, also receive a final name, plus any earlier ones. All names are kept separate from the records, so any of them can be replaced without touching the history.
+
+## 9. The world bundle
+
+The bundle is the contract between this project and everything that uses it. It is a folder, which can also be zipped.
+
+```
+my-world/
+  manifest.json          versions, seed, settings, calendar, file list
+  ruleset.json           the exact ruleset used
+  land/                  height, climate, biome and resource maps, rivers, lakes
+  history/
+    events.ndjson        one event per line
+    snapshots/           maps of population, culture and control over time
+  records/               geographic areas, settlements, realms, cultures, religions, organisations,
+                         people, routes, artifacts, sites, powers
+  legacy/                accounts, grievances, hooks, eras
+  briefs/                one file per kind of brief
+  languages/             naming and dialect data
+  names/                 names of records, kept separate from the records
+  maps/                  an index of continent, region and realm maps
+  preview/               map images for people to look at
+```
+
+**Requirements**
+
+- **B1.** `manifest.json` has a `formatVersion`. A breaking change raises it, and we keep a sample bundle and a migration for each older version.
+- **B2.** Every JSON file has a published JSON Schema.
+- **B3.** Maps are plain little-endian binary arrays. The manifest gives each one's number type, size, spacing, origin and meaning.
+- **B4.** Kinds of biome, feature, site and event are names defined by the ruleset. A content generator that does not recognise an optional kind can skip it. If the kind is under `must`, it should report the problem.
+- **B5.** The bundle contains no finished prose and nothing specific to one game.
+- **B6.** Identical inputs give byte-identical files, so there is no creation time or machine detail. The comparison applies to the files before zipping.
+
+### 9.1 Coordinates
+
+Positions are in metres from the world's north-west corner. `x` increases to the east and `y` to the south. Height is a separate value, measured from sea level. Grid rows run from north to south.
+
+### 9.2 Ids
+
+An id is a kind followed by a short code, such as `settlement-7c2k9x4mq1t`. It uses only lower-case letters, digits and hyphens. The code is calculated from what the thing is, such as the seed, kind and founding event, never from its position in a list.
+
+The same inputs always give the same ids. A newer generator version cannot promise this, because a small change to the simulation can alter all later history. The world id includes the seed, settings, ruleset and generator version, and a game should treat a different world id as a different world.
+
+### 9.3 Maps
+
+The bundle can produce a map of the whole world, or of any continent, region or realm. All of them use the same data, so they always agree. The index in `maps/` lists, for each one:
+
+- its outline and extent
+- the settlements, sites and natural features inside it, with positions and importance
+- the roads, trade routes and rivers that pass through it, and where each enters and leaves
+- neighbouring areas
+- which parts of the terrain, climate, biome and resource maps cover it
+
+Roads and trade routes are separate. A road is something built on the ground. A trade route is a regular flow of goods, which may follow several roads, a river or a sea crossing. Both record when they were in use.
+
+A map can also be produced for an earlier year, showing the settlements, routes and borders of that time. This gives a content generator what it needs for an old map found in a library.
+
+**Requirements**
+
+- **M1.** Every continent, region and realm has a map entry with the contents above.
+- **M2.** The place where a road or river leaves one map is exactly where it enters the next.
+- **M3.** A preview image is available for each map.
+
+## 10. Tools
+
+### 10.1 Command line
+
+| Command | Purpose |
+| --- | --- |
+| `worldgen generate` | Create a bundle from a seed, settings and ruleset |
+| `worldgen validate` | Check a bundle against its schemas and the requirements here |
+| `worldgen map` | Draw a map image of the world or one area, for any saved year |
+| `worldgen survey` | Run many seeds and report how the histories compare |
+
+### 10.2 History viewer
+
+The viewer is how we judge whether a history is any good, so it matters from the beginning. It can open a bundle or run a new simulation live. It needs:
+
+- a map with switchable layers: terrain, biome, population, culture, realms, trade and resources
+- play, pause, speed and a timeline to move to any saved year
+- an event list that filters by type, place, participant, scope and significance
+- a page for each named thing, with its brief and links to related things and events
+- a "why?" view that follows causes backward from any event or record
+
+It builds short factual labels from the data, such as "Battle of Harrowford, year 412". It does not edit worlds.
+
+## 11. Technical rules
+
+- **T1. TypeScript and Node.** The simulation is a library with no Node-only or browser-only code, so the command line and viewer share it.
+- **T2. Random numbers.** Use a seeded generator (sfc32), with a separate named stream for each subsystem. A new random choice in trade then does not alter the random numbers used by terrain.
+- **T3. Same result on every computer.** Output must not depend on the clock, `Math.random` or an undefined order. JavaScript allows functions such as `Math.sin`, `Math.exp` and `Math.pow` to vary slightly between implementations, so code that affects output uses our own versions. Basic arithmetic and `Math.sqrt` are safe.
+- **T4. Automated checks.** Each change runs a small world and compares it with a stored result on Linux, Windows and macOS. An intended change to the output updates the stored result in the same pull request.
+- **T5. Rules are testable alone.** Each simulation system, such as food, trade or war, can run on a small hand-made map.
+- **T6. Schemas from types.** JSON Schemas are generated from the TypeScript definitions with TypeBox.
+
+### 11.1 Speed targets
+
+These are goals, not measurements. We will revise them once there is something to measure.
+
+| World | History | Target on a typical laptop |
+| --- | --- | --- |
+| Small, 64 x 64 cells | 300 years | under 30 seconds |
+| Standard, 128 x 128 cells | 1,000 years | under 10 minutes |
+
+### 11.2 Is the history any good?
+
+Automated checks cannot tell whether a history is interesting, but they can catch dull or broken ones. `worldgen survey` reports measures across many seeds, including:
+
+- how many realms exist over time, and how long they last
+- the largest share of the world held by one realm
+- wars, collapses and foundings per century
+- how many peoples and cultures survive
+- how many events have a recorded cause, and how long the chains are
+- how often nudges were needed
+- how many worlds contain each of the situations in section 3.2
+
+We set acceptable ranges after watching some real runs. You remain the judge of whether the histories are worth reading.
+
+## 12. Scope of the first version
+
+**The smallest useful world** is 64 x 64 cells, two peoples, three trade resources and 300 years, shown in the viewer. If its history is not interesting, more features will not fix it.
+
+**Version 1** includes:
+
+- the land stage, with maps of continents, regions and realms
+- deep history from a written file
+- the history stage as described in section 7, for Standard worlds
+- the legacy stage, with local stories and every kind of brief in section 8.3
+- naming and dialect data
+- the bundle, its schemas, the command line and the viewer
+
+**Possible later additions:**
+
+- **setup from a prompt:** you describe a world and add any background notes, and an LLM writes the settings, ruleset and deep history files for you to check and edit. It runs before the simulation, which only reads the finished files, so the history stays repeatable.
+- steering a history while it runs, saved as a scenario file so the result can be repeated
+- a simulated history of the gods, and gods or magic that act during history
+- a readable guide to the world for tabletop games, made from a bundle
+- more peoples and alternative rulesets
+
+The [roadmap](roadmap.md) gives the order of work.

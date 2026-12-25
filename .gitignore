@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Notes and scratch work, never published
+/resources/
+
+# Generated worlds
+/worlds/
