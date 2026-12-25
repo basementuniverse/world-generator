@@ -1,0 +1,135 @@
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f4f1ea, #171a1d);
+  --panel: light-dark(#fffdf8, #20252a);
+  --text: light-dark(#23272b, #e6e3dc);
+  --quiet: light-dark(#5d6266, #a3a8ab);
+  --line: light-dark(#d8d2c4, #383f45);
+  --accent: light-dark(#1f5f74, #7fc0d4);
+  --problem: light-dark(#a3301c, #f0957f);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background);
+  color: var(--text);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+h1 {
+  margin: 0 auto 0 0;
+  font-size: 1.125rem;
+}
+
+form {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+input,
+button,
+.button {
+  font: inherit;
+  color: inherit;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--background);
+}
+
+#seed {
+  width: 9rem;
+}
+
+button,
+.button {
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  border-color: var(--accent);
+}
+
+:focus-visible,
+.button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Hidden from view, but still reachable by keyboard and screen reader. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.25rem;
+}
+
+canvas {
+  flex: 0 1 auto;
+  max-width: min(100%, calc(100vh - 6.5rem));
+  height: auto;
+  border-radius: 6px;
+}
+
+aside {
+  flex: 1 1 18rem;
+  max-width: 32rem;
+  overflow-wrap: anywhere;
+}
+
+#status {
+  margin-top: 0;
+  font-weight: 600;
+}
+
+#problems {
+  padding-left: 1.25rem;
+  color: var(--problem);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+}
+
+dt,
+.note {
+  color: var(--quiet);
+}
+
+dd {
+  margin: 0;
+}
