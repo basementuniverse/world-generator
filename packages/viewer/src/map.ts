@@ -1,59 +1,183 @@
 import type { GridInfo } from "@world-generator/schemas";
-import type { GridValues } from "@world-generator/simulation";
+import {
+  fitView,
+  keepInside,
+  moveBy,
+  type Size,
+  scaleBar,
+  toWorld,
+  type View,
+  zoomAt,
+  zoomLimits,
+} from "./view.ts";
 
-type Colour = readonly [number, number, number];
+const KEY_STEP = 80;
+const ZOOM_STEP = 1.5;
 
-/** Colours by height in metres. Heights between two stops blend them. */
-const sea: readonly (readonly [number, Colour])[] = [
-  [-4000, [22, 48, 82]],
-  [-1000, [44, 88, 130]],
-  [-150, [84, 138, 172]],
-  [0, [140, 184, 200]],
-];
-const land: readonly (readonly [number, Colour])[] = [
-  [0, [132, 158, 104]],
-  [500, [168, 178, 122]],
-  [1200, [186, 164, 118]],
-  [2200, [146, 122, 102]],
-  [3000, [240, 238, 234]],
-];
+/** A picture of the world that can be moved and zoomed with a mouse, touch or keyboard. */
+export class WorldMap {
+  /** Called with the world position under the pointer, or undefined when it leaves the map. */
+  onPoint: (position: { x: number; y: number } | undefined) => void = () => {};
 
-const MAX_PIXELS = 1024;
+  readonly #canvas: HTMLCanvasElement;
+  readonly #bar: HTMLElement;
+  readonly #picture = document.createElement("canvas");
+  readonly #pointers = new Map<number, { x: number; y: number }>();
+  #world: Size | undefined;
+  #spacing = 1;
+  #screen: Size = { width: 1, height: 1 };
+  #view: View = { x: 0, y: 0, scale: 1 };
+  #drawing = false;
 
-/** Draws a height map, lit from the north-west, on a canvas of at most 1024 pixels a side. */
-export function drawHeight(canvas: HTMLCanvasElement, grid: GridInfo, height: GridValues): void {
-  const step = Math.max(1, Math.ceil(Math.max(grid.columns, grid.rows) / MAX_PIXELS));
-  canvas.width = Math.ceil(grid.columns / step);
-  canvas.height = Math.ceil(grid.rows / step);
-  const context = canvas.getContext("2d")!;
-  const image = context.createImageData(canvas.width, canvas.height);
-
-  const at = (column: number, row: number) =>
-    height[Math.min(row, grid.rows - 1) * grid.columns + Math.min(column, grid.columns - 1)]!;
-
-  for (let y = 0; y < canvas.height; y++) {
-    for (let x = 0; x < canvas.width; x++) {
-      const value = at(x * step, y * step);
-      const colour = blend(value < 0 ? sea : land, value);
-      let light = 1;
-      if (value >= 0) {
-        const rise = at((x + 1) * step, (y + 1) * step) - value;
-        light += Math.max(-0.35, Math.min(0.35, (rise / (grid.spacing * step)) * 6));
-      }
-      const p = (y * canvas.width + x) * 4;
-      for (let i = 0; i < 3; i++) image.data[p + i] = colour[i]! * light;
-      image.data[p + 3] = 255;
+  constructor(canvas: HTMLCanvasElement, bar: HTMLElement) {
+    this.#canvas = canvas;
+    this.#bar = bar;
+    new ResizeObserver(() => this.#resize()).observe(canvas);
+    canvas.addEventListener("pointerdown", (event) => this.#press(event));
+    canvas.addEventListener("pointermove", (event) => this.#move(event));
+    for (const type of ["pointerup", "pointercancel"] as const) {
+      canvas.addEventListener(type, (event) => this.#pointers.delete(event.pointerId));
     }
+    canvas.addEventListener("pointerleave", () => this.onPoint(undefined));
+    canvas.addEventListener("wheel", (event) => this.#wheel(event), { passive: false });
+    canvas.addEventListener("keydown", (event) => this.#key(event));
   }
-  context.putImageData(image, 0, 0);
-}
 
-function blend(stops: readonly (readonly [number, Colour])[], value: number): Colour {
-  const above = stops.findIndex(([height]) => height >= value);
-  if (above === 0) return stops[0]![1];
-  if (above < 0) return stops[stops.length - 1]![1];
-  const [low, from] = stops[above - 1]!;
-  const [high, to] = stops[above]!;
-  const t = (value - low) / (high - low);
-  return [0, 1, 2].map((i) => from[i]! + (to[i]! - from[i]!) * t) as unknown as Colour;
+  /** Shows a new picture. The view stays where it is if the world has the same size as before. */
+  show(picture: ImageData, { columns, rows, spacing }: GridInfo): void {
+    this.#picture.width = picture.width;
+    this.#picture.height = picture.height;
+    this.#picture.getContext("2d")!.putImageData(picture, 0, 0);
+    const world = { width: columns * spacing, height: rows * spacing };
+    const same = this.#world?.width === world.width && this.#world.height === world.height;
+    this.#world = world;
+    this.#spacing = spacing;
+    if (same) this.#draw();
+    else this.fit();
+  }
+
+  clear(): void {
+    this.#world = undefined;
+    this.#draw();
+  }
+
+  fit(): void {
+    if (this.#world) this.#change(fitView(this.#world, this.#screen));
+  }
+
+  zoomIn(): void {
+    this.#zoom(ZOOM_STEP, this.#screen.width / 2, this.#screen.height / 2);
+  }
+
+  zoomOut(): void {
+    this.#zoom(1 / ZOOM_STEP, this.#screen.width / 2, this.#screen.height / 2);
+  }
+
+  #resize(): void {
+    const { clientWidth: width, clientHeight: height } = this.#canvas;
+    if (width === 0 || height === 0) return;
+    const wasFitted =
+      this.#world && this.#view.scale >= fitView(this.#world, this.#screen).scale * 0.999;
+    this.#screen = { width, height };
+    if (wasFitted) this.fit();
+    // Also brings the scale back within limits that depend on the screen.
+    else this.#zoom(1, width / 2, height / 2);
+  }
+
+  #change(view: View): void {
+    if (!this.#world) return;
+    this.#view = keepInside(view, this.#world, this.#screen);
+    this.#draw();
+  }
+
+  #zoom(factor: number, px: number, py: number): void {
+    if (!this.#world) return;
+    const limits = zoomLimits(this.#world, this.#screen, this.#spacing);
+    this.#change(zoomAt(this.#view, this.#screen, factor, px, py, limits));
+  }
+
+  #press(event: PointerEvent): void {
+    if (event.button !== 0) return;
+    this.#canvas.setPointerCapture(event.pointerId);
+    this.#pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
+  }
+
+  #move(event: PointerEvent): void {
+    const now = { x: event.offsetX, y: event.offsetY };
+    const before = this.#pointers.get(event.pointerId);
+    if (before) {
+      const other = [...this.#pointers].find(([id]) => id !== event.pointerId)?.[1];
+      this.#pointers.set(event.pointerId, now);
+      if (other) {
+        // Two fingers: the middle moves the map, and the distance between them zooms it.
+        this.#change(moveBy(this.#view, (now.x - before.x) / 2, (now.y - before.y) / 2));
+        const apart = (point: { x: number; y: number }) =>
+          Math.max(1, Math.hypot(point.x - other.x, point.y - other.y));
+        const middle = { x: (now.x + other.x) / 2, y: (now.y + other.y) / 2 };
+        this.#zoom(apart(now) / apart(before), middle.x, middle.y);
+      } else {
+        this.#change(moveBy(this.#view, now.x - before.x, now.y - before.y));
+      }
+    }
+    if (!this.#world) return;
+    const { x, y } = toWorld(this.#view, this.#screen, now.x, now.y);
+    const inside = x >= 0 && y >= 0 && x < this.#world.width && y < this.#world.height;
+    this.onPoint(inside ? { x, y } : undefined);
+  }
+
+  #wheel(event: WheelEvent): void {
+    event.preventDefault();
+    // Some browsers count lines or pages instead of pixels.
+    const pixels = event.deltaY * [1, 30, 300][event.deltaMode]!;
+    const factor = Math.exp(-Math.max(-300, Math.min(300, pixels)) * 0.002);
+    this.#zoom(factor, event.offsetX, event.offsetY);
+  }
+
+  #key(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const pan = (px: number, py: number) => this.#change(moveBy(this.#view, px, py));
+    if (event.key === "ArrowLeft") pan(KEY_STEP, 0);
+    else if (event.key === "ArrowRight") pan(-KEY_STEP, 0);
+    else if (event.key === "ArrowUp") pan(0, KEY_STEP);
+    else if (event.key === "ArrowDown") pan(0, -KEY_STEP);
+    else if (event.key === "+" || event.key === "=") this.zoomIn();
+    else if (event.key === "-") this.zoomOut();
+    else if (event.key === "0") this.fit();
+    else return;
+    event.preventDefault();
+  }
+
+  /** Draws once before the next frame, however many changes there are until then. */
+  #draw(): void {
+    if (this.#drawing) return;
+    this.#drawing = true;
+    requestAnimationFrame(() => {
+      this.#drawing = false;
+      const sharp = window.devicePixelRatio;
+      const { width, height } = this.#screen;
+      const canvas = this.#canvas;
+      if (canvas.width !== Math.round(width * sharp)) canvas.width = Math.round(width * sharp);
+      if (canvas.height !== Math.round(height * sharp)) canvas.height = Math.round(height * sharp);
+      const context = canvas.getContext("2d")!;
+      context.setTransform(sharp, 0, 0, sharp, 0, 0);
+      context.clearRect(0, 0, width, height);
+      this.#bar.hidden = !this.#world;
+      if (!this.#world) return;
+
+      const { x, y, scale } = this.#view;
+      const pixels = this.#spacing / scale;
+      context.imageSmoothingEnabled = pixels < 4;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(
+        this.#picture,
+        width / 2 - x / scale,
+        height / 2 - y / scale,
+        this.#world.width / scale,
+        this.#world.height / scale,
+      );
+      const { metres, label } = scaleBar(this.#view, 140);
+      this.#bar.style.width = `${metres / scale}px`;
+      this.#bar.textContent = label;
+    });
+  }
 }

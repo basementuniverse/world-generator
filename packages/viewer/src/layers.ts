@@ -1,0 +1,120 @@
+import type { GridInfo } from "@world-generator/schemas";
+import type { GridValues } from "@world-generator/simulation";
+
+export interface Grid {
+  info: GridInfo;
+  values: GridValues;
+}
+
+/** The maps in a bundle, by layer name. */
+export type Grids = ReadonlyMap<string, Grid>;
+
+export interface Layer {
+  id: string;
+  label: string;
+  /** Names of the maps it needs. It is offered only for worlds that have them all. */
+  needs: readonly string[];
+  legend: readonly { colour: string; label: string }[];
+  paint(grids: Grids): ImageData;
+}
+
+type Colour = readonly [number, number, number];
+type Stops = readonly (readonly [number, Colour])[];
+
+/** Colours by height in metres. Heights between two stops blend them. */
+const sea: Stops = [
+  [-4000, [22, 48, 82]],
+  [-1000, [44, 88, 130]],
+  [-150, [84, 138, 172]],
+  [0, [140, 184, 200]],
+];
+const land: Stops = [
+  [0, [132, 158, 104]],
+  [400, [168, 178, 122]],
+  [1200, [186, 164, 118]],
+  [2400, [146, 122, 102]],
+  [3600, [240, 238, 234]],
+];
+
+const LOWEST = -5000;
+const HIGHEST = 5000;
+/** The colour for each metre of height, so that drawing millions of samples is quick. */
+const blended = createTable((metres) => blend(metres < 0 ? sea : land, metres));
+
+const bands: readonly { from: number; label: string; colour: Colour }[] = [
+  { from: LOWEST, label: "Deep sea", colour: [34, 68, 106] },
+  { from: -200, label: "Shallow sea, to 200 m", colour: [118, 166, 190] },
+  { from: 0, label: "0 to 200 m", colour: [96, 140, 92] },
+  { from: 200, label: "200 to 500 m", colour: [160, 180, 112] },
+  { from: 500, label: "500 to 1,000 m", colour: [222, 204, 132] },
+  { from: 1000, label: "1,000 to 2,000 m", colour: [200, 146, 92] },
+  { from: 2000, label: "2,000 to 3,000 m", colour: [146, 92, 72] },
+  { from: 3000, label: "Above 3,000 m", colour: [244, 242, 238] },
+];
+const banded = createTable((metres) => bands.findLast(({ from }) => metres >= from)!.colour);
+
+export const layers: readonly Layer[] = [
+  {
+    id: "terrain",
+    label: "Terrain",
+    needs: ["height"],
+    legend: [
+      { colour: css(blend(sea, -3000)), label: "Deep sea" },
+      { colour: css(blend(sea, -100)), label: "Shallow sea" },
+      { colour: css(blend(land, 100)), label: "Low land" },
+      { colour: css(blend(land, 1200)), label: "High land" },
+      { colour: css(blend(land, 2400)), label: "Mountains" },
+      { colour: css(blend(land, 3600)), label: "Highest peaks" },
+    ],
+    paint: (grids) => paintHeight(grids.get("height")!, blended, true),
+  },
+  {
+    id: "height",
+    label: "Height bands",
+    needs: ["height"],
+    legend: bands.map(({ colour, label }) => ({ colour: css(colour), label })),
+    paint: (grids) => paintHeight(grids.get("height")!, banded, false),
+  },
+];
+
+/** Colours a height map. With `shaded`, land is lit from the north-west. */
+function paintHeight({ info, values }: Grid, colours: Uint8Array, shaded: boolean): ImageData {
+  const { columns, rows, spacing } = info;
+  const image = new ImageData(columns, rows);
+  for (let row = 0; row < rows; row++) {
+    const below = Math.min(row + 1, rows - 1) * columns;
+    for (let column = 0; column < columns; column++) {
+      const i = row * columns + column;
+      const value = values[i]!;
+      let light = 1;
+      if (shaded && value >= 0) {
+        const rise = values[below + Math.min(column + 1, columns - 1)]! - value;
+        light += Math.max(-0.4, Math.min(0.4, (rise / spacing) * 4));
+      }
+      const metres = Math.floor(Math.max(LOWEST, Math.min(HIGHEST, value))) - LOWEST;
+      for (let c = 0; c < 3; c++) image.data[i * 4 + c] = colours[metres * 3 + c]! * light;
+      image.data[i * 4 + 3] = 255;
+    }
+  }
+  return image;
+}
+
+function createTable(colourAt: (metres: number) => Colour): Uint8Array {
+  const table = new Uint8Array((HIGHEST - LOWEST + 1) * 3);
+  for (let i = 0; i * 3 < table.length; i++) table.set(colourAt(i + LOWEST), i * 3);
+  return table;
+}
+
+function blend(stops: Stops, value: number): Colour {
+  const above = stops.findIndex(([height]) => height >= value);
+  if (above === 0) return stops[0]![1];
+  if (above < 0) return stops[stops.length - 1]![1];
+  const [low, from] = stops[above - 1]!;
+  const [high, to] = stops[above]!;
+  const t = (value - low) / (high - low);
+  return [0, 1, 2].map((i) => from[i]! + (to[i]! - from[i]!) * t) as unknown as Colour;
+}
+
+function css([red, green, blue]: Colour): string {
+  return `rgb(${red} ${green} ${blue})`;
+}

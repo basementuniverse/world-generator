@@ -42,11 +42,13 @@ h1 {
 
 form {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
 
 input,
+select,
 button,
 .button {
   font: inherit;
@@ -96,16 +98,95 @@ main {
   padding: 1.25rem;
 }
 
+#map-area {
+  position: relative;
+  flex: 1 1 24rem;
+  height: calc(100vh - 6.5rem);
+  min-height: 20rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#map-area[hidden] {
+  display: none;
+}
+
 canvas {
-  flex: 0 1 auto;
-  max-width: min(100%, calc(100vh - 6.5rem));
-  height: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.2s;
+}
+
+canvas:active {
+  cursor: grabbing;
+}
+
+canvas:focus-visible {
+  outline-offset: -2px;
+}
+
+[aria-busy="true"] canvas {
+  opacity: 0.45;
+}
+
+.controls {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.35rem;
+}
+
+#scale,
+#pointed:not(:empty) {
+  position: absolute;
+  bottom: 0.75rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  background: var(--panel);
+  pointer-events: none;
+}
+
+#scale {
+  left: 0.75rem;
+  border: 2px solid var(--text);
+  border-top: 0;
+  padding: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+#pointed:not(:empty) {
+  right: 0.75rem;
   border-radius: 6px;
 }
 
+#legend {
+  margin: 0.75rem 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+#legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.swatch {
+  width: 1.5rem;
+  height: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
 aside {
-  flex: 1 1 18rem;
-  max-width: 32rem;
+  flex: 0 1 20rem;
   overflow-wrap: anywhere;
 }
 
@@ -132,4 +213,11 @@ dt,
 
 dd {
   margin: 0;
+}
+
+/* Leaves room to scroll past the map, which uses touches for itself. */
+@media (max-width: 45rem) {
+  #map-area {
+    height: 65vh;
+  }
 }

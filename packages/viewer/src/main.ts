@@ -1,89 +1,174 @@
-import { type Manifest, presets } from "@world-generator/schemas";
-import {
-  type Bundle,
-  decodeGrid,
-  generateWorld,
-  resolveSettings,
-  validateBundle,
-} from "@world-generator/simulation";
-import ruleset from "../../../rulesets/general-fantasy.json";
-import { drawHeight } from "./map.ts";
+import { type Manifest, type Preset, presets } from "@world-generator/schemas";
+import { type Bundle, decodeGrid } from "@world-generator/simulation";
+import { type Grid, type Grids, type Layer, layers } from "./layers.ts";
+import { WorldMap } from "./map.ts";
+import type { Reply, Request } from "./worker.ts";
 
 const element = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const form = element<HTMLFormElement>("generate");
 const seed = element<HTMLInputElement>("seed");
+const size = element<HTMLSelectElement>("size");
 const folder = element<HTMLInputElement>("folder");
-const canvas = element<HTMLCanvasElement>("map");
+const layerChoice = element<HTMLSelectElement>("layer");
+const legend = element("legend");
+const mapArea = element("map-area");
+const pointed = element("pointed");
 const status = element("status");
 const problemList = element("problems");
 const facts = element("facts");
 
-// Only the newest request may change the page, as opening a large folder can take a while.
+const map = new WorldMap(element<HTMLCanvasElement>("map"), element("scale"));
+let grids: Grids = new Map();
+let worker: Worker | undefined;
+// Only the newest request may change the page.
 let latest = 0;
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
-  void show("Generating…", generate);
+  generate();
 });
-
+element("random").addEventListener("click", () => {
+  seed.value = String(Math.floor(Math.random() * 1_000_000));
+  generate();
+});
 folder.addEventListener("change", () => {
   const files = [...(folder.files ?? [])];
   // Cleared so that choosing the same folder again, after a change to it, is noticed.
   folder.value = "";
-  if (files.length > 0) void show("Opening…", () => readFolder(files));
+  if (files.length > 0) void openFolder(files);
+});
+layerChoice.addEventListener("change", showLayer);
+element("zoom-in").addEventListener("click", () => map.zoomIn());
+element("zoom-out").addEventListener("click", () => map.zoomOut());
+element("fit").addEventListener("click", () => map.fit());
+map.onPoint = showPoint;
+window.addEventListener("hashchange", () => {
+  readAddress();
+  generate();
 });
 
-void show("Generating…", generate);
+readAddress();
+generate();
 
-function generate(): { bundle: Bundle; source: string } {
-  const settings = resolveSettings({ seed: seed.value, size: presets.small });
-  return { bundle: generateWorld(settings, ruleset), source: "Generated in this browser" };
+/** Takes the seed and size from an address such as `#seed=4&size=standard`. */
+function readAddress(): void {
+  const address = new URLSearchParams(location.hash.slice(1));
+  seed.value = address.get("seed") || seed.value;
+  const wanted = address.get("size");
+  if (wanted !== null && Object.hasOwn(presets, wanted)) size.value = wanted;
 }
 
-async function readFolder(files: File[]): Promise<{ bundle: Bundle; source: string }> {
-  const bundle: Bundle = new Map();
-  for (const file of files) {
-    // The path starts with the name of the chosen folder.
-    const path = file.webkitRelativePath.split("/").slice(1).join("/");
-    bundle.set(path, new Uint8Array(await file.arrayBuffer()));
-  }
+function generate(): void {
+  // Replacing the address, unlike setting it, does not cause a hashchange event.
+  const address = new URLSearchParams({ seed: seed.value, size: size.value });
+  history.replaceState(null, "", `#${address}`);
+  const request = begin("Generating…");
+  const settings = { seed: seed.value, size: presets[size.value as Preset] };
+  run(request, { settings }, "Generated in this browser");
+}
+
+async function openFolder(files: File[]): Promise<void> {
+  const request = begin("Opening…");
   const name = files[0]!.webkitRelativePath.split("/")[0]!;
-  return { bundle, source: `Opened from the folder ${name}` };
+  const bundle: Bundle = new Map();
+  try {
+    for (const file of files) {
+      // The path starts with the name of the chosen folder.
+      const path = file.webkitRelativePath.split("/").slice(1).join("/");
+      bundle.set(path, new Uint8Array(await file.arrayBuffer()));
+    }
+  } catch (error) {
+    if (request === latest) showFailure(error instanceof Error ? error.message : String(error));
+    return;
+  }
+  if (request === latest) run(request, { files: bundle }, `Opened from the folder ${name}`);
 }
 
-async function show(
-  message: string,
-  load: () => { bundle: Bundle; source: string } | Promise<{ bundle: Bundle; source: string }>,
-): Promise<void> {
-  const request = ++latest;
+/** Stops any earlier work. The old map stays on the screen, but dimmed, until the new one is ready. */
+function begin(message: string): number {
+  worker?.terminate();
+  worker = undefined;
   status.textContent = message;
-  // Lets the browser show the message before the work begins.
-  await new Promise((resolve) => setTimeout(resolve, 30));
-  if (request !== latest) return;
-  try {
-    const { bundle, source } = await load();
+  mapArea.setAttribute("aria-busy", "true");
+  return ++latest;
+}
+
+function run(request: number, work: Request, source: string): void {
+  worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
+  worker.addEventListener("message", ({ data }: MessageEvent<Reply>) => {
     if (request !== latest) return;
-    const { manifest, problems } = validateBundle(bundle);
-    showProblems(problems.map(({ path, message }) => `${path} ${message}`));
-    showFacts(manifest);
-    const drawn = manifest !== undefined && drawMap(manifest, bundle);
-    canvas.hidden = !drawn;
-    status.textContent = problems.length === 0 ? source : `${source}, with problems`;
-  } catch (error) {
-    if (request !== latest) return;
-    canvas.hidden = true;
-    showFacts(undefined);
-    showProblems([error instanceof Error ? error.message : String(error)]);
-    status.textContent = "This world cannot be shown";
+    worker?.terminate();
+    if ("error" in data) return showFailure(data.error);
+    try {
+      showWorld(data.bundle, data.manifest);
+    } catch (error) {
+      return showFailure(error instanceof Error ? error.message : String(error));
+    }
+    showProblems(data.problems.map(({ path, message }) => `${path} ${message}`));
+    status.textContent = data.problems.length === 0 ? source : `${source}, with problems`;
+  });
+  worker.addEventListener("error", (event) => {
+    if (request === latest) showFailure(event.message || "The generator could not be started");
+  });
+  worker.postMessage(work);
+}
+
+function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
+  const found = new Map<string, Grid>();
+  for (const info of manifest?.grids ?? []) {
+    const bytes = bundle.get(info.path);
+    if (bytes) found.set(info.layer, { info, values: decodeGrid(info, bytes) });
+  }
+  grids = found;
+  showFacts(manifest);
+  const chosen = layerChoice.value;
+  const available = layers.filter(({ needs }) => needs.every((name) => grids.has(name)));
+  layerChoice.replaceChildren(...available.map(({ id, label }) => new Option(label, id)));
+  if (available.some(({ id }) => id === chosen)) layerChoice.value = chosen;
+  showLayer();
+  mapArea.setAttribute("aria-busy", "false");
+}
+
+function showLayer(): void {
+  const layer: Layer | undefined = layers.find(({ id }) => id === layerChoice.value);
+  mapArea.hidden = !layer;
+  legend.replaceChildren();
+  if (!layer) return map.clear();
+  map.show(layer.paint(grids), grids.get(layer.needs[0]!)!.info);
+  for (const { colour, label } of layer.legend) {
+    const item = document.createElement("li");
+    const swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.style.background = colour;
+    item.append(swatch, label);
+    legend.append(item);
   }
 }
 
-function drawMap(manifest: Manifest, bundle: Bundle): boolean {
-  const grid = manifest.grids.find(({ layer }) => layer === "height");
-  const bytes = grid && bundle.get(grid.path);
-  if (!grid || !bytes) return false;
-  drawHeight(canvas, grid, decodeGrid(grid, bytes));
-  return true;
+function showPoint(position: { x: number; y: number } | undefined): void {
+  const height = grids.get("height");
+  if (!position || !height) {
+    pointed.textContent = "";
+    return;
+  }
+  const { columns, spacing } = height.info;
+  const column = Math.floor(position.x / spacing);
+  const metres = height.values[Math.floor(position.y / spacing) * columns + column]!;
+  const km = (value: number) => Math.round(value / 1000).toLocaleString("en-GB");
+  const amount = Math.round(Math.abs(metres)).toLocaleString("en-GB");
+  pointed.textContent =
+    `${km(position.x)} km east, ${km(position.y)} km south: ` +
+    (metres < 0 ? `sea, ${amount} m deep` : `land, ${amount} m high`);
+}
+
+function showFailure(message: string): void {
+  grids = new Map();
+  layerChoice.replaceChildren();
+  showLayer();
+  mapArea.setAttribute("aria-busy", "false");
+  showFacts(undefined);
+  showProblems([message]);
+  status.textContent = "This world cannot be shown";
 }
 
 function showProblems(problems: string[]): void {

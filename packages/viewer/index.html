@@ -15,7 +15,14 @@
       <form id="generate">
         <label for="seed">Seed</label>
         <input id="seed" name="seed" value="1" required maxlength="200" autocomplete="off" />
+        <label for="size">Size</label>
+        <select id="size" name="size" autocomplete="off">
+          <option value="small">Small, 640 km</option>
+          <option value="standard">Standard, 1,280 km</option>
+          <option value="large">Large, 2,560 km (slow)</option>
+        </select>
         <button type="submit">Generate</button>
+        <button type="button" id="random">Random seed</button>
       </form>
       <label class="button">
         Open a world folder
@@ -23,10 +30,27 @@
       </label>
     </header>
     <main>
-      <canvas id="map" role="img" aria-label="Map of the world's height"></canvas>
+      <section id="map-area" aria-label="Map" aria-busy="true">
+        <canvas
+          id="map"
+          tabindex="0"
+          role="application"
+          aria-label="Map of the world. Arrow keys move it, plus and minus zoom, and 0 shows all of it."
+        ></canvas>
+        <div class="controls">
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="fit">Whole map</button>
+        </div>
+        <div id="scale" hidden></div>
+        <p id="pointed"></p>
+      </section>
       <aside>
         <p id="status" role="status"></p>
         <ul id="problems" hidden></ul>
+        <label for="layer">Layer</label>
+        <select id="layer" autocomplete="off"></select>
+        <ul id="legend"></ul>
         <dl id="facts"></dl>
         <p class="note">
           Continents and mountains come from moving plates. Climate, rivers and biomes come next.
