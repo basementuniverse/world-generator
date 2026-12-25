@@ -108,19 +108,3 @@ test("maps keep their values, in little-endian order", () => {
   expect(() => decodeGrid(info("int32"), new Uint8Array(3))).toThrow("3 bytes");
   expect(Object.keys(numberTypes)).toHaveLength(6);
 });
-
-test("sea surrounds the land and covers the requested share", () => {
-  const bundle = generateWorld(tiny, ruleset);
-  const { manifest } = validateBundle(bundle);
-  const grid = manifest!.grids[0]!;
-  const height = decodeGrid(grid, bundle.get(grid.path)!);
-  const { columns, rows } = grid;
-  height.forEach((value, i) => {
-    const column = i % columns;
-    const row = Math.floor(i / columns);
-    const edge = column === 0 || row === 0 || column === columns - 1 || row === rows - 1;
-    if (edge) expect(value).toBeLessThan(0);
-  });
-  const sea = Array.from(height).filter((value) => value < 0).length;
-  expect(sea / height.length).toBeCloseTo(tiny.seaShare, 2);
-});

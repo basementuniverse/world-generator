@@ -3,7 +3,7 @@
     {
       "bytes": 4194304,
       "path": "land/height.bin",
-      "sha256": "3b78cdae347df1a00b217d6bb1c6936942c01b2b2a05e8c45bb073e841460c95"
+      "sha256": "b21ca42f73bd2a122f7ab5d9f8d03679444bd2ab5ab42b28eaea8ee9881e786d"
     },
     {
       "bytes": 118,
@@ -12,12 +12,12 @@
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.1.0",
+  "generatorVersion": "0.2.0",
   "grids": [
     {
       "columns": 1024,
       "layer": "height",
-      "meaning": "Height above sea level. Placeholder noise until the land stage is built.",
+      "meaning": "Height above sea level. Everything below 0 is sea.",
       "numberType": "float32",
       "origin": {
         "x": 312.5,
@@ -42,5 +42,5 @@
     },
     "terrainSpacing": 625
   },
-  "worldId": "world-2uwfo69y3th"
+  "worldId": "world-sg64jcj0sak"
 }

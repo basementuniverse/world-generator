@@ -4,7 +4,7 @@ Creates fantasy worlds by simulating their history. It makes the land, fills it 
 
 The output is a **world bundle**: structured data about what exists, where it is, how it came to be, and what must be true about it. Separate content generators turn that data into towns, dungeons, books and characters, in whatever form a game needs.
 
-**Status:** just started. The parts around the simulation work, but the land is placeholder noise and there is no history to watch yet.
+**Status:** just started. It makes continents, islands and mountains. Climate, rivers and biomes come next, and there is no history to watch yet.
 
 - [Specification](docs/specification.md): what it does and why
 - [Roadmap](docs/roadmap.md): the order of work
@@ -37,7 +37,7 @@ The viewer can generate a small world itself, or open a folder that `generate` c
 
 - `npm run check` runs everything that a pull request must pass, except for building the viewer.
 - **The same inputs must give the same bytes on every computer.** In `packages/simulation`, use its own `math`, `RandomStreams` and `createId` instead of functions such as `Math.sin` or `Math.random`. A test looks for the unsafe ones.
-- **When a change to generated worlds is intended**, run `npm run stored` and include the new result.
+- **When a change to generated worlds is intended**, raise the version in every `package.json` and in `packages/simulation/src/version.ts`, so that a new world never shares an id with an old one. Then run `npm run stored` and include the new result.
 
 ## Licence
 
