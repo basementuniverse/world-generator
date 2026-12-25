@@ -2,7 +2,7 @@
 import type { SettingsFile } from "@world-generator/schemas";
 import {
   type Bundle,
-  generateWorld,
+  generateLand,
   resolveSettings,
   validateBundle,
   type ValidationResult,
@@ -16,7 +16,7 @@ addEventListener("message", ({ data }: MessageEvent<Request>) => {
   let reply: Reply;
   try {
     const bundle =
-      "files" in data ? data.files : generateWorld(resolveSettings(data.settings), ruleset);
+      "files" in data ? data.files : generateLand(resolveSettings(data.settings), ruleset);
     reply = { bundle, ...validateBundle(bundle) };
   } catch (error) {
     reply = { error: error instanceof Error ? error.message : String(error) };

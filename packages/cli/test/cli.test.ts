@@ -34,6 +34,19 @@ test("the command makes exactly the stored world (if intended, run `npm run stor
   expect(checked).toEqual({ code: 0, output: expect.stringContaining("is valid") });
 });
 
+test("the land can be made by itself, with a description", async () => {
+  const settings = join(folder, "settings.json");
+  await writeFile(
+    settings,
+    JSON.stringify({ size: { columns: 64, rows: 64 }, terrainSpacing: 5000 }),
+  );
+  const { code, output } = await worldgen("land", "--settings", settings, "--out", "made");
+  expect(code, output).toBe(0);
+  expect(output).toMatch(/sea +60%/);
+  expect(output).toMatch(/humans +\d+/);
+  expect((await worldgen("validate", "made")).code).toBe(0);
+});
+
 test("a world is replaced only when asked, and never together with other files", async () => {
   const settings = join(folder, "settings.json");
   await writeFile(
@@ -42,7 +55,13 @@ test("a world is replaced only when asked, and never together with other files",
   );
   const world = join(folder, "world");
   const generate = (seed: string, ...more: string[]) =>
-    worldgen("generate", "--settings", settings, "--seed", seed, "--out", world, ...more);
+    worldgen("land", "--settings", settings, "--seed", seed, "--out", world, ...more);
+
+  // This island is too small for every people, so only its land can be made.
+  const stopped = await worldgen("generate", "--settings", settings, "--seed", "a");
+  expect(stopped.code).toBe(2);
+  expect(stopped.output).toContain("Try another seed");
+  expect(await readdir(folder)).toEqual(["settings.json"]);
 
   expect((await generate("a")).code).toBe(0);
   const first = await readFile(join(world, "manifest.json"), "utf8");

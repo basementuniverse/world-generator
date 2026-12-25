@@ -21,6 +21,16 @@
       "sha256": "d083c31668e27a428482b693bba008d637ae327bf6a9bb76399e0080f0c2cd23"
     },
     {
+      "bytes": 4096,
+      "path": "land/homes/dwarves.bin",
+      "sha256": "49cd147cb2b0effbf6d20e9f53540de677c0f410cf36b327b547ae125d4ed208"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/homes/humans.bin",
+      "sha256": "838852335ff203f76de3bed2b50cc6242da8fadf2696f35a4846c2d78a8ba3de"
+    },
+    {
       "bytes": 44376,
       "path": "land/lakes.ndjson",
       "sha256": "6033591bd1499f4bfd01ea385c0fefe40ed28feaae7552f3b97c972dd76bdfa2"
@@ -146,13 +156,13 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 10786,
+      "bytes": 11991,
       "path": "ruleset.json",
-      "sha256": "e36633885ab0707345f4682c63da5387c59ecbc3ba48b051346752798daadc53"
+      "sha256": "1a0e68b74e2ff7ad85a6939a4c256dfa25e28c6f9d99bae28529ce6a9fd8759f"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.6.0",
+  "generatorVersion": "0.7.0",
   "grids": [
     {
       "columns": 1024,
@@ -202,6 +212,32 @@
       "rows": 1024,
       "spacing": 625,
       "unit": "m"
+    },
+    {
+      "columns": 64,
+      "layer": "home-dwarves",
+      "meaning": "How well this people could live in the history cell, from 0 to 100. From 50, it is good land for them.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/homes/dwarves.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "home-humans",
+      "meaning": "How well this people could live in the history cell, from 0 to 100. From 50, it is good land for them.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/homes/humans.bin",
+      "rows": 64,
+      "spacing": 10000
     },
     {
       "columns": 1024,
@@ -521,5 +557,5 @@
     },
     "terrainSpacing": 625
   },
-  "worldId": "world-un0srkqkbah"
+  "worldId": "world-gc9ir8i35m1"
 }

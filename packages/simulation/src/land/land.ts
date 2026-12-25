@@ -20,6 +20,7 @@ import { createAreas } from "./areas.ts";
 import { erode } from "./erosion.ts";
 import { createHeight, limit, measureLand, smoothStep } from "./height.ts";
 import { Noise } from "./noise.ts";
+import { findHomes } from "./homes.ts";
 import { findPlaces } from "./places.ts";
 import { createResources } from "./resources.ts";
 import { createSurface, type Ground, type Surface } from "./surface.ts";
@@ -37,6 +38,8 @@ export interface Land {
   /** The continent, island or sea of every sample, and the region of those on land. */
   areaMaps: { landmass: LandMap; region: LandMap };
   places: Place[];
+  /** How well each people could live in each history cell, in the order of the ruleset. */
+  homes: LandMap[];
 }
 
 /** Makes the land: its shape, weather, water, rock, biomes, soil, resources and geography. */
@@ -101,6 +104,7 @@ export function createLand(settings: Settings, ruleset: Ruleset, streams: Random
     areas,
     areaMaps: { landmass, region },
     places,
+    homes: findHomes(settings, ruleset, ground, surface, geography.isMountain),
   };
 }
 

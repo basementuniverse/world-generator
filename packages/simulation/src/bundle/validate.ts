@@ -10,6 +10,7 @@ import { readLines } from "../basics/json.ts";
 import { decodeText } from "../basics/text.ts";
 import { type Bundle, createWorldId, MANIFEST_PATH, RULESET_PATH } from "./bundle.ts";
 import { findMismatches } from "./check.ts";
+import { checkRequirements } from "./requirements.ts";
 import { gridBytes } from "./grid.ts";
 
 export interface Problem {
@@ -23,7 +24,7 @@ export interface ValidationResult {
   problems: Problem[];
 }
 
-/** Checks a bundle against its schemas and its own manifest, and lists everything that is wrong. */
+/** Checks a bundle against its schemas, its own manifest and the specification, and lists everything that is wrong. */
 export function validateBundle(bundle: Bundle): ValidationResult {
   const problems: Problem[] = [];
   const report = (path: string, message: string) => void problems.push({ path, message });
@@ -121,6 +122,8 @@ export function validateBundle(bundle: Bundle): ValidationResult {
   ) {
     report(MANIFEST_PATH, "has a world id that does not match its settings, ruleset and version");
   }
+  // The files can only be compared with each other once each is right by itself.
+  if (problems.length === 0) problems.push(...checkRequirements(bundle, manifest));
   return { manifest, problems };
 }
 

@@ -141,6 +141,38 @@ export const CoverResource = Type.Object(
 );
 export type CoverResource = Type.Static<typeof CoverResource>;
 
+export const People = Type.Object(
+  {
+    id: Name,
+    colour: Colour,
+    home: Type.Object(
+      {
+        biomes: Type.Record(Name, Share, {
+          description: "How well they live in each biome, from 0 to 1. It is 0 for any left out.",
+        }),
+        soil: Type.Number({
+          minimum: 0,
+          maximum: 1,
+          description:
+            "How much they depend on good soil. At 1 they cannot live on barren land, and at 0 it makes no difference.",
+        }),
+        mountains: Type.Number({
+          minimum: 0,
+          maximum: 1,
+          description: "How much they depend on mountains. At 1 they cannot live anywhere else.",
+        }),
+        least: Type.Integer({
+          minimum: 1,
+          description: "Good history cells that a world must have for them.",
+        }),
+      },
+      { ...strict, description: "The land that suits them." },
+    ),
+  },
+  strict,
+);
+export type People = Type.Static<typeof People>;
+
 export const Ruleset = Type.Object(
   {
     name: Name,
@@ -156,6 +188,7 @@ export const Ruleset = Type.Object(
         "The first one whose conditions hold is used. Land, lake and sea must each have one without conditions, after the others.",
     }),
     resources: Type.Array(Type.Union([DepositResource, CoverResource])),
+    peoples: Type.Array(People),
   },
   {
     ...strict,

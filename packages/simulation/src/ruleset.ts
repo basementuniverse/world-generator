@@ -4,7 +4,7 @@ import { assertMatches } from "./bundle/check.ts";
 /** Checks a ruleset, including the rules that a schema cannot express. */
 export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   assertMatches(Ruleset, value, "The ruleset");
-  const { rocks, biomes, resources } = value;
+  const { rocks, biomes, resources, peoples } = value;
   const problems: string[] = [];
 
   /** Checks a list in which the first match is used, and returns the names in it. */
@@ -48,6 +48,12 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
     for (const id of usedBiomes) {
       if (!biomeNames.has(id)) problems.push(`the resource "${resource.id}" needs a biome "${id}"`);
+    }
+  }
+  checkNames("peoples", peoples);
+  for (const { id, home } of peoples) {
+    for (const name of Object.keys(home.biomes)) {
+      if (!biomeNames.has(name)) problems.push(`the people "${id}" needs a biome "${name}"`);
     }
   }
   if (biomes.length > 255 || rocks.length > 255) {
