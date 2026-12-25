@@ -1,6 +1,11 @@
 {
   "files": [
     {
+      "bytes": 148706,
+      "path": "land/areas.ndjson",
+      "sha256": "78215f109f3e8bb4ef6f1934206078736d19191c5b862435a4c02cf18c3c7576"
+    },
+    {
       "bytes": 1048576,
       "path": "land/biome.bin",
       "sha256": "a5356fcfb431d755f7d0b1aa35fd5997d4e134a262f7353b33717795468a5d32"
@@ -22,8 +27,23 @@
     },
     {
       "bytes": 2097152,
+      "path": "land/landmass.bin",
+      "sha256": "45c0d41c3bd3a4532fc4370ab05a9d940ac785d29b40fe2eed663018b8466b1b"
+    },
+    {
+      "bytes": 15726,
+      "path": "land/places.ndjson",
+      "sha256": "f3becd534e4b45e9998bf520f5106b16224f6a92d43ce5049f7d42f80ff5a70e"
+    },
+    {
+      "bytes": 2097152,
       "path": "land/rainfall.bin",
       "sha256": "a7a0272c9486298f0707ffa45ce9a16f2b29b9a3ad4a0697a04e02f66128789c"
+    },
+    {
+      "bytes": 2097152,
+      "path": "land/region.bin",
+      "sha256": "c389d5223ece97b2c885ee12f716ee82965894a39d58f68c0d40d43c2efa9dfb"
     },
     {
       "bytes": 4096,
@@ -91,9 +111,9 @@
       "sha256": "1630a1449418889c16042eafa6518837a3b5d59392419c680ef592c3087b7503"
     },
     {
-      "bytes": 379449,
+      "bytes": 380162,
       "path": "land/rivers.ndjson",
-      "sha256": "c304a8fbc50600f4d670f8209c5bf4dd2ee13d32babbf960e6d452a7eda549a0"
+      "sha256": "184967d80e5c787a4e1efbac8b8542e62554e3416bf586b19ed248561808c228"
     },
     {
       "bytes": 1048576,
@@ -126,13 +146,13 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 10465,
+      "bytes": 10786,
       "path": "ruleset.json",
-      "sha256": "1c67140cc7ed3c4b5b7980efa6d139d83e8efb6df30443ef282afc17d694b358"
+      "sha256": "e36633885ab0707345f4682c63da5387c59ecbc3ba48b051346752798daadc53"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.5.0",
+  "generatorVersion": "0.6.0",
   "grids": [
     {
       "columns": 1024,
@@ -185,6 +205,19 @@
     },
     {
       "columns": 1024,
+      "layer": "landmass",
+      "meaning": "The continent, island or sea, as a line of `land/areas.ndjson`, counted from 1.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/landmass.bin",
+      "rows": 1024,
+      "spacing": 625
+    },
+    {
+      "columns": 1024,
       "layer": "rainfall",
       "meaning": "Rain and melted snow in a year.",
       "numberType": "uint16",
@@ -196,6 +229,19 @@
       "rows": 1024,
       "spacing": 625,
       "unit": "mm"
+    },
+    {
+      "columns": 1024,
+      "layer": "region",
+      "meaning": "The region, as a line of `land/areas.ndjson`, counted from 1. It is 0 at sea.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/region.bin",
+      "rows": 1024,
+      "spacing": 625
     },
     {
       "columns": 64,
@@ -475,5 +521,5 @@
     },
     "terrainSpacing": 625
   },
-  "worldId": "world-me6z1y2soaa"
+  "worldId": "world-un0srkqkbah"
 }

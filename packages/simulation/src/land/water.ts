@@ -1,5 +1,6 @@
 import type { GridInfo, Lake, River } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
+import { traceOutline } from "./outline.ts";
 import { accumulate, type Drainage, findDrainage, NEIGHBOURS } from "./drainage.ts";
 
 /** Smallest river, in cubic metres a second. Anything less is a stream, and is not recorded. */
@@ -14,6 +15,8 @@ export interface Water {
   lakes: Lake[];
   isLake: Uint8Array;
   rivers: River[];
+  /** Where water goes on the finished land. */
+  drainage: Drainage;
 }
 
 /**
@@ -40,7 +43,7 @@ export function createWater(
   const least = LEAST_FLOW * size * size;
   const rivers = findRivers(seed, drainage, flow, isSea, lakeAt, lakes, columns, spacing, least);
   const isLake = Uint8Array.from(lakeAt, (lake) => (lake < 0 ? 0 : 1));
-  return { height, lakes, isLake, rivers };
+  return { height, lakes, isLake, rivers, drainage };
 }
 
 interface Lakes {
@@ -115,60 +118,6 @@ function findLakes(
   return { height, level, lakes, lakeAt };
 }
 
-/** Follows the edges of a group of samples. Each edge runs with the group on its right. */
-export function traceOutline(
-  samples: readonly number[],
-  columns: number,
-  spacing: number,
-): { x: number; y: number }[][] {
-  const inside = new Set(samples);
-  // Corners are numbered like samples, with one more in each row. Edges are kept by where they start.
-  const across = columns + 1;
-  const edges = new Map<number, number[]>();
-  const add = (from: number, to: number) => {
-    const others = edges.get(from);
-    if (others) others.push(to);
-    else edges.set(from, [to]);
-  };
-  for (const i of samples) {
-    const corner = i + Math.floor(i / columns);
-    if (!inside.has(i - columns)) add(corner, corner + 1);
-    if (!inside.has(i + 1)) add(corner + 1, corner + 1 + across);
-    if (!inside.has(i + columns)) add(corner + 1 + across, corner + across);
-    if (!inside.has(i - 1)) add(corner + across, corner);
-  }
-  const outline: { x: number; y: number }[][] = [];
-  for (const start of edges.keys()) {
-    while (edges.get(start)!.length > 0) {
-      const ring: number[] = [];
-      let at = start;
-      do {
-        const next = edges.get(at)!.pop()!;
-        ring.push(at);
-        at = next;
-      } while (at !== start);
-      outline.push(straighten(ring, across, spacing));
-    }
-  }
-  return outline;
-}
-
-/** Leaves out the corners along a straight shore. */
-function straighten(ring: number[], across: number, spacing: number): { x: number; y: number }[] {
-  const points = ring.map((corner) => ({
-    x: (corner % across) * spacing,
-    y: Math.floor(corner / across) * spacing,
-  }));
-  return points.filter((point, i) => {
-    const before = points[(i + points.length - 1) % points.length]!;
-    const after = points[(i + 1) % points.length]!;
-    return !(
-      (before.x === point.x && point.x === after.x) ||
-      (before.y === point.y && point.y === after.y)
-    );
-  });
-}
-
 /** Follows each river up from its end, always along the branch with the most water. */
 function findRivers(
   seed: string,
@@ -236,7 +185,8 @@ function findRivers(
     }
     let to: River["to"];
     if (isSea[next]) {
-      to = { kind: "sea" };
+      // The seas are found later, and this is then filled in.
+      to = { kind: "sea", id: "" };
       points.push({ ...between(end, next), height: 0, ...measure(end) });
     } else if (lakeAt[next]! >= 0) {
       const lake = lakes[lakeAt[next]!]!;

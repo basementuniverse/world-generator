@@ -75,6 +75,13 @@ export const Biome = Type.Object(
       description:
         "How well crops grow on flat ground here. Rivers improve it, unless it is 0, when nothing can grow.",
     }),
+    area: Type.Optional(
+      Type.String({
+        pattern: "^[a-z]+(-[a-z]+)*$",
+        description:
+          "What a large stretch of it is called, such as `forest`. Neighbouring biomes with the same name form one area.",
+      }),
+    ),
     travel: Type.Number({
       minimum: 0.1,
       maximum: 100,

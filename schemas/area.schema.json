@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "area": {
+      "description": "Square metres.",
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "centre": {
+      "description": "A place inside it, as near as possible to its middle.",
+      "properties": {
+        "x": {
+          "description": "Metres east of the world's north-west corner.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Metres south of the world's north-west corner.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "`continent`, `island`, `sea`, `region`, `mountain-range`, `river-basin`, or a kind that the ruleset gives to biomes, such as `forest`. Every place on land is in one continent or island and in one region. Every place at sea is in one sea.",
+      "type": "string"
+    },
+    "outline": {
+      "description": "Its borders, as closed shapes like the shores of a lake. An area can have several parts, and holes. Borders are simplified, so for continents, islands, seas and regions the maps are more exact.",
+      "items": {
+        "items": {
+          "properties": {
+            "x": {
+              "description": "Metres east of the world's north-west corner.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Metres south of the world's north-west corner.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        },
+        "minItems": 3,
+        "type": "array"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "river": {
+      "description": "The main river of a river basin.",
+      "type": "string"
+    },
+    "within": {
+      "description": "The continent or island that most of it is on. Seas, continents and islands have none.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "area",
+    "centre",
+    "outline"
+  ],
+  "title": "Area",
+  "type": "object"
+}

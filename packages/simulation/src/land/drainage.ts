@@ -106,7 +106,11 @@ export function accumulate({ order, target }: Drainage, supply: Float64Array): F
 }
 
 /** A queue of samples that gives the lowest first. Equal ones come in the order of their numbers. */
-class LowestFirst {
+export class LowestFirst {
+  get isEmpty(): boolean {
+    return this.#count === 0;
+  }
+
   #items = new Int32Array(4096);
   #levels = new Float32Array(4096);
   #count = 0;

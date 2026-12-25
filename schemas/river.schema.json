@@ -51,7 +51,7 @@
     "to": {
       "properties": {
         "id": {
-          "description": "The lake or river. The sea has no id yet.",
+          "description": "The sea, lake or river.",
           "type": "string"
         },
         "kind": {
@@ -63,7 +63,8 @@
         }
       },
       "required": [
-        "kind"
+        "kind",
+        "id"
       ],
       "type": "object"
     }

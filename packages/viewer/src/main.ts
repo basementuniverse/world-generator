@@ -1,7 +1,9 @@
 import {
+  type Area,
   type Deposit,
   type Lake,
   type Manifest,
+  type Place,
   type Preset,
   presets,
   type River,
@@ -28,7 +30,13 @@ const problemList = element("problems");
 const facts = element("facts");
 
 const map = new WorldMap(element<HTMLCanvasElement>("map"), element("scale"));
-const nothing: World = { grids: new Map(), ruleset: undefined, deposits: [] };
+const nothing: World = {
+  grids: new Map(),
+  ruleset: undefined,
+  deposits: [],
+  areas: [],
+  places: [],
+};
 let world = nothing;
 let water: Overlay | undefined;
 let worker: Worker | undefined;
@@ -141,6 +149,8 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     grids: found,
     ruleset: ruleset && (JSON.parse(new TextDecoder().decode(ruleset)) as Ruleset),
     deposits: lines("land/deposits.ndjson") as Deposit[],
+    areas: lines("land/areas.ndjson") as Area[],
+    places: lines("land/places.ndjson") as Place[],
   };
   water = rivers.length + lakes.length > 0 ? drawWater(rivers, lakes) : undefined;
   showWater();
