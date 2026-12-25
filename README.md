@@ -4,10 +4,40 @@ Creates fantasy worlds by simulating their history. It makes the land, fills it 
 
 The output is a **world bundle**: structured data about what exists, where it is, how it came to be, and what must be true about it. Separate content generators turn that data into towns, dungeons, books and characters, in whatever form a game needs.
 
-**Status:** just started. There is no history to watch yet.
+**Status:** just started. The parts around the simulation work, but the land is placeholder noise and there is no history to watch yet.
 
 - [Specification](docs/specification.md): what it does and why
 - [Roadmap](docs/roadmap.md): the order of work
+
+## Try it
+
+You need [Node](https://nodejs.org) 22.18 or later.
+
+```sh
+npm install
+npm run viewer                                          # open the viewer
+npm run worldgen -- generate --seed hello               # create a world in worlds/hello
+npm run worldgen -- validate worlds/hello               # check it
+npm run worldgen -- help                                # every option
+```
+
+The viewer can generate a small world itself, or open a folder that `generate` created.
+
+## Working on it
+
+| Folder                | Contents                                                      |
+| --------------------- | ------------------------------------------------------------- |
+| `packages/schemas`    | The definitions of settings, rulesets and bundle files        |
+| `packages/simulation` | The generator itself, which runs in both Node and browsers    |
+| `packages/cli`        | The `worldgen` command                                        |
+| `packages/viewer`     | The viewer                                                    |
+| `rulesets`            | The general fantasy ruleset                                   |
+| `schemas`             | JSON Schemas for other programs, written by `npm run schemas` |
+| `tests/stored`        | Results that generated worlds are compared with               |
+
+- `npm run check` runs everything that a pull request must pass, except for building the viewer.
+- **The same inputs must give the same bytes on every computer.** In `packages/simulation`, use its own `math`, `RandomStreams` and `createId` instead of functions such as `Math.sin` or `Math.random`. A test looks for the unsafe ones.
+- **When a change to generated worlds is intended**, run `npm run stored` and include the new result.
 
 ## Licence
 
