@@ -12,6 +12,13 @@ const LIMIT = 5000;
 /** How far apart plates are on average, in metres. */
 const PLATE_WIDTH = 200_000;
 
+/** What moved the ground, at a position in metres. Each value is from 0 to about 1. */
+export interface Geology {
+  youngMountains: (x: number, y: number) => number;
+  oldMountains: (x: number, y: number) => number;
+  rift: (x: number, y: number) => number;
+}
+
 /** How large the features of the land are. */
 export function measureLand(settings: Settings) {
   // Small worlds have smaller plates, so that even one valley or island has a varied shape.
@@ -31,7 +38,7 @@ export function measureLand(settings: Settings) {
 export function createHeight(
   settings: Settings,
   streams: RandomStreams,
-): { info: GridInfo; values: Float32Array<ArrayBuffer> } {
+): { info: GridInfo; values: Float32Array<ArrayBuffer>; geology: Geology } {
   const { columns, rows } = terrainSize(settings);
   const spacing = settings.terrainSpacing;
   const worldWidth = columns * spacing;
@@ -104,6 +111,7 @@ export function createHeight(
   }
   inlandness.blur(2);
 
+  const detail = FIELD_DETAIL / plateWidth;
   const values = new Float32Array(columns * rows);
   for (let row = 0; row < rows; row++) {
     const y = (row + 0.5) * sample;
@@ -160,6 +168,11 @@ export function createHeight(
       origin: { x: spacing / 2, y: spacing / 2 },
     },
     values,
+    geology: {
+      youngMountains: (x, y) => now.uplift.at(x * detail, y * detail),
+      oldMountains: (x, y) => old.uplift.at(x * detail, y * detail),
+      rift: (x, y) => now.rift.at(x * detail, y * detail),
+    },
   };
 }
 

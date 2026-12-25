@@ -1,12 +1,14 @@
 import {
+  type Deposit,
   type Lake,
   type Manifest,
   type Preset,
   presets,
   type River,
+  type Ruleset,
 } from "@world-generator/schemas";
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
-import { type Grid, type Grids, type Layer, layers } from "./layers.ts";
+import { type Grid, layersOf, toWords, type World } from "./layers.ts";
 import { type Overlay, WorldMap } from "./map.ts";
 import { drawWater } from "./water.ts";
 import type { Reply, Request } from "./worker.ts";
@@ -26,7 +28,8 @@ const problemList = element("problems");
 const facts = element("facts");
 
 const map = new WorldMap(element<HTMLCanvasElement>("map"), element("scale"));
-let grids: Grids = new Map();
+const nothing: World = { grids: new Map(), ruleset: undefined, deposits: [] };
+let world = nothing;
 let water: Overlay | undefined;
 let worker: Worker | undefined;
 // Only the newest request may change the page.
@@ -129,16 +132,29 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     const bytes = bundle.get(info.path);
     if (bytes) found.set(info.layer, { info, values: decodeGrid(info, bytes) });
   }
-  grids = found;
   const lines = (path: string) => [...readLines(bundle.get(path) ?? new Uint8Array())];
   const rivers = lines("land/rivers.ndjson") as River[];
   const lakes = lines("land/lakes.ndjson") as Lake[];
+  // A world from before there were biomes also has a ruleset, but with nothing in it to show.
+  const ruleset = found.has("biome") ? bundle.get("ruleset.json") : undefined;
+  world = {
+    grids: found,
+    ruleset: ruleset && (JSON.parse(new TextDecoder().decode(ruleset)) as Ruleset),
+    deposits: lines("land/deposits.ndjson") as Deposit[],
+  };
   water = rivers.length + lakes.length > 0 ? drawWater(rivers, lakes) : undefined;
   showWater();
   showFacts(manifest);
   const chosen = layerChoice.value;
-  const available = layers.filter(({ needs }) => needs.every((name) => grids.has(name)));
-  layerChoice.replaceChildren(...available.map(({ id, label }) => new Option(label, id)));
+  const available = layersOf(world);
+  const groups = new Map<string, HTMLOptGroupElement>();
+  for (const { id, label, group } of available) {
+    const options = groups.get(group) ?? document.createElement("optgroup");
+    options.label = group;
+    options.append(new Option(label, id));
+    groups.set(group, options);
+  }
+  layerChoice.replaceChildren(...groups.values());
   if (available.some(({ id }) => id === chosen)) layerChoice.value = chosen;
   showLayer();
   mapArea.setAttribute("aria-busy", "false");
@@ -149,11 +165,11 @@ function showWater(): void {
 }
 
 function showLayer(): void {
-  const layer: Layer | undefined = layers.find(({ id }) => id === layerChoice.value);
+  const layer = layersOf(world).find(({ id }) => id === layerChoice.value);
   mapArea.hidden = !layer;
   legend.replaceChildren();
   if (!layer) return map.clear();
-  map.show(layer.paint(grids), grids.get(layer.needs[0]!)!.info);
+  map.show(layer.paint(world), world.grids.get("height")!.info);
   for (const { colour, label } of layer.legend) {
     const item = document.createElement("li");
     const swatch = document.createElement("span");
@@ -165,6 +181,7 @@ function showLayer(): void {
 }
 
 function showPoint(position: { x: number; y: number } | undefined): void {
+  const { grids } = world;
   const height = grids.get("height");
   if (!position || !height) {
     pointed.textContent = "";
@@ -176,6 +193,8 @@ function showPoint(position: { x: number; y: number } | undefined): void {
   const km = (value: number) => Math.round(value / 1000).toLocaleString("en-GB");
   const amount = Math.round(Math.abs(metres)).toLocaleString("en-GB");
   const details = [metres < 0 ? `sea, ${amount} m deep` : `land, ${amount} m high`];
+  const biome = grids.get("biome");
+  if (biome) details.push(toWords(biome.info.names![biome.values[i]!]!).toLowerCase());
   const temperature = grids.get("temperature")?.values[i];
   if (temperature !== undefined) details.push(`${Math.round(temperature / 10)} °C`);
   const rainfall = grids.get("rainfall")?.values[i];
@@ -184,7 +203,7 @@ function showPoint(position: { x: number; y: number } | undefined): void {
 }
 
 function showFailure(message: string): void {
-  grids = new Map();
+  world = nothing;
   water = undefined;
   showWater();
   layerChoice.replaceChildren();
@@ -219,7 +238,7 @@ function showFacts(manifest: Manifest | undefined): void {
     ["Latitude", `${latitude(settings.latitude.north)} to ${latitude(settings.latitude.south)}`],
     ["Year", `${settings.calendar.daysPerYear} days`],
     ["Generator", manifest.generatorVersion],
-    ["Files", manifest.files.map((file) => file.path).join(", ")],
+    ["Files", String(manifest.files.length)],
   ];
   for (const [name, value] of rows) {
     const term = document.createElement("dt");

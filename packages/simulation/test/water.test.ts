@@ -1,10 +1,14 @@
 import type { GridInfo, Lake, River, SettingsFile } from "@world-generator/schemas";
 import { expect, test } from "vitest";
-import { RandomStreams, resolveSettings } from "../src/index.ts";
+import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
+import { assertUsableRuleset, RandomStreams, resolveSettings } from "../src/index.ts";
 import { accumulate, findDrainage } from "../src/land/drainage.ts";
 import { createHeight } from "../src/land/height.ts";
 import { createLand } from "../src/land/land.ts";
 import { createWater, traceOutline } from "../src/land/water.ts";
+
+const ruleset: unknown = rulesetFile;
+assertUsableRuleset(ruleset);
 
 const worlds: Record<string, SettingsFile> = {
   usual: { size: { columns: 64, rows: 64 }, terrainSpacing: 1250 },
@@ -17,7 +21,7 @@ test.each(Object.entries(worlds))(
   (_, file) => {
     let rivers = 0;
     for (const seed of ["1", "2", "3"]) {
-      const land = createLand(resolveSettings({ ...file, seed }), new RandomStreams(seed));
+      const land = createLand(resolveSettings({ ...file, seed }), ruleset, new RandomStreams(seed));
       checkWater(land.height.info, land.height.values, land.lakes, land.rivers);
       rivers += land.rivers.length;
     }
@@ -74,7 +78,7 @@ function checkWater(info: GridInfo, height: Float32Array, lakes: Lake[], rivers:
 test("erosion leaves the coast where it was, and heights within their limits", () => {
   const settings = resolveSettings(worlds.usual);
   const before = createHeight(settings, new RandomStreams(settings.seed)).values;
-  const after = createLand(settings, new RandomStreams(settings.seed)).height.values;
+  const after = createLand(settings, ruleset, new RandomStreams(settings.seed)).height.values;
   let moved = 0;
   let outside = 0;
   after.forEach((value, i) => {

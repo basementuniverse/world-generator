@@ -53,6 +53,13 @@
             "description": "What each number means, for people to read.",
             "type": "string"
           },
+          "names": {
+            "description": "For maps of kinds, such as biomes: what each number stands for, counted from 0. The ruleset defines the names.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "numberType": {
             "enum": [
               "uint8",

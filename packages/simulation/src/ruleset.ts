@@ -1,0 +1,57 @@
+import { Ruleset } from "@world-generator/schemas";
+import { assertMatches } from "./bundle/check.ts";
+
+/** Checks a ruleset, including the rules that a schema cannot express. */
+export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
+  assertMatches(Ruleset, value, "The ruleset");
+  const { rocks, biomes, resources } = value;
+  const problems: string[] = [];
+
+  /** Checks a list in which the first match is used, and returns the names in it. */
+  const checkList = (name: string, list: readonly { id: string; when?: object }[]) => {
+    const last = list.findIndex(({ when }) => when === undefined);
+    if (last < 0) problems.push(`${name} needs an entry without "when", for everything left over`);
+    else if (last < list.length - 1) {
+      problems.push(
+        `${name} has "${list[last + 1]!.id}" after "${list[last]!.id}", so it is never used`,
+      );
+    }
+  };
+  const checkNames = (name: string, list: readonly { id: string }[]) => {
+    const known = new Set<string>();
+    for (const { id } of list) {
+      if (known.has(id)) problems.push(`${name} has "${id}" twice`);
+      known.add(id);
+    }
+    return known;
+  };
+
+  checkList("rocks", rocks);
+  for (const place of ["land", "lake", "sea"] as const) {
+    checkList(
+      `biomes on ${place}`,
+      biomes.filter(({ on = "land" }) => on === place),
+    );
+  }
+  const rockNames = checkNames("rocks", rocks);
+  const biomeNames = checkNames("biomes", biomes);
+  checkNames("resources", resources);
+  for (const resource of resources) {
+    const usedRocks =
+      resource.kind === "deposit" ? resource.rocks : Object.keys(resource.rocks ?? {});
+    const usedBiomes = resource.kind === "cover" ? Object.keys(resource.biomes ?? {}) : [];
+    if (usedRocks.length + usedBiomes.length === 0) {
+      problems.push(`the resource "${resource.id}" needs biomes or rocks`);
+    }
+    for (const id of usedRocks) {
+      if (!rockNames.has(id)) problems.push(`the resource "${resource.id}" needs a rock "${id}"`);
+    }
+    for (const id of usedBiomes) {
+      if (!biomeNames.has(id)) problems.push(`the resource "${resource.id}" needs a biome "${id}"`);
+    }
+  }
+  if (biomes.length > 255 || rocks.length > 255) {
+    problems.push("there can be at most 255 rocks and 255 biomes");
+  }
+  if (problems.length > 0) throw new Error(`The ruleset cannot be used: ${problems.join("; ")}`);
+}

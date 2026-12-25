@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "amount": {
+      "description": "Size, where 1 is a typical deposit of this resource.",
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "resource": {
+      "description": "The name of the resource in the ruleset.",
+      "type": "string"
+    },
+    "x": {
+      "description": "Metres east of the world's north-west corner.",
+      "type": "number"
+    },
+    "y": {
+      "description": "Metres south of the world's north-west corner.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "resource",
+    "x",
+    "y",
+    "amount"
+  ],
+  "title": "Deposit",
+  "type": "object"
+}

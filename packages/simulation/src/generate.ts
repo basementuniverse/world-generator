@@ -1,21 +1,28 @@
-import { Ruleset, type Settings } from "@world-generator/schemas";
+import type { Settings } from "@world-generator/schemas";
 import { RandomStreams } from "./basics/random.ts";
 import { type Bundle, BundleWriter } from "./bundle/bundle.ts";
-import { assertMatches } from "./bundle/check.ts";
+import { assertUsableRuleset } from "./ruleset.ts";
 import { createLand } from "./land/land.ts";
 import { assertUsable } from "./settings.ts";
 import { GENERATOR_VERSION } from "./version.ts";
 
 /** Makes a world. The same settings and ruleset always give exactly the same bytes. */
-export function generateWorld(settings: Settings, ruleset: Ruleset): Bundle {
+export function generateWorld(settings: Settings, ruleset: unknown): Bundle {
   assertUsable(settings);
-  assertMatches(Ruleset, ruleset, "The ruleset");
+  assertUsableRuleset(ruleset);
 
   const streams = new RandomStreams(settings.seed);
   const writer = new BundleWriter();
-  const { height, climate, lakes, rivers } = createLand(settings, streams);
-  for (const { info, values } of [height, ...Object.values(climate)]) writer.addGrid(info, values);
-  writer.addLines("land/lakes.ndjson", lakes);
-  writer.addLines("land/rivers.ndjson", rivers);
+  const land = createLand(settings, ruleset, streams);
+  const maps = [
+    land.height,
+    ...Object.values(land.climate),
+    ...Object.values(land.surface),
+    ...land.covers,
+  ];
+  for (const { info, values } of maps) writer.addGrid(info, values);
+  writer.addLines("land/deposits.ndjson", land.deposits);
+  writer.addLines("land/lakes.ndjson", land.lakes);
+  writer.addLines("land/rivers.ndjson", land.rivers);
   return writer.finish(settings, ruleset, GENERATOR_VERSION);
 }

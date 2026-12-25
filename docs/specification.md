@@ -159,6 +159,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | --- | --- |
 | Peoples | Lifespan, fertility, preferred terrain and climate, temperament, physical traits, special abilities |
 | Starting cultures | Values, customs, building style, favoured crafts, language |
+| Rocks | The kinds of rock, and where each occurs |
 | Biomes | Conditions in which each occurs, farming value, travel cost |
 | Resources and goods | Where each occurs, how it is extracted, its uses, whether it regrows |
 | Knowledge | Areas such as farming, metalworking, seafaring, writing and warfare, and what each level makes possible |

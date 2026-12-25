@@ -1,6 +1,16 @@
 {
   "files": [
     {
+      "bytes": 1048576,
+      "path": "land/biome.bin",
+      "sha256": "a5356fcfb431d755f7d0b1aa35fd5997d4e134a262f7353b33717795468a5d32"
+    },
+    {
+      "bytes": 2702,
+      "path": "land/deposits.ndjson",
+      "sha256": "fe2b4cf38548b551c0d9a150698dcbd2b09f96577cec52670992398a847740bc"
+    },
+    {
       "bytes": 4194304,
       "path": "land/height.bin",
       "sha256": "d083c31668e27a428482b693bba008d637ae327bf6a9bb76399e0080f0c2cd23"
@@ -16,9 +26,84 @@
       "sha256": "a7a0272c9486298f0707ffa45ce9a16f2b29b9a3ad4a0697a04e02f66128789c"
     },
     {
+      "bytes": 4096,
+      "path": "land/resources/cedar.bin",
+      "sha256": "dba94a3d416838d91d60b10d04bcb3eb304fd54cc55b54644cef174014ce9f89"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/clay.bin",
+      "sha256": "9403fc007679b58a99d6d48da384ffd6fbf5a8e6d7aa2ec069c06e2a6192f31e"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/fish.bin",
+      "sha256": "13c9641b5028669c68980900951c35b4e0921f4e22f2df6ea5389fbfbe5cba93"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/furs.bin",
+      "sha256": "82e2627cb8a85d45da47baa381af6f9b3655419f5299ad387c01030f97c8e6b1"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/granite.bin",
+      "sha256": "132fd62293f72c4407eed41b8d3b248e326f6cf4431191d01c5faa1a0f4700cb"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/hardwood.bin",
+      "sha256": "3977b545b9f46e567e0996e668bbcbb3b1f534b79da758e705f6458e70ab8b8f"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/horses.bin",
+      "sha256": "c882df6790d5846d09db07c711b561358b4dc1b4aba1e199ab02721200cb8c63"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/limestone.bin",
+      "sha256": "651e8add51c36dd5bb6c6df6695e1949a6ac57ca8db1e375179019cb75fd4eab"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/marble.bin",
+      "sha256": "5cde0415d87b3e76dd3243a60dcaf3aa25cbf12c9329fe9c0c6d823ef9e7e7b7"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/oak.bin",
+      "sha256": "8fda8baaa08739052ca6b01cf2af047c300da89a0803dc480cc3c830096058f4"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/pine.bin",
+      "sha256": "435f916e6840b2ab94f1d722b949d100e9ba57f88213935af8be04734e6344f9"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/sandstone.bin",
+      "sha256": "c3c1f09efd6e088ef59d4feaf14716a4a358a903a4c6cc508271f6fee23f9245"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/resources/spices.bin",
+      "sha256": "1630a1449418889c16042eafa6518837a3b5d59392419c680ef592c3087b7503"
+    },
+    {
       "bytes": 379449,
       "path": "land/rivers.ndjson",
       "sha256": "c304a8fbc50600f4d670f8209c5bf4dd2ee13d32babbf960e6d452a7eda549a0"
+    },
+    {
+      "bytes": 1048576,
+      "path": "land/rock.bin",
+      "sha256": "6c16153d0a99d78cb7038daa6d3048ef549bb8a337d77f50d65db4e8e3b19c9c"
+    },
+    {
+      "bytes": 1048576,
+      "path": "land/soil.bin",
+      "sha256": "751f19a6cd0f302b776bebf5d23c3de9dd6da6d2a038b8cb4d7df82164ce3f7b"
     },
     {
       "bytes": 1048576,
@@ -41,14 +126,49 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 118,
+      "bytes": 10465,
       "path": "ruleset.json",
-      "sha256": "350e9b5234a0e0a94f9f2b0aace1e2e53cd7f7fe06d64daf4e9ce066695c5291"
+      "sha256": "1c67140cc7ed3c4b5b7980efa6d139d83e8efb6df30443ef282afc17d694b358"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.4.0",
+  "generatorVersion": "0.5.0",
   "grids": [
+    {
+      "columns": 1024,
+      "layer": "biome",
+      "meaning": "The biome, as a position in `names`, counted from 0.",
+      "names": [
+        "sea-ice",
+        "shallow-sea",
+        "deep-sea",
+        "lake",
+        "glacier",
+        "bare-mountain",
+        "mountain-meadow",
+        "tundra",
+        "marsh",
+        "desert",
+        "steppe",
+        "scrubland",
+        "boreal-forest",
+        "grassland",
+        "savanna",
+        "temperate-rainforest",
+        "mixed-forest",
+        "broadleaf-forest",
+        "dry-woodland",
+        "rainforest"
+      ],
+      "numberType": "uint8",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/biome.bin",
+      "rows": 1024,
+      "spacing": 625
+    },
     {
       "columns": 1024,
       "layer": "height",
@@ -76,6 +196,210 @@
       "rows": 1024,
       "spacing": 625,
       "unit": "mm"
+    },
+    {
+      "columns": 64,
+      "layer": "resource-cedar",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/cedar.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-clay",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/clay.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-fish",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/fish.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-furs",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/furs.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-granite",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/granite.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-hardwood",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/hardwood.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-horses",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/horses.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-limestone",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/limestone.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-marble",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/marble.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-oak",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/oak.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-pine",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/pine.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-sandstone",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/sandstone.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "resource-spices",
+      "meaning": "How much of the resource the history cell has, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/resources/spices.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 1024,
+      "layer": "rock",
+      "meaning": "The rock below the soil, as a position in `names`, counted from 0.",
+      "names": [
+        "basalt",
+        "marble",
+        "granite",
+        "slate",
+        "limestone",
+        "sandstone",
+        "mudstone"
+      ],
+      "numberType": "uint8",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/rock.bin",
+      "rows": 1024,
+      "spacing": 625
+    },
+    {
+      "columns": 1024,
+      "layer": "soil",
+      "meaning": "How well crops can grow before anyone clears or farms the land, from 0 to 100.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/soil.bin",
+      "rows": 1024,
+      "spacing": 625
     },
     {
       "columns": 1024,
@@ -151,5 +475,5 @@
     },
     "terrainSpacing": 625
   },
-  "worldId": "world-lf3y370w8os"
+  "worldId": "world-me6z1y2soaa"
 }
