@@ -1,4 +1,11 @@
-import type { Deposit, GridInfo, Ruleset } from "@world-generator/schemas";
+import {
+  type Area,
+  type Deposit,
+  type GridInfo,
+  type Place,
+  placeKinds,
+  type Ruleset,
+} from "@world-generator/schemas";
 import type { GridValues } from "@world-generator/simulation";
 
 export interface Grid {
@@ -13,13 +20,15 @@ export interface World {
   grids: Grids;
   ruleset: Ruleset | undefined;
   deposits: readonly Deposit[];
+  areas: readonly Area[];
+  places: readonly Place[];
 }
 
 export interface Layer {
   id: string;
   label: string;
   /** The heading that it is listed under. */
-  group: "Land" | "Climate" | "Resources";
+  group: "Land" | "Geography" | "Climate" | "Resources";
   /** Names of the maps it needs. It is offered only for worlds that have them all. */
   needs: readonly string[];
   legend: readonly { colour: string; label: string }[];
@@ -98,8 +107,87 @@ const amounts: Stops = [
 /** The layers that this world has the maps for. */
 export function layersOf(world: World): Layer[] {
   const { ruleset } = world;
-  const all = ruleset ? [...fixedLayers, ...rulesetLayers(ruleset, world.deposits)] : fixedLayers;
+  const all = ruleset
+    ? [
+        ...fixedLayers,
+        ...rulesetLayers(ruleset, world.deposits),
+        ...geographyLayers(world, ruleset),
+      ]
+    : fixedLayers;
   return all.filter(({ needs }) => needs.every((name) => world.grids.has(name)));
+}
+
+const placeColours: Record<Place["kind"], string> = {
+  harbour: "#1f5fa8",
+  "river-mouth": "#35b0c9",
+  confluence: "#7b56c4",
+  ford: "#d98c1f",
+  pass: "#b3262e",
+  hill: "#33752f",
+};
+
+function geographyLayers({ areas, places }: World, ruleset: Ruleset): Layer[] {
+  const count = (list: readonly { kind: string }[], kind: string) =>
+    list.filter((item) => item.kind === kind).length;
+  // A stretch of land takes the colour of the first biome that can be part of it.
+  const colours = new Map([["mountain-range", "#8a6a55"]]);
+  for (const { area, colour } of ruleset.biomes) {
+    if (area !== undefined && !colours.has(area)) colours.set(area, colour);
+  }
+  const natural = areas.filter(({ kind }) => colours.has(kind));
+  const basins = areas.filter(({ kind }) => kind === "river-basin");
+  const basinColour = new Map(basins.map(({ id }, i) => [id, css(manyColours(i))]));
+  const usual = { group: "Geography" as const, needs: ["height", "region", "landmass"] };
+  return [
+    {
+      ...usual,
+      id: "regions",
+      label: "Regions and seas",
+      legend: ["continent", "island", "region", "sea"].map((kind) => ({
+        colour: css(kind === "sea" ? seaColour(1) : manyColours(kind.length)),
+        label: `${toWords(kind)}s: ${count(areas, kind)}`,
+      })),
+      paint: ({ grids }) => paintRegions(grids),
+    },
+    {
+      ...usual,
+      id: "natural",
+      label: "Mountains, forests and similar",
+      legend: [...colours].map(([kind, colour]) => ({
+        colour,
+        label: `${toWords(kind)} (${count(areas, kind)})`,
+      })),
+      paint: ({ grids }) =>
+        paintAreas(grids.get("height")!, natural, ({ kind }) => colours.get(kind)!),
+    },
+    {
+      ...usual,
+      id: "basins",
+      label: "River basins",
+      legend: [],
+      paint: ({ grids }) =>
+        paintAreas(grids.get("height")!, basins, ({ id }) => basinColour.get(id)!),
+    },
+    {
+      ...usual,
+      id: "places",
+      label: "Useful places",
+      legend: placeKinds.map((kind) => ({
+        colour: placeColours[kind],
+        label: `${toWords(kind)} (${count(places, kind)})`,
+      })),
+      paint: ({ grids }) =>
+        paintDots(
+          grids.get("height")!,
+          places.map(({ x, y, kind, value }) => ({
+            x,
+            y,
+            colour: placeColours[kind],
+            size: 0.4 + value * 0.6,
+          })),
+        ),
+    },
+  ];
 }
 
 function rulesetLayers(ruleset: Ruleset, deposits: readonly Deposit[]): Layer[] {
@@ -128,7 +216,16 @@ function rulesetLayers(ruleset: Ruleset, deposits: readonly Deposit[]): Layer[] 
         colour,
         label: `${toWords(id)} (${deposits.filter(({ resource }) => resource === id).length})`,
       })),
-      paint: ({ grids }) => paintDeposits(grids.get("height")!, deposits, mined),
+      paint: ({ grids }) =>
+        paintDots(
+          grids.get("height")!,
+          deposits.map(({ resource, x, y, amount }) => ({
+            x,
+            y,
+            colour: mined.find(({ id }) => id === resource)?.colour ?? "#000000",
+            size: 0.55 + Math.sqrt(amount) * 0.45,
+          })),
+        ),
     },
     ...ruleset.resources
       .filter(({ kind }) => kind === "cover")
@@ -302,28 +399,101 @@ function paintKinds(
   return toCanvas(image);
 }
 
-/** Draws a dot for each deposit. Larger dots are larger deposits. */
-function paintDeposits(
-  height: Grid,
-  deposits: readonly Deposit[],
-  resources: readonly { id: string; colour: string }[],
-): HTMLCanvasElement {
+/** A pale map of the terrain, to draw other things on. */
+function paintBackground(height: Grid): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const canvas = paintHeight(height, blended, true);
   const context = canvas.getContext("2d")!;
   context.fillStyle = "rgb(255 255 255 / 40%)";
   context.fillRect(0, 0, canvas.width, canvas.height);
+  return [canvas, context];
+}
+
+interface Dot {
+  x: number;
+  y: number;
+  colour: string;
+  /** How large to draw it, where 1 is usual. */
+  size: number;
+}
+
+/** Draws a dot at each position, over the terrain. */
+function paintDots(height: Grid, dots: readonly Dot[]): HTMLCanvasElement {
+  const [canvas, context] = paintBackground(height);
   const unit = Math.max(canvas.width, canvas.height) / 1000;
+  const { spacing } = height.info;
   context.lineWidth = unit * 1.5;
   context.strokeStyle = "white";
-  for (const { resource, x, y, amount } of deposits) {
-    context.fillStyle = resources.find(({ id }) => id === resource)?.colour ?? "#000000";
+  for (const { x, y, colour, size } of dots) {
+    context.fillStyle = colour;
     context.beginPath();
-    const { spacing } = height.info;
-    context.arc(x / spacing, y / spacing, unit * (5 + Math.sqrt(amount) * 4), 0, 2 * Math.PI);
+    context.arc(x / spacing, y / spacing, unit * 8 * size, 0, 2 * Math.PI);
     context.fill();
     context.stroke();
   }
   return canvas;
+}
+
+/** Fills the outlines of areas, over the terrain. */
+function paintAreas(
+  height: Grid,
+  areas: readonly Area[],
+  colourOf: (area: Area) => string,
+): HTMLCanvasElement {
+  const [canvas, context] = paintBackground(height);
+  const { spacing } = height.info;
+  context.scale(1 / spacing, 1 / spacing);
+  context.lineWidth = (Math.max(canvas.width, canvas.height) / 500) * spacing;
+  context.lineJoin = "round";
+  for (const area of areas) {
+    const path = new Path2D();
+    for (const ring of area.outline) {
+      ring.forEach(({ x, y }, i) => (i === 0 ? path.moveTo(x, y) : path.lineTo(x, y)));
+      path.closePath();
+    }
+    context.fillStyle = context.strokeStyle = colourOf(area);
+    context.globalAlpha = 0.6;
+    context.fill(path, "evenodd");
+    context.globalAlpha = 1;
+    context.stroke(path);
+  }
+  return canvas;
+}
+
+/** Gives every region and sea a colour, with a line where they meet. */
+function paintRegions(grids: Grids): HTMLCanvasElement {
+  const { info, values: region } = grids.get("region")!;
+  const landmass = grids.get("landmass")!.values;
+  const { columns, rows } = info;
+  const image = new ImageData(columns, rows);
+  const colours = new Map<number, Colour>();
+  for (let i = 0; i < region.length; i++) {
+    const isSea = region[i] === 0;
+    const own = isSea ? landmass[i]! : region[i]!;
+    let colour = colours.get(own);
+    if (!colour) colours.set(own, (colour = isSea ? seaColour(own) : manyColours(own)));
+    // Coastlines need no line, because the colours of land and sea differ enough.
+    const isBorder = [i % columns < columns - 1 ? i + 1 : i, i + columns].some((next) => {
+      if (next >= region.length || (region[next] === 0) !== isSea) return false;
+      return (isSea ? landmass[next] : region[next]) !== own;
+    });
+    for (let c = 0; c < 3; c++) image.data[i * 4 + c] = colour[c]! * (isBorder ? 0.6 : 1);
+    image.data[i * 4 + 3] = 255;
+  }
+  return toCanvas(image);
+}
+
+/** Gives numbers that are close together very different colours. */
+function manyColours(number: number): Colour {
+  const turn = (number * 0.618034) % 1;
+  const light = 0.8 + ((number * 7) % 5) * 0.045;
+  return [0, 1 / 3, 2 / 3].map(
+    (shift) => (185 + 55 * Math.cos(2 * Math.PI * (turn + shift))) * light,
+  ) as unknown as Colour;
+}
+
+function seaColour(number: number): Colour {
+  const light = ((number * 0.618034) % 1) * 36;
+  return [92 + light, 134 + light, 168 + light];
 }
 
 /** Draws arrows that point the way the wind blows. Longer arrows are stronger winds. */

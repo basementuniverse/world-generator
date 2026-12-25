@@ -1,4 +1,13 @@
-import type { Deposit, GridInfo, Lake, River, Ruleset, Settings } from "@world-generator/schemas";
+import type {
+  Area,
+  Deposit,
+  GridInfo,
+  Lake,
+  Place,
+  River,
+  Ruleset,
+  Settings,
+} from "@world-generator/schemas";
 import type { Random, RandomStreams } from "../basics/random.ts";
 import {
   type Climate,
@@ -7,9 +16,11 @@ import {
   evaporationLimit,
   openClimateNoise,
 } from "./climate.ts";
+import { createAreas } from "./areas.ts";
 import { erode } from "./erosion.ts";
 import { createHeight, limit, measureLand, smoothStep } from "./height.ts";
 import { Noise } from "./noise.ts";
+import { findPlaces } from "./places.ts";
 import { createResources } from "./resources.ts";
 import { createSurface, type Ground, type Surface } from "./surface.ts";
 import { createWater } from "./water.ts";
@@ -22,9 +33,13 @@ export interface Land {
   surface: Surface;
   deposits: Deposit[];
   covers: LandMap[];
+  areas: Area[];
+  /** The continent, island or sea of every sample, and the region of those on land. */
+  areaMaps: { landmass: LandMap; region: LandMap };
+  places: Place[];
 }
 
-/** Makes the land: its shape, weather, water, rock, biomes, soil and resources. */
+/** Makes the land: its shape, weather, water, rock, biomes, soil, resources and geography. */
 export function createLand(settings: Settings, ruleset: Ruleset, streams: RandomStreams): Land {
   const { info, values: uplifted, geology } = createHeight(settings, streams);
   const { size, relief } = measureLand(settings);
@@ -51,7 +66,7 @@ export function createLand(settings: Settings, ruleset: Ruleset, streams: Random
   digBasins(eroded, isSea, info, temperature, { size, relief }, streams.open("land/basins"));
 
   const wet = createClimate(settings, noise, info, eroded);
-  const { height, lakes, isLake, rivers } = createWater(
+  const { height, lakes, isLake, rivers, drainage } = createWater(
     settings.seed,
     info,
     eroded,
@@ -71,6 +86,10 @@ export function createLand(settings: Settings, ruleset: Ruleset, streams: Random
   };
   const surface = createSurface(ruleset, ground, streams);
   const { deposits, covers } = createResources(settings, ruleset, ground, surface, streams);
+  const geography = createAreas(settings.seed, ruleset, ground, surface, drainage, relief, streams);
+  const { areas, landmass, region } = geography;
+  nameSeas(rivers, info, areas, landmass);
+  const places = findPlaces(settings.seed, ground, surface, drainage, geography, relief);
   return {
     height: { info, values: height },
     climate: wet,
@@ -79,7 +98,28 @@ export function createLand(settings: Settings, ruleset: Ruleset, streams: Random
     surface,
     deposits,
     covers,
+    areas,
+    areaMaps: { landmass, region },
+    places,
   };
+}
+
+/** Records which sea each river ends in. The seas are only known once the rivers are. */
+function nameSeas(
+  rivers: readonly River[],
+  { columns, spacing }: GridInfo,
+  areas: readonly Area[],
+  landmass: LandMap,
+): void {
+  for (const { to, points } of rivers) {
+    if (to.kind !== "sea") continue;
+    // The last point is on the shore, half way between a sample on land and one at sea.
+    const end = points[points.length - 1]!;
+    const before = points[points.length - 2]!;
+    const column = Math.floor((2 * end.x - before.x) / spacing);
+    const row = Math.floor((2 * end.y - before.y) / spacing);
+    to.id = areas[landmass.values[row * columns + column]! - 1]!.id;
+  }
 }
 
 /** Rain as a multiple of the average on land. */

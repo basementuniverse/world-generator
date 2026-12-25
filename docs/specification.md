@@ -391,7 +391,7 @@ The bundle is the contract between this project and everything that uses it. It 
 my-world/
   manifest.json          versions, seed, settings, calendar, file list
   ruleset.json           the exact ruleset used
-  land/                  height, climate, biome and resource maps, rivers, lakes
+  land/                  height, climate, biome, resource and region maps, rivers, lakes, areas, useful places
   history/
     events.ndjson        one event per line
     snapshots/           maps of population, culture and control over time

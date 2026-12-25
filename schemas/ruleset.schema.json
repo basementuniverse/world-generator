@@ -8,6 +8,11 @@
       "items": {
         "additionalProperties": false,
         "properties": {
+          "area": {
+            "description": "What a large stretch of it is called, such as `forest`. Neighbouring biomes with the same name form one area.",
+            "pattern": "^[a-z]+(-[a-z]+)*$",
+            "type": "string"
+          },
           "colour": {
             "description": "For maps that people look at, such as `#4a7c3f`.",
             "pattern": "^#[0-9a-f]{6}$",

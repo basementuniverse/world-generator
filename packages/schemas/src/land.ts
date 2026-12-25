@@ -4,7 +4,7 @@ import { Id, Point } from "./common.ts";
 /** What a river ends in. */
 export const RiverEnd = Type.Object({
   kind: Type.Enum(["sea", "lake", "river"]),
-  id: Type.Optional(Type.String({ description: "The lake or river. The sea has no id yet." })),
+  id: Type.String({ description: "The sea, lake or river." }),
 });
 
 export const River = Type.Object(
@@ -65,3 +65,64 @@ export const Deposit = Type.Object(
   { title: "Deposit" },
 );
 export type Deposit = Type.Static<typeof Deposit>;
+
+export const Area = Type.Object(
+  {
+    id: Id,
+    kind: Type.String({
+      description:
+        "`continent`, `island`, `sea`, `region`, `mountain-range`, `river-basin`, or a kind that the ruleset gives to biomes, such as `forest`. Every place on land is in one continent or island and in one region. Every place at sea is in one sea.",
+    }),
+    area: Type.Number({ exclusiveMinimum: 0, description: "Square metres." }),
+    centre: Type.Object(Point.properties, {
+      description: "A place inside it, as near as possible to its middle.",
+    }),
+    within: Type.Optional(
+      Type.String({
+        description:
+          "The continent or island that most of it is on. Seas, continents and islands have none.",
+      }),
+    ),
+    river: Type.Optional(Type.String({ description: "The main river of a river basin." })),
+    outline: Type.Array(Type.Array(Point, { minItems: 3 }), {
+      minItems: 1,
+      description:
+        "Its borders, as closed shapes like the shores of a lake. An area can have several parts, and holes. Borders are simplified, so for continents, islands, seas and regions the maps are more exact.",
+    }),
+  },
+  { title: "Area" },
+);
+export type Area = Type.Static<typeof Area>;
+
+export const placeKinds = [
+  "harbour",
+  "river-mouth",
+  "confluence",
+  "ford",
+  "pass",
+  "hill",
+] as const;
+
+export const Place = Type.Object(
+  {
+    id: Id,
+    kind: Type.Enum([...placeKinds], {
+      description:
+        "A sheltered harbour, the mouth of a river, a meeting of two rivers, a place to cross a river on foot, a way through mountains, or a hill that is easy to defend.",
+    }),
+    x: Point.properties.x,
+    y: Point.properties.y,
+    height: Type.Number({ description: "Metres above the sea." }),
+    value: Type.Number({
+      minimum: 0,
+      maximum: 1,
+      description: "How good it is, compared with others of its kind.",
+    }),
+    region: Type.String({ description: "The region that it is in." }),
+    river: Type.Optional(
+      Type.String({ description: "The river of a mouth or ford, or the smaller one that joins." }),
+    ),
+  },
+  { title: "Place" },
+);
+export type Place = Type.Static<typeof Place>;

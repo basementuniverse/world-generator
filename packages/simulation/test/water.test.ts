@@ -5,7 +5,8 @@ import { assertUsableRuleset, RandomStreams, resolveSettings } from "../src/inde
 import { accumulate, findDrainage } from "../src/land/drainage.ts";
 import { createHeight } from "../src/land/height.ts";
 import { createLand } from "../src/land/land.ts";
-import { createWater, traceOutline } from "../src/land/water.ts";
+import { traceOutline } from "../src/land/outline.ts";
+import { createWater } from "../src/land/water.ts";
 
 const ruleset: unknown = rulesetFile;
 assertUsableRuleset(ruleset);

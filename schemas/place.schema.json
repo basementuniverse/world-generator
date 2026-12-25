@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "height": {
+      "description": "Metres above the sea.",
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "A sheltered harbour, the mouth of a river, a meeting of two rivers, a place to cross a river on foot, a way through mountains, or a hill that is easy to defend.",
+      "enum": [
+        "harbour",
+        "river-mouth",
+        "confluence",
+        "ford",
+        "pass",
+        "hill"
+      ]
+    },
+    "region": {
+      "description": "The region that it is in.",
+      "type": "string"
+    },
+    "river": {
+      "description": "The river of a mouth or ford, or the smaller one that joins.",
+      "type": "string"
+    },
+    "value": {
+      "description": "How good it is, compared with others of its kind.",
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "x": {
+      "description": "Metres east of the world's north-west corner.",
+      "type": "number"
+    },
+    "y": {
+      "description": "Metres south of the world's north-west corner.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "x",
+    "y",
+    "height",
+    "value",
+    "region"
+  ],
+  "title": "Place",
+  "type": "object"
+}

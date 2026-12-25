@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     { "id": "basalt", "colour": "#4f4a4d", "when": { "rift": { "min": 0.4 } } },
@@ -38,6 +38,7 @@
       "id": "glacier",
       "colour": "#f3f7f9",
       "when": { "warmest": { "max": 1 } },
+      "area": "glacier",
       "soil": 0,
       "travel": 6
     },
@@ -59,6 +60,7 @@
       "id": "tundra",
       "colour": "#b9b79c",
       "when": { "warmest": { "max": 9 } },
+      "area": "tundra",
       "soil": 0.04,
       "travel": 1.8
     },
@@ -70,6 +72,7 @@
         "wetness": { "min": 0.95 },
         "variation": { "min": 0.55 }
       },
+      "area": "marsh",
       "soil": 0.35,
       "travel": 3.5
     },
@@ -77,6 +80,7 @@
       "id": "desert",
       "colour": "#ead9a6",
       "when": { "wetness": { "max": 0.27 }, "temperature": { "min": 10 } },
+      "area": "desert",
       "soil": 0.03,
       "travel": 2
     },
@@ -84,6 +88,7 @@
       "id": "steppe",
       "colour": "#cfc88a",
       "when": { "wetness": { "max": 0.55 }, "temperature": { "max": 14 } },
+      "area": "grassland",
       "soil": 0.35,
       "travel": 1
     },
@@ -98,6 +103,7 @@
       "id": "boreal-forest",
       "colour": "#4b7564",
       "when": { "temperature": { "max": 4 } },
+      "area": "forest",
       "soil": 0.22,
       "travel": 2.2
     },
@@ -105,6 +111,7 @@
       "id": "grassland",
       "colour": "#a8c06a",
       "when": { "wetness": { "max": 0.9 }, "temperature": { "max": 17 } },
+      "area": "grassland",
       "soil": 0.75,
       "travel": 1
     },
@@ -112,6 +119,7 @@
       "id": "savanna",
       "colour": "#c4bd5c",
       "when": { "wetness": { "max": 0.6 } },
+      "area": "grassland",
       "soil": 0.45,
       "travel": 1.1
     },
@@ -119,6 +127,7 @@
       "id": "temperate-rainforest",
       "colour": "#2f6650",
       "when": { "wetness": { "min": 2.8 }, "temperature": { "max": 16 } },
+      "area": "forest",
       "soil": 0.45,
       "travel": 3
     },
@@ -126,6 +135,7 @@
       "id": "mixed-forest",
       "colour": "#5f8f58",
       "when": { "temperature": { "max": 9 } },
+      "area": "forest",
       "soil": 0.5,
       "travel": 2
     },
@@ -133,6 +143,7 @@
       "id": "broadleaf-forest",
       "colour": "#78a650",
       "when": { "temperature": { "max": 17 } },
+      "area": "forest",
       "soil": 0.65,
       "travel": 2
     },
@@ -140,10 +151,11 @@
       "id": "dry-woodland",
       "colour": "#93984a",
       "when": { "wetness": { "max": 1 } },
+      "area": "forest",
       "soil": 0.5,
       "travel": 1.6
     },
-    { "id": "rainforest", "colour": "#23713c", "soil": 0.4, "travel": 3.5 }
+    { "id": "rainforest", "colour": "#23713c", "area": "forest", "soil": 0.4, "travel": 3.5 }
   ],
   "resources": [
     {
