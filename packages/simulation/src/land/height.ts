@@ -12,6 +12,21 @@ const LIMIT = 5000;
 /** How far apart plates are on average, in metres. */
 const PLATE_WIDTH = 200_000;
 
+/** How large the features of the land are. */
+export function measureLand(settings: Settings) {
+  // Small worlds have smaller plates, so that even one valley or island has a varied shape.
+  const { columns, rows } = terrainSize(settings);
+  const width = Math.sqrt(columns * rows) * settings.terrainSpacing;
+  const plateWidth = Math.min(PLATE_WIDTH, width / Math.sqrt(8));
+  return {
+    plateWidth,
+    /** 1 for full-sized features, and less in small worlds. */
+    size: plateWidth / PLATE_WIDTH,
+    /** Small worlds also have lower mountains, which would otherwise be impossibly steep. */
+    relief: Math.min(1, Math.sqrt(plateWidth / 100_000)),
+  };
+}
+
 /** Makes the ground, before rivers wear it down. */
 export function createHeight(
   settings: Settings,
@@ -22,11 +37,7 @@ export function createHeight(
   const worldWidth = columns * spacing;
   const worldHeight = rows * spacing;
 
-  // Small worlds have smaller plates, so that even one valley or island has a varied shape.
-  const area = worldWidth * worldHeight;
-  const plateWidth = Math.min(PLATE_WIDTH, Math.sqrt(area / 8));
-  // They also have lower mountains, which would otherwise be impossibly steep.
-  const relief = Math.min(1, Math.sqrt(plateWidth / 100_000));
+  const { plateWidth, relief } = measureLand(settings);
   const width = worldWidth / plateWidth;
   const height = worldHeight / plateWidth;
   const sample = spacing / plateWidth;
@@ -153,7 +164,7 @@ export function createHeight(
 }
 
 /** Compresses the largest heights and depths, so that they approach the limit but never reach it. */
-function limit(metres: number): number {
+export function limit(metres: number): number {
   const size = Math.abs(metres);
   const free = LIMIT * 0.6;
   if (size <= free) return metres;
@@ -188,7 +199,7 @@ function sinkEdges(
 }
 
 /** Rises smoothly from 0 at `from` to 1 at `to`. */
-function smoothStep(from: number, to: number, value: number): number {
+export function smoothStep(from: number, to: number, value: number): number {
   const t = Math.max(0, Math.min(1, (value - from) / (to - from)));
   return t * t * (3 - 2 * t);
 }

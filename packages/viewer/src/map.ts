@@ -11,6 +11,16 @@ import {
   zoomLimits,
 } from "./view.ts";
 
+/**
+ * Draws on top of the picture, in metres. `whole` is the metres in a pixel when the whole world is on
+ * the screen.
+ */
+export type Overlay = (
+  context: CanvasRenderingContext2D,
+  metresPerPixel: number,
+  whole: number,
+) => void;
+
 const KEY_STEP = 80;
 const ZOOM_STEP = 1.5;
 
@@ -23,6 +33,7 @@ export class WorldMap {
   readonly #bar: HTMLElement;
   #picture = document.createElement("canvas");
   readonly #pointers = new Map<number, { x: number; y: number }>();
+  #overlay: Overlay | undefined;
   #world: Size | undefined;
   #spacing = 1;
   #screen: Size = { width: 1, height: 1 };
@@ -52,6 +63,12 @@ export class WorldMap {
     this.#spacing = spacing;
     if (same) this.#draw();
     else this.fit();
+  }
+
+  /** Shows something on top of the picture, or nothing. */
+  setOverlay(overlay: Overlay | undefined): void {
+    this.#overlay = overlay;
+    this.#draw();
   }
 
   clear(): void {
@@ -173,6 +190,13 @@ export class WorldMap {
         this.#world.width / scale,
         this.#world.height / scale,
       );
+      if (this.#overlay) {
+        context.save();
+        context.translate(width / 2 - x / scale, height / 2 - y / scale);
+        context.scale(1 / scale, 1 / scale);
+        this.#overlay(context, scale, fitView(this.#world, this.#screen).scale);
+        context.restore();
+      }
       const { metres, label } = scaleBar(this.#view, 140);
       this.#bar.style.width = `${metres / scale}px`;
       this.#bar.textContent = label;

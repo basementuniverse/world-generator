@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "area": {
+      "description": "Square metres, without islands.",
+      "exclusiveMinimum": 0,
+      "type": "number"
+    },
+    "depth": {
+      "description": "Depth at the deepest point, in metres.",
+      "minimum": 0,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "outline": {
+      "description": "The shores of the lake and of its islands. Each is a closed shape whose last point joins its first. A place is in the lake if a line from it to the edge of the map crosses the shores an odd number of times.",
+      "items": {
+        "items": {
+          "properties": {
+            "x": {
+              "description": "Metres east of the world's north-west corner.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Metres south of the world's north-west corner.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        },
+        "minItems": 4,
+        "type": "array"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "surface": {
+      "description": "Height of the water in metres. The height map gives the bottom of the lake.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "surface",
+    "depth",
+    "area",
+    "outline"
+  ],
+  "title": "Lake",
+  "type": "object"
+}

@@ -87,10 +87,23 @@ export interface Climate {
   windSouth: LandMap;
 }
 
+/** The random parts of the climate, opened once so that it can be worked out again as land changes. */
+export interface ClimateNoise {
+  bends: Noise;
+  patches: Noise;
+}
+
+export function openClimateNoise(streams: RandomStreams): ClimateNoise {
+  return {
+    bends: new Noise(streams.open("land/wind")),
+    patches: new Noise(streams.open("land/rain")),
+  };
+}
+
 /** Works out the average weather from latitude, height, wind and distance from the sea. */
 export function createClimate(
   settings: Settings,
-  streams: RandomStreams,
+  { bends, patches }: ClimateNoise,
   heightInfo: GridInfo,
   height: Float32Array,
 ): Climate {
@@ -117,9 +130,8 @@ export function createClimate(
   // Air passes over small hills without losing much, so only wide slopes matter.
   ground.blur(2.5);
 
-  const wind = createWind(ground, step, latitudeAt, new Noise(streams.open("land/wind")));
+  const wind = createWind(ground, step, latitudeAt, bends);
   const rain = createRain(ground, covered, step, latitudeAt, wind);
-  const patches = new Noise(streams.open("land/rain"));
 
   const temperature = new Int16Array(columns * rows);
   const temperatureRange = new Uint8Array(columns * rows);
@@ -274,9 +286,14 @@ function createRain(
     // The share of the moisture that air could hold, from 0 to 1.
     const moisture = new Float64Array(columns * rows).fill(0.9);
     const climb = new Float64Array(columns * rows);
+    const c = cos(angle);
+    const s = sin(angle);
     const visit = (column: number, row: number) => {
       const i = row * columns + column;
-      const { x, y } = turn(wind.east.values[i]!, wind.south.values[i]!, angle);
+      const east = wind.east.values[i]!;
+      const south = wind.south.values[i]!;
+      const x = east * c - south * s;
+      const y = east * s + south * c;
       const across = Math.abs(x);
       const down = Math.abs(y);
       const speed = across + down;

@@ -221,3 +221,8 @@ dd {
     height: 65vh;
   }
 }
+
+.option {
+  display: block;
+  margin-top: 0.75rem;
+}

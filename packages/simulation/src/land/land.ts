@@ -1,0 +1,104 @@
+import type { GridInfo, Lake, River, Settings } from "@world-generator/schemas";
+import type { Random, RandomStreams } from "../basics/random.ts";
+import { type Climate, createClimate, openClimateNoise } from "./climate.ts";
+import { erode } from "./erosion.ts";
+import { createHeight, limit, measureLand, smoothStep } from "./height.ts";
+import { Noise } from "./noise.ts";
+import { createWater } from "./water.ts";
+
+export interface Land {
+  height: { info: GridInfo; values: Float32Array<ArrayBuffer> };
+  climate: Climate;
+  lakes: Lake[];
+  rivers: River[];
+}
+
+/** Makes the land: its shape, its weather and its water. */
+export function createLand(settings: Settings, streams: RandomStreams): Land {
+  const { info, values: uplifted } = createHeight(settings, streams);
+  const { size, relief } = measureLand(settings);
+  const isSea = new Uint8Array(uplifted.length);
+  for (let i = 0; i < isSea.length; i++) if (uplifted[i]! < 0) isSea[i] = 1;
+
+  // Rivers follow the rain, and the rain follows the mountains, so the weather comes first. It is
+  // worked out again afterwards, because the finished land is lower and has valleys.
+  const noise = openClimateNoise(streams);
+  const early = createClimate(settings, noise, info, uplifted);
+  const eroded = erode(
+    uplifted,
+    info.columns,
+    info.rows,
+    info.spacing,
+    relativeRain(early, isSea),
+    { size, relief },
+    streams.open("land/erosion"),
+  );
+  for (let i = 0; i < eroded.length; i++) {
+    if (!isSea[i]) eroded[i] = limit(eroded[i]! / relief) * relief;
+  }
+  const temperature = early.temperature.values;
+  digBasins(eroded, isSea, info, temperature, { size, relief }, streams.open("land/basins"));
+
+  const wet = createClimate(settings, noise, info, eroded);
+  const { height, lakes, rivers } = createWater(
+    settings.seed,
+    info,
+    eroded,
+    isSea,
+    findRunoff(wet),
+    size,
+  );
+  return { height: { info, values: height }, climate: wet, lakes, rivers };
+}
+
+/** Rain as a multiple of the average on land. */
+function relativeRain({ rainfall }: Climate, isSea: Uint8Array): Float32Array {
+  const { values } = rainfall;
+  let sum = 0;
+  let land = 0;
+  for (let i = 0; i < values.length; i++) {
+    if (isSea[i]) continue;
+    sum += values[i]!;
+    land++;
+  }
+  const result = new Float32Array(values.length);
+  for (let i = 0; i < values.length; i++) result[i] = (values[i]! * land) / sum;
+  return result;
+}
+
+/** Rain that reaches rivers, in millimetres a year. Turc's formula gives the part that evaporates. */
+function findRunoff({ rainfall, temperature }: Climate): Float32Array {
+  const result = new Float32Array(rainfall.values.length);
+  for (let i = 0; i < result.length; i++) {
+    const mm = rainfall.values[i]!;
+    const degrees = temperature.values[i]! / 10;
+    const most = Math.max(200, 300 + 25 * degrees + 0.05 * degrees * degrees * degrees);
+    const ratio = mm / most;
+    result[i] = Math.max(0, mm - mm / Math.sqrt(0.9 + ratio * ratio));
+  }
+  return result;
+}
+
+/**
+ * Lowers patches of ground, which can then hold lakes. Erosion alone would drain them all. Most are
+ * in cold places, where ice once dug them out.
+ */
+function digBasins(
+  height: Float32Array,
+  isSea: Uint8Array,
+  { columns, spacing }: GridInfo,
+  temperature: { [i: number]: number },
+  { size, relief }: { size: number; relief: number },
+  random: Random,
+): void {
+  const patches = new Noise(random);
+  const width = 22_000 * size;
+  for (let i = 0; i < height.length; i++) {
+    if (isSea[i]) continue;
+    const x = ((i % columns) * spacing) / width;
+    const y = (Math.floor(i / columns) * spacing) / width;
+    const cold = 1 - smoothStep(20, 120, temperature[i]!);
+    const patch = patches.layered(x, y, 3) - 0.75 + cold * 0.25;
+    if (patch > 0) height[i] = Math.max(1, height[i]! - patch * 260 * relief);
+  }
+}

@@ -3,12 +3,22 @@
     {
       "bytes": 4194304,
       "path": "land/height.bin",
-      "sha256": "b21ca42f73bd2a122f7ab5d9f8d03679444bd2ab5ab42b28eaea8ee9881e786d"
+      "sha256": "d083c31668e27a428482b693bba008d637ae327bf6a9bb76399e0080f0c2cd23"
+    },
+    {
+      "bytes": 44376,
+      "path": "land/lakes.ndjson",
+      "sha256": "6033591bd1499f4bfd01ea385c0fefe40ed28feaae7552f3b97c972dd76bdfa2"
     },
     {
       "bytes": 2097152,
       "path": "land/rainfall.bin",
-      "sha256": "6a113d0b43d0d67d2b90d2221abf8dc01f1dcc9f2785e1304601a869dba94309"
+      "sha256": "a7a0272c9486298f0707ffa45ce9a16f2b29b9a3ad4a0697a04e02f66128789c"
+    },
+    {
+      "bytes": 379449,
+      "path": "land/rivers.ndjson",
+      "sha256": "c304a8fbc50600f4d670f8209c5bf4dd2ee13d32babbf960e6d452a7eda549a0"
     },
     {
       "bytes": 1048576,
@@ -18,17 +28,17 @@
     {
       "bytes": 2097152,
       "path": "land/temperature.bin",
-      "sha256": "1e951fe3e810dcf61a3dfbb902400127cd8bad01709d0f937a289ff65c3431a7"
+      "sha256": "06789fa0dde1c17752cb212701cd0a68b9677a69413774fc6eb0833abc5cf20b"
     },
     {
       "bytes": 16384,
       "path": "land/wind-east.bin",
-      "sha256": "44ffcb47e1c0d36148bc8cd149e1acf49257367f91eb86a7ded4fc9aebdebda3"
+      "sha256": "ab20375bf9808ab20fb968ff7de8d8cd1e4d24a2451c729f11365204368475de"
     },
     {
       "bytes": 16384,
       "path": "land/wind-south.bin",
-      "sha256": "82deeafec7bec9805af21149ac7e349f9abcc59dfd97b686ed2ace0c5531de88"
+      "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
       "bytes": 118,
@@ -37,7 +47,7 @@
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.3.0",
+  "generatorVersion": "0.4.0",
   "grids": [
     {
       "columns": 1024,
@@ -141,5 +151,5 @@
     },
     "terrainSpacing": 625
   },
-  "worldId": "world-cqddspedcx2"
+  "worldId": "world-lf3y370w8os"
 }
