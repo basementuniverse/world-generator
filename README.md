@@ -21,7 +21,7 @@ npm run worldgen -- validate worlds/hello               # check it
 npm run worldgen -- help                                # every option
 ```
 
-The viewer can generate a small world itself, or open a folder that `generate` created.
+The viewer can generate a world itself, or open a folder that `generate` created. Drag to move the map, and scroll to zoom. The address holds the seed and size, so a link such as `#seed=4&size=standard` opens the same world.
 
 ## Working on it
 
