@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>World generator</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script type="module" src="./src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <h1>World generator</h1>
+      <form id="generate">
+        <label for="seed">Seed</label>
+        <input id="seed" name="seed" value="1" required maxlength="200" autocomplete="off" />
+        <button type="submit">Generate</button>
+      </form>
+      <label class="button">
+        Open a world folder
+        <input id="folder" type="file" webkitdirectory class="hidden" />
+      </label>
+    </header>
+    <main>
+      <canvas id="map" role="img" aria-label="Map of the world's height"></canvas>
+      <aside>
+        <p id="status" role="status"></p>
+        <ul id="problems" hidden></ul>
+        <dl id="facts"></dl>
+        <p class="note">
+          The land is placeholder noise, used to test the parts around it. Real continents, rivers
+          and biomes come next.
+        </p>
+      </aside>
+    </main>
+  </body>
+</html>

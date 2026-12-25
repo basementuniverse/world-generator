@@ -1,0 +1,82 @@
+import { execFile } from "node:child_process";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, expect, test } from "vitest";
+
+const main = fileURLToPath(new URL("../src/main.ts", import.meta.url));
+const stored = new URL("../../../tests/stored/small-world.manifest.json", import.meta.url);
+
+let folder: string;
+beforeEach(async () => {
+  folder = await mkdtemp(join(tmpdir(), "worldgen-"));
+});
+afterEach(() => rm(folder, { recursive: true }));
+
+/** Runs the real command in its own process, as a person would. */
+function worldgen(...args: string[]): Promise<{ code: number; output: string }> {
+  return new Promise((resolve) => {
+    execFile(process.execPath, [main, ...args], { cwd: folder }, (error, stdout, stderr) => {
+      resolve({ code: error ? Number(error.code) : 0, output: stdout + stderr });
+    });
+  });
+}
+
+// This is the check that worlds are the same on every system. The manifest has a hash of every file.
+test("the command makes exactly the stored world (if intended, run `npm run stored`)", async () => {
+  const world = join(folder, "world");
+  const made = await worldgen("generate", "--seed", "stored", "--preset", "small", "--out", world);
+  expect(made.code, made.output).toBe(0);
+  expect(await readFile(join(world, "manifest.json"))).toEqual(await readFile(stored));
+
+  const checked = await worldgen("validate", world);
+  expect(checked).toEqual({ code: 0, output: expect.stringContaining("is valid") });
+});
+
+test("a world is replaced only when asked, and never together with other files", async () => {
+  const settings = join(folder, "settings.json");
+  await writeFile(
+    settings,
+    JSON.stringify({ size: { columns: 8, rows: 8 }, cellSize: 1000, terrainSpacing: 500 }),
+  );
+  const world = join(folder, "world");
+  const generate = (seed: string, ...more: string[]) =>
+    worldgen("generate", "--settings", settings, "--seed", seed, "--out", world, ...more);
+
+  expect((await generate("a")).code).toBe(0);
+  const first = await readFile(join(world, "manifest.json"), "utf8");
+
+  expect((await generate("b")).output).toContain("--replace");
+  expect(await readFile(join(world, "manifest.json"), "utf8")).toBe(first);
+
+  expect((await generate("b", "--replace")).code).toBe(0);
+  expect(await readFile(join(world, "manifest.json"), "utf8")).not.toBe(first);
+
+  await writeFile(join(world, "notes.txt"), "mine");
+  const refused = await generate("a", "--replace");
+  expect(refused.code).toBe(2);
+  expect(refused.output).toContain("notes.txt");
+  expect((await readdir(world)).sort()).toEqual([
+    "land",
+    "manifest.json",
+    "notes.txt",
+    "ruleset.json",
+  ]);
+
+  const checked = await worldgen("validate", world);
+  expect(checked.code).toBe(1);
+  expect(checked.output).toContain("notes.txt is not listed");
+});
+
+test("mistakes are explained", async () => {
+  expect((await worldgen("generate", "--preset", "tiny")).output).toContain(
+    "small, standard, large",
+  );
+  expect((await worldgen("generate", "--sed", "1")).output).toContain("--sed");
+  expect((await worldgen("generate", "--settings", "none.json")).code).toBe(2);
+  expect((await worldgen("validate", "nowhere")).code).toBe(2);
+  expect((await worldgen("explode")).output).toContain('no command "explode"');
+  expect((await worldgen("help")).code).toBe(0);
+  expect(await readdir(folder)).toEqual([]);
+});

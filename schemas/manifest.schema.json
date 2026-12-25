@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The starting point for reading a world bundle.",
+  "properties": {
+    "files": {
+      "description": "Every file in the bundle except this one, sorted by path.",
+      "items": {
+        "properties": {
+          "bytes": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "path": {
+            "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "formatVersion": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "generatorVersion": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "grids": {
+      "description": "How to read each map, sorted by path.",
+      "items": {
+        "description": "A map stored as a plain little-endian array. Rows run from north to south, and each row from west to east. The origin is the position of the first sample.",
+        "properties": {
+          "columns": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "layer": {
+            "description": "What the map shows, such as `height`.",
+            "type": "string"
+          },
+          "meaning": {
+            "description": "What each number means, for people to read.",
+            "type": "string"
+          },
+          "numberType": {
+            "enum": [
+              "uint8",
+              "int16",
+              "uint16",
+              "int32",
+              "uint32",
+              "float32"
+            ]
+          },
+          "origin": {
+            "properties": {
+              "x": {
+                "description": "Metres east of the world's north-west corner.",
+                "type": "number"
+              },
+              "y": {
+                "description": "Metres south of the world's north-west corner.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "x",
+              "y"
+            ],
+            "type": "object"
+          },
+          "path": {
+            "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$",
+            "type": "string"
+          },
+          "rows": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "spacing": {
+            "description": "Metres between samples.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "layer",
+          "meaning",
+          "numberType",
+          "columns",
+          "rows",
+          "spacing",
+          "origin"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "settings": {
+      "additionalProperties": false,
+      "properties": {
+        "calendar": {
+          "additionalProperties": false,
+          "description": "Day 0 of each year is the spring equinox.",
+          "properties": {
+            "daysPerYear": {
+              "description": "Days in a year. It must divide into four equal seasons.",
+              "minimum": 4,
+              "multipleOf": 4,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "daysPerYear"
+          ],
+          "type": "object"
+        },
+        "cellSize": {
+          "description": "Width of a history cell in metres.",
+          "maximum": 100000,
+          "minimum": 100,
+          "type": "integer"
+        },
+        "seaShare": {
+          "description": "Share of the world covered by sea, from 0.2 to 0.95.",
+          "maximum": 0.95,
+          "minimum": 0.2,
+          "type": "number"
+        },
+        "seed": {
+          "description": "Any text. The same seed and settings always give the same world.",
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "size": {
+          "additionalProperties": false,
+          "description": "Size of the world in history cells, west to east and north to south.",
+          "properties": {
+            "columns": {
+              "maximum": 1024,
+              "minimum": 8,
+              "type": "integer"
+            },
+            "rows": {
+              "maximum": 1024,
+              "minimum": 8,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "columns",
+            "rows"
+          ],
+          "type": "object"
+        },
+        "terrainSpacing": {
+          "description": "Distance between terrain samples in metres. It must divide the cell size exactly.",
+          "maximum": 100000,
+          "minimum": 10,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seed",
+        "size",
+        "cellSize",
+        "terrainSpacing",
+        "seaShare",
+        "calendar"
+      ],
+      "type": "object"
+    },
+    "worldId": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "formatVersion",
+    "generatorVersion",
+    "worldId",
+    "settings",
+    "files",
+    "grids"
+  ],
+  "title": "World bundle manifest",
+  "type": "object"
+}
