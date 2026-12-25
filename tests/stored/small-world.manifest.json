@@ -6,13 +6,38 @@
       "sha256": "b21ca42f73bd2a122f7ab5d9f8d03679444bd2ab5ab42b28eaea8ee9881e786d"
     },
     {
+      "bytes": 2097152,
+      "path": "land/rainfall.bin",
+      "sha256": "6a113d0b43d0d67d2b90d2221abf8dc01f1dcc9f2785e1304601a869dba94309"
+    },
+    {
+      "bytes": 1048576,
+      "path": "land/temperature-range.bin",
+      "sha256": "4b35f6ac1d3a5694b7c96048b6b168d0091f738cbf93a86aecd813827b763da3"
+    },
+    {
+      "bytes": 2097152,
+      "path": "land/temperature.bin",
+      "sha256": "1e951fe3e810dcf61a3dfbb902400127cd8bad01709d0f937a289ff65c3431a7"
+    },
+    {
+      "bytes": 16384,
+      "path": "land/wind-east.bin",
+      "sha256": "44ffcb47e1c0d36148bc8cd149e1acf49257367f91eb86a7ded4fc9aebdebda3"
+    },
+    {
+      "bytes": 16384,
+      "path": "land/wind-south.bin",
+      "sha256": "82deeafec7bec9805af21149ac7e349f9abcc59dfd97b686ed2ace0c5531de88"
+    },
+    {
       "bytes": 118,
       "path": "ruleset.json",
       "sha256": "350e9b5234a0e0a94f9f2b0aace1e2e53cd7f7fe06d64daf4e9ce066695c5291"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.2.0",
+  "generatorVersion": "0.3.0",
   "grids": [
     {
       "columns": 1024,
@@ -27,6 +52,76 @@
       "rows": 1024,
       "spacing": 625,
       "unit": "m"
+    },
+    {
+      "columns": 1024,
+      "layer": "rainfall",
+      "meaning": "Rain and melted snow in a year.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/rainfall.bin",
+      "rows": 1024,
+      "spacing": 625,
+      "unit": "mm"
+    },
+    {
+      "columns": 1024,
+      "layer": "temperature-range",
+      "meaning": "How much warmer the middle of summer is than the middle of winter.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/temperature-range.bin",
+      "rows": 1024,
+      "spacing": 625,
+      "unit": "°C"
+    },
+    {
+      "columns": 1024,
+      "layer": "temperature",
+      "meaning": "Average temperature over the year, in tenths of a degree.",
+      "numberType": "int16",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/temperature.bin",
+      "rows": 1024,
+      "spacing": 625,
+      "unit": "0.1 °C"
+    },
+    {
+      "columns": 64,
+      "layer": "wind-east",
+      "meaning": "Usual speed at which the wind blows toward the east. Below 0, toward the west.",
+      "numberType": "float32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/wind-east.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "m/s"
+    },
+    {
+      "columns": 64,
+      "layer": "wind-south",
+      "meaning": "Usual speed at which the wind blows toward the south. Below 0, toward the north.",
+      "numberType": "float32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/wind-south.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "m/s"
     }
   ],
   "settings": {
@@ -34,6 +129,10 @@
       "daysPerYear": 360
     },
     "cellSize": 10000,
+    "latitude": {
+      "north": 65,
+      "south": 20
+    },
     "seaShare": 0.6,
     "seed": "stored",
     "size": {
@@ -42,5 +141,5 @@
     },
     "terrainSpacing": 625
   },
-  "worldId": "world-sg64jcj0sak"
+  "worldId": "world-cqddspedcx2"
 }

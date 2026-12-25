@@ -25,6 +25,27 @@
       "minimum": 100,
       "type": "integer"
     },
+    "latitude": {
+      "additionalProperties": false,
+      "description": "Latitudes of the north and south edges, in degrees, which decide the climate. Those south of the equator are below 0. They do not need to match the size of the world.",
+      "properties": {
+        "north": {
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        },
+        "south": {
+          "maximum": 90,
+          "minimum": -90,
+          "type": "number"
+        }
+      },
+      "required": [
+        "north",
+        "south"
+      ],
+      "type": "object"
+    },
     "seaShare": {
       "description": "Share of the world covered by sea, from 0.2 to 0.95.",
       "maximum": 0.95,

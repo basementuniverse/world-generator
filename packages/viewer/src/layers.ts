@@ -15,7 +15,7 @@ export interface Layer {
   /** Names of the maps it needs. It is offered only for worlds that have them all. */
   needs: readonly string[];
   legend: readonly { colour: string; label: string }[];
-  paint(grids: Grids): ImageData;
+  paint(grids: Grids): HTMLCanvasElement;
 }
 
 type Colour = readonly [number, number, number];
@@ -53,6 +53,28 @@ const bands: readonly { from: number; label: string; colour: Colour }[] = [
 ];
 const banded = createTable((metres) => bands.findLast(({ from }) => metres >= from)!.colour);
 
+const SEA_FADE: Colour = [206, 214, 220];
+
+/** Colours by tenths of a degree. */
+const temperatures: Stops = [
+  [-200, [92, 74, 142]],
+  [-100, [76, 114, 176]],
+  [0, [150, 194, 218]],
+  [80, [214, 228, 190]],
+  [160, [244, 208, 122]],
+  [240, [220, 124, 70]],
+  [300, [158, 46, 46]],
+];
+/** Colours by millimetres a year. */
+const rainfalls: Stops = [
+  [0, [226, 200, 146]],
+  [250, [238, 226, 176]],
+  [500, [198, 214, 150]],
+  [1000, [116, 178, 130]],
+  [2000, [44, 122, 142]],
+  [3500, [36, 58, 112]],
+];
+
 export const layers: readonly Layer[] = [
   {
     id: "terrain",
@@ -75,10 +97,41 @@ export const layers: readonly Layer[] = [
     legend: bands.map(({ colour, label }) => ({ colour: css(colour), label })),
     paint: (grids) => paintHeight(grids.get("height")!, banded, false),
   },
+  {
+    id: "temperature",
+    label: "Temperature",
+    needs: ["height", "temperature"],
+    legend: [-20, -10, 0, 8, 16, 24, 30].map((degrees) => ({
+      colour: css(blend(temperatures, degrees * 10)),
+      label: `${degrees} °C`.replace("-", "−"),
+    })),
+    paint: (grids) => paintScale(grids, "temperature", temperatures),
+  },
+  {
+    id: "rainfall",
+    label: "Rainfall",
+    needs: ["height", "rainfall"],
+    legend: rainfalls.map(([mm, colour]) => ({
+      colour: css(colour),
+      label: `${mm.toLocaleString("en-GB")} mm a year`,
+    })),
+    paint: (grids) => paintScale(grids, "rainfall", rainfalls),
+  },
+  {
+    id: "wind",
+    label: "Wind",
+    needs: ["height", "wind-east", "wind-south"],
+    legend: [],
+    paint: paintWind,
+  },
 ];
 
 /** Colours a height map. With `shaded`, land is lit from the north-west. */
-function paintHeight({ info, values }: Grid, colours: Uint8Array, shaded: boolean): ImageData {
+function paintHeight(
+  { info, values }: Grid,
+  colours: Uint8Array,
+  shaded: boolean,
+): HTMLCanvasElement {
   const { columns, rows, spacing } = info;
   const image = new ImageData(columns, rows);
   for (let row = 0; row < rows; row++) {
@@ -96,7 +149,73 @@ function paintHeight({ info, values }: Grid, colours: Uint8Array, shaded: boolea
       image.data[i * 4 + 3] = 255;
     }
   }
-  return image;
+  return toCanvas(image);
+}
+
+/** Colours a map with evenly spaced steps between its stops. The sea is faded, so coasts are clear. */
+function paintScale(grids: Grids, name: string, stops: Stops): HTMLCanvasElement {
+  const { info, values } = grids.get(name)!;
+  const height = grids.get("height")!.values;
+  const lowest = stops[0]![0];
+  const size = (stops[stops.length - 1]![0] - lowest) / 255;
+  const colours = Array.from({ length: 256 }, (_, i) => blend(stops, lowest + i * size));
+  const image = new ImageData(info.columns, info.rows);
+  for (let i = 0; i < values.length; i++) {
+    const at = Math.round((values[i]! - lowest) / size);
+    const colour = colours[Math.max(0, Math.min(255, at))]!;
+    const isSea = height[i]! < 0;
+    for (let c = 0; c < 3; c++) {
+      image.data[i * 4 + c] = isSea ? colour[c]! * 0.3 + SEA_FADE[c]! * 0.7 : colour[c]!;
+    }
+    image.data[i * 4 + 3] = 255;
+  }
+  return toCanvas(image);
+}
+
+/** Draws arrows that point the way the wind blows. Longer arrows are stronger winds. */
+function paintWind(grids: Grids): HTMLCanvasElement {
+  const canvas = paintHeight(grids.get("height")!, blended, false);
+  const context = canvas.getContext("2d")!;
+  const { info, values: east } = grids.get("wind-east")!;
+  const south = grids.get("wind-south")!.values;
+  const every = Math.max(1, Math.round(Math.max(info.columns, info.rows) / 32));
+  const pixels = (canvas.width / info.columns) * every;
+  context.fillStyle = "rgb(255 255 255 / 45%)";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = "rgb(20 30 40)";
+  context.lineWidth = pixels / 14;
+  context.lineCap = "round";
+  context.beginPath();
+  for (let row = every >> 1; row < info.rows; row += every) {
+    for (let column = every >> 1; column < info.columns; column += every) {
+      const i = row * info.columns + column;
+      const x = ((column + 0.5) / every) * pixels;
+      const y = ((row + 0.5) / every) * pixels;
+      const speed = Math.hypot(east[i]!, south[i]!);
+      const length = pixels * Math.min(0.85, 0.15 + speed * 0.1);
+      const angle = Math.atan2(south[i]!, east[i]!);
+      const tip = [x + (Math.cos(angle) * length) / 2, y + (Math.sin(angle) * length) / 2] as const;
+      context.moveTo(x - (Math.cos(angle) * length) / 2, y - (Math.sin(angle) * length) / 2);
+      context.lineTo(...tip);
+      for (const side of [-2.6, 2.6]) {
+        context.moveTo(...tip);
+        context.lineTo(
+          tip[0] + Math.cos(angle + side) * length * 0.35,
+          tip[1] + Math.sin(angle + side) * length * 0.35,
+        );
+      }
+    }
+  }
+  context.stroke();
+  return canvas;
+}
+
+function toCanvas(image: ImageData): HTMLCanvasElement {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  canvas.getContext("2d")!.putImageData(image, 0, 0);
+  return canvas;
 }
 
 function createTable(colourAt: (metres: number) => Colour): Uint8Array {

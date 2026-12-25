@@ -32,6 +32,17 @@ const fields = {
     maximum: 0.95,
     description: "Share of the world covered by sea, from 0.2 to 0.95.",
   }),
+  latitude: Type.Object(
+    {
+      north: Type.Number({ minimum: -90, maximum: 90 }),
+      south: Type.Number({ minimum: -90, maximum: 90 }),
+    },
+    {
+      ...strict,
+      description:
+        "Latitudes of the north and south edges, in degrees, which decide the climate. Those south of the equator are below 0. They do not need to match the size of the world.",
+    },
+  ),
   calendar: Type.Object(
     {
       daysPerYear: Type.Integer({
@@ -56,6 +67,7 @@ export const SettingsFile = Type.Object(
     cellSize: Type.Optional(fields.cellSize),
     terrainSpacing: Type.Optional(fields.terrainSpacing),
     seaShare: Type.Optional(fields.seaShare),
+    latitude: Type.Optional(fields.latitude),
     calendar: Type.Optional(fields.calendar),
   },
   {
@@ -80,5 +92,6 @@ export const defaultSettings: Settings = {
   cellSize: 10_000,
   terrainSpacing: 625,
   seaShare: 0.6,
+  latitude: { north: 65, south: 20 },
   calendar: { daysPerYear: 360 },
 };

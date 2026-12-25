@@ -17,6 +17,10 @@ export function assertUsable(settings: Settings): void {
       `terrainSpacing (${settings.terrainSpacing}) must divide cellSize (${settings.cellSize}) exactly`,
     );
   }
+  const { north, south } = settings.latitude;
+  if (north <= south) {
+    throw new Error(`latitude.north (${north}) must be greater than latitude.south (${south})`);
+  }
   const { columns, rows } = terrainSize(settings);
   if (columns * rows > 0x4000000) {
     throw new Error(
