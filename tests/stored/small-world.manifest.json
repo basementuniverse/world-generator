@@ -1,0 +1,46 @@
+{
+  "files": [
+    {
+      "bytes": 4194304,
+      "path": "land/height.bin",
+      "sha256": "3b78cdae347df1a00b217d6bb1c6936942c01b2b2a05e8c45bb073e841460c95"
+    },
+    {
+      "bytes": 118,
+      "path": "ruleset.json",
+      "sha256": "350e9b5234a0e0a94f9f2b0aace1e2e53cd7f7fe06d64daf4e9ce066695c5291"
+    }
+  ],
+  "formatVersion": 0,
+  "generatorVersion": "0.1.0",
+  "grids": [
+    {
+      "columns": 1024,
+      "layer": "height",
+      "meaning": "Height above sea level. Placeholder noise until the land stage is built.",
+      "numberType": "float32",
+      "origin": {
+        "x": 312.5,
+        "y": 312.5
+      },
+      "path": "land/height.bin",
+      "rows": 1024,
+      "spacing": 625,
+      "unit": "m"
+    }
+  ],
+  "settings": {
+    "calendar": {
+      "daysPerYear": 360
+    },
+    "cellSize": 10000,
+    "seaShare": 0.6,
+    "seed": "stored",
+    "size": {
+      "columns": 64,
+      "rows": 64
+    },
+    "terrainSpacing": 625
+  },
+  "worldId": "world-2uwfo69y3th"
+}

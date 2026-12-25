@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Describes one world. Anything left out takes its default value.",
+  "properties": {
+    "calendar": {
+      "additionalProperties": false,
+      "description": "Day 0 of each year is the spring equinox.",
+      "properties": {
+        "daysPerYear": {
+          "description": "Days in a year. It must divide into four equal seasons.",
+          "minimum": 4,
+          "multipleOf": 4,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "daysPerYear"
+      ],
+      "type": "object"
+    },
+    "cellSize": {
+      "description": "Width of a history cell in metres.",
+      "maximum": 100000,
+      "minimum": 100,
+      "type": "integer"
+    },
+    "seaShare": {
+      "description": "Share of the world covered by sea, from 0.2 to 0.95.",
+      "maximum": 0.95,
+      "minimum": 0.2,
+      "type": "number"
+    },
+    "seed": {
+      "description": "Any text. The same seed and settings always give the same world.",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "size": {
+      "additionalProperties": false,
+      "description": "Size of the world in history cells, west to east and north to south.",
+      "properties": {
+        "columns": {
+          "maximum": 1024,
+          "minimum": 8,
+          "type": "integer"
+        },
+        "rows": {
+          "maximum": 1024,
+          "minimum": 8,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "columns",
+        "rows"
+      ],
+      "type": "object"
+    },
+    "terrainSpacing": {
+      "description": "Distance between terrain samples in metres. It must divide the cell size exactly.",
+      "maximum": 100000,
+      "minimum": 10,
+      "type": "integer"
+    }
+  },
+  "title": "World generator settings",
+  "type": "object"
+}
