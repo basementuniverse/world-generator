@@ -1,6 +1,11 @@
 {
   "files": [
     {
+      "bytes": 126976,
+      "path": "history/snapshots/harvest.bin",
+      "sha256": "896972005936a69227c92c055c223ef0f9ddb80dc88f060a4d1c3f11093fe430"
+    },
+    {
       "bytes": 148706,
       "path": "land/areas.ndjson",
       "sha256": "78215f109f3e8bb4ef6f1934206078736d19191c5b862435a4c02cf18c3c7576"
@@ -162,8 +167,55 @@
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.7.0",
+  "generatorVersion": "0.8.0",
   "grids": [
+    {
+      "columns": 64,
+      "layer": "harvest",
+      "meaning": "The harvest of the year before, as a percentage of the usual one.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/harvest.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "%",
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
     {
       "columns": 1024,
       "layer": "biome",
@@ -555,7 +607,9 @@
       "columns": 64,
       "rows": 64
     },
-    "terrainSpacing": 625
+    "snapshotYears": 10,
+    "terrainSpacing": 625,
+    "years": 300
   },
-  "worldId": "world-gc9ir8i35m1"
+  "worldId": "world-eosandf1ijc"
 }

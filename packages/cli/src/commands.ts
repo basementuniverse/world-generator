@@ -24,7 +24,8 @@ export const usage = `Usage:
   worldgen generate [options]    Create a world bundle
     --seed <text>                Any text (default: 1)
     --preset <name>              World size: ${Object.keys(presets).join(", ")} (default: standard)
-    --settings <file>            Settings file. --seed and --preset override it
+    --years <number>             Years of history (default: 300)
+    --settings <file>            Settings file. The options above override it
     --ruleset <file>             Ruleset file (default: general-fantasy)
     --out <folder>               Where to write the bundle (default: worlds/<seed>)
     --replace                    Replace a world that is already in the folder
@@ -67,6 +68,7 @@ async function generate(
     options: {
       seed: { type: "string" },
       preset: { type: "string" },
+      years: { type: "string" },
       settings: { type: "string" },
       ruleset: { type: "string" },
       out: { type: "string" },
@@ -85,6 +87,7 @@ async function generate(
     }
     chosen.size = presets[options.preset];
   }
+  if (options.years !== undefined) chosen.years = Number(options.years);
   // Resolved by itself first, so that a file that is not an object is reported properly.
   const settings = resolveSettings({ ...resolveSettings(file), ...chosen });
   const ruleset = await readJson(options.ruleset ?? DEFAULT_RULESET);

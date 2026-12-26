@@ -21,6 +21,17 @@
           <option value="standard">Standard, 1,280 km</option>
           <option value="large">Large, 2,560 km (slow)</option>
         </select>
+        <label for="years">Years</label>
+        <input
+          id="years"
+          name="years"
+          type="number"
+          value="300"
+          min="1"
+          max="10000"
+          required
+          autocomplete="off"
+        />
         <button type="submit">Generate</button>
         <button type="button" id="random">Random seed</button>
       </form>
@@ -50,12 +61,17 @@
         <ul id="problems" hidden></ul>
         <label for="layer">Layer</label>
         <select id="layer" autocomplete="off"></select>
+        <div id="timeline" hidden>
+          <label for="year">Year</label>
+          <output id="year-shown" for="year"></output>
+          <input id="year" type="range" min="0" value="0" step="1" autocomplete="off" />
+        </div>
         <label class="option"
           ><input id="water" type="checkbox" checked autocomplete="off" /> Rivers and lakes</label
         >
         <ul id="legend"></ul>
         <dl id="facts"></dl>
-        <p class="note">The land is nearly complete. History comes next.</p>
+        <p class="note">The history has only weather so far. People come next.</p>
       </aside>
     </main>
   </body>

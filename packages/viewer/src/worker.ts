@@ -3,6 +3,8 @@ import type { SettingsFile } from "@world-generator/schemas";
 import {
   type Bundle,
   generateLand,
+  generateWorld,
+  NotEnoughLandError,
   resolveSettings,
   validateBundle,
   type ValidationResult,
@@ -10,16 +12,37 @@ import {
 import ruleset from "../../../rulesets/general-fantasy.json";
 
 export type Request = { settings: SettingsFile } | { files: Bundle };
-export type Reply = ({ bundle: Bundle } & ValidationResult) | { error: string };
+export type Reply =
+  { progress: string } | ({ bundle: Bundle } & ValidationResult) | { error: string };
 
 addEventListener("message", ({ data }: MessageEvent<Request>) => {
   let reply: Reply;
   try {
-    const bundle =
-      "files" in data ? data.files : generateLand(resolveSettings(data.settings), ruleset);
-    reply = { bundle, ...validateBundle(bundle) };
+    reply = "files" in data ? check(data.files) : generate(data.settings);
   } catch (error) {
     reply = { error: error instanceof Error ? error.message : String(error) };
   }
   postMessage(reply);
 });
+
+function check(bundle: Bundle) {
+  return { bundle, ...validateBundle(bundle) };
+}
+
+function generate(file: SettingsFile): Reply {
+  const settings = resolveSettings(file);
+  try {
+    return check(
+      generateWorld(settings, ruleset, (year, years) => {
+        if (year % 10 !== 0) return;
+        const progress: Reply = { progress: `Simulating year ${year} of ${years}…` };
+        postMessage(progress);
+      }),
+    );
+  } catch (error) {
+    if (!(error instanceof NotEnoughLandError)) throw error;
+    // The land can still be looked at, to see what is wrong with it.
+    const land = check(generateLand(settings, ruleset));
+    return { ...land, problems: [{ path: "This is only land.", message: error.message }] };
+  }
+}

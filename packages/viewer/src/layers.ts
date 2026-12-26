@@ -28,7 +28,9 @@ export interface Layer {
   id: string;
   label: string;
   /** The heading that it is listed under. */
-  group: "Land" | "Geography" | "Climate" | "Resources" | "Peoples";
+  group: "History" | "Land" | "Geography" | "Climate" | "Resources" | "Peoples";
+  /** Whether it shows one year of the history. */
+  changes?: boolean;
   /** Names of the maps it needs. It is offered only for worlds that have them all. */
   needs: readonly string[];
   legend: readonly { colour: string; label: string }[];
@@ -103,6 +105,27 @@ const amounts: Stops = [
   [0, [240, 236, 226]],
   [100, [140, 60, 30]],
 ];
+
+const harvests: Stops = [
+  [40, [140, 81, 10]],
+  [75, [223, 194, 125]],
+  [100, [245, 243, 236]],
+  [125, [128, 205, 193]],
+  [160, [1, 102, 94]],
+];
+
+/** Takes one year from the maps that were saved again and again. Others stay as they are. */
+export function gridsAt(grids: Grids, year: number): Grids {
+  return new Map(
+    Array.from(grids, ([name, { info, values }]) => {
+      if (!info.years) return [name, { info, values }];
+      const { years, ...single } = info;
+      const cells = info.columns * info.rows;
+      const start = Math.max(0, years.indexOf(year)) * cells;
+      return [name, { info: single, values: values.subarray(start, start + cells) as GridValues }];
+    }),
+  );
+}
 
 /** The layers that this world has the maps for. */
 export function layersOf(world: World): Layer[] {
@@ -288,6 +311,21 @@ export function toWords(name: string): string {
 
 const fixedLayers: readonly Layer[] = [
   {
+    id: "harvest",
+    group: "History",
+    label: "Harvests",
+    changes: true,
+    needs: ["height", "harvest"],
+    legend: harvests.map(([percent, colour]) => ({
+      colour: css(colour),
+      label: percent === 100 ? "Usual harvest" : `${percent}% of the usual harvest`,
+    })),
+    paint: ({ grids }) => {
+      const { info, values } = grids.get("harvest")!;
+      return paintCells(grids, info, (cell) => blend(harvests, values[cell]!));
+    },
+  },
+  {
     id: "terrain",
     group: "Land",
     label: "Terrain",
@@ -409,6 +447,55 @@ function paintScale(
     image.data[i * 4 + 3] = 255;
   }
   return toCanvas(image);
+}
+
+/** The sea, and light and shade for the land, to draw over history cells. Made once for each world. */
+const covers = new WeakMap<GridValues, HTMLCanvasElement>();
+
+function coverOf({ info, values }: Grid): HTMLCanvasElement {
+  let cover = covers.get(values);
+  if (cover) return cover;
+  const { columns, rows, spacing } = info;
+  const image = new ImageData(columns, rows);
+  for (let i = 0; i < values.length; i++) {
+    const height = values[i]!;
+    if (height < 0) {
+      const colour = blend(sea, height);
+      for (let c = 0; c < 3; c++) image.data[i * 4 + c] = colour[c]! * 0.6 + SEA_FADE[c]! * 0.4;
+      image.data[i * 4 + 3] = 255;
+      continue;
+    }
+    // The edge of the map is always sea, so land has a sample to its south-east.
+    const rise = ((values[i + columns + 1]! - height) / spacing) * 4;
+    const light = rise > 0 ? 255 : 0;
+    for (let c = 0; c < 3; c++) image.data[i * 4 + c] = light;
+    image.data[i * 4 + 3] = Math.min(0.35, Math.abs(rise)) * 255;
+  }
+  cover = toCanvas(image);
+  covers.set(values, cover);
+  return cover;
+}
+
+/** Colours the land by history cell. It is quick enough to show one year after another. */
+function paintCells(
+  grids: Grids,
+  { columns, rows }: GridInfo,
+  colourOf: (cell: number) => Colour,
+): HTMLCanvasElement {
+  const image = new ImageData(columns, rows);
+  for (let cell = 0; cell < columns * rows; cell++) {
+    image.data.set(colourOf(cell), cell * 4);
+    image.data[cell * 4 + 3] = 255;
+  }
+  const cover = coverOf(grids.get("height")!);
+  const canvas = document.createElement("canvas");
+  canvas.width = cover.width;
+  canvas.height = cover.height;
+  const context = canvas.getContext("2d")!;
+  context.imageSmoothingEnabled = false;
+  context.drawImage(toCanvas(image), 0, 0, canvas.width, canvas.height);
+  context.drawImage(cover, 0, 0);
+  return canvas;
 }
 
 /** Reads a colour such as `#4a7c3f`. */

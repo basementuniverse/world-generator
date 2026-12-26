@@ -63,6 +63,20 @@ button,
   width: 9rem;
 }
 
+#years {
+  width: 6rem;
+}
+
+#timeline {
+  margin-top: 0.75rem;
+}
+
+#year {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
 button,
 .button {
   cursor: pointer;

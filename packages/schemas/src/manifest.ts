@@ -43,6 +43,13 @@ export const GridInfo = Type.Object(
     numberType: Type.Enum(Object.keys(numberTypes) as NumberType[]),
     columns: Type.Integer({ minimum: 1 }),
     rows: Type.Integer({ minimum: 1 }),
+    years: Type.Optional(
+      Type.Array(Type.Integer(), {
+        minItems: 1,
+        description:
+          "For maps saved during the history: the year of each. The file holds one whole map after another, in this order. Each shows the start of its year.",
+      }),
+    ),
     spacing: Type.Number({ exclusiveMinimum: 0, description: "Metres between samples." }),
     origin: Point,
   },
