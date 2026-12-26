@@ -1,0 +1,104 @@
+import type { HistoryEvent, Settlement } from "@world-generator/schemas";
+import { expect, test } from "vitest";
+import {
+  describeEvent,
+  describeOutcome,
+  filterEvents,
+  findTown,
+  isRuin,
+  populationIn,
+  readHistory,
+} from "../src/history.ts";
+
+const makeEvent = (id: string, year: number, more: Partial<HistoryEvent> = {}): HistoryEvent => ({
+  id,
+  type: "founding",
+  scope: "world",
+  date: { year, day: 0 },
+  place: { x: 0, y: 0, region: "region-a" },
+  participants: [],
+  peoples: ["hill-giants"],
+  causes: [],
+  outcome: {},
+  significance: 0.2,
+  nudges: [],
+  ...more,
+});
+
+const makeSettlement = (id: string, x: number, more: Partial<Settlement> = {}): Settlement => ({
+  id,
+  x,
+  y: 0,
+  height: 10,
+  region: "region-a",
+  founded: { year: 14, day: 0 },
+  founding: "event-a",
+  peoples: {},
+  peak: { year: 20, population: 200 },
+  populations: [
+    { year: 14, population: 80 },
+    { year: 20, population: 200 },
+    { year: 30, population: 100 },
+  ],
+  ...more,
+});
+
+test("the population between saved years is estimated", () => {
+  const town = makeSettlement("a", 0);
+  expect([13, 14, 17, 20, 25, 30, 99].map((year) => populationIn(town, year))).toEqual([
+    0, 80, 140, 200, 150, 100, 100,
+  ]);
+});
+
+test("a ruin has no people from the year in which it was abandoned", () => {
+  const ruin = makeSettlement("a", 0, { abandoned: { year: 33, day: 90 } });
+  expect(populationIn(ruin, 32)).toBe(100);
+  expect(isRuin(ruin, 32)).toBe(false);
+  expect(populationIn(ruin, 33)).toBe(0);
+  expect(isRuin(ruin, 33)).toBe(true);
+});
+
+test("events are filtered, with the latest first", () => {
+  const events = [
+    makeEvent("a", 1, { significance: 0.9 }),
+    makeEvent("b", 2, { type: "famine" }),
+    makeEvent("c", 3, { place: { x: 0, y: 0, region: "region-b" } }),
+    makeEvent("d", 9),
+  ];
+  const filter = { type: "", region: "", significance: 0, until: 5 };
+  const ids = (change: Partial<typeof filter>) =>
+    filterEvents(events, { ...filter, ...change })
+      .map(({ id }) => id)
+      .join("");
+  expect(ids({})).toBe("cba");
+  expect(ids({ type: "famine" })).toBe("b");
+  expect(ids({ region: "region-b" })).toBe("c");
+  expect(ids({ significance: 0.5 })).toBe("a");
+  expect(ids({ until: 9 })).toBe("dcba");
+});
+
+test("events have short labels, even of a type that the viewer does not know", () => {
+  expect(describeEvent(makeEvent("a", 1))).toBe("Settlement founded by hill giants");
+  expect(describeEvent(makeEvent("a", 1, { type: "royal-wedding" }))).toBe("Royal wedding");
+  const famine = makeEvent("a", 1, { type: "famine", outcome: { deaths: 1200, years: 1 } });
+  expect(describeOutcome(famine)).toBe("1,200 deaths, lasted 1 year");
+});
+
+test("the history links settlements with their events", () => {
+  const events = [
+    makeEvent("a", 1),
+    makeEvent("b", 2, { causes: ["a"], participants: [{ id: "town", role: "settlement" }] }),
+  ];
+  const past = readHistory(10, events, [makeSettlement("town", 0)], []);
+  expect(past.eventsOf.get("town")).toEqual([events[1]]);
+});
+
+test("the settlement under the pointer is found, and people come before ruins", () => {
+  const ruin = makeSettlement("ruin", 1000, { abandoned: { year: 15, day: 0 } });
+  const past = readHistory(50, [], [ruin, makeSettlement("town", 1800)], []);
+  const at = (x: number, year: number) => findTown(past, year, { x, y: 0 }, 1000 / 5)?.id;
+  expect(at(1000, 30)).toBe("ruin");
+  expect(at(1500, 30)).toBe("town");
+  expect(at(9000, 30)).toBeUndefined();
+  expect(at(1800, 5)).toBeUndefined();
+});

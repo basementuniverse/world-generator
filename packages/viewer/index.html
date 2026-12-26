@@ -41,39 +41,85 @@
       </label>
     </header>
     <main>
-      <section id="map-area" aria-label="Map" aria-busy="true">
-        <canvas
-          id="map"
-          tabindex="0"
-          role="application"
-          aria-label="Map of the world. Arrow keys move it, plus and minus zoom, and 0 shows all of it."
-        ></canvas>
-        <div class="controls">
-          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
-          <button type="button" id="fit">Whole map</button>
-        </div>
-        <div id="scale" hidden></div>
-        <p id="pointed"></p>
-      </section>
+      <div id="view">
+        <section id="map-area" aria-label="Map" aria-busy="true">
+          <canvas
+            id="map"
+            tabindex="0"
+            role="application"
+            aria-label="Map of the world. Arrow keys move it, plus and minus zoom, and 0 shows all of it."
+          ></canvas>
+          <div class="controls">
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="fit">Whole map</button>
+          </div>
+          <div id="scale" hidden></div>
+          <p id="pointed"></p>
+        </section>
+        <section id="timeline" aria-label="Timeline" hidden>
+          <button type="button" id="play">Play</button>
+          <input
+            id="year"
+            type="range"
+            min="0"
+            value="0"
+            step="1"
+            autocomplete="off"
+            aria-label="Year"
+          />
+          <output id="year-shown" for="year"></output>
+          <label for="speed" class="hidden">Speed</label>
+          <select id="speed" autocomplete="off">
+            <option value="3">3 years a second</option>
+            <option value="10" selected>10 years a second</option>
+            <option value="30">30 years a second</option>
+          </select>
+        </section>
+      </div>
       <aside>
         <p id="status" role="status"></p>
         <ul id="problems" hidden></ul>
-        <label for="layer">Layer</label>
-        <select id="layer" autocomplete="off"></select>
-        <div id="timeline" hidden>
-          <label for="year">Year</label>
-          <output id="year-shown" for="year"></output>
-          <input id="year" type="range" min="0" value="0" step="1" autocomplete="off" />
+        <div role="tablist" aria-label="Side panel">
+          <button type="button" role="tab" id="tab-map" aria-controls="panel-map">Map</button>
+          <button type="button" role="tab" id="tab-events" aria-controls="panel-events">
+            Events
+          </button>
+          <button type="button" role="tab" id="tab-page" aria-controls="panel-page">
+            Settlement
+          </button>
         </div>
-        <label class="option"
-          ><input id="water" type="checkbox" checked autocomplete="off" /> Rivers and lakes</label
-        >
-        <ul id="legend"></ul>
-        <dl id="facts"></dl>
-        <p class="note">
-          Settlements appear and fall into ruin. Playing the history year by year comes next.
-        </p>
+        <div id="panel-map" role="tabpanel" aria-labelledby="tab-map">
+          <label for="layer">Layer</label>
+          <select id="layer" autocomplete="off"></select>
+          <label class="option"
+            ><input id="water" type="checkbox" checked autocomplete="off" /> Rivers and lakes</label
+          >
+          <label class="option"
+            ><input id="towns" type="checkbox" checked autocomplete="off" /> Settlements and
+            ruins</label
+          >
+          <ul id="legend"></ul>
+          <dl id="facts"></dl>
+          <p class="note">Press Play to watch the history. Choose a settlement to read about it.</p>
+        </div>
+        <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" hidden>
+          <div class="filters">
+            <label for="event-type">Type</label>
+            <select id="event-type" autocomplete="off"></select>
+            <label for="event-region">Place</label>
+            <select id="event-region" autocomplete="off"></select>
+            <label for="event-weight">Importance</label>
+            <select id="event-weight" autocomplete="off">
+              <option value="0">All</option>
+              <option value="0.25">Medium and high</option>
+              <option value="0.5">High</option>
+            </select>
+          </div>
+          <p id="event-count" class="note"></p>
+          <ol id="events"></ol>
+        </div>
+        <div id="panel-page" role="tabpanel" aria-labelledby="tab-page" hidden></div>
       </aside>
     </main>
   </body>

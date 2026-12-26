@@ -29,6 +29,9 @@ export class WorldMap {
   /** Called with the world position under the pointer, or undefined when it leaves the map. */
   onPoint: (position: { x: number; y: number } | undefined) => void = () => {};
 
+  /** Called when a place is clicked or tapped, with the metres in a pixel. */
+  onChoose: (position: { x: number; y: number }, metresPerPixel: number) => void = () => {};
+
   readonly #canvas: HTMLCanvasElement;
   readonly #bar: HTMLElement;
   #picture = document.createElement("canvas");
@@ -39,6 +42,8 @@ export class WorldMap {
   #screen: Size = { width: 1, height: 1 };
   #view: View = { x: 0, y: 0, scale: 1 };
   #drawing = false;
+  /** Pixels that the pointer moved since it was pressed. A click moves very little. */
+  #dragged = 0;
 
   constructor(canvas: HTMLCanvasElement, bar: HTMLElement) {
     this.#canvas = canvas;
@@ -46,9 +51,8 @@ export class WorldMap {
     new ResizeObserver(() => this.#resize()).observe(canvas);
     canvas.addEventListener("pointerdown", (event) => this.#press(event));
     canvas.addEventListener("pointermove", (event) => this.#move(event));
-    for (const type of ["pointerup", "pointercancel"] as const) {
-      canvas.addEventListener(type, (event) => this.#pointers.delete(event.pointerId));
-    }
+    canvas.addEventListener("pointerup", (event) => this.#release(event));
+    canvas.addEventListener("pointercancel", ({ pointerId }) => this.#pointers.delete(pointerId));
     canvas.addEventListener("pointerleave", () => this.onPoint(undefined));
     canvas.addEventListener("wheel", (event) => this.#wheel(event), { passive: false });
     canvas.addEventListener("keydown", (event) => this.#key(event));
@@ -78,6 +82,15 @@ export class WorldMap {
 
   fit(): void {
     if (this.#world) this.#change(fitView(this.#world, this.#screen));
+  }
+
+  /** Moves a place to the middle of the screen, unless it can already be seen easily. */
+  reveal(x: number, y: number): void {
+    const { scale } = this.#view;
+    const { width, height } = this.#screen;
+    const across = Math.abs(x - this.#view.x) / scale / width;
+    const down = Math.abs(y - this.#view.y) / scale / height;
+    if (Math.max(across, down) > 0.4) this.#change({ x, y, scale });
   }
 
   zoomIn(): void {
@@ -115,12 +128,23 @@ export class WorldMap {
     if (event.button !== 0) return;
     this.#canvas.setPointerCapture(event.pointerId);
     this.#pointers.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
+    this.#dragged = this.#pointers.size > 1 ? Infinity : 0;
+  }
+
+  #release(event: PointerEvent): void {
+    const wasPressed = this.#pointers.delete(event.pointerId);
+    if (!wasPressed || this.#dragged > 5 || !this.#world) return;
+    this.onChoose(
+      toWorld(this.#view, this.#screen, event.offsetX, event.offsetY),
+      this.#view.scale,
+    );
   }
 
   #move(event: PointerEvent): void {
     const now = { x: event.offsetX, y: event.offsetY };
     const before = this.#pointers.get(event.pointerId);
     if (before) {
+      this.#dragged += Math.hypot(now.x - before.x, now.y - before.y);
       const other = [...this.#pointers].find(([id]) => id !== event.pointerId)?.[1];
       this.#pointers.set(event.pointerId, now);
       if (other) {
