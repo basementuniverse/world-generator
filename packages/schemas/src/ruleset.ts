@@ -282,6 +282,32 @@ export const Knowledge = Type.Object(
 );
 export type Knowledge = Type.Static<typeof Knowledge>;
 
+/** What sets people apart. Each is a number from 0 to 1, where 0.5 is usual. */
+export const traitNames = ["ambition", "boldness", "honour", "warcraft", "stewardship"] as const;
+export type Trait = (typeof traitNames)[number];
+export const Traits = Type.Object(
+  {
+    ambition: { ...Share, description: "How much they want more power and land." },
+    boldness: { ...Share, description: "How readily they take risks." },
+    honour: { ...Share, description: "How well they keep promises, and spare the weak." },
+    warcraft: { ...Share, description: "How well they lead in battle." },
+    stewardship: { ...Share, description: "How well they govern." },
+  },
+  strict,
+);
+export type Traits = Type.Static<typeof Traits>;
+
+export const Manner = Type.Object(
+  {
+    id: Name,
+    of: Type.Enum(["ruling", "fighting"]),
+    trait: Type.Enum([...traitNames], { description: "The trait that leads to it." }),
+    when: Type.Enum(["high", "low"], { description: "Whether they have much or little of it." }),
+  },
+  { ...strict, description: "A way of ruling or fighting that someone can be known for." },
+);
+export type Manner = Type.Static<typeof Manner>;
+
 const ProperName = Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" });
 const GivenNames = Type.Array(ProperName, { minItems: 1, uniqueItems: true });
 
@@ -355,6 +381,10 @@ export const People = Type.Object(
       description:
         "How their realms find the next ruler. `eldest` is the eldest child of the last one, and `chosen` is any grown-up relative that the others agree on.",
     }),
+    temperament: Type.Object(Traits.properties, {
+      ...strict,
+      description: "What they are usually like. Each person differs from it.",
+    }),
     growth: Type.Number({
       minimum: 0,
       maximum: 0.1,
@@ -406,6 +436,7 @@ export const Ruleset = Type.Object(
     resources: Type.Array(Type.Union([DepositResource, CoverResource])),
     knowledge: Type.Array(Knowledge),
     peoples: Type.Array(People),
+    manners: Type.Array(Manner),
     buildings: Type.Array(Building),
   },
   {

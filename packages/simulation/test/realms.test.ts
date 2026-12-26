@@ -1,4 +1,4 @@
-import type { Realm, Settlement } from "@world-generator/schemas";
+import type { Person, Realm, Settlement } from "@world-generator/schemas";
 import { beforeAll, expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import {
@@ -64,10 +64,32 @@ test("a realm always has a living ruler, and each follows the one before", () =>
   }
 });
 
+test("rulers have families, and larger realms have a general", () => {
+  const { population, realms, persons, log, run } = divided("");
+  population.people[0]!.fill(300);
+  run(120);
+  const large = realms.living.filter(({ towns }) => towns.length >= 3);
+  expect(large.length).toBeGreaterThan(0);
+  for (const { general } of large) {
+    expect(general!.record.manner.fighting).toBeDefined();
+    expect(general!.traits.warcraft).toBeGreaterThan(0.5);
+  }
+  const children = persons.all.filter(({ parents }) => parents.length > 0);
+  expect(children.length).toBeGreaterThan(10);
+  for (const { parents, record } of children) {
+    expect(parents.map(({ children }) => children.length > 0)).toEqual([true, true]);
+    expect(parents[1]!.spouses).toContain(parents[0]);
+    expect(record.family).toBe(parents[0]!.record.family);
+  }
+  // Those who only matter now are remembered in the right order.
+  const years = log.inOrder().map(({ date }) => date.year);
+  expect(years).toEqual([...years].sort((a, b) => a - b));
+});
+
 const makePerson = (id: string, born: number, parent?: Figure): Figure => {
   const person = {
     id,
-    record: { born: { year: born, day: 0 } },
+    record: { family: "family", born: { year: born, day: 0 } },
     parents: parent ? [parent] : [],
     children: [],
   } as unknown as Figure;
@@ -129,5 +151,15 @@ test("realms that disagree with the rest of the history are reported", () => {
       first!.owners[0]!.event = "event-unknown";
     }),
   ).toContain("does not agree with who ruled it");
+  expect(
+    problemsWith<Person>("records/people.ndjson", (people) => {
+      people.find(({ spouses }) => spouses.length > 0)!.spouses = [];
+    }),
+  ).toContain("does not say so");
+  expect(
+    problemsWith<Person>("records/people.ndjson", (people) => {
+      people.find(({ offices }) => offices[0]?.office === "ruler")!.offices = [];
+    }),
+  ).toContain("rulers who do not say so");
   expect(problemsWith("records/people.ndjson", (people) => people.pop())).toContain("no record");
 });

@@ -48,7 +48,8 @@ export function runSmall(
 ) {
   const map = drawMap(lines, kinds, deposits);
   const peoples = [{ ...rulesetFile.peoples[0], density: 14, knows } as unknown as People];
-  const ruleset = { peoples, resources, buildings, knowledge } as unknown as Ruleset;
+  const { manners } = rulesetFile;
+  const ruleset = { peoples, resources, buildings, knowledge, manners } as unknown as Ruleset;
   const streams = new RandomStreams("test");
   const weather = createWeather(map);
   const population = createPopulation(map);
@@ -70,8 +71,8 @@ export function runSmall(
     streams.open("discoveries"),
   );
   const travel = new Travel(map);
-  const realms = new Realms(map);
-  const persons = new Persons("test", peoples, 360, log, streams.open("persons"));
+  const persons = new Persons("test", ruleset, 360, log, streams.open("persons"));
+  const realms = new Realms(map, persons);
   const systems = [
     populationSystem(map, peoples, weather, living, market, population),
     settlementSystem(
@@ -85,7 +86,9 @@ export function runSmall(
       economy,
       towns,
       realms,
+      persons,
       log,
+      streams.open("founders"),
     ),
     realmSystem(
       "test",

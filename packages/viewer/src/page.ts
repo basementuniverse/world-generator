@@ -1,8 +1,10 @@
-import type { HistoryEvent, Realm, Settlement } from "@world-generator/schemas";
+import type { HistoryEvent, Person, Realm, Settlement } from "@world-generator/schemas";
 import {
   describeDate,
   describeEvent,
   describeOutcome,
+  describeTraits,
+  generalIn,
   eventColours,
   type History,
   capitalIn,
@@ -15,7 +17,7 @@ import {
 
 /** What a page can ask the rest of the viewer to do. */
 export interface Actions {
-  /** Opens the page of a settlement or realm. */
+  /** Opens the page of a settlement, realm or person. */
   open: (id: string) => void;
   openEvent: (event: HistoryEvent) => void;
 }
@@ -82,6 +84,15 @@ export function createSettlementPage(
       ? `${people.toLocaleString("en-GB")} people in year ${Math.floor(year)}`
       : `Not founded until year ${founded.year}`;
   const rows: [string, Child][] = [["Founded", describeDate(founded)]];
+  const founder = history.eventById
+    .get(settlement.founding)
+    ?.participants.find(({ role }) => role === "founder");
+  if (founder) {
+    rows.push([
+      "Founder",
+      createLink(nameOf(founder.id, "Unnamed"), () => actions.open(founder.id)),
+    ]);
+  }
   if (abandoned) rows.push(["Abandoned", describeDate(abandoned)]);
   rows.push(["Largest", `${peak.population.toLocaleString("en-GB")} people, year ${peak.year}`]);
   const region = history.names.get(settlement.region);
@@ -194,6 +205,73 @@ function createEventList(
   ];
 }
 
+/** Everything that is known about a person. */
+export function createPersonPage(
+  person: Person,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, people, sex, born, died, parents, spouses, offices, traits, manner } = person;
+  const nameOf = (other: string) => history.names.get(other) ?? "Unnamed";
+  const linkTo = (other: string) => createLink(nameOf(other), () => actions.open(other));
+  const list = (items: readonly Child[][]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
+  const age = (until: { year: number; day: number }) =>
+    until.year - born.year - (until.day < born.day ? 1 : 0);
+  const now = { year: Math.floor(year), day: 0 };
+  const state =
+    died && died.year <= year
+      ? `Died in year ${died.year}, at the age of ${age(died)}`
+      : born.year > year
+        ? `Not born until year ${born.year}`
+        : `${Math.max(0, age(now))} years old in year ${now.year}`;
+  const kind = people.replaceAll("-", " ");
+  const rows: [string, Child][] = [
+    ["Born", describeDate(born)],
+    ["People", `${kind}, ${sex}`],
+  ];
+  if (died) rows.push(["Died", describeDate(died)]);
+  const known = describeTraits(traits);
+  if (known) rows.push(["Was", known]);
+  for (const [name, way] of [
+    ["As ruler", manner.ruling],
+    ["In battle", manner.fighting],
+  ] as const) {
+    if (way !== undefined) rows.push([name, way.replaceAll("-", " ")]);
+  }
+  if (offices.length > 0) {
+    const held = offices.map(({ office, realm, from, to }) => [
+      office === "ruler" ? "Ruler of the " : "General of the ",
+      linkTo(realm),
+      `, ${from.year} to ${to?.year ?? history.years}`,
+    ]);
+    rows.push(["Offices", list(held)]);
+  }
+  if (parents.length > 0) rows.push(["Parents", list(parents.map((other) => [linkTo(other)]))]);
+  if (spouses.length > 0) {
+    const married = spouses.map(({ person: other, from }) => [
+      linkTo(other),
+      `, year ${from.year}`,
+    ]);
+    rows.push(["Married", list(married)]);
+  }
+  const children = [...history.personById.values()].filter((other) => other.parents.includes(id));
+  if (children.length > 0) {
+    children.sort((a, b) => a.born.year - b.born.year || a.born.day - b.born.day);
+    const born = children.map((child) => [linkTo(child.id), `, born ${child.born.year}`]);
+    rows.push(["Children", list(born)]);
+  }
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  return [
+    create("h2", "", nameOf(id)),
+    create("p", "note", state),
+    facts,
+    ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
+  ];
+}
+
 /** Everything that is known about a realm. */
 export function createRealmPage(
   realm: Realm,
@@ -236,8 +314,10 @@ export function createRealmPage(
     ]);
   }
   const reigns = rulers.map(({ person, from, to }) =>
-    create("li", "", `${nameOf(person, "Someone")}, ${from.year} to ${to?.year ?? history.years}`),
+    create("li", "", linkTo(person), `, ${from.year} to ${to?.year ?? history.years}`),
   );
+  const general = isRealm(realm, year) ? generalIn(history, id, year) : undefined;
+  if (general !== undefined) rows.push(["Army led by", linkTo(general)]);
   rows.push(["Rulers", create("ul", "plain", ...reigns)]);
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));

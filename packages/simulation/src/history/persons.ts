@@ -1,14 +1,27 @@
-import type { HistoryDate, HistoryEvent, People, Person } from "@world-generator/schemas";
+import {
+  type HistoryDate,
+  type HistoryEvent,
+  type Manner,
+  type Person,
+  type Ruleset,
+  type Traits,
+  traitNames,
+} from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import type { Random } from "../basics/random.ts";
 import { SEASONS, type Season } from "./calendar.ts";
 import { dateOf, type EventLog, isBefore } from "./event-log.ts";
+import type { Realm } from "./realms.ts";
 import type { Town } from "./towns.ts";
 
 /** The shortest and longest that people live, compared with the age that many reach. */
 const SPAN = { least: 0.55, most: 1.2 };
 /** Share of the years between growing up and old age in which people have children. */
 const FERTILE = 0.45;
+/** Chance each year that someone who could marry does so. */
+const MARRIAGE = 0.2;
+/** How far traits differ from what is usual, and how much of the parents' own difference is passed on. */
+const TRAITS = { spread: 0.42, inherited: 0.5 };
 
 /** Someone with a record, while the history runs. */
 export interface Figure {
@@ -16,13 +29,32 @@ export interface Figure {
   record: Person;
   /** Their people, as a position in the ruleset. */
   people: number;
+  traits: Traits;
+  /** The one whose family they belong to comes first. */
   parents: readonly Figure[];
+  /** Everyone they married, in order. */
+  spouses: Figure[];
   children: Figure[];
   /** The season in which they die if nothing kills them first, counted from the start of year 0. */
   end: number;
   death: HistoryEvent | undefined;
   /** Where they live. */
   home: Town;
+}
+
+export interface Newcomer {
+  people: number;
+  home: Town;
+  date: HistoryDate;
+  /** What made them important. It must differ for everyone. */
+  why: string;
+  /** Whether their husband, wife and children matter too. */
+  hasFamily?: boolean;
+  /** Traits that they are important for, so that they have a good deal of them. */
+  known?: readonly (keyof Traits)[];
+  /** Youngest and oldest age, as shares of the years between growing up and old age. */
+  age?: { least: number; most: number };
+  sex?: Person["sex"];
 }
 
 /** Where something happens to someone. While their settlement does not exist, only the region is known. */
@@ -32,26 +64,26 @@ function placeOf({ id, record }: Town, date: HistoryDate): HistoryEvent["place"]
   return { x, y, region, ...(isThere && { settlement: id }) };
 }
 
+/** The living husband or wife of someone. */
+export function spouseOf({ spouses }: Figure): Figure | undefined {
+  const last = spouses[spouses.length - 1];
+  return last?.death ? undefined : last;
+}
+
 /** Everyone who has a record. */
 export class Persons {
   /** In the order that they were first recorded. */
   readonly all: Figure[] = [];
   living: Figure[] = [];
   readonly #seed: string;
-  readonly #peoples: readonly People[];
+  readonly #ruleset: Ruleset;
   readonly #daysPerYear: number;
   readonly #log: EventLog;
   readonly #random: Random;
 
-  constructor(
-    seed: string,
-    peoples: readonly People[],
-    daysPerYear: number,
-    log: EventLog,
-    random: Random,
-  ) {
+  constructor(seed: string, ruleset: Ruleset, daysPerYear: number, log: EventLog, random: Random) {
     this.#seed = seed;
-    this.#peoples = peoples;
+    this.#ruleset = ruleset;
     this.#daysPerYear = daysPerYear;
     this.#log = log;
     this.#random = random;
@@ -63,34 +95,90 @@ export class Persons {
   }
 
   isAdult(person: Figure, date: HistoryDate): boolean {
-    return this.ageOf(person, date) >= this.#peoples[person.people]!.life.adult;
+    return this.ageOf(person, date) >= this.#lifeOf(person).adult;
   }
 
-  /**
-   * Records someone who became important as an adult. They may already have children. `why` says what
-   * made them important, and must differ for everyone.
-   */
-  introduce(people: number, home: Town, date: HistoryDate, why: string): Figure {
-    const { adult, old } = this.#peoples[people]!.life;
-    // Old enough to be trusted, and young enough to have some years left.
-    const age = Math.floor(this.#random.range(adult * 1.3, adult + (old - adult) * 0.5));
+  isOld(person: Figure, date: HistoryDate): boolean {
+    const { adult, old } = this.#lifeOf(person);
+    return this.ageOf(person, date) > adult + (old - adult) * 0.7;
+  }
+
+  /** Records someone who became important as an adult. */
+  introduce(newcomer: Newcomer): Figure {
+    const { people, home, date, why, hasFamily = false, known = [], sex } = newcomer;
+    const { least, most } = newcomer.age ?? { least: 0.15, most: 0.5 };
+    const { adult, old } = this.#ruleset.peoples[people]!.life;
+    const age = Math.floor(
+      this.#random.range(adult + (old - adult) * least, adult + (old - adult) * most),
+    );
     const born = this.#earlier(date, age);
     const id = createId("person", this.#seed, { born, why });
-    const family = createId("family", this.#seed, { founder: id });
-    const person = this.#record(id, people, family, [], born, home, date);
+    const person = this.#record({ id, people, parents: [], born, home, now: date, sex });
+    for (const trait of known) {
+      // They would not be known for it otherwise.
+      person.traits[trait] = toShare(0.55 + 0.45 * person.traits[trait]);
+    }
+    if (!hasFamily) return person;
     for (let past = age - adult; past > 0; past--) {
       const then = this.#earlier(date, past);
-      if (this.#random.chance(this.#childrenIn(person, then))) this.#bear(person, then, date);
+      if (!spouseOf(person)) {
+        if (this.#random.chance(MARRIAGE)) this.#findSpouse(person, then, date);
+      } else if (this.#random.chance(this.#childrenIn(person, then))) {
+        this.#bear(person, then, date);
+      }
     }
     return person;
   }
 
-  /** Lets someone have a child this season, if they are of the right age and lucky. */
-  mayBear(person: Figure, season: Season): void {
+  /** Whether someone could marry now. */
+  isFree(person: Figure, date: HistoryDate): boolean {
+    return !person.death && !spouseOf(person) && this.#childrenIn(person, date) > 0;
+  }
+
+  /** Lets someone marry or have a child this season, if they are of the right age and lucky. */
+  liveOn(person: Figure, season: Season): void {
     const date = dateOf(season);
-    if (this.#random.chance(this.#childrenIn(person, date) / SEASONS)) {
+    if (this.isFree(person, date)) {
+      if (this.#random.chance(MARRIAGE / SEASONS)) this.#findSpouse(person, date, date);
+    } else if (spouseOf(person) && this.#random.chance(this.#childrenIn(person, date) / SEASONS)) {
       this.#bear(person, date, date);
     }
+  }
+
+  /** Marries two people on a date that can be in the past. */
+  marry(
+    person: Figure,
+    spouse: Figure,
+    date: HistoryDate,
+    {
+      realms = [],
+      causes = [],
+      isPast = false,
+    }: { realms?: Realm[]; causes?: string[]; isPast?: boolean } = {},
+  ): HistoryEvent | undefined {
+    const event = {
+      type: "marriage",
+      date,
+      place: placeOf(person.home, date),
+      participants: [
+        { id: person.id, role: "spouse" },
+        { id: spouse.id, role: "spouse" },
+        ...realms.map(({ id }) => ({ id, role: "realm" })),
+      ],
+      peoples: [...new Set([person.record.people, spouse.record.people])],
+      causes,
+      significance: realms.length > 1 ? 0.35 : 0.05,
+    };
+    const added =
+      date.year < 0 ? undefined : isPast ? this.#log.recall(event) : this.#log.add(event);
+    for (const [one, other] of [
+      [person, spouse],
+      [spouse, person],
+    ] as const) {
+      one.spouses.push(other);
+      one.record.spouses.push({ person: other.id, from: date, ...(added && { event: added.id }) });
+    }
+    return added;
   }
 
   /** Lets those whose time has come die, and calls `onDeath` for each. */
@@ -98,56 +186,116 @@ export class Persons {
     const now = season.year * SEASONS + season.number;
     const date = dateOf(season);
     for (const person of this.living.filter(({ end }) => end <= now)) {
-      const { adult, old } = this.#peoples[person.people]!.life;
-      const isOld = this.ageOf(person, date) > adult + (old - adult) * 0.7;
-      onDeath(person, this.die(person, date, isOld ? "old-age" : "illness"));
+      onDeath(person, this.die(person, date, this.isOld(person, date) ? "old-age" : "illness"));
     }
   }
 
   /** Records a death. */
-  die(person: Figure, date: HistoryDate, reason: string): HistoryEvent {
+  die(
+    person: Figure,
+    date: HistoryDate,
+    reason: string,
+    causes: string[] = [],
+    place = placeOf(person.home, date),
+  ): HistoryEvent {
+    const held = person.record.offices.some(({ office }) => office === "ruler");
     const event = this.#log.add({
       type: "death",
       date,
-      place: placeOf(person.home, date),
+      place,
       participants: [{ id: person.id, role: "person" }],
       peoples: [person.record.people],
+      causes,
       outcome: { reason, age: this.ageOf(person, date) },
-      significance: 0.1,
+      significance: (held ? 0.2 : 0.08) + (causes.length > 0 ? 0.15 : 0),
     });
     person.death = event;
     person.record.died = date;
     person.record.death = event.id;
+    for (const office of person.record.offices) office.to ??= date;
     this.living = this.living.filter((other) => other !== person);
     return event;
   }
 
-  /** Adds a child, who was born on a date that can be in the past. */
-  #bear(parent: Figure, born: HistoryDate, now: HistoryDate): void {
-    const { record, people, home } = parent;
-    const id = createId("person", this.#seed, { born, parent: parent.id });
-    const child = this.#record(id, people, record.family, [parent], born, home, now);
-    parent.children.push(child);
+  /** Gives someone an office, and finds how they go about it. */
+  appoint(person: Figure, office: "ruler" | "general", realm: Realm, event: HistoryEvent): void {
+    const { offices, manner } = person.record;
+    offices.push({ office, realm: realm.id, from: event.date, event: event.id });
+    const kind = office === "ruler" ? "ruling" : "fighting";
+    manner[kind] ??= this.#findManner(person, kind);
   }
 
-  #record(
-    id: string,
-    people: number,
-    family: string,
-    parents: readonly Figure[],
-    born: HistoryDate,
-    home: Town,
-    now: HistoryDate,
-  ): Figure {
-    const { id: name, life } = this.#peoples[people]!;
-    const place = placeOf(home, born);
+  /** Takes an office from someone. */
+  dismiss(person: Figure, office: "ruler" | "general", realm: Realm, date: HistoryDate): void {
+    for (const held of person.record.offices) {
+      if (held.office === office && held.realm === realm.id) held.to ??= date;
+    }
+  }
+
+  #findManner({ traits }: Figure, kind: Manner["of"]): string {
+    const choices = this.#ruleset.manners.filter((manner) => manner.of === kind);
+    return this.#random.pickWeighted(choices, ({ trait, when }) => {
+      const strength = when === "high" ? traits[trait] : 1 - traits[trait];
+      const cube = strength * strength * strength;
+      // Nearly always something that stands out.
+      return 0.0001 + cube * cube;
+    }).id;
+  }
+
+  #lifeOf({ people }: Figure) {
+    return this.#ruleset.peoples[people]!.life;
+  }
+
+  /** Someone whose family does not matter, of about the same age. */
+  #findSpouse(person: Figure, date: HistoryDate, now: HistoryDate): void {
+    const { adult, old } = this.#lifeOf(person);
+    const age = Math.max(
+      adult,
+      this.ageOf(person, date) + this.#random.range(-0.1, 0.05) * (old - adult),
+    );
+    const born = this.#earlier(date, Math.floor(age));
+    const spouse = this.#record({
+      id: createId("person", this.#seed, { born, marries: person.id }),
+      people: person.people,
+      parents: [],
+      born,
+      home: person.home,
+      now,
+      sex: person.record.sex === "female" ? "male" : "female",
+    });
+    this.marry(person, spouse, date, { isPast: isBefore(date, now) });
+  }
+
+  /** Adds a child, who was born on a date that can be in the past. */
+  #bear(parent: Figure, born: HistoryDate, now: HistoryDate): void {
+    const { people, home } = parent;
+    const id = createId("person", this.#seed, { born, parent: parent.id });
+    const parents = [parent, spouseOf(parent)!];
+    const child = this.#record({ id, people, parents, born, home, now });
+    for (const other of parents) other.children.push(child);
+  }
+
+  #record({
+    id,
+    people,
+    parents,
+    born,
+    home,
+    now,
+    sex,
+  }: Pick<Figure, "id" | "people" | "parents" | "home"> & {
+    born: HistoryDate;
+    now: HistoryDate;
+    sex?: Person["sex"] | undefined;
+  }): Figure {
+    const { id: name, life, temperament } = this.#ruleset.peoples[people]!;
     // Nothing is recorded from before the history began.
     const birth =
       born.year >= 0
         ? this.#log.recall({
             type: "birth",
             date: born,
-            place,
+            place: placeOf(home, born),
             participants: [
               { id, role: "child" },
               ...parents.map((parent) => ({ id: parent.id, role: "parent" })),
@@ -161,19 +309,32 @@ export class Persons {
       life.old * this.#random.range(SPAN.least, SPAN.most),
       now.year - born.year + this.#random.range(1, life.adult),
     );
+    const traits = { ...temperament };
+    for (const trait of traitNames) {
+      const others = parents.reduce((sum, parent) => sum + parent.traits[trait] - 0.5, 0);
+      const inherited = parents.length > 0 ? (others / parents.length) * TRAITS.inherited : 0;
+      const own = (this.#random.float() + this.#random.float() - 1) * TRAITS.spread;
+      traits[trait] = toShare(temperament[trait] + inherited + own);
+    }
     const person: Figure = {
       id,
       record: {
         id,
         people: name,
-        sex: this.#random.chance(0.5) ? "female" : "male",
-        family,
+        sex: sex ?? (this.#random.chance(0.5) ? "female" : "male"),
+        family: parents[0]?.record.family ?? createId("family", this.#seed, { founder: id }),
         parents: parents.map((parent) => parent.id),
+        traits,
+        manner: {},
+        spouses: [],
+        offices: [],
         born,
         ...(birth && { birth: birth.id }),
       },
       people,
+      traits,
       parents,
+      spouses: [],
       children: [],
       end: Math.floor((born.year + years) * SEASONS),
       death: undefined,
@@ -186,14 +347,18 @@ export class Persons {
 
   /** Children that someone has in a year at their age, on average. */
   #childrenIn(person: Figure, date: HistoryDate): number {
-    const { adult, old, children } = this.#peoples[person.people]!.life;
+    const { adult, old, children } = this.#lifeOf(person);
     const years = (old - adult) * FERTILE;
     const since = this.ageOf(person, date) - adult;
-    return since >= 0 && since < years ? children / years : 0;
+    return since >= 0 && since < years ? (children / years) * 1.3 : 0;
   }
 
   #earlier({ year }: HistoryDate, years: number): HistoryDate {
     const number = this.#random.integer(0, SEASONS - 1);
     return { year: year - years - 1, day: (number * this.#daysPerYear) / SEASONS };
   }
+}
+
+function toShare(value: number): number {
+  return Math.round(Math.max(0, Math.min(1, value)) * 100) / 100;
 }

@@ -29,7 +29,13 @@ import {
 } from "./history.ts";
 import { type Grid, gridsAt, type Layer, layersOf, toWords, type World } from "./layers.ts";
 import { type Overlay, WorldMap } from "./map.ts";
-import { type Actions, createEventItem, createRealmPage, createSettlementPage } from "./page.ts";
+import {
+  type Actions,
+  createEventItem,
+  createPersonPage,
+  createRealmPage,
+  createSettlementPage,
+} from "./page.ts";
 import { drawRoads, drawRoutes, ROAD, ROUTE } from "./roads.ts";
 import { drawTowns, RUIN, TOWN } from "./towns.ts";
 import { drawWater } from "./water.ts";
@@ -81,7 +87,7 @@ let year = 0;
 /** Years between the saved years. */
 let period = 1;
 let isPlaying = false;
-/** The settlement or realm whose page is open. */
+/** The settlement, realm or person whose page is open. */
 let chosen: string | undefined;
 /** The longest list of events to show at once. */
 const MOST_EVENTS = 200;
@@ -151,6 +157,11 @@ map.onChoose = (position, metresPerPixel) => {
 const actions: Actions = {
   open: (id) => {
     chosen = id;
+    if (past.personById.has(id)) {
+      openTab("page");
+      showOverlay();
+      return;
+    }
     const realm = past.realmById.get(id);
     // Something from another time is shown as it was when it began, or was largest.
     if (realm && !isRealm(realm, year)) {
@@ -440,6 +451,11 @@ function showEvents(): void {
 }
 
 function showPage(): void {
+  const person = past.personById.get(chosen ?? "");
+  if (person) {
+    page.replaceChildren(...createPersonPage(person, past, year, actions));
+    return;
+  }
   const realm = past.realmById.get(chosen ?? "");
   if (realm) {
     page.replaceChildren(...createRealmPage(realm, past, year, actions));
@@ -454,7 +470,7 @@ function showPage(): void {
   help.className = "note";
   help.textContent =
     past.settlements.length > 0
-      ? "Choose a settlement or ruin on the map to read about it."
+      ? "Choose a settlement or ruin on the map to read about it. Realms and people have pages too, which its page links to."
       : "This world has no settlements.";
   page.replaceChildren(help);
 }

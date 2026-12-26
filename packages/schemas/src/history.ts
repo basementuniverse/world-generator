@@ -1,5 +1,6 @@
 import Type from "typebox";
 import { Id, Point } from "./common.ts";
+import { Traits } from "./ruleset.ts";
 
 export const HistoryDate = Type.Object({
   year: Type.Integer({ description: "Year 0 is the start of the simulation." }),
@@ -13,7 +14,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death` or `succession`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment` or `succession`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -181,8 +182,32 @@ export const Person = Type.Object(
       description: "Shared by those who descend from the same founder. It has a name of its own.",
     }),
     parents: Type.Array(Type.String(), {
-      description: "Those who have a record. For most people, nobody knows who they were.",
+      description: "Those who have a record. The one whose family they belong to comes first. For most people, nobody knows who they were.",
     }),
+    traits: Type.Object(Traits.properties, {
+      description: "What they were like, from 0 to 1, where 0.5 is usual. It decided what they did.",
+    }),
+    manner: Type.Object(
+      { ruling: Type.Optional(Type.String()), fighting: Type.Optional(Type.String()) },
+      { description: "How they ruled and fought, as named in the ruleset, if they ever did." },
+    ),
+    spouses: Type.Array(
+      Type.Object({
+        person: Type.String(),
+        from: HistoryDate,
+        event: Type.Optional(Type.String({ description: "Left out if it was before year 0." })),
+      }),
+      { description: "Those they married, in order. A marriage lasts until one of them dies." },
+    ),
+    offices: Type.Array(
+      Type.Object({
+        office: Type.Enum(["ruler", "general"]),
+        realm: Type.String(),
+        from: HistoryDate,
+        to: Type.Optional(HistoryDate),
+        event: Type.String({ description: "The event that brought them to it." }),
+      }),
+    ),
     born: Type.Object(HistoryDate.properties, {
       description: "It can be before year 0. There is no event for that.",
     }),

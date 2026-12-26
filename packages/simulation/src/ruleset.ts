@@ -5,7 +5,7 @@ import { FOOD } from "./history/trade.ts";
 /** Checks a ruleset, including the rules that a schema cannot express. */
 export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   assertMatches(Ruleset, value, "The ruleset");
-  const { rocks, biomes, resources, peoples, buildings, knowledge } = value;
+  const { rocks, biomes, resources, peoples, buildings, knowledge, manners } = value;
   const problems: string[] = [];
 
   /** Checks a list in which the first match is used, and returns the names in it. */
@@ -76,6 +76,11 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     if (!resources.some(({ uses }) => uses.includes(material))) {
       problems.push(`the building "${id}" needs a resource that is used for "${material}"`);
     }
+  }
+  checkNames("manners", manners);
+  for (const kind of ["ruling", "fighting"] as const) {
+    if (!manners.some((manner) => manner.of === kind))
+      problems.push(`manners needs one of ${kind}`);
   }
   checkNames("peoples", peoples);
   for (const { id, home, names } of peoples) {

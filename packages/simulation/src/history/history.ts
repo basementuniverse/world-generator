@@ -97,14 +97,15 @@ export function simulate(
     log,
     streams.open("history/discoveries"),
   );
-  const realms = new Realms(map);
+
   const persons = new Persons(
     settings.seed,
-    peoples,
+    ruleset,
     settings.calendar.daysPerYear,
     log,
     streams.open("history/persons"),
   );
+  const realms = new Realms(map, persons);
   // In the order that they run in each season.
   const systems: System[] = [
     weatherSystem(map, weather, streams.open("history/weather")),
@@ -120,7 +121,9 @@ export function simulate(
       economy,
       towns,
       realms,
+      persons,
       log,
+      streams.open("history/founders"),
     ),
     realmSystem(
       settings.seed,

@@ -118,7 +118,7 @@
       "type": "number"
     },
     "type": {
-      "description": "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death` or `succession`. More will be added.",
+      "description": "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment` or `succession`. More will be added.",
       "type": "string"
     }
   },

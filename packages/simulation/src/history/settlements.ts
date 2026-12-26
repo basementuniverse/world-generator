@@ -1,14 +1,16 @@
 import type { HistoryDate, HistoryEvent, People, Settlement } from "@world-generator/schemas";
+import type { Random } from "../basics/random.ts";
 import { createId } from "../basics/ids.ts";
 import { log as ln } from "../basics/math.ts";
 import { SEASONS, type Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
+import type { Figure, Persons } from "./persons.ts";
 import type { Market, Population } from "./population.ts";
-import type { Realms } from "./realms.ts";
+import type { Realm, Realms } from "./realms.ts";
 import type { System } from "./system.ts";
-import { noTrade, sizeOf, type Town, type Towns } from "./towns.ts";
+import { noTrade, mainPeople, sizeOf, type Town, type Towns } from "./towns.ts";
 import type { Economy, FoodPlan, Prospect } from "./trade.ts";
 import type { Travel } from "./travel.ts";
 
@@ -67,7 +69,9 @@ export function settlementSystem(
   economy: Economy,
   towns: Towns,
   realms: Realms,
+  persons: Persons,
   log: EventLog,
+  random: Random,
 ): System {
   const { people, food } = population;
   /** What each cell could sell in a year. */
@@ -270,6 +274,23 @@ export function settlementSystem(
     }
   };
 
+  /** Relatives of a ruler who are not in line for much may leave to begin something of their own. */
+  const findLeader = (realm: Realm | undefined, date: HistoryDate): Figure | undefined => {
+    if (!realm) return undefined;
+    const { ruler, general } = realm;
+    const near = [ruler, ...ruler.parents].flatMap(({ children }) => children.slice(1));
+    const willing = near.filter(
+      (person) =>
+        person !== ruler &&
+        person !== general &&
+        !person.death &&
+        persons.isAdult(person, date) &&
+        person.home === realm.capital &&
+        random.chance(person.traits.ambition * 0.5),
+    );
+    return willing[0];
+  };
+
   const settle = (
     cell: number,
     around: readonly number[],
@@ -330,6 +351,7 @@ export function settlementSystem(
     town.id = createId("settlement", seed, { founding: event.id });
     event.place.settlement = town.id;
     event.participants.unshift({ id: town.id, role: "settlement" });
+    const relative = findLeader(realm, date);
     town.record = {
       id: town.id,
       x,
@@ -349,6 +371,11 @@ export function settlementSystem(
       populations: [{ year: date.year, population: settlers }],
     };
     realms.give(town, realm, event);
+    const founder =
+      relative ??
+      persons.introduce({ people: mainPeople(town), home: town, date, why: `founds ${town.id}` });
+    founder.home = town;
+    event.participants.push({ id: founder.id, role: "founder" });
     towns.living.push(town);
     towns.all.push(town);
   };
