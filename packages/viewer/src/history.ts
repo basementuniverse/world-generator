@@ -1,4 +1,5 @@
 import type {
+  Grievance,
   HistoryDate,
   HistoryEvent,
   NamedThing,
@@ -8,6 +9,7 @@ import type {
   Road,
   Settlement,
   TradeLeg,
+  Treaty,
 } from "@world-generator/schemas";
 
 /** Everything in a bundle that says what happened, arranged so that it is quick to look up. */
@@ -24,6 +26,8 @@ export interface History {
   personById: ReadonlyMap<string, Person>;
   /** The events that each settlement, realm and person took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
+  treaties: readonly Treaty[];
+  grievances: readonly Grievance[];
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
@@ -43,6 +47,8 @@ export function readHistory(
   // And worlds from before there were realms have none of these.
   realms: readonly Realm[] = [],
   persons: readonly Person[] = [],
+  treaties: readonly Treaty[] = [],
+  grievances: readonly Grievance[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -64,6 +70,8 @@ export function readHistory(
     realmById: byId(realms),
     personById: byId(persons),
     eventsOf,
+    treaties,
+    grievances,
     roads,
     routes,
     placeById: byId(places),
@@ -125,6 +133,14 @@ export function generalIn({ personById }: History, realm: string, year: number) 
     if (isGeneral) return person.id;
   }
   return undefined;
+}
+
+/** The treaties that a realm had in one year. */
+export function treatiesIn({ treaties }: History, realm: string, year: number): Treaty[] {
+  return treaties.filter(
+    ({ between, from, to }) =>
+      between.includes(realm) && from.year <= year && !(to && to.year <= year),
+  );
 }
 
 const traitWords: Record<keyof Person["traits"], readonly [low: string, high: string]> = {
@@ -203,6 +219,14 @@ export const eventColours: Record<string, string> = {
   abandonment: "#6d7276",
   "realm-founding": "#1d4fa3",
   joining: "#5f8fd6",
+  split: "#c4572e",
+  union: "#4a7fd0",
+  "border-dispute": "#d9772b",
+  alliance: "#3a9a6a",
+  "alliance-end": "#8b8f57",
+  tribute: "#8a7a2a",
+  "tribute-refused": "#b5533c",
+  "tribute-end": "#9a8f60",
   "capital-move": "#3d6b8f",
   "realm-end": "#2b2f36",
   succession: "#a07818",
@@ -245,7 +269,27 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
   const where = region === undefined ? "" : ` in ${region}`;
   const nameIn = (role: string, unnamed: string) =>
     nameOf(participants.find((other) => other.role === role)?.id, unnamed);
+  const realms = participants
+    .filter(({ role }) => role === "realm")
+    .map(({ id }) => `the ${nameOf(id, "realm")}`);
+  const [first = "the realm", second = "another realm"] = realms;
   switch (type) {
+    case "split":
+      return `The ${nameIn("realm", "realm")} breaks away from the ${nameIn("parent", "realm")}`;
+    case "union":
+      return `The ${nameIn("realm", "realm")} becomes part of the ${nameIn("successor", "realm")}`;
+    case "border-dispute":
+      return `Border dispute between ${first} and ${second}`;
+    case "alliance":
+      return `Alliance between ${first} and ${second}`;
+    case "alliance-end":
+      return `End of the alliance between ${first} and ${second}`;
+    case "tribute":
+      return `${capitalise(first)} begins to pay tribute to ${second}`;
+    case "tribute-refused":
+      return `${capitalise(first)} refuses to pay tribute to ${second}`;
+    case "tribute-end":
+      return `${capitalise(first)} stops paying tribute to ${second}`;
     case "realm-founding":
       return `${nameIn("founder", "Someone")} founds the ${nameIn("realm", "realm")}`;
     case "realm-end":
@@ -307,11 +351,38 @@ const reasons: Record<string, string> = {
   "new-family": "the first of a new family",
   family: "one of the ruling family",
   merit: "chosen for skill",
+  agreement: "by agreement",
+  rebellion: "by rebellion",
+  distance: "too far from the capital",
+  strangers: "ruled by another people",
+  "child-ruler": "ruled by a child",
+  "poor-ruler": "badly ruled",
+  size: "the realm grew too large",
+  succession: "a new ruler",
+  conquered: "conquered against its will",
+  inheritance: "both had the same heir",
+  "common-threat": "against a common threat",
+  trade: "for trade",
 };
+
+const wrongs: Record<Grievance["reason"], string> = {
+  border: "a border",
+  rebellion: "a rebellion",
+  misrule: "bad rule",
+  tribute: "having to pay tribute",
+  "refused-tribute": "tribute that was refused",
+  "passed-over": "an heir who was passed over",
+};
+
+/** What a grievance is about, in words. */
+export function describeWrong({ reason }: Grievance): string {
+  return wrongs[reason];
+}
 
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
   if (type === "discovery") return "";
+  if (type === "alliance" && outcome["reason"] === "family") return "between related families";
   if (type === "construction") return `mainly ${toWords(outcome["material"])}`;
   return Object.entries(outcome)
     .map(([name, value]) => {
@@ -320,7 +391,7 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
         return `${Math.round(Number(value) * 100)}% of the usual harvest`;
       }
       if (name === "age") return `at the age of ${amount}`;
-      if (name === "by") return reasons[String(value)] ?? toWords(value);
+      if (name === "by" || name === "how") return reasons[String(value)] ?? toWords(value);
       if (name === "years") return `lasted ${amount} ${value === 1 ? "year" : "years"}`;
       if (name === "peak") return `once had ${amount} people`;
       if (name === "reason") return reasons[String(value)] ?? toWords(value);
@@ -338,6 +409,9 @@ function toWords(name: unknown): string {
 }
 
 function toSentence(name: string): string {
-  const words = toWords(name);
+  return capitalise(toWords(name));
+}
+
+function capitalise(words: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

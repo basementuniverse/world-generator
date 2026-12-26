@@ -34,6 +34,8 @@ export interface Figure {
   parents: readonly Figure[];
   /** Everyone they married, in order. */
   spouses: Figure[];
+  /** Whether they moved into the family of the one they married last, which their children belong to. */
+  isGuest: boolean;
   children: Figure[];
   /** The season in which they die if nothing kills them first, counted from the start of year 0. */
   end: number;
@@ -140,12 +142,16 @@ export class Persons {
     const date = dateOf(season);
     if (this.isFree(person, date)) {
       if (this.#random.chance(MARRIAGE / SEASONS)) this.#findSpouse(person, date, date);
-    } else if (spouseOf(person) && this.#random.chance(this.#childrenIn(person, date) / SEASONS)) {
+    } else if (
+      spouseOf(person) &&
+      !person.isGuest &&
+      this.#random.chance(this.#childrenIn(person, date) / SEASONS)
+    ) {
       this.#bear(person, date, date);
     }
   }
 
-  /** Marries two people on a date that can be in the past. */
+  /** Marries two people, of whom the second joins the family of the first, on a date that can be in the past. */
   marry(
     person: Figure,
     spouse: Figure,
@@ -178,6 +184,9 @@ export class Persons {
       one.spouses.push(other);
       one.record.spouses.push({ person: other.id, from: date, ...(added && { event: added.id }) });
     }
+    person.isGuest = false;
+    spouse.isGuest = true;
+    spouse.home = person.home;
     return added;
   }
 
@@ -255,7 +264,7 @@ export class Persons {
     );
     const born = this.#earlier(date, Math.floor(age));
     const spouse = this.#record({
-      id: createId("person", this.#seed, { born, marries: person.id }),
+      id: createId("person", this.#seed, { born, marries: person.id, date }),
       people: person.people,
       parents: [],
       born,
@@ -335,6 +344,7 @@ export class Persons {
       traits,
       parents,
       spouses: [],
+      isGuest: false,
       children: [],
       end: Math.floor((born.year + years) * SEASONS),
       death: undefined,

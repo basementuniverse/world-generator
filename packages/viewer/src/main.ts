@@ -1,6 +1,7 @@
 import {
   type Area,
   type Deposit,
+  type Grievance,
   type HistoryEvent,
   type Lake,
   type Manifest,
@@ -15,6 +16,7 @@ import {
   type Ruleset,
   type Settlement,
   type TradeLeg,
+  type Treaty,
 } from "@world-generator/schemas";
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
 import {
@@ -181,9 +183,11 @@ const actions: Actions = {
     stopPlaying();
     showYear(date.year);
     map.reveal(place.x, place.y);
-    const subject = participants.find(
-      ({ id }) => past.realmById.has(id) || past.settlementById.has(id),
-    );
+    const subject = participants.find(({ id }) => {
+      const realm = past.realmById.get(id);
+      // One that has just come to an end would be shown in another year.
+      return realm ? isRealm(realm, date.year) : past.settlementById.has(id);
+    });
     if (subject) actions.open(subject.id);
   },
 };
@@ -312,6 +316,8 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     routes,
     realms,
     persons,
+    lines("records/treaties.ndjson") as Treaty[],
+    lines("legacy/grievances.ndjson") as Grievance[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;

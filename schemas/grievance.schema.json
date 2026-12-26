@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A wrong that a realm remembers, often for generations.",
+  "properties": {
+    "against": {
+      "description": "The realm that it blames.",
+      "type": "string"
+    },
+    "event": {
+      "description": "The event that it is about.",
+      "type": "string"
+    },
+    "holder": {
+      "description": "The realm that was wronged, or thinks so.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "left": {
+      "description": "How strongly it is still felt at the end of the history. 0 is forgotten.",
+      "minimum": 0,
+      "type": "number"
+    },
+    "reason": {
+      "description": "`misrule` is why a new realm broke away, and `passed-over` is a ruler who was next in line for the other realm.",
+      "enum": [
+        "border",
+        "rebellion",
+        "misrule",
+        "tribute",
+        "refused-tribute",
+        "passed-over"
+      ]
+    },
+    "strength": {
+      "description": "How strongly it was felt at first.",
+      "minimum": 0,
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "holder",
+    "against",
+    "reason",
+    "event",
+    "strength",
+    "left"
+  ],
+  "title": "Grievance",
+  "type": "object"
+}

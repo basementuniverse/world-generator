@@ -1,5 +1,5 @@
 import type { TSchema } from "typebox";
-import { HistoryEvent, Person, Realm, Road, Settlement, TradeLeg } from "./history.ts";
+import { Grievance, HistoryEvent, Person, Realm, Road, Settlement, TradeLeg, Treaty } from "./history.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
 import { Manifest } from "./manifest.ts";
 import { NamedThing } from "./names.ts";
@@ -11,6 +11,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "area.schema.json": Area,
   "deposit.schema.json": Deposit,
   "event.schema.json": HistoryEvent,
+  "grievance.schema.json": Grievance,
   "lake.schema.json": Lake,
   "manifest.schema.json": Manifest,
   "name.schema.json": NamedThing,
@@ -23,6 +24,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "ruleset.schema.json": Ruleset,
   "settings.schema.json": SettingsFile,
   "settlement.schema.json": Settlement,
+  "treaty.schema.json": Treaty,
 };
 
 /** The schema that each JSON file in a bundle follows, by path. */
@@ -39,10 +41,12 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "land/lakes.ndjson": Lake,
   "land/places.ndjson": Place,
   "land/rivers.ndjson": River,
+  "legacy/grievances.ndjson": Grievance,
   "names/names.ndjson": NamedThing,
   "records/people.ndjson": Person,
   "records/realms.ndjson": Realm,
   "records/roads.ndjson": Road,
   "records/routes.ndjson": TradeLeg,
   "records/settlements.ndjson": Settlement,
+  "records/treaties.ndjson": Treaty,
 };

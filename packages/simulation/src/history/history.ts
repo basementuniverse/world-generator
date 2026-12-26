@@ -3,8 +3,10 @@ import type {
   HistoryEvent,
   Road,
   TradeLeg,
+  Grievance,
   Person,
   Realm,
+  Treaty,
   Ruleset,
   Settings,
   Settlement,
@@ -24,6 +26,9 @@ import { Network } from "./network.ts";
 import { Persons } from "./persons.ts";
 import { finishRealms, Realms, realmSystem, saveRealmSizes } from "./realms.ts";
 import { rulerSystem } from "./rulers.ts";
+import { Relations } from "./relations.ts";
+import { diplomacySystem } from "./diplomacy.ts";
+import { unrestSystem } from "./unrest.ts";
 import { Roads } from "./roads.ts";
 import { settlementSystem } from "./settlements.ts";
 import { createTowns, finishRecords, saveSizes } from "./towns.ts";
@@ -39,6 +44,8 @@ export interface History {
   settlements: Settlement[];
   realms: Realm[];
   persons: Person[];
+  treaties: Treaty[];
+  grievances: Grievance[];
   routes: TradeLeg[];
   roads: Road[];
 }
@@ -105,7 +112,21 @@ export function simulate(
     log,
     streams.open("history/persons"),
   );
-  const realms = new Realms(map, persons);
+  const realms = new Realms(map, persons, travel);
+  const relations = new Relations(settings.seed);
+  const realmPart = realmSystem(
+    settings.seed,
+    map,
+    peoples,
+    travel,
+    population,
+    towns,
+    realms,
+    relations,
+    persons,
+    log,
+    streams.open("history/realms"),
+  );
   // In the order that they run in each season.
   const systems: System[] = [
     weatherSystem(map, weather, streams.open("history/weather")),
@@ -125,19 +146,18 @@ export function simulate(
       log,
       streams.open("history/founders"),
     ),
-    realmSystem(
-      settings.seed,
-      map,
-      peoples,
-      travel,
-      population,
-      towns,
+    realmPart,
+    rulerSystem(realms, relations, persons, log, streams.open("history/rulers")),
+    unrestSystem(
       realms,
+      relations,
       persons,
+      famines,
+      realmPart,
       log,
-      streams.open("history/realms"),
+      streams.open("history/unrest"),
     ),
-    rulerSystem(realms, persons, log, streams.open("history/rulers")),
+    diplomacySystem(map, realms, relations, persons, log, streams.open("history/diplomacy")),
     buildingSystem(map, ruleset, towns, skills, network, log, streams.open("history/buildings")),
     migrationSystem(
       map,
@@ -224,6 +244,7 @@ export function simulate(
     settlements: finishRecords(towns, peoples, network.roads),
     realms: finishRealms(realms),
     persons: persons.all.map(({ record }) => record),
+    ...relations.finish(settings.years),
     routes: network.records(),
     roads: network.roads.records(settings.seed, settings.snapshotYears),
   };

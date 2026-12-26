@@ -11,6 +11,7 @@ import { dateOf, type EventLog } from "./event-log.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { type Figure, type Persons, spouseOf } from "./persons.ts";
 import type { Population } from "./population.ts";
+import type { Relations } from "./relations.ts";
 import type { System } from "./system.ts";
 import { mainPeople, sizeOf, type Town, type Towns } from "./towns.ts";
 import type { Travel } from "./travel.ts";
@@ -37,7 +38,10 @@ const INFLUENCE = {
 /** What an independent settlement needs to begin a realm, and its chance of doing so each year. */
 const FOUNDING = { people: 170, served: 1800, chance: 0.12 };
 /** Influence at which an independent settlement may join a realm, and its chance each year. */
-const JOINING = { influence: 0.3, chance: 0.12 };
+const JOINING = { influence: 0.4, chance: 0.12 };
+
+/** Beyond this, places have nothing to do with each other, in km of easy travel. */
+const FARTHEST = 1500;
 
 /** A realm while the history runs. */
 export interface Realm {
@@ -49,6 +53,11 @@ export interface Realm {
   /** In the order that they came to it. */
   towns: Town[];
   ruler: Figure;
+  /** The family of the ruler before this one. */
+  formerFamily: string | undefined;
+  founding: HistoryEvent;
+  /** Everyone who lives in it, at the start of the year. */
+  strength: number;
   /** Who leads its army. */
   general: Figure | undefined;
 }
@@ -61,10 +70,25 @@ export class Realms {
   readonly holder: (Realm | undefined)[];
 
   readonly #persons: Persons;
+  readonly #travel: Travel;
+  /** Effort of getting to each cell from another, which never changes. */
+  readonly #efforts = new Map<number, Float64Array>();
 
-  constructor({ land }: HistoryMap, persons: Persons) {
+  constructor({ land }: HistoryMap, persons: Persons, travel: Travel) {
     this.#persons = persons;
+    this.#travel = travel;
     this.holder = new Array<undefined>(land.length).fill(undefined);
+  }
+
+  /** Effort of getting to each cell from one of them, in km of easy travel. */
+  effortsFrom(cell: number): Float64Array {
+    let result = this.#efforts.get(cell);
+    if (!result) {
+      result = new Float64Array(this.holder.length).fill(Infinity);
+      this.#travel.visit(cell, FARTHEST, (other, effort) => (result![other] = effort));
+      this.#efforts.set(cell, result);
+    }
+    return result;
   }
 
   /** Gives a settlement to a realm, or makes it independent, because of an event. */
@@ -81,6 +105,7 @@ export class Realms {
   crown(realm: Realm, person: Figure, event: HistoryEvent): void {
     const { id, date } = event;
     this.depose(realm, date);
+    if (realm.record.rulers.length > 0) realm.formerFamily = realm.ruler.record.family;
     realm.ruler = person;
     this.#persons.appoint(person, "ruler", realm, event);
     const spouse = spouseOf(person);
@@ -130,7 +155,13 @@ export interface RealmFounder {
     /** Settlements that belong to it from the start, with the capital first. */
     towns: readonly Town[],
     season: Season,
-    causes: readonly string[],
+    why: {
+      causes: readonly string[];
+      /** The realm that it breaks away from. */
+      parent?: Realm;
+      leader?: Figure | undefined;
+      outcome?: HistoryEvent["outcome"];
+    },
   ) => Realm;
 }
 
@@ -143,26 +174,15 @@ export function realmSystem(
   population: Population,
   towns: Towns,
   realms: Realms,
+  relations: Relations,
   persons: Persons,
   log: EventLog,
   random: Random,
 ): System & RealmFounder {
   const cells = map.land.length;
-  /** Effort of getting to each cell from a capital, which never changes. */
-  const efforts = new Map<number, Float64Array>();
   const best = new Float64Array(cells);
   const own = new Float64Array(cells);
   const next = new Array<Realm | undefined>(cells).fill(undefined);
-
-  const effortsFrom = (cell: number) => {
-    let result = efforts.get(cell);
-    if (!result) {
-      result = new Float64Array(cells).fill(Infinity);
-      travel.visit(cell, 1500, (other, effort) => (result![other] = effort));
-      efforts.set(cell, result);
-    }
-    return result;
-  };
 
   /** Share of the people in a cell who are of one kind. Where nobody lives, it counts as half. */
   const shareOf = (p: number, cell: number) => {
@@ -177,7 +197,7 @@ export function realmSystem(
     const { worst, best } = INFLUENCE.ruler;
     const { ruler } = realm;
     const skill = persons.isAdult(ruler, date) ? ruler.traits.stewardship : 0;
-    const effort = effortsFrom(realm.capital.cell);
+    const effort = realms.effortsFrom(realm.capital.cell);
     for (const town of realm.towns) {
       const people = sizeOf(town) + town.served * INFLUENCE.land;
       const weight = Math.max(
@@ -219,23 +239,32 @@ export function realmSystem(
     }
     // Whoever rules a settlement holds the ground that it stands on.
     for (const town of towns.living) realms.holder[town.cell] = town.realm;
+    for (const realm of realms.living) {
+      realm.strength = realm.towns.reduce((sum, town) => sum + sizeOf(town), 0);
+    }
+    realms.holder.forEach((realm, cell) => {
+      if (realm) for (const values of population.people) realm.strength += values[cell]!;
+    });
   };
 
-  const found: RealmFounder["found"] = (capital, members, season, causes) => {
+  const found: RealmFounder["found"] = (capital, members, season, why) => {
+    const { causes, parent, leader, outcome = {} } = why;
     const date = dateOf(season);
     const { x, y, region } = capital.record;
     const people = mainPeople(capital);
-    const founder = persons.introduce({
-      people,
-      home: capital,
-      date,
-      why: `rules from ${capital.id}`,
-      hasFamily: true,
-      known: ["ambition"],
-    });
-    const id = createId("realm", seed, { founder: founder.id });
+    const founder =
+      leader ??
+      persons.introduce({
+        people,
+        home: capital,
+        date,
+        why: `rules from ${capital.id}`,
+        hasFamily: true,
+        known: ["ambition"],
+      });
+    const id = createId("realm", seed, { founder: founder.id, capital: capital.id, date });
     const event = log.add({
-      type: "realm-founding",
+      type: parent ? "split" : "realm-founding",
       date,
       place: { x, y, region, settlement: capital.id },
       participants: [
@@ -245,9 +274,16 @@ export function realmSystem(
         ...members
           .filter((town) => town !== capital)
           .map((town) => ({ id: town.id, role: "settlement" })),
+        ...(parent
+          ? [
+              { id: parent.id, role: "parent" },
+              { id: parent.ruler.id, role: "former-ruler" },
+            ]
+          : []),
       ],
       peoples: [peoples[people]!.id],
       causes: [...causes],
+      outcome,
       significance: 0.7,
     });
     const realm: Realm = {
@@ -257,6 +293,7 @@ export function realmSystem(
         people: peoples[people]!.id,
         founded: date,
         founding: event.id,
+        ...(parent && { parent: parent.id }),
         succession: peoples[people]!.succession,
         rulers: [],
         capitals: [],
@@ -267,13 +304,18 @@ export function realmSystem(
       capital,
       towns: [],
       ruler: founder,
+      formerFamily: undefined,
+      founding: event,
+      strength: 0,
       general: undefined,
     };
     realms.all.push(realm);
     realms.living.push(realm);
     realms.moveCapital(realm, capital, event);
     realms.crown(realm, founder, event);
+    if (parent?.general === founder) realms.entrust(parent, undefined, event);
     for (const town of members) realms.give(town, realm, event);
+    realm.strength = realm.towns.reduce((sum, town) => sum + sizeOf(town) + town.served, 0);
     return realm;
   };
 
@@ -302,6 +344,7 @@ export function realmSystem(
           outcome: { reason: "deserted", years: season.year - realm.record.founded.year },
           significance: 0.6,
         });
+        relations.close(realm, undefined, event);
         realms.end(realm, event);
         continue;
       }
@@ -356,7 +399,8 @@ export function realmSystem(
         if (realm && best[town.cell]! >= JOINING.influence) {
           if (random.chance(JOINING.chance)) join(town, realm, season);
         } else if (sizeOf(town) >= FOUNDING.people && town.served >= FOUNDING.served) {
-          if (random.chance(FOUNDING.chance)) found(town, [town], season, [town.record.founding]);
+          if (random.chance(FOUNDING.chance))
+            found(town, [town], season, { causes: [town.record.founding] });
         }
       }
     },
