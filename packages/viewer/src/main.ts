@@ -17,6 +17,7 @@ import {
   type Settlement,
   type TradeLeg,
   type Treaty,
+  type War,
 } from "@world-generator/schemas";
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
 import {
@@ -37,6 +38,7 @@ import {
   createPersonPage,
   createRealmPage,
   createSettlementPage,
+  createWarPage,
 } from "./page.ts";
 import { drawRoads, drawRoutes, ROAD, ROUTE } from "./roads.ts";
 import { drawTowns, RUIN, TOWN } from "./towns.ts";
@@ -159,7 +161,7 @@ map.onChoose = (position, metresPerPixel) => {
 const actions: Actions = {
   open: (id) => {
     chosen = id;
-    if (past.personById.has(id)) {
+    if (past.personById.has(id) || past.warById.has(id)) {
       openTab("page");
       showOverlay();
       return;
@@ -183,12 +185,13 @@ const actions: Actions = {
     stopPlaying();
     showYear(date.year);
     map.reveal(place.x, place.y);
+    const war = participants.find(({ id }) => past.warById.has(id));
     const subject = participants.find(({ id }) => {
       const realm = past.realmById.get(id);
       // One that has just come to an end would be shown in another year.
       return realm ? isRealm(realm, date.year) : past.settlementById.has(id);
     });
-    if (subject) actions.open(subject.id);
+    if (war ?? subject) actions.open((war ?? subject)!.id);
   },
 };
 window.addEventListener("hashchange", () => {
@@ -318,6 +321,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     persons,
     lines("records/treaties.ndjson") as Treaty[],
     lines("legacy/grievances.ndjson") as Grievance[],
+    lines("records/wars.ndjson") as War[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
@@ -460,6 +464,11 @@ function showPage(): void {
   const person = past.personById.get(chosen ?? "");
   if (person) {
     page.replaceChildren(...createPersonPage(person, past, year, actions));
+    return;
+  }
+  const war = past.warById.get(chosen ?? "");
+  if (war) {
+    page.replaceChildren(...createWarPage(war, past, actions));
     return;
   }
   const realm = past.realmById.get(chosen ?? "");

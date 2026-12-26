@@ -227,11 +227,28 @@ test("treaties are found while they last, and described with both realms", () =>
   const names = new Map([
     ["realm-a", "Realm of Ash"],
     ["realm-b", "Kingdom of Birch"],
+    ["realm-c", "Halls of Cole"],
   ]);
   const participants = ["realm-a", "realm-b"].map((id) => ({ id, role: "realm" }));
   const say = (type: string) => describeEvent(makeEvent("a", 1, { type, participants }), names);
   expect(say("tribute")).toBe("The Realm of Ash begins to pay tribute to the Kingdom of Birch");
+  participants[0]!.id = "realm-c";
+  expect(say("tribute")).toBe("The Halls of Cole begin to pay tribute to the Kingdom of Birch");
+  participants[0]!.id = "realm-a";
   expect(say("border-dispute")).toBe(
     "Border dispute between the Realm of Ash and the Kingdom of Birch",
+  );
+});
+
+test("battles say who won and what it cost", () => {
+  const outcome = {
+    winner: "defenders",
+    attackers: 1200,
+    defenders: 300,
+    "attackers-lost": 210,
+    "defenders-lost": 15,
+  };
+  expect(describeOutcome(makeEvent("a", 1, { type: "siege", outcome }))).toBe(
+    "the defenders win, 1,200 against 300, 210 and 15 die",
   );
 });

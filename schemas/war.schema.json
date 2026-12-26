@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "attackers": {
+      "description": "The realm that began it, and then those that came to its aid.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event that brought it into the war.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "realm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "realm",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "battles": {
+      "description": "Battles and sieges.",
+      "minimum": 0,
+      "type": "integer"
+    },
+    "began": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "beginning": {
+      "description": "The event that began it, which has its causes.",
+      "type": "string"
+    },
+    "defenders": {
+      "description": "The realm that was attacked, and then those that came to its aid.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event that brought it into the war.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "realm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "realm",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "ended": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "ending": {
+      "description": "The peace, or the end of the last realm that it was about.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "lost": {
+      "description": "Soldiers who died.",
+      "properties": {
+        "attackers": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "defenders": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attackers",
+        "defenders"
+      ],
+      "type": "object"
+    },
+    "reason": {
+      "description": "What it was mainly about: a grievance, as in `legacy/grievances.ndjson`, `riches` in the ground of the other realm, or `hunger` at home.",
+      "enum": [
+        "border",
+        "rebellion",
+        "misrule",
+        "tribute",
+        "refused-tribute",
+        "passed-over",
+        "invasion",
+        "betrayal",
+        "conquest",
+        "plunder",
+        "destruction",
+        "riches",
+        "hunger"
+      ]
+    },
+    "winner": {
+      "enum": [
+        "attackers",
+        "defenders",
+        "nobody"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "reason",
+    "began",
+    "beginning",
+    "attackers",
+    "defenders",
+    "battles",
+    "lost"
+  ],
+  "title": "War",
+  "type": "object"
+}

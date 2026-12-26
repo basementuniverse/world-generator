@@ -1,4 +1,5 @@
 import type {
+  War,
   Area,
   Deposit,
   HistoryDate,
@@ -30,6 +31,7 @@ const REALMS = "records/realms.ndjson";
 const PEOPLE = "records/people.ndjson";
 const TREATIES = "records/treaties.ndjson";
 const GRIEVANCES = "legacy/grievances.ndjson";
+const WARS = "records/wars.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -53,6 +55,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const realms = read<Realm>(REALMS);
   const people = read<Person>(PEOPLE);
   const treaties = read<Treaty>(TREATIES);
+  const wars = read<War>(WARS);
   const grievances = read<Grievance>(GRIEVANCES);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
@@ -67,8 +70,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && realms && treaties && grievances
       ? checkRelations(events, realms, treaties, grievances)
       : []),
+    ...(events && realms && wars ? checkWars(events, realms, wars) : []),
     ...(names && settlements
-      ? checkNames(names, [...settlements, ...(realms ?? []), ...(people ?? [])])
+      ? checkNames(names, [...settlements, ...(realms ?? []), ...(people ?? []), ...(wars ?? [])])
       : []),
   ];
 }
@@ -394,6 +398,49 @@ function checkRelations(
       problems.push({ path: GRIEVANCES, message: `${id} ${message}` });
     if (!known.has(holder) || !known.has(against)) report("is between realms without a record");
     if (!byId.has(event)) report(`is about ${event}, which is not in the log`);
+  }
+  return problems;
+}
+
+/** Every war has a cause, and agrees with the realms and events that it is about. */
+function checkWars(
+  events: readonly HistoryEvent[],
+  realms: readonly Realm[],
+  wars: readonly War[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const known = new Map(realms.map((realm) => [realm.id, realm]));
+  const battles = new Map(wars.map(({ id }) => [id, 0]));
+  for (const { id, type, participants } of events) {
+    const war = participants.find(({ role }) => role === "war")?.id;
+    if (war === undefined) continue;
+    if (!battles.has(war))
+      problems.push({ path: EVENTS, message: `${id} has no record for ${war}` });
+    if (type === "battle" || type === "siege") battles.set(war, (battles.get(war) ?? 0) + 1);
+  }
+  for (const war of wars) {
+    const { id, attackers, defenders, began, beginning, ended, ending } = war;
+    const report = (message: string) => problems.push({ path: WARS, message: `${id} ${message}` });
+    const agrees = (event: string, date: HistoryDate, ...realms: string[]) => {
+      const { date: other, participants = [] } = byId.get(event) ?? {};
+      return (
+        other?.year === date.year &&
+        other.day === date.day &&
+        participants.some((participant) => realms.includes(participant.id))
+      );
+    };
+    if (!byId.get(beginning)?.causes.length) report("has no cause");
+    for (const { realm, from, event } of [...attackers, ...defenders]) {
+      if (!known.has(realm)) report(`is fought by ${realm}, which has no record`);
+      if (!agrees(event, from, realm)) report(`does not agree with how ${realm} joined it`);
+    }
+    const leaders = [attackers[0]!.realm, defenders[0]!.realm];
+    if (!agrees(beginning, began, ...leaders)) report("does not agree with how it began");
+    if ((ended ?? ending) && !(ended && ending && agrees(ending, ended, ...leaders))) {
+      report("does not agree with how it ended");
+    }
+    if (battles.get(id) !== war.battles) report("does not agree with its battles");
   }
   return problems;
 }

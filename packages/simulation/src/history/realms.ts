@@ -60,6 +60,8 @@ export interface Realm {
   strength: number;
   /** Who leads its army. */
   general: Figure | undefined;
+  /** Those who became famous in its wars. */
+  heroes: Figure[];
 }
 
 /** Every realm, and what each of them holds. */
@@ -163,6 +165,8 @@ export interface RealmFounder {
       outcome?: HistoryEvent["outcome"];
     },
   ) => Realm;
+  /** Moves the capital to the largest settlement that is left, or ends the realm if there is none. */
+  relocate: (realm: Realm, season: Season, causes: string[]) => void;
 }
 
 /** Spreads the influence of realms, and lets settlements begin them, join them and bring them to an end. */
@@ -308,6 +312,7 @@ export function realmSystem(
       founding: event,
       strength: 0,
       general: undefined,
+      heroes: [],
     };
     realms.all.push(realm);
     realms.living.push(realm);
@@ -319,50 +324,53 @@ export function realmSystem(
     return realm;
   };
 
+  const relocate: RealmFounder["relocate"] = (realm, season, causes) => {
+    const date = dateOf(season);
+    const { x, y, region } = realm.capital.record;
+    const [largest] = [...realm.towns].sort((a, b) => sizeOf(b) - sizeOf(a));
+    if (!largest) {
+      const event = log.add({
+        type: "realm-end",
+        date,
+        place: { x, y, region },
+        participants: [
+          { id: realm.id, role: "realm" },
+          { id: realm.ruler.id, role: "ruler" },
+        ],
+        peoples: [realm.record.people],
+        causes,
+        outcome: { reason: "deserted", years: season.year - realm.record.founded.year },
+        significance: 0.6,
+      });
+      relations.close(realm, undefined, event);
+      realms.end(realm, event);
+      return;
+    }
+    const { record } = largest;
+    const event = log.add({
+      type: "capital-move",
+      date,
+      place: { x: record.x, y: record.y, region: record.region, settlement: largest.id },
+      participants: [
+        { id: realm.id, role: "realm" },
+        { id: largest.id, role: "capital" },
+        { id: realm.capital.id, role: "former-capital" },
+      ],
+      peoples: [realm.record.people],
+      causes,
+      significance: 0.4,
+    });
+    realms.moveCapital(realm, largest, event);
+  };
+
   /** Lets go of settlements that were abandoned. A realm that has lost all of them is no more. */
   const loseRuins = (season: Season) => {
-    const date = dateOf(season);
     for (const realm of realms.living) {
       const lost = realm.towns.filter(({ record }) => record.abandoned);
       if (lost.length === 0) continue;
       realm.towns = realm.towns.filter(({ record }) => !record.abandoned);
-      if (!realm.capital.record.abandoned) continue;
-      const { x, y, region, abandonment } = realm.capital.record;
-      const causes = [abandonment!];
-      const [largest] = [...realm.towns].sort((a, b) => sizeOf(b) - sizeOf(a));
-      if (!largest) {
-        const event = log.add({
-          type: "realm-end",
-          date,
-          place: { x, y, region },
-          participants: [
-            { id: realm.id, role: "realm" },
-            { id: realm.ruler.id, role: "ruler" },
-          ],
-          peoples: [realm.record.people],
-          causes,
-          outcome: { reason: "deserted", years: season.year - realm.record.founded.year },
-          significance: 0.6,
-        });
-        relations.close(realm, undefined, event);
-        realms.end(realm, event);
-        continue;
-      }
-      const { record } = largest;
-      const event = log.add({
-        type: "capital-move",
-        date,
-        place: { x: record.x, y: record.y, region: record.region, settlement: largest.id },
-        participants: [
-          { id: realm.id, role: "realm" },
-          { id: largest.id, role: "capital" },
-          { id: realm.capital.id, role: "former-capital" },
-        ],
-        peoples: [realm.record.people],
-        causes,
-        significance: 0.4,
-      });
-      realms.moveCapital(realm, largest, event);
+      const { abandoned, abandonment } = realm.capital.record;
+      if (abandoned) relocate(realm, season, [abandonment!]);
     }
   };
 
@@ -388,6 +396,7 @@ export function realmSystem(
   return {
     name: "realms",
     found,
+    relocate,
     run: (season) => {
       loseRuins(season);
       // Once a year, after new settlements are founded.

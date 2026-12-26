@@ -9,13 +9,13 @@ const NAMED_RIVER = 20;
 const NAMED_LAKE = 2e7;
 
 /**
- * Names every settlement, realm and person with a record, and the land around them. A name depends only on the thing itself, unless
+ * Names every settlement, realm, war and person with a record, and the land around them. A name depends only on the thing itself, unless
  * something else already has it, so one more settlement does not rename the others.
  */
 export function createNames(
   { peoples }: Ruleset,
   { areas, rivers, lakes, places }: Land,
-  { events, settlements, realms, persons }: History,
+  { events, settlements, realms, persons, wars }: History,
   streams: RandomStreams,
 ): NamedThing[] {
   if (peoples.length === 0) return [];
@@ -100,6 +100,27 @@ export function createNames(
       .flatMap((form) => [region, capital].map((base) => join(form, names.get(base)!)));
     const free = choices.find((name) => !taken.has(name));
     give(id, people, free ?? number((nth) => `${choices[0]!}${nth}`, taken));
+  }
+  // A war is known by the first settlement that was fought over, or by where the two realms met.
+  const about = new Map<string, string>();
+  for (const { type, place, participants } of events) {
+    const war = participants.find(({ role }) => role === "war")?.id;
+    if (war === undefined || about.has(war)) continue;
+    if (type === "battle") about.set(war, place.region!);
+    if (type === "siege") about.set(war, place.settlement!);
+  }
+  const realmById = new Map(realms.map((realm) => [realm.id, realm]));
+  for (const { id, attackers, defenders } of wars) {
+    const { people } = realmById.get(attackers[0]!.realm)!;
+    const { forms } = styles.get(people)!;
+    const { capitals } = realmById.get(defenders[0]!.realm)!;
+    const base = names.get(about.get(id) ?? capitals[0]!.settlement)!;
+    const form = streams.open(`names/${id}`).pick(forms["war"] ?? ["War of {}"]);
+    give(
+      id,
+      people,
+      number((nth) => `${join(form, base)}${nth}`, taken),
+    );
   }
   return result;
 }

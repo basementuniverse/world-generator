@@ -10,6 +10,7 @@ import type {
   Settlement,
   TradeLeg,
   Treaty,
+  War,
 } from "@world-generator/schemas";
 
 /** Everything in a bundle that says what happened, arranged so that it is quick to look up. */
@@ -28,6 +29,8 @@ export interface History {
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   treaties: readonly Treaty[];
   grievances: readonly Grievance[];
+  wars: readonly War[];
+  warById: ReadonlyMap<string, War>;
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
@@ -49,6 +52,7 @@ export function readHistory(
   persons: readonly Person[] = [],
   treaties: readonly Treaty[] = [],
   grievances: readonly Grievance[] = [],
+  wars: readonly War[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -72,6 +76,8 @@ export function readHistory(
     eventsOf,
     treaties,
     grievances,
+    wars,
+    warById: byId(wars),
     roads,
     routes,
     placeById: byId(places),
@@ -227,6 +233,15 @@ export const eventColours: Record<string, string> = {
   tribute: "#8a7a2a",
   "tribute-refused": "#b5533c",
   "tribute-end": "#9a8f60",
+  war: "#8c1c1c",
+  "war-joined": "#a8483f",
+  "alliance-broken": "#7d3f5e",
+  battle: "#c0392b",
+  siege: "#a93226",
+  "heroic-deed": "#d4a017",
+  conquest: "#6e2c5f",
+  plunder: "#8e4a1f",
+  peace: "#4f9d8f",
   "capital-move": "#3d6b8f",
   "realm-end": "#2b2f36",
   succession: "#a07818",
@@ -275,9 +290,9 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
   const [first = "the realm", second = "another realm"] = realms;
   switch (type) {
     case "split":
-      return `The ${nameIn("realm", "realm")} breaks away from the ${nameIn("parent", "realm")}`;
+      return `${toSubject(nameIn("realm", "realm"), "breaks", "break")} away from the ${nameIn("parent", "realm")}`;
     case "union":
-      return `The ${nameIn("realm", "realm")} becomes part of the ${nameIn("successor", "realm")}`;
+      return `${toSubject(nameIn("realm", "realm"), "becomes", "become")} part of the ${nameIn("successor", "realm")}`;
     case "border-dispute":
       return `Border dispute between ${first} and ${second}`;
     case "alliance":
@@ -285,11 +300,29 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
     case "alliance-end":
       return `End of the alliance between ${first} and ${second}`;
     case "tribute":
-      return `${capitalise(first)} begins to pay tribute to ${second}`;
+      return `${toSubject(first.slice(4), "begins", "begin")} to pay tribute to ${second}`;
     case "tribute-refused":
-      return `${capitalise(first)} refuses to pay tribute to ${second}`;
+      return `${toSubject(first.slice(4), "refuses", "refuse")} to pay tribute to ${second}`;
     case "tribute-end":
-      return `${capitalise(first)} stops paying tribute to ${second}`;
+      return `${toSubject(first.slice(4), "stops", "stop")} paying tribute to ${second}`;
+    case "war":
+      return `${toSubject(nameIn("attacker", "realm"), "goes", "go")} to war with the ${nameIn("defender", "realm")}`;
+    case "war-joined":
+      return `${toSubject(nameIn("realm", "realm"), "joins", "join")} the war of the ${nameIn("ally", "realm")}`;
+    case "alliance-broken":
+      return `${toSubject(nameIn("realm", "realm"), "does", "do")} not come to the help of the ${nameIn("ally", "realm")}`;
+    case "battle":
+      return `Battle${where}`;
+    case "siege":
+      return `Siege of ${settlement}`;
+    case "heroic-deed":
+      return `${nameIn("hero", "Someone")} becomes famous in battle`;
+    case "conquest":
+      return `${toSubject(nameIn("realm", "realm"), "takes", "take")} ${settlement} from the ${nameIn("former-realm", "realm")}`;
+    case "plunder":
+      return `${toSubject(nameIn("attacker", "realm"), "plunders", "plunder")} ${settlement}`;
+    case "peace":
+      return `End of the ${nameIn("war", "war")}`;
     case "realm-founding":
       return `${nameIn("founder", "Someone")} founds the ${nameIn("realm", "realm")}`;
     case "realm-end":
@@ -333,6 +366,9 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
     case "construction":
       return `${toSentence(String(outcome["built"]))} built in ${settlement}`;
     case "abandonment":
+      if (outcome["reason"] === "destroyed") {
+        return `${settlement} is destroyed by the ${nameIn("destroyer", "enemy")}`;
+      }
       return `End of ${settlement}${outcome["reason"] === "hunger" ? " by hunger" : ""}`;
     default:
       return toSentence(type);
@@ -359,8 +395,27 @@ const reasons: Record<string, string> = {
   "poor-ruler": "badly ruled",
   size: "the realm grew too large",
   succession: "a new ruler",
-  conquered: "conquered against its will",
   inheritance: "both had the same heir",
+  conquest: "to win back what was taken",
+  border: "over a border",
+  misrule: "for old wrongs",
+  tribute: "to be free of tribute",
+  "refused-tribute": "over tribute that was refused",
+  "passed-over": "for a throne",
+  invasion: "in revenge for an attack",
+  betrayal: "in revenge for a betrayal",
+  plunder: "in revenge for a plundered settlement",
+  destruction: "in revenge for a destroyed settlement",
+  riches: "for what lies in the ground",
+  fame: "already famous",
+  battle: "in battle",
+  executed: "put to death by the enemy",
+  conquered: "conquered",
+  "first-in": "first into the settlement",
+  "held-the-gate": "held the gate",
+  "held-the-line": "held the line",
+  "broke-the-line": "broke the enemy's line",
+  "killed-the-commander": "killed the enemy's commander",
   "common-threat": "against a common threat",
   trade: "for trade",
 };
@@ -371,6 +426,11 @@ const wrongs: Record<Grievance["reason"], string> = {
   misrule: "bad rule",
   tribute: "having to pay tribute",
   "refused-tribute": "tribute that was refused",
+  invasion: "an attack",
+  betrayal: "a betrayal",
+  conquest: "land that was taken",
+  plunder: "a plundered settlement",
+  destruction: "a settlement that was destroyed",
   "passed-over": "an heir who was passed over",
 };
 
@@ -383,6 +443,18 @@ export function describeWrong({ reason }: Grievance): string {
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
   if (type === "discovery") return "";
   if (type === "alliance" && outcome["reason"] === "family") return "between related families";
+  const count = (name: string) => Number(outcome[name] ?? 0).toLocaleString("en-GB");
+  if (type === "battle" || type === "siege") {
+    const isWon = outcome["winner"] === "attackers";
+    return `${isWon ? "the attackers win" : "the defenders win"}, ${count("attackers")} against ${count("defenders")}, ${count("attackers-lost")} and ${count("defenders-lost")} die`;
+  }
+  if (type === "peace") {
+    const { winner, terms } = outcome;
+    const result = winner === "nobody" ? "nobody won" : `won by the ${winner}`;
+    return `${result} after ${describeYears(outcome["years"])}, ${count("deaths")} died${terms === "tribute" ? ", and the loser pays tribute" : ""}`;
+  }
+  if (type === "war" && outcome["reason"] === "hunger") return "driven by hunger";
+  if (type === "war" && outcome["reason"] === "rebellion") return "to win back those who rebelled";
   if (type === "construction") return `mainly ${toWords(outcome["material"])}`;
   return Object.entries(outcome)
     .map(([name, value]) => {
@@ -391,13 +463,25 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
         return `${Math.round(Number(value) * 100)}% of the usual harvest`;
       }
       if (name === "age") return `at the age of ${amount}`;
+      if (name === "deed") return reasons[String(value)] ?? toWords(value);
       if (name === "by" || name === "how") return reasons[String(value)] ?? toWords(value);
-      if (name === "years") return `lasted ${amount} ${value === 1 ? "year" : "years"}`;
+      if (name === "years") return `lasted ${describeYears(value)}`;
       if (name === "peak") return `once had ${amount} people`;
       if (name === "reason") return reasons[String(value)] ?? toWords(value);
       return `${amount} ${name.replaceAll("-", " ")}`;
     })
     .join(", ");
+}
+
+function describeYears(years: unknown): string {
+  return years === 1 ? "1 year" : `${years} years`;
+}
+
+/** What a war was about, in words. */
+export function describeReason({ reason }: War): string {
+  if (reason === "hunger") return "hunger at home";
+  if (reason === "riches") return "what lies in the ground";
+  return wrongs[reason];
 }
 
 export function describeDate({ year, day }: HistoryDate): string {
@@ -410,6 +494,11 @@ function toWords(name: unknown): string {
 
 function toSentence(name: string): string {
   return capitalise(toWords(name));
+}
+
+/** A realm that does something. Some have names in the plural, such as Halls of Dolgdal. */
+function toSubject(name: string, one: string, many: string): string {
+  return `The ${name} ${/^\p{L}+s /u.test(name) ? many : one}`;
 }
 
 function capitalise(words: string): string {

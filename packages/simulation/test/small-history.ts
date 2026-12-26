@@ -31,6 +31,7 @@ import { createTowns } from "../src/history/towns.ts";
 import { createEconomy } from "../src/history/trade.ts";
 import type { System } from "../src/history/system.ts";
 import { Travel } from "../src/history/travel.ts";
+import { warSystem } from "../src/history/war.ts";
 import { createWeather } from "../src/history/weather.ts";
 import { type CellKind, drawMap } from "./draw-map.ts";
 
@@ -90,29 +91,48 @@ export function runSmall(
     log,
     streams.open("realms"),
   );
+  const settlementPart = settlementSystem(
+    "test",
+    map,
+    peoples,
+    travel,
+    market,
+    population,
+    famines,
+    economy,
+    towns,
+    realms,
+    persons,
+    log,
+    streams.open("founders"),
+  );
+  const rulerPart = rulerSystem(realms, relations, persons, log, streams.open("rulers"));
   const systems = [
     populationSystem(map, peoples, weather, living, market, population),
-    settlementSystem(
-      "test",
-      map,
-      peoples,
-      travel,
-      market,
-      population,
-      famines,
-      economy,
-      towns,
-      realms,
-      persons,
-      log,
-      streams.open("founders"),
-    ),
+    settlementPart,
     realmPart,
-    rulerSystem(realms, relations, persons, log, streams.open("rulers")),
+    rulerPart,
     unrestSystem(realms, relations, persons, famines, realmPart, log, streams.open("unrest")),
     diplomacySystem(map, realms, relations, persons, log, streams.open("diplomacy")),
     buildingSystem(map, ruleset, towns, skills, network, log, streams.open("buildings")),
     famines,
+    warSystem(
+      "test",
+      map,
+      ruleset,
+      population,
+      skills,
+      economy.found,
+      famines,
+      realms,
+      relations,
+      persons,
+      realmPart,
+      rulerPart,
+      settlementPart,
+      log,
+      streams.open("wars"),
+    ),
   ];
   const place = { x: 0, y: 0, region: "region-test" };
   const date = { year: 0, day: 0 };

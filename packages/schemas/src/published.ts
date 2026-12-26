@@ -1,5 +1,5 @@
 import type { TSchema } from "typebox";
-import { Grievance, HistoryEvent, Person, Realm, Road, Settlement, TradeLeg, Treaty } from "./history.ts";
+import { Grievance, HistoryEvent, Person, Realm, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
 import { Manifest } from "./manifest.ts";
 import { NamedThing } from "./names.ts";
@@ -25,6 +25,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "settings.schema.json": SettingsFile,
   "settlement.schema.json": Settlement,
   "treaty.schema.json": Treaty,
+  "war.schema.json": War,
 };
 
 /** The schema that each JSON file in a bundle follows, by path. */
@@ -49,4 +50,5 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "records/routes.ndjson": TradeLeg,
   "records/settlements.ndjson": Settlement,
   "records/treaties.ndjson": Treaty,
+  "records/wars.ndjson": War,
 };

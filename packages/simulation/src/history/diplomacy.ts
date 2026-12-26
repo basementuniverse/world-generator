@@ -12,7 +12,7 @@ import type { Town } from "./towns.ts";
 /** Quarrels over a border. The chance is for each year, for a long border and ambitious rulers. */
 const DISPUTE = { chance: 0.035, length: 25, strength: 0.3 };
 /** What two realms must think of each other to form an alliance, and to keep it. */
-const ALLIANCE = { begins: 0.25, lasts: 0, chance: 0.12, most: 2 };
+const ALLIANCE = { begins: 0.17, lasts: -0.05, chance: 0.15, most: 2 };
 /** Opinion at which two families marry, and the chance each year. */
 const MARRIAGE = { opinion: 0, chance: 0.12 };
 /** How much stronger a realm must be to demand tribute, and below what it is refused later. */
@@ -241,6 +241,7 @@ export function diplomacySystem(
       if (season.number !== 3) return;
       relations.findContacts(map, realms);
       for (const contact of relations.contacts) {
+        if (relations.areAtWar(contact.a, contact.b)) continue;
         for (const meet of [dispute, marry, ally, demandTribute, unite]) {
           // One of them may be gone after any of these.
           if (contact.a.record.ended || contact.b.record.ended) break;

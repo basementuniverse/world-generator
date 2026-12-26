@@ -24,14 +24,19 @@
       "type": "number"
     },
     "reason": {
-      "description": "`misrule` is why a new realm broke away, and `passed-over` is a ruler who was next in line for the other realm.",
+      "description": "`invasion` is an attack, `betrayal` is an ally who attacked or did not come to help, `misrule` is why a new realm broke away, and `passed-over` is a ruler who was next in line for the other realm.",
       "enum": [
         "border",
         "rebellion",
         "misrule",
         "tribute",
         "refused-tribute",
-        "passed-over"
+        "passed-over",
+        "invasion",
+        "betrayal",
+        "conquest",
+        "plunder",
+        "destruction"
       ]
     },
     "strength": {
