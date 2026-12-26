@@ -4,6 +4,7 @@ import {
   type HistoryEvent,
   type Lake,
   type Manifest,
+  type NamedThing,
   type Place,
   type Preset,
   presets,
@@ -63,7 +64,7 @@ const nothing: World = {
   places: [],
 };
 let world = nothing;
-const noHistory = readHistory(0, [], [], []);
+const noHistory = readHistory(0, [], [], [], []);
 let past: History = noHistory;
 /** The year that is shown. It has a fraction while the history plays. */
 let year = 0;
@@ -256,7 +257,8 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   const settlements = lines("records/settlements.ndjson") as Settlement[];
   const hasHistory = [...found.values()].some(({ info }) => info.years);
   const length = hasHistory ? (manifest?.settings.years ?? 0) : 0;
-  past = readHistory(length, events, settlements, world.places);
+  const names = lines("names/names.ndjson") as NamedThing[];
+  past = readHistory(length, events, settlements, world.places, names);
   chosenTown = undefined;
   year = length;
   yearChoice.max = String(length);
@@ -366,8 +368,10 @@ function showChoices(): void {
   );
 }
 
-/** Until regions have names, says where their middle is. */
+/** The name of an area. In a world without names, it says where the middle is. */
 function describeArea(id: string): string {
+  const name = past.names.get(id);
+  if (name !== undefined) return name;
   const { x, y } = world.areas.find((area) => area.id === id)!.centre;
   return `Region around ${Math.round(x / 1000)} km east, ${Math.round(y / 1000)} km south`;
 }
@@ -384,7 +388,7 @@ function showEvents(): void {
       ? `The latest ${MOST_EVENTS} of ${found.length} events until year ${Math.floor(year)}`
       : `${found.length} events until year ${Math.floor(year)}`;
   eventList.replaceChildren(
-    ...found.slice(0, MOST_EVENTS).map((event) => createEventItem(event, actions)),
+    ...found.slice(0, MOST_EVENTS).map((event) => createEventItem(event, past, actions)),
   );
 }
 
@@ -452,6 +456,10 @@ function showPoint(position: { x: number; y: number } | undefined): void {
   if (temperature !== undefined) details.push(`${Math.round(temperature / 10)} °C`);
   const rainfall = grids.get("rainfall")?.values[i];
   if (rainfall !== undefined) details.push(`${rainfall.toLocaleString("en-GB")} mm of rain`);
+  const region = grids.get("region")?.values[i] ?? 0;
+  const mass = grids.get("landmass")?.values[i] ?? 0;
+  const name = past.names.get(world.areas[(region || mass) - 1]?.id ?? "");
+  if (name !== undefined) details.unshift(name);
   pointed.textContent = `${km(position.x)} km east, ${km(position.y)} km south: ${details.join(", ")}`;
 }
 

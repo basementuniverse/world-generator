@@ -39,6 +39,13 @@ export function drawTowns(history: History, year: number, chosen: string | undef
     context.globalAlpha = 1;
     context.lineWidth = 1.2 * unit;
     context.strokeStyle = "white";
+    /** Where there is already something, so that names do not cover it. */
+    const used: Box[] = towns
+      .filter(({ people }) => people > 0)
+      .map(({ settlement: { x, y }, people }) => {
+        const radius = radiusOf(people) * unit;
+        return { left: x - radius, right: x + radius, top: y - radius, bottom: y + radius };
+      });
     for (const { settlement, people } of towns) {
       context.fillStyle = people > 0 ? TOWN : RUIN;
       const { x, y } = settlement;
@@ -61,5 +68,53 @@ export function drawTowns(history: History, year: number, chosen: string | undef
       context.stroke();
       context.restore();
     }
+
+    // The largest settlements are named first, and others where there is room.
+    const height = 12 * metresPerPixel;
+    context.font = `600 ${height}px system-ui, sans-serif`;
+    context.textBaseline = "middle";
+    context.lineJoin = "round";
+    context.lineWidth = 3 * metresPerPixel;
+    context.strokeStyle = "rgb(255 255 255 / 85%)";
+    context.fillStyle = "#1d2226";
+    const least = 250 / (whole / metresPerPixel) ** 2;
+    for (const { settlement, people } of [...towns].sort((a, b) => b.people - a.people)) {
+      const { id, x, y } = settlement;
+      const name = history.names.get(id);
+      if (name === undefined || (id !== chosen && people < least)) continue;
+      const gap = radiusOf(people) * unit + 3 * metresPerPixel;
+      const width = context.measureText(name).width;
+      // To the right of it if possible, or else to the left, below or above.
+      const box = [
+        { left: x + gap, middle: y },
+        { left: x - gap - width, middle: y },
+        { left: x - width / 2, middle: y + gap + height / 2 },
+        { left: x - width / 2, middle: y - gap - height / 2 },
+      ]
+        .map(({ left, middle }) => ({
+          left,
+          right: left + width,
+          top: middle - height / 2,
+          bottom: middle + height / 2,
+        }))
+        .find((box) => id === chosen || !used.some((other) => overlaps(box, other)));
+      if (!box) continue;
+      used.push(box);
+      const { left } = box;
+      const middle = (box.top + box.bottom) / 2;
+      context.strokeText(name, left, middle);
+      context.fillText(name, left, middle);
+    }
   };
+}
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Names are kept apart from records, so that they can be replaced.",
+  "properties": {
+    "id": {
+      "description": "The settlement, area, river or lake that has this name.",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "people": {
+      "description": "The people who gave the name, as in the ruleset.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "people"
+  ],
+  "title": "Name",
+  "type": "object"
+}

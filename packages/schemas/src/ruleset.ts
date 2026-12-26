@@ -148,6 +148,26 @@ export const CoverResource = Type.Object(
 );
 export type CoverResource = Type.Static<typeof CoverResource>;
 
+export const NameStyle = Type.Object(
+  {
+    stems: Type.Array(Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" }), {
+      minItems: 1,
+      uniqueItems: true,
+      description: "The first part of every name, such as `Harrow`.",
+    }),
+    forms: Type.Record(
+      Name,
+      Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
+      {
+        description:
+          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `other` is used for anything left out.",
+      },
+    ),
+  },
+  { ...strict, description: "How they name things." },
+);
+export type NameStyle = Type.Static<typeof NameStyle>;
+
 export const People = Type.Object(
   {
     id: Name,
@@ -175,6 +195,7 @@ export const People = Type.Object(
       },
       { ...strict, description: "The land that suits them." },
     ),
+    names: NameStyle,
     growth: Type.Number({
       minimum: 0,
       maximum: 0.1,

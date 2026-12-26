@@ -4,6 +4,7 @@ import type {
   HistoryEvent,
   Lake,
   Manifest,
+  NamedThing,
   River,
   Settlement,
 } from "@world-generator/schemas";
@@ -17,6 +18,7 @@ const LAKES = "land/lakes.ndjson";
 const AREAS = "land/areas.ndjson";
 const EVENTS = "history/events.ndjson";
 const SETTLEMENTS = "records/settlements.ndjson";
+const NAMES = "names/names.ndjson";
 
 /**
  * Checks the requirements in the specification that need more than one file, or more than a schema.
@@ -33,10 +35,12 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const areas = read<Area>(AREAS);
   const events = read<HistoryEvent>(EVENTS);
   const settlements = read<Settlement>(SETTLEMENTS);
+  const names = read<NamedThing>(NAMES);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
     ...(events && settlements ? checkHistory(events, settlements) : []),
+    ...(names && settlements ? checkNames(names, settlements) : []),
   ];
 }
 
@@ -157,6 +161,22 @@ function checkHistory(
       report(`stands on ${previous}, which was not a ruin yet`);
     }
   }
+  return problems;
+}
+
+/** Every settlement has one name, and no two things share one. */
+function checkNames(names: readonly NamedThing[], settlements: readonly Settlement[]): Problem[] {
+  const problems: Problem[] = [];
+  const report = (message: string) => problems.push({ path: NAMES, message });
+  const named = new Set<string>();
+  const used = new Set<string>();
+  for (const { id, name } of names) {
+    if (named.has(id)) report(`names ${id} twice`);
+    if (used.has(name)) report(`gives the name ${name} to more than one thing`);
+    named.add(id);
+    used.add(name);
+  }
+  for (const { id } of settlements) if (!named.has(id)) report(`has no name for ${id}`);
   return problems;
 }
 

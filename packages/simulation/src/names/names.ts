@@ -1,0 +1,128 @@
+import type { NamedThing, NameStyle, Ruleset } from "@world-generator/schemas";
+import type { RandomStreams } from "../basics/random.ts";
+import type { History } from "../history/history.ts";
+import type { Land } from "../land/land.ts";
+
+/** Rivers with less water at their end, in cubic metres a second, have no name. */
+const NAMED_RIVER = 20;
+/** Smaller lakes have no name, in square metres. */
+const NAMED_LAKE = 2e7;
+
+/**
+ * Names every settlement, and the land around them. A name depends only on the thing itself, unless
+ * something else already has it, so one more settlement does not rename the others.
+ */
+export function createNames(
+  { peoples }: Ruleset,
+  { areas, rivers, lakes, places }: Land,
+  { events, settlements }: History,
+  streams: RandomStreams,
+): NamedThing[] {
+  if (peoples.length === 0) return [];
+  const styles = new Map(peoples.map(({ id, names }) => [id, names]));
+  const taken = new Set<string>();
+  const result: NamedThing[] = [];
+  const names = new Map<string, string>();
+  const add = (id: string, people: string, kinds: readonly string[], base?: string) => {
+    const name = createName(styles.get(people)!, kinds, taken, streams.open(`names/${id}`), base);
+    taken.add(name);
+    names.set(id, name);
+    result.push({ id, name, people });
+  };
+
+  const placeKinds = new Map(places.map(({ id, kind }) => [id, kind]));
+  const founders = new Map(
+    events
+      .filter(({ type }) => type === "founding")
+      .map(({ place, peoples: [first] }) => [place.settlement!, first!]),
+  );
+  for (const { id, place, previous } of settlements) {
+    const natural = place === undefined ? undefined : placeKinds.get(place);
+    const kinds = natural === undefined ? ["settlement"] : [natural, "settlement"];
+    add(id, founders.get(id)!, kinds, previous === undefined ? undefined : names.get(previous));
+  }
+
+  // The people who first came near a place named it.
+  const known = events
+    .filter(({ type }) => type === "arrival" || type === "founding")
+    .map(({ place: { x, y }, peoples: [people], date }) => ({ x, y, people: people!, date }));
+  const nearest = (x: number, y: number) => {
+    let best = known[0]!;
+    let least = Infinity;
+    for (const place of known) {
+      const distance = (place.x - x) * (place.x - x) + (place.y - y) * (place.y - y);
+      // Of two that are about as near, the earlier one counts.
+      if (distance < least * 0.8) {
+        least = distance;
+        best = place;
+      }
+    }
+    return best.people;
+  };
+  for (const { id, kind, centre } of areas) {
+    // A basin is known by its river.
+    if (kind !== "river-basin") add(id, nearest(centre.x, centre.y), [kind]);
+  }
+  for (const { id, points } of rivers) {
+    const middle = points[Math.floor(points.length / 2)]!;
+    if (points[points.length - 1]!.flow >= NAMED_RIVER) {
+      add(id, nearest(middle.x, middle.y), ["river"]);
+    }
+  }
+  for (const { id, area, outline } of lakes) {
+    const { x, y } = outline[0]![0]!;
+    if (area >= NAMED_LAKE) add(id, nearest(x, y), ["lake"]);
+  }
+  return result;
+}
+
+/** Attempts at a simple name before a longer one is made. */
+const ATTEMPTS = 40;
+
+/** Makes a name that nothing else has. `base` is the name of the ruin that a settlement stands on. */
+export function createName(
+  { stems, forms }: NameStyle,
+  kinds: readonly string[],
+  taken: ReadonlySet<string>,
+  random: { pick: <T>(items: readonly T[]) => T },
+  base?: string,
+): string {
+  if (base !== undefined && Object.hasOwn(forms, "renewed")) {
+    const name = join(random.pick(forms["renewed"]!), base);
+    // The third settlement in one place gets a new name.
+    if (!taken.has(name) && !isRenewed(base, forms["renewed"]!)) {
+      return name;
+    }
+  }
+  const usable = kinds.filter((kind) => Object.hasOwn(forms, kind));
+  const kindForms = usable.length > 0 ? usable.map((kind) => forms[kind]!) : [forms["other"]!];
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const name = join(random.pick(random.pick(kindForms)), random.pick(stems));
+    if (!taken.has(name)) return name;
+  }
+  // Nearly every simple name is taken, so join more and more stems.
+  let stem = random.pick(stems);
+  for (;;) {
+    stem = joinLetters(stem, random.pick(stems).toLowerCase());
+    const name = join(random.pick(random.pick(kindForms)), stem);
+    if (!taken.has(name)) return name;
+  }
+}
+
+function isRenewed(name: string, forms: readonly string[]): boolean {
+  return forms.some((form) => {
+    const [before, after] = form.split("{}") as [string, string];
+    return name.startsWith(before) && name.endsWith(after);
+  });
+}
+
+function join(form: string, stem: string): string {
+  const [before, after] = form.split("{}") as [string, string];
+  return before + joinLetters(stem, after);
+}
+
+/** Joins two parts of a word. A letter that would be doubled is written once. */
+function joinLetters(first: string, second: string): string {
+  const isDoubled = first.slice(-1).toLowerCase() === second.slice(0, 1);
+  return first + (isDoubled ? second.slice(1) : second);
+}

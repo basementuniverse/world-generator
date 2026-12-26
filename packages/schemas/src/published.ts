@@ -2,6 +2,7 @@ import type { TSchema } from "typebox";
 import { HistoryEvent, Settlement } from "./history.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
 import { Manifest } from "./manifest.ts";
+import { NamedThing } from "./names.ts";
 import { Ruleset } from "./ruleset.ts";
 import { SettingsFile } from "./settings.ts";
 
@@ -12,6 +13,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "event.schema.json": HistoryEvent,
   "lake.schema.json": Lake,
   "manifest.schema.json": Manifest,
+  "name.schema.json": NamedThing,
   "place.schema.json": Place,
   "river.schema.json": River,
   "ruleset.schema.json": Ruleset,
@@ -33,5 +35,6 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "land/lakes.ndjson": Lake,
   "land/places.ndjson": Place,
   "land/rivers.ndjson": River,
+  "names/names.ndjson": NamedThing,
   "records/settlements.ndjson": Settlement,
 };
