@@ -8,6 +8,7 @@ import {
   presets,
   type River,
   type Ruleset,
+  type Settlement,
 } from "@world-generator/schemas";
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
 import { type Grid, gridsAt, layersOf, toWords, type World } from "./layers.ts";
@@ -40,6 +41,8 @@ const nothing: World = {
   deposits: [],
   areas: [],
   places: [],
+  settlements: [],
+  year: 0,
 };
 let world = nothing;
 /** The years that this world has saved maps for, and which of them is shown. */
@@ -172,6 +175,8 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     deposits: lines("land/deposits.ndjson") as Deposit[],
     areas: lines("land/areas.ndjson") as Area[],
     places: lines("land/places.ndjson") as Place[],
+    settlements: lines("records/settlements.ndjson") as Settlement[],
+    year: 0,
   };
   savedYears = [...found.values()].find(({ info }) => info.years)?.info.years ?? [];
   yearChoice.max = String(Math.max(0, savedYears.length - 1));
@@ -206,7 +211,7 @@ function showLayer(): void {
   if (!layer) return map.clear();
   const year = savedYears[Number(yearChoice.value)] ?? 0;
   yearShown.textContent = String(year);
-  const now = { ...world, grids: gridsAt(world.grids, year) };
+  const now = { ...world, grids: gridsAt(world.grids, year), year };
   map.show(layer.paint(now), world.grids.get("height")!.info);
   const items = typeof layer.legend === "function" ? layer.legend(now) : layer.legend;
   for (const { colour, label } of items) {

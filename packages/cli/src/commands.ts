@@ -8,8 +8,10 @@ import {
   GENERATOR_VERSION,
   generateLand,
   generateWorld,
+  type HistorySummary,
   type LandSummary,
   resolveSettings,
+  summariseHistory,
   summariseLand,
   validateBundle,
 } from "@world-generator/simulation";
@@ -97,13 +99,45 @@ async function generate(
   const bundle = (landOnly ? generateLand : generateWorld)(settings, ruleset);
   await writeBundle(folder, bundle, options.replace);
   print(`Created ${createWorldId(settings, ruleset, GENERATOR_VERSION)} in ${folder}`);
-  if (landOnly) {
-    const { manifest, problems } = validateBundle(bundle);
-    if (!manifest || problems.length > 0)
-      throw new Error("The land has problems. Please report this.");
-    for (const line of describeLand(summariseLand(bundle, manifest))) print(line);
+  const { manifest, problems } = validateBundle(bundle);
+  if (!manifest || problems.length > 0) {
+    throw new Error("The world has problems. Please report this.");
   }
+  const lines = landOnly
+    ? describeLand(summariseLand(bundle, manifest))
+    : describeHistory(summariseHistory(bundle, manifest));
+  for (const line of lines) print(line);
   return 0;
+}
+
+/** Writes names and values in two columns. */
+function writeTable(rows: readonly (readonly [name: string, value: number | string])[]): string[] {
+  const width = Math.max(...rows.map(([name]) => name.length)) + 2;
+  return rows.map(
+    ([name, value]) =>
+      `  ${name.replaceAll("-", " ").padEnd(width)}${value.toLocaleString("en-GB")}`,
+  );
+}
+
+function describeHistory({ years, peoples, settlements, events }: HistorySummary): string[] {
+  return [
+    "",
+    `After ${years} years:`,
+    ...writeTable([
+      ...peoples.map(({ id, people }) => [`${id} on the land`, people] as const),
+      ["people in settlements", settlements.people],
+      ["settlements", settlements.living],
+      ["largest settlement", settlements.largest],
+      ["ruins", settlements.ruined],
+    ]),
+    "",
+    "Events:",
+    ...writeTable(
+      Object.keys(events)
+        .sort()
+        .map((type) => [type, events[type]!] as const),
+    ),
+  ];
 }
 
 function describeLand({ seaShare, highest, counts, peoples }: LandSummary): string[] {

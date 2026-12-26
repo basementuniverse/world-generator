@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "causes": {
+      "description": "Earlier events that led to this one.",
+      "items": {
+        "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "date": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "nudges": {
+      "description": "Rules in the ruleset that pushed the simulation toward this event.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "description": "What came of it, such as the number of deaths.",
+      "patternProperties": {
+        "^.*$": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "participants": {
+      "items": {
+        "properties": {
+          "id": {
+            "description": "A named thing, such as a settlement.",
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "peoples": {
+      "description": "The peoples who took part, as named in the ruleset. The main one comes first.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "place": {
+      "properties": {
+        "region": {
+          "description": "The region that it happened in.",
+          "type": "string"
+        },
+        "settlement": {
+          "type": "string"
+        },
+        "x": {
+          "description": "Metres east of the world's north-west corner.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Metres south of the world's north-west corner.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "scope": {
+      "description": "Local events are small ones that never changed the wider history.",
+      "enum": [
+        "world",
+        "local"
+      ]
+    },
+    "significance": {
+      "description": "How much it mattered to the world.",
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "type": {
+      "description": "`arrival`, `failed-harvest`, `famine`, `founding` or `abandonment`. More will be added.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "scope",
+    "date",
+    "place",
+    "participants",
+    "peoples",
+    "causes",
+    "outcome",
+    "significance",
+    "nudges"
+  ],
+  "title": "Event",
+  "type": "object"
+}

@@ -1,4 +1,12 @@
-import type { Area, Lake, Manifest, River } from "@world-generator/schemas";
+import type {
+  Area,
+  HistoryDate,
+  HistoryEvent,
+  Lake,
+  Manifest,
+  River,
+  Settlement,
+} from "@world-generator/schemas";
 import { readLines } from "../basics/json.ts";
 import type { Bundle } from "./bundle.ts";
 import { decodeGrid } from "./grid.ts";
@@ -7,6 +15,8 @@ import type { Problem } from "./validate.ts";
 const RIVERS = "land/rivers.ndjson";
 const LAKES = "land/lakes.ndjson";
 const AREAS = "land/areas.ndjson";
+const EVENTS = "history/events.ndjson";
+const SETTLEMENTS = "records/settlements.ndjson";
 
 /**
  * Checks the requirements in the specification that need more than one file, or more than a schema.
@@ -21,9 +31,12 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const rivers = read<River>(RIVERS);
   const lakes = read<Lake>(LAKES);
   const areas = read<Area>(AREAS);
+  const events = read<HistoryEvent>(EVENTS);
+  const settlements = read<Settlement>(SETTLEMENTS);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
+    ...(events && settlements ? checkHistory(events, settlements) : []),
   ];
 }
 
@@ -93,4 +106,60 @@ function checkAreas(bundle: Bundle, manifest: Manifest, areas: readonly Area[]):
   report(withoutMass, "without a continent, island or sea");
   report(withoutRegion, "on land without a region");
   return problems;
+}
+
+/** H2: causes come before their effects. Part of H3: settlements agree with the events that made them. */
+function checkHistory(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const known = new Map<string, HistoryEvent>();
+  const records = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  let last: HistoryDate = { year: -Infinity, day: 0 };
+  for (const event of events) {
+    const report = (message: string) =>
+      problems.push({ path: EVENTS, message: `${event.id} ${message}` });
+    if (isBefore(event.date, last)) report("is not in the order of its date");
+    last = event.date;
+    // Events are in order, so a cause that comes later is not known yet.
+    for (const cause of event.causes) {
+      if (!known.has(cause)) report(`is caused by ${cause}, which is not an earlier event`);
+    }
+    for (const { id } of event.participants) {
+      if (id.startsWith("settlement-") && !records.has(id)) report(`has no record for ${id}`);
+    }
+    if (known.has(event.id)) report("is in the log twice");
+    known.set(event.id, event);
+  }
+  for (const settlement of settlements) {
+    const report = (message: string) =>
+      problems.push({ path: SETTLEMENTS, message: `${settlement.id} ${message}` });
+    const agrees = (type: string, id: string | undefined, date: HistoryDate | undefined) => {
+      const event = id === undefined ? undefined : known.get(id);
+      return (
+        event?.type === type &&
+        event.place.settlement === settlement.id &&
+        event.date.year === date?.year &&
+        event.date.day === date.day
+      );
+    };
+    const { founding, founded, abandonment, abandoned, previous, populations } = settlement;
+    if (!agrees("founding", founding, founded)) report("does not agree with its founding");
+    if ((abandoned ?? abandonment) && !agrees("abandonment", abandonment, abandoned)) {
+      report("does not agree with its abandonment");
+    }
+    if (abandoned && populations.some(({ year }) => year > abandoned.year)) {
+      report("has people after it was abandoned");
+    }
+    const ruined = previous === undefined ? undefined : records.get(previous)?.abandoned;
+    if (previous !== undefined && !(ruined && !isBefore(founded, ruined))) {
+      report(`stands on ${previous}, which was not a ruin yet`);
+    }
+  }
+  return problems;
+}
+
+function isBefore(a: HistoryDate, b: HistoryDate): boolean {
+  return a.year < b.year || (a.year === b.year && a.day < b.day);
 }

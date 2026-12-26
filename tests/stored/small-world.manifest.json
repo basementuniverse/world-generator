@@ -1,6 +1,11 @@
 {
   "files": [
     {
+      "bytes": 124942,
+      "path": "history/events.ndjson",
+      "sha256": "d83ad60f19e0115db89c3c102ee65f6a9f42a76089c21736beabf2317fa418fe"
+    },
+    {
       "bytes": 126976,
       "path": "history/snapshots/harvest.bin",
       "sha256": "896972005936a69227c92c055c223ef0f9ddb80dc88f060a4d1c3f11093fe430"
@@ -8,17 +13,17 @@
     {
       "bytes": 126976,
       "path": "history/snapshots/hunger.bin",
-      "sha256": "d739fb182aff2bd957d3b37401ff4f796c60ae217e09a637350ad9a32cde4537"
+      "sha256": "42fa7a01d2cfc1a44417e191ec94f8838ed6e49eaaebdfba96392d2e633450eb"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-dwarves.bin",
-      "sha256": "96a584219b22a1617df1c654bfd29c2b2ac428ddb46b92e2b94feac7c90482ae"
+      "sha256": "2413cc9f3ef6c306fef04f4638be8482b24205e534e87a6f1e20e91a540b8279"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-humans.bin",
-      "sha256": "c4f555fc24dc10d025f9d30330f726e28868a9520285f00560a347c594b3f81c"
+      "sha256": "9c8505f6c12cc7ff5f18cd601aabd7381137aa13991d9c36d58821b3a722c2bc"
     },
     {
       "bytes": 148706,
@@ -176,13 +181,18 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
+      "bytes": 94078,
+      "path": "records/settlements.ndjson",
+      "sha256": "f1aaf5f824e04ca46aeabbb7d8cd11a9c5f425d9f2c7e0230db669ae71daaabb"
+    },
+    {
       "bytes": 12292,
       "path": "ruleset.json",
       "sha256": "0c197ba73cb4f0577cbe3c4a048163b9b1d596a7a46da557a869cd56e104f543"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.9.0",
+  "generatorVersion": "0.10.0",
   "grids": [
     {
       "columns": 64,
@@ -765,5 +775,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-z8iuhzjetm6"
+  "worldId": "world-s9egvhi1su8"
 }

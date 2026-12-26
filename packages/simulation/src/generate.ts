@@ -23,6 +23,8 @@ export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnY
   const history = simulate(settings, ruleset, map, streams, onYear);
   const writer = writeLand(land);
   for (const { info, values } of history.snapshots) writer.addGrid(info, values);
+  writer.addLines("history/events.ndjson", history.events);
+  writer.addLines("records/settlements.ndjson", history.settlements);
   return writer.finish(settings, ruleset, GENERATOR_VERSION);
 }
 
