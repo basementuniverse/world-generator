@@ -5,7 +5,6 @@ import {
   type Place,
   placeKinds,
   type Ruleset,
-  type Settlement,
 } from "@world-generator/schemas";
 import { countGood, GOOD_LAND, type GridValues } from "@world-generator/simulation";
 
@@ -23,9 +22,6 @@ export interface World {
   deposits: readonly Deposit[];
   areas: readonly Area[];
   places: readonly Place[];
-  settlements: readonly Settlement[];
-  /** The year to show. */
-  year: number;
 }
 
 export type Legend = readonly { colour: string; label: string }[];
@@ -121,25 +117,12 @@ const densities: Stops = [
   [8, [146, 40, 62]],
   [20, [68, 14, 58]],
 ];
-const TOWN = "#8c2f1b";
-const RUIN = "#8a8a86";
 const hungers: Stops = [
   [0, [236, 234, 224]],
   [5, [240, 190, 120]],
   [15, [206, 84, 50]],
   [40, [90, 14, 20]],
 ];
-/** People in a settlement in one year. Between saved years, it is estimated. */
-export function populationIn({ populations, abandoned }: Settlement, year: number): number {
-  const next = populations.findIndex((saved) => saved.year >= year);
-  if (next === 0) return populations[0]!.year === year ? populations[0]!.population : 0;
-  if (next < 0) return abandoned && abandoned.year <= year ? 0 : populations.at(-1)!.population;
-  const from = populations[next - 1]!;
-  const to = populations[next]!;
-  const t = (year - from.year) / (to.year - from.year);
-  return Math.round(from.population + (to.population - from.population) * t);
-}
-
 const EMPTY: Colour = [240, 236, 226];
 
 /** Where people live, and who they are. */
@@ -199,32 +182,6 @@ function populationLayers(ruleset: Ruleset): Layer[] {
     },
     {
       ...usual,
-      id: "settlements",
-      label: "Settlements",
-      legend: ({ settlements, year }) => {
-        const sizes = settlements.map((settlement) => populationIn(settlement, year));
-        const ruins = settlements.filter(({ abandoned }) => abandoned && abandoned.year <= year);
-        return [
-          { colour: TOWN, label: `Settlements: ${sizes.filter((size) => size > 0).length}` },
-          { colour: RUIN, label: `Ruins: ${ruins.length}` },
-        ];
-      },
-      paint: ({ grids, settlements, year }) => {
-        const dots = settlements.flatMap((settlement): Dot[] => {
-          const { x, y, abandoned } = settlement;
-          if (abandoned && abandoned.year <= year) return [{ x, y, colour: RUIN, size: 0.35 }];
-          const people = populationIn(settlement, year);
-          return people > 0 ? [{ x, y, colour: TOWN, size: 0.35 + Math.sqrt(people / 2000) }] : [];
-        });
-        // Larger ones go below, so that they never hide another.
-        return paintDots(
-          grids.get("height")!,
-          dots.sort((a, b) => b.size - a.size),
-        );
-      },
-    },
-    {
-      ...usual,
       id: "hunger",
       label: "Hunger",
       needs: [...usual.needs, "hunger"],
@@ -243,7 +200,7 @@ function populationLayers(ruleset: Ruleset): Layer[] {
 function count(values: GridValues): string {
   let sum = 0;
   for (const value of values) sum += value;
-  return sum.toLocaleString("en-GB");
+  return Math.round(sum).toLocaleString("en-GB");
 }
 
 const harvests: Stops = [
@@ -254,15 +211,28 @@ const harvests: Stops = [
   [160, [1, 102, 94]],
 ];
 
-/** Takes one year from the maps that were saved again and again. Others stay as they are. */
+/**
+ * Takes one year from the maps that were saved again and again. Others stay as they are. Maps of
+ * people change gradually between two saved years, and others show the last one.
+ */
 export function gridsAt(grids: Grids, year: number): Grids {
   return new Map(
     Array.from(grids, ([name, { info, values }]) => {
       if (!info.years) return [name, { info, values }];
       const { years, ...single } = info;
       const cells = info.columns * info.rows;
-      const start = Math.max(0, years.indexOf(year)) * cells;
-      return [name, { info: single, values: values.subarray(start, start + cells) as GridValues }];
+      const read = (n: number) => values.subarray(n * cells, (n + 1) * cells) as GridValues;
+      const last = Math.max(
+        0,
+        years.findLastIndex((saved) => saved <= year),
+      );
+      const from = read(last);
+      const share = (year - years[last]!) / ((years[last + 1] ?? Infinity) - years[last]!);
+      if (!name.startsWith("population-") || share <= 0)
+        return [name, { info: single, values: from }];
+      const to = read(last + 1);
+      const between = Float32Array.from(from, (value, i) => value + (to[i]! - value) * share);
+      return [name, { info: single, values: between }];
     }),
   );
 }
