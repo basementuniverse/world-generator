@@ -249,6 +249,8 @@ Settlements with a surplus supply those with a need, limited by travel cost. Tra
 
 A realm's influence spreads from its settlements and weakens with distance, difficult land and cultural difference. A border lies where influences balance. Realms can ally, trade, marry, demand tribute, fight, conquer, split, unite and collapse.
 
+The stronger side usually wins a battle, but not always. A surprise attack, a storm, sickness, a quarrel between allies, a last stand or a careless commander can let the weaker side win. The event log records which one it was, as a cause of the victory. A realm that is all but conquered can sometimes live on by paying tribute.
+
 Wars must have causes in the simulation, such as land, resources, succession, religion or an old grievance. Every conquest, betrayal and broken treaty leaves a grievance that can outlast the people involved.
 
 ### 7.6 Eras without fixed ages

@@ -23,8 +23,8 @@ const PRESSURE = {
   childRuler: 0.2,
   hunger: 0.2,
   /** For each settlement beyond those that one ruler can keep an eye on. */
-  size: 0.014,
-  easy: 7,
+  size: 0.023,
+  easy: 6,
   /** A new ruler, a new family, and the years for which that matters. */
   succession: 0.08,
   newFamily: 0.35,
@@ -133,7 +133,7 @@ export function unrestSystem(
     });
     if (isPeaceful) return;
     const event = next.founding;
-    relations.resent(realm, next, "rebellion", 0.45 + 0.05 * Math.min(6, members.length), event);
+    relations.resent(realm, next, "rebellion", 0.3 + 0.04 * Math.min(6, members.length), event);
     relations.resent(next, realm, "misrule", 0.3, event);
   };
 

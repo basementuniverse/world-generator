@@ -10,6 +10,8 @@ import {
   validateBundle,
 } from "../src/index.ts";
 import { checkRequirements } from "../src/bundle/requirements.ts";
+import type { Realm } from "../src/history/realms.ts";
+import type { War as Conflict } from "../src/history/relations.ts";
 import { sizeOf } from "../src/history/towns.ts";
 import { runSmall } from "./small-history.ts";
 
@@ -42,11 +44,17 @@ function makeEnemies(years: number) {
   return { ...small, a: a!, b: b!, wrong };
 }
 
+/** The wars that two realms fought against each other. There may be others. */
+function warsBetween(wars: readonly Conflict[], a: Realm, b: Realm): Conflict[] {
+  return wars.filter(({ attackers, defenders }) =>
+    [a, b].every((realm) => [attackers.leader, defenders.leader].includes(realm)),
+  );
+}
+
 test("a grievance leads to a war, and the war to grievances", () => {
   const { relations, log, a, b, wrong } = makeEnemies(12);
-  const war = relations.allWars[0]!;
-  expect(war.attackers.leader).toBe(a);
-  expect(war.defenders.leader).toBe(b);
+  const war = warsBetween(relations.allWars, a, b)[0]!;
+  expect(war.attackers.leader.id).toBe(a.id);
   expect(war.record.reason).toBe("border");
   const beginning = log.events.find(({ id }) => id === war.record.beginning)!;
   expect(beginning.causes).toContain(wrong.id);
@@ -56,8 +64,8 @@ test("a grievance leads to a war, and the war to grievances", () => {
 });
 
 test("a realm that has fought does not begin the same war again soon", () => {
-  const { relations } = makeEnemies(60);
-  const [first, second] = relations.allWars;
+  const { relations, a, b } = makeEnemies(60);
+  const [first, second] = warsBetween(relations.allWars, a, b);
   expect(first!.record.ended).toBeDefined();
   if (!second) return;
   expect(second.record.began.year - first!.record.ended!.year).toBeGreaterThanOrEqual(12);
@@ -96,7 +104,7 @@ test("battles are fought on land, and lead to conquest", () => {
   for (const { outcome, participants, causes } of battles) {
     expect(Number(outcome["attackers-lost"])).toBeLessThan(Number(outcome["attackers"]) + 1);
     expect(participants.some(({ role }) => role === "war")).toBe(true);
-    expect(causes.length).toBe(1);
+    expect(causes.length).toBe(outcome["odds"] === "against" ? 2 : 1);
   }
   const sieges = new Set(battles.filter(({ type }) => type === "siege").map(({ id }) => id));
   const conquests = events.filter(({ type }) => type === "conquest");
@@ -107,6 +115,25 @@ test("battles are fought on land, and lead to conquest", () => {
   for (const { id, causes, place } of conquests) {
     expect(sieges.has(causes[0]!)).toBe(true);
     expect(towns.get(place.settlement!)!.owners.some(({ event }) => event === id)).toBe(true);
+  }
+});
+
+test("a victory against the odds has a cause of its own", () => {
+  const warOf = ({ participants }: HistoryEvent) =>
+    participants.find(({ role }) => role === "war")!.id;
+  const turns = new Map(
+    events.filter(({ type }) => type === "turn-of-fortune").map((turn) => [turn.id, turn]),
+  );
+  const upsets = events.filter(({ outcome }) => outcome["odds"] === "against");
+  expect(upsets.length).toBeGreaterThan(0);
+  expect(upsets.length).toBe(turns.size);
+  for (const upset of upsets) {
+    const turn = turns.get(upset.causes[1]!)!;
+    expect(turn.date).toEqual(upset.date);
+    expect(warOf(turn)).toBe(warOf(upset));
+    const { id } = turn.participants.find(({ role }) => role === "favoured")!;
+    const side = upset.participants.find((other) => other.id === id)!.role;
+    expect(`${side}s`).toBe(upset.outcome["winner"]);
   }
 });
 
