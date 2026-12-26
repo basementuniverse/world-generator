@@ -5,9 +5,11 @@ import {
   describeOutcome,
   filterEvents,
   findTown,
+  isInUse,
   isRuin,
   populationIn,
   readHistory,
+  trafficIn,
 } from "../src/history.ts";
 
 const makeEvent = (id: string, year: number, more: Partial<HistoryEvent> = {}): HistoryEvent => ({
@@ -34,6 +36,9 @@ const makeSettlement = (id: string, x: number, more: Partial<Settlement> = {}): 
   founded: { year: 14, day: 0 },
   founding: "event-a",
   peoples: {},
+  character: [],
+  buildings: [],
+  trade: [],
   peak: { year: 20, population: 200 },
   populations: [
     { year: 14, population: 80 },
@@ -113,4 +118,34 @@ test("the settlement under the pointer is found, and people come before ruins", 
   expect(at(1500, 30)).toBe("town");
   expect(at(9000, 30)).toBeUndefined();
   expect(at(1800, 5)).toBeUndefined();
+});
+
+test("roads and trade are shown only in the years when they were used", () => {
+  const road = {
+    id: "a",
+    quality: "track",
+    built: 20,
+    abandoned: 50,
+    traffic: 0,
+    points: [],
+  } as const;
+  expect([19, 20, 49, 50].map((year) => isInUse({ ...road, points: [] }, year))).toEqual([
+    false,
+    true,
+    true,
+    false,
+  ]);
+  const route = {
+    id: "b",
+    between: ["c", "d"],
+    distance: { land: 1, river: 0, sea: 0 },
+    points: [],
+    traffic: [
+      { year: 20, goods: { wool: 5, wine: 3 } },
+      { year: 40, goods: { wool: 2 } },
+    ],
+  };
+  expect([5, 11, 20, 25, 35, 41].map((year) => trafficIn(route, year, 10))).toEqual([
+    0, 8, 8, 0, 2, 0,
+  ]);
 });

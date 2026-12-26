@@ -1,4 +1,10 @@
-import type { HistoryEvent, Manifest, People, Settlement } from "@world-generator/schemas";
+import type {
+  HistoryEvent,
+  Manifest,
+  People,
+  Settlement,
+  TradeLeg,
+} from "@world-generator/schemas";
 import { beforeAll, expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import {
@@ -12,58 +18,14 @@ import {
 } from "../src/index.ts";
 import { checkRequirements } from "../src/bundle/requirements.ts";
 import { EventLog } from "../src/history/event-log.ts";
-import { famineSystem } from "../src/history/famine.ts";
-import {
-  createMarket,
-  createPopulation,
-  Living,
-  populationSystem,
-} from "../src/history/population.ts";
-import { createTowns, settlementSystem, sizeOf } from "../src/history/settlements.ts";
-import { Travel } from "../src/history/travel.ts";
-import { createWeather } from "../src/history/weather.ts";
-import { drawMap } from "./draw-map.ts";
+import { sizeOf } from "../src/history/towns.ts";
+import { runSmall } from "./small-history.ts";
 
 const people = rulesetFile.peoples[0] as unknown as People;
 
-/** Runs farming, settlements and famines on a hand-made map, without any migration. */
-function prepare(lines: readonly string[]) {
-  const map = drawMap(lines, {
-    g: { land: 1, homes: [1] },
-    H: { land: 1, homes: [1], site: 1 },
-  });
-  const weather = createWeather(map);
-  const population = createPopulation(map);
-  const market = createMarket(map);
-  const towns = createTowns(map);
-  const log = new EventLog("test");
-  const living = new Living(map, [people], population);
-  const famines = famineSystem(map, [people], weather, population, log);
-  const systems = [
-    populationSystem(map, [people], weather, living, market, population),
-    settlementSystem(
-      "test",
-      map,
-      [people],
-      new Travel(map),
-      market,
-      population,
-      famines,
-      towns,
-      log,
-    ),
-    famines,
-  ];
-  let year = 0;
-  const run = (years: number) => {
-    for (const end = year + years; year < end; year++) {
-      for (let number = 0; number < 4; number++) {
-        for (const system of systems) system.run({ year, number, day: number * 90 });
-      }
-    }
-  };
-  return { weather, population, towns, log, run };
-}
+/** Runs a history on a map of good land, where the place marked H is better than the rest. */
+const prepare = (lines: readonly string[]) =>
+  runSmall(lines, { g: { land: 1, homes: [1] }, H: { land: 1, homes: [1], site: 1 } });
 
 const field = ["ggggg", "ggggg", "ggggH", "ggggg", "ggggg"];
 
@@ -147,12 +109,15 @@ beforeAll(() => {
 });
 
 test("a whole history has settlements, ruins and both peoples", () => {
-  const { peoples, settlements, events } = summariseHistory(bundle, manifest);
+  const { peoples, settlements, characters, trade, events } = summariseHistory(bundle, manifest);
   for (const { people } of peoples) expect(people).toBeGreaterThan(5000);
   expect(settlements.living).toBeGreaterThan(20);
   expect(settlements.ruined).toBe(events["abandonment"]);
   expect(settlements.living + settlements.ruined).toBe(events["founding"]);
   expect(events["arrival"]).toBe(2);
+  expect(trade.routes).toBeGreaterThan(20);
+  expect(trade.tracks).toBeGreaterThan(100);
+  expect(characters.port + characters.crossroads + characters.mining).toBeGreaterThan(0);
 });
 
 /** Changes one file, and gives the problems that this causes. */
@@ -191,4 +156,28 @@ test("a history that disagrees with itself is reported", () => {
       delete first!.abandonment;
     }),
   ).toContain("not a ruin yet");
+});
+
+test("trade that disagrees with the settlements is reported", () => {
+  const ROUTES = "records/routes.ndjson";
+  expect(
+    problemsWith<TradeLeg>(ROUTES, ([first]) => {
+      first!.between[0] = "settlement-unknown";
+    }),
+  ).toContain("does not exist");
+  expect(
+    problemsWith<TradeLeg>(ROUTES, ([first]) => {
+      first!.traffic.unshift({ year: -1, goods: { food: 1 } });
+    }),
+  ).toContain("before");
+  expect(
+    problemsWith<Settlement>(SETTLEMENTS, (records) => {
+      records.find(({ trade }) => trade.length > 0)!.trade[0]!.loads += 7;
+    }),
+  ).toContain("does not say so");
+  expect(
+    problemsWith<Settlement>(SETTLEMENTS, (records) => {
+      records.find(({ buildings }) => buildings.length > 0)!.buildings[0]!.material = "cheese";
+    }),
+  ).toContain("does not agree with the construction");
 });

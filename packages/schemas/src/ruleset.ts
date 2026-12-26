@@ -92,6 +92,31 @@ export const Biome = Type.Object(
 );
 export type Biome = Type.Static<typeof Biome>;
 
+const Trade = Type.Object(
+  {
+    need: Type.Object(
+      { land: Type.Number({ minimum: 0 }), settlements: Type.Number({ minimum: 0 }) },
+      {
+        ...strict,
+        description:
+          "Loads that 1,000 people want each year, for those on the land and those in settlements.",
+      },
+    ),
+    output: Type.Number({
+      exclusiveMinimum: 0,
+      description:
+        "Loads a year from a typical deposit, or from each square km that is covered by it.",
+    }),
+    labour: Type.Number({ minimum: 0, description: "Workers needed for each load a year." }),
+    carry: Type.Number({
+      exclusiveMinimum: 0,
+      description:
+        "Farthest that it is worth carrying, in km of easy travel. Ships and roads make travel easier.",
+    }),
+  },
+  { ...strict, description: "Leave this out for a resource that is not traded yet." },
+);
+
 const resource = {
   id: Name,
   colour: Colour,
@@ -99,6 +124,7 @@ const resource = {
     minItems: 1,
     description: "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
   }),
+  trade: Type.Optional(Trade),
   regions: Type.Number({
     exclusiveMinimum: 0,
     maximum: 1,
@@ -147,6 +173,33 @@ export const CoverResource = Type.Object(
   },
 );
 export type CoverResource = Type.Static<typeof CoverResource>;
+
+export type Resource = DepositResource | CoverResource;
+
+const AtLeast = (description: string) =>
+  Type.Optional(Type.Number({ exclusiveMinimum: 0, description }));
+
+export const Building = Type.Object(
+  {
+    id: Name,
+    when: Type.Object(
+      {
+        people: AtLeast("People in the settlement."),
+        loads: AtLeast("Loads of goods that pass through it in a year."),
+        shipped: AtLeast("Loads that are moved to or from ships there in a year."),
+        mining: AtLeast("People there who live from mines."),
+        roads: AtLeast("Tracks and roads that meet there."),
+      },
+      { ...strict, description: "What a settlement needs before it builds one, at least." },
+    ),
+    material: Type.String({
+      description:
+        "The use that its main material must have, such as `building`. It can be any resource with this use that is found nearby, or that the settlement buys.",
+    }),
+  },
+  { ...strict, description: "Something that settlements build, once each." },
+);
+export type Building = Type.Static<typeof Building>;
 
 export const NameStyle = Type.Object(
   {
@@ -243,6 +296,7 @@ export const Ruleset = Type.Object(
     }),
     resources: Type.Array(Type.Union([DepositResource, CoverResource])),
     peoples: Type.Array(People),
+    buildings: Type.Array(Building),
   },
   {
     ...strict,

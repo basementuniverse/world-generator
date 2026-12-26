@@ -7,6 +7,8 @@ import type { Troubles } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Market, Population } from "./population.ts";
 import type { System } from "./system.ts";
+import { noTrade, sizeOf, type Town, type Towns } from "./towns.ts";
+import type { Economy, FoodPlan, Prospect } from "./trade.ts";
 import type { Travel } from "./travel.ts";
 
 /** Distances are in km of easy travel. */
@@ -17,12 +19,25 @@ const FOUNDING = {
   people: 900,
   /** Least distance from another settlement. */
   apart: 36,
+  /** Loads that pass by in a year count as this many people, as travellers need places to stay. */
+  passing: 0.5,
   /** How much a perfect site counts for, compared with an ordinary one. */
   site: 1,
   /** Share of those around who come to live in the new settlement. */
   share: 0.1,
   /** Years for which people avoid a place that was abandoned. */
   avoided: 25,
+};
+/** When miners found a settlement of their own beside a deposit. Distances are as above. */
+const MINERS = {
+  /** People who could live from it. */
+  work: 90,
+  /** Least distance from another settlement. */
+  apart: 15,
+  /** Those who live this near may come, and how many of them there must be. */
+  gather: 80,
+  people: 500,
+  settlers: 80,
 };
 /** Farthest that people carry food to a settlement of 1,000, in km of easy travel. */
 const MARKET_REACH = 60;
@@ -39,44 +54,6 @@ const HUNGER = { dies: 0.1, leaves: 0.2 };
 /** A settlement with fewer people than this is abandoned. */
 const ABANDONED = 30;
 
-/** A settlement while the history runs. */
-export interface Town {
-  id: string;
-  cell: number;
-  record: Settlement;
-  /** How many of each people live in it, in the order of the ruleset. */
-  people: Float64Array;
-  /** Food in store. A person eats 1 in a year. */
-  food: number;
-  /** People on the land who bring their food here. */
-  served: number;
-  /** People that it has work for. */
-  work: number;
-  /** Share of the food that was missing in the last season. */
-  hunger: number;
-  /** People who died of hunger or left because of it, and who left for lack of work. */
-  losses: { hunger: number; work: number };
-}
-
-export interface Towns {
-  /** Settlements that people live in, in the order that they were founded. */
-  living: Town[];
-  /** Every settlement that there ever was, in the same order. */
-  all: Town[];
-  /** The settlement that each cell sells its food to, if there is one near enough. */
-  market: (Town | undefined)[];
-}
-
-export function createTowns({ land }: HistoryMap): Towns {
-  return { living: [], all: [], market: new Array<undefined>(land.length).fill(undefined) };
-}
-
-export function sizeOf({ people }: Town): number {
-  let sum = 0;
-  for (let p = 0; p < people.length; p++) sum += people[p]!;
-  return sum;
-}
-
 /** Founds settlements where enough people gather, and lets them grow, shrink and fall into ruin. */
 export function settlementSystem(
   seed: string,
@@ -86,14 +63,14 @@ export function settlementSystem(
   market: Market,
   population: Population,
   troubles: Troubles,
+  economy: Economy,
   towns: Towns,
   log: EventLog,
 ): System {
   const { people, food } = population;
   /** What each cell could sell in a year. */
   const offered = new Float64Array(map.land.length);
-  /** How far each cell seems to be from its settlement. Larger ones seem nearer. */
-  const effort = new Float64Array(map.land.length).fill(Infinity);
+  const { effort } = towns;
   const ruins = new Map<number, Town>();
   const landPeople = (cell: number) => {
     let sum = 0;
@@ -116,9 +93,9 @@ export function settlementSystem(
     }
   };
 
-  /** Decides how much food each cell sells, from what its settlement needs. */
-  const setShares = () => {
-    const supply = new Map<Town, number>();
+  /** Finds how much food the land around each settlement could sell in a year. */
+  const findSupply = () => {
+    const supply = new Map<Town, number>(towns.living.map((town) => [town, 0]));
     for (const town of towns.living) town.served = 0;
     for (let cell = 0; cell < offered.length; cell++) {
       const town = towns.market[cell];
@@ -127,17 +104,22 @@ export function settlementSystem(
       town.served += count;
       // People feed little more than themselves, so this is close to what they grow.
       offered[cell] = count * SOLD;
-      supply.set(town, (supply.get(town) ?? 0) + offered[cell]!);
+      supply.set(town, supply.get(town)! + offered[cell]!);
     }
     for (const town of towns.living) town.work = town.served * WORK;
+    return supply;
+  };
+
+  /** Decides how much food each cell sells, from what its settlement eats and sells on. */
+  const setShares = (supply: ReadonlyMap<Town, number>) => {
     for (let cell = 0; cell < offered.length; cell++) {
       const town = towns.market[cell];
       if (!town) {
         market.share[cell] = 0;
         continue;
       }
-      const size = sizeOf(town);
-      const wanted = size * (1.1 + STORE.wanted) - town.food;
+      const { foodIn, foodOut } = town.trade;
+      const wanted = sizeOf(town) * (1.1 + STORE.wanted) - town.food + foodOut - foodIn;
       const available = supply.get(town)!;
       market.share[cell] = available > 0 ? SOLD * Math.max(0, Math.min(1, wanted / available)) : 0;
     }
@@ -185,7 +167,8 @@ export function settlementSystem(
   /** Lets a settlement grow or shrink toward the number of people that it has work and food for. */
   const resize = (town: Town, cells: readonly number[]) => {
     const size = sizeOf(town);
-    const goal = Math.min(town.work, town.served * SOLD);
+    const { foodIn, foodOut } = town.trade;
+    const goal = Math.min(town.work, town.served * SOLD + foodIn - foodOut);
     if (goal > size) attract(town, Math.min(goal - size, size * CHANGE.grows + 10), cells);
     else if (goal < size) {
       const leaving = Math.min(size - goal, size * CHANGE.shrinks + 2);
@@ -244,7 +227,9 @@ export function settlementSystem(
         // Those who already have a settlement nearer to them stay with it.
         if (distance < effort[other]!) gathered += landPeople(other);
       });
-      const score = gathered * (1 + FOUNDING.site * site.value);
+      if (gathered === 0) continue;
+      const score =
+        (gathered + economy.passing[cell]! * FOUNDING.passing) * (1 + FOUNDING.site * site.value);
       if (score >= FOUNDING.people) candidates.push({ cell, score });
     }
     candidates.sort((a, b) => b.score - a.score || a.cell - b.cell);
@@ -258,13 +243,41 @@ export function settlementSystem(
       });
       if (!isFar) continue;
       taken.add(cell);
-      settle(cell, around, season);
+      let gathered = 0;
+      for (const other of around) gathered += landPeople(other);
+      settle(cell, around, gathered * FOUNDING.share, season);
+    }
+    // Miners go where they are needed, even if hardly anyone lives there.
+    for (const prospect of economy.prospects()) {
+      const { cell, work } = prospect;
+      const ruin = ruins.get(cell);
+      if (work < MINERS.work) break;
+      if (ruin && season.year - ruin.record.abandoned!.year < FOUNDING.avoided) continue;
+      const around: number[] = [];
+      let isFar = true;
+      let near = 0;
+      travel.visit(cell, MINERS.gather, (other, distance) => {
+        if (distance <= MINERS.apart && taken.has(other)) isFar = false;
+        around.push(other);
+        near += landPeople(other);
+      });
+      if (!isFar || near < MINERS.people) continue;
+      taken.add(cell);
+      settle(cell, around, MINERS.settlers, season, prospect);
     }
   };
 
-  const settle = (cell: number, around: readonly number[], season: Season) => {
+  const settle = (
+    cell: number,
+    around: readonly number[],
+    count: number,
+    season: Season,
+    prospect?: Prospect,
+  ) => {
     const date = dateOf(season);
-    const { x, y, height, place } = map.sites[cell]!;
+    const { x, y, height, place } = prospect
+      ? { ...prospect.deposit, height: map.sites[cell]!.height, place: prospect.deposit.id }
+      : map.sites[cell]!;
     const region = map.regions[map.region[cell]!]!.id;
     let gathered = 0;
     let refugees = 0;
@@ -286,8 +299,9 @@ export function settlementSystem(
       work: 0,
       hunger: 0,
       losses: { hunger: 0, work: 0 },
+      trade: noTrade(),
     };
-    attract(town, gathered * FOUNDING.share, around);
+    attract(town, count, around);
     town.food = sizeOf(town) * STORE.wanted;
     const settlers = Math.round(sizeOf(town));
     const isFirst = towns.all.length === 0;
@@ -298,7 +312,10 @@ export function settlementSystem(
       place: { x, y, region },
       participants: previous ? [{ id: previous.id, role: "ruin" }] : [],
       peoples: mainPeoples(town),
-      causes: famine && refugees > gathered * 0.2 ? [famine.id] : [],
+      causes: [
+        ...(prospect ? [prospect.discovery.id] : []),
+        ...(famine && refugees > gathered * 0.2 ? [famine.id] : []),
+      ],
       outcome: { settlers },
       significance: isFirst ? 0.8 : 0.2,
     });
@@ -316,6 +333,9 @@ export function settlementSystem(
       founding: event.id,
       ...(previous && { previous: previous.id }),
       peoples: {},
+      character: [],
+      buildings: [],
+      trade: [],
       peak: { year: date.year, population: settlers },
       populations: [{ year: date.year, population: settlers }],
     };
@@ -331,6 +351,7 @@ export function settlementSystem(
         if (town) town.food += market.sold[cell]!;
         market.sold[cell] = 0;
       }
+      economy.deliver();
       for (const town of towns.living) eat(town);
 
       // Once a year, after the winter.
@@ -339,7 +360,14 @@ export function settlementSystem(
         divideLand();
         const cells = new Map<Town, number[]>(towns.living.map((town) => [town, []]));
         towns.market.forEach((town, cell) => town && cells.get(town)!.push(cell));
-        setShares();
+        const supply = findSupply();
+        const planFood = (town: Town): FoodPlan => ({
+          offered: supply.get(town)!,
+          // It buys enough to grow into its work, but not faster than it can grow.
+          wanted: Math.min(town.work, sizeOf(town) * (1 + 2 * CHANGE.grows) + 20) * 1.05,
+        });
+        economy.plan(season, planFood);
+        setShares(supply);
         for (const town of towns.living) resize(town, cells.get(town)!);
       }
       const isLiving = (town: Town) => sizeOf(town) >= ABANDONED;
@@ -352,25 +380,6 @@ export function settlementSystem(
       }
     },
   };
-}
-
-/** Saves how many people live in each settlement at the start of a year. */
-export function saveSizes({ living }: Towns, year: number): void {
-  for (const town of living) {
-    const { populations } = town.record;
-    if (populations[populations.length - 1]!.year === year) continue;
-    populations.push({ year, population: Math.round(sizeOf(town)) });
-  }
-}
-
-/** The finished records of every settlement. */
-export function finishRecords({ all }: Towns, peoples: readonly People[]): Settlement[] {
-  return all.map(({ record, people }) => ({
-    ...record,
-    peoples: Object.fromEntries(
-      peoples.map(({ id }, p) => [id, record.abandoned ? 0 : Math.round(people[p]!)]),
-    ),
-  }));
 }
 
 function isAfter({ date }: HistoryEvent, other: HistoryDate): boolean {

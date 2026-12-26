@@ -111,9 +111,15 @@ export class LowestFirst {
     return this.#count === 0;
   }
 
-  #items = new Int32Array(4096);
-  #levels = new Float32Array(4096);
+  #items: Int32Array;
+  #levels: Float32Array;
   #count = 0;
+
+  /** The queue grows when it needs to, so this is only the room to start with. */
+  constructor(room = 4096) {
+    this.#items = new Int32Array(room);
+    this.#levels = new Float32Array(room);
+  }
 
   add(item: number, level: number): void {
     if (this.#count === this.#items.length) this.#grow();

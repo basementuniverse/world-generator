@@ -15,6 +15,12 @@ export interface Actions {
   openEvent: (event: HistoryEvent) => void;
 }
 
+const characters: Record<Settlement["character"][number], string> = {
+  port: "a port",
+  crossroads: "a crossroads",
+  mining: "a mining settlement",
+};
+
 type Child = Node | string;
 
 function create<K extends keyof HTMLElementTagNameMap>(
@@ -82,6 +88,48 @@ export function createSettlementPage(
     lived.sort(([, a], [, b]) => b - a);
     const list = lived.map(([name, count]) => `${count.toLocaleString("en-GB")} ${name}`);
     rows.push([`Year ${history.years}`, list.join(", ")]);
+  }
+  const list = <T>(items: readonly T[], show: (item: T) => Child[]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...show(item))));
+  const linkTo = (other: string) =>
+    createLink(nameOf(other, "another settlement"), () => actions.openSettlement(other));
+  // Worlds from before there was trade have none of these.
+  const { character = [], buildings = [], trade = [] } = settlement as Partial<Settlement>;
+  if (character.length > 0) {
+    rows.push(["Known as", character.map((kind) => characters[kind]).join(" and ")]);
+  }
+  const built = buildings.filter((building) => building.built.year <= year);
+  if (built.length > 0) {
+    rows.push([
+      "Buildings",
+      list(built, ({ kind, built, material, from }) => [
+        `${kind.replaceAll("-", " ")} of ${material}, year ${built.year}`,
+        ...(from === undefined ? [] : [", from ", linkTo(from)]),
+      ]),
+    ]);
+  }
+  for (const direction of ["bought", "sold"] as const) {
+    const deals = trade
+      .filter((deal) => deal.direction === direction)
+      .sort((a, b) => b.loads - a.loads);
+    if (deals.length === 0) continue;
+    const goods = [...new Set(deals.map(({ good }) => good))];
+    rows.push([
+      direction === "bought" ? "Buys" : "Sells",
+      list(goods, (good) => {
+        const own = deals.filter((deal) => deal.good === good);
+        const loads = own.reduce((sum, deal) => sum + deal.loads, 0);
+        const partners = own
+          .slice(0, 3)
+          .flatMap((deal, i) => [...(i > 0 ? [", "] : []), linkTo(deal.with)]);
+        const more = own.length > 3 ? ` and ${own.length - 3} more` : "";
+        return [
+          `${good.replaceAll("-", " ")}, ${loads.toLocaleString("en-GB")} ${loads === 1 ? "load" : "loads"} in year ${history.years} ${direction === "bought" ? "from" : "to"} `,
+          ...partners,
+          more,
+        ];
+      }),
+    ]);
   }
   if (previous !== undefined) {
     rows.push([

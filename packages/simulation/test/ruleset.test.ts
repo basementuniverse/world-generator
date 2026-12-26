@@ -48,6 +48,12 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     `needs a biome "moon"`,
   ],
   [
+    "a building of something that nothing is used for",
+    ({ buildings }) => (buildings[0]!.material = "dreams"),
+    `used for "dreams"`,
+  ],
+  ["a resource called food", ({ resources }) => (resources[0]!.id = "food"), "can be called"],
+  [
     "a condition on something that is not measured",
     ({ biomes }) => Object.assign(biomes[0]!, { when: { magic: { min: 1 } } }),
     "The ruleset",

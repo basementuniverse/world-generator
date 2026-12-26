@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "between": {
+      "description": "The two settlements.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "distance": {
+      "description": "Km travelled on land, on rivers and at sea.",
+      "properties": {
+        "land": {
+          "type": "number"
+        },
+        "river": {
+          "type": "number"
+        },
+        "sea": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "land",
+        "river",
+        "sea"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "points": {
+      "description": "The way from the first settlement to the second, as it was last used.",
+      "items": {
+        "properties": {
+          "x": {
+            "description": "Metres east of the world's north-west corner.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Metres south of the world's north-west corner.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "traffic": {
+      "description": "Loads carried each year in both directions, by good, as an average over the time since the saved year before. Years without traffic are left out.",
+      "items": {
+        "properties": {
+          "goods": {
+            "patternProperties": {
+              "^.*$": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "year": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "goods"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "between",
+    "distance",
+    "points",
+    "traffic"
+  ],
+  "title": "Trade route",
+  "type": "object"
+}

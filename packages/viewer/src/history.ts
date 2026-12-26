@@ -3,7 +3,9 @@ import type {
   HistoryEvent,
   NamedThing,
   Place,
+  Road,
   Settlement,
+  TradeLeg,
 } from "@world-generator/schemas";
 
 /** Everything in a bundle that says what happened, arranged so that it is quick to look up. */
@@ -16,6 +18,8 @@ export interface History {
   settlementById: ReadonlyMap<string, Settlement>;
   /** The events that each settlement took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
+  roads: readonly Road[];
+  routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
   /** The names of settlements, areas, rivers and lakes. Older worlds have none. */
   names: ReadonlyMap<string, string>;
@@ -27,6 +31,9 @@ export function readHistory(
   settlements: readonly Settlement[],
   places: readonly Place[],
   names: readonly NamedThing[],
+  // Worlds from before there was trade have neither.
+  roads: readonly Road[] = [],
+  routes: readonly TradeLeg[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -45,6 +52,8 @@ export function readHistory(
     settlements,
     settlementById: byId(settlements),
     eventsOf,
+    roads,
+    routes,
     placeById: byId(places),
     names: new Map(names.map(({ id, name }) => [id, name])),
   };
@@ -63,6 +72,17 @@ export function populationIn({ populations, abandoned }: Settlement, year: numbe
 
 export function isRuin({ abandoned }: Settlement, year: number): boolean {
   return abandoned !== undefined && abandoned.year <= year;
+}
+
+/** Loads of all goods that a trade route carried in a year, taken from the next saved year. */
+export function trafficIn({ traffic }: TradeLeg, year: number, period: number): number {
+  const saved = traffic.find((saved) => saved.year >= year);
+  if (!saved || saved.year - year >= period) return 0;
+  return Object.values(saved.goods).reduce((sum, loads) => sum + loads, 0);
+}
+
+export function isInUse({ built, abandoned }: Road, year: number): boolean {
+  return built <= year && (abandoned === undefined || abandoned > year);
 }
 
 /** The radius of a settlement on the screen, in pixels, when the whole world is shown. */
@@ -100,6 +120,8 @@ export const eventColours: Record<string, string> = {
   founding: "#2e8b57",
   "failed-harvest": "#c98a1b",
   famine: "#b3262e",
+  discovery: "#1f7f96",
+  construction: "#8a5a34",
   abandonment: "#6d7276",
 };
 
@@ -146,6 +168,10 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       const on = ruin ? ` on the ruins of ${nameOf(ruin.id, "an older one")}` : "";
       return `Founding of ${settlement}${by}${on}`;
     }
+    case "discovery":
+      return `Discovery of ${toWords(outcome["found"])}${where}`;
+    case "construction":
+      return `${toSentence(String(outcome["built"]))} built in ${settlement}`;
     case "abandonment":
       return `End of ${settlement}${outcome["reason"] === "hunger" ? " by hunger" : ""}`;
     default:
@@ -155,6 +181,8 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
 
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
+  if (type === "discovery") return "";
+  if (type === "construction") return `mainly ${toWords(outcome["material"])}`;
   return Object.entries(outcome)
     .map(([name, value]) => {
       const amount = typeof value === "number" ? value.toLocaleString("en-GB") : value;
@@ -173,7 +201,11 @@ export function describeDate({ year, day }: HistoryDate): string {
   return `Year ${year}, day ${day}`;
 }
 
+function toWords(name: unknown): string {
+  return String(name).replaceAll("-", " ");
+}
+
 function toSentence(name: string): string {
-  const words = name.replaceAll("-", " ");
+  const words = toWords(name);
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
