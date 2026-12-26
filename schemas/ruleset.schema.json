@@ -181,6 +181,17 @@
             "pattern": "^#[0-9a-f]{6}$",
             "type": "string"
           },
+          "density": {
+            "description": "People that each square km of the best land can feed, with the simplest way of life.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "growth": {
+            "description": "Share by which they increase each year when they have plenty of food.",
+            "maximum": 0.1,
+            "minimum": 0,
+            "type": "number"
+          },
           "home": {
             "additionalProperties": false,
             "description": "The land that suits them.",
@@ -225,12 +236,42 @@
           "id": {
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
+          },
+          "restlessness": {
+            "description": "How readily they leave for better land, from 0 to 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "start": {
+            "additionalProperties": false,
+            "description": "Who there is at the beginning. They all live in one homeland.",
+            "properties": {
+              "people": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "reach": {
+                "description": "How far from the middle of their first homeland they may live, in km of easy travel.",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "people",
+              "reach"
+            ],
+            "type": "object"
           }
         },
         "required": [
           "id",
           "colour",
-          "home"
+          "home",
+          "growth",
+          "density",
+          "restlessness",
+          "start"
         ],
         "type": "object"
       },
@@ -316,6 +357,11 @@
                 "description": "For maps that people look at, such as `#4a7c3f`.",
                 "pattern": "^#[0-9a-f]{6}$",
                 "type": "string"
+              },
+              "feeds": {
+                "description": "People that each square km of it feeds, for those who live beside it. It does not depend on harvests.",
+                "minimum": 0,
+                "type": "number"
               },
               "id": {
                 "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",

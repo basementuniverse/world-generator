@@ -206,11 +206,10 @@ function showLayer(): void {
   if (!layer) return map.clear();
   const year = savedYears[Number(yearChoice.value)] ?? 0;
   yearShown.textContent = String(year);
-  map.show(
-    layer.paint({ ...world, grids: gridsAt(world.grids, year) }),
-    world.grids.get("height")!.info,
-  );
-  for (const { colour, label } of layer.legend) {
+  const now = { ...world, grids: gridsAt(world.grids, year) };
+  map.show(layer.paint(now), world.grids.get("height")!.info);
+  const items = typeof layer.legend === "function" ? layer.legend(now) : layer.legend;
+  for (const { colour, label } of items) {
     const item = document.createElement("li");
     const swatch = document.createElement("span");
     swatch.className = "swatch";

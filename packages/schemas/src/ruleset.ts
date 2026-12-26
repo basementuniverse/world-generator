@@ -132,6 +132,13 @@ export const CoverResource = Type.Object(
       Type.Record(Name, Share, { description: "How much of it each rock has, from 0 to 1." }),
     ),
     regrows: Type.Boolean({ description: "Whether it comes back after it is used." }),
+    feeds: Type.Optional(
+      Type.Number({
+        minimum: 0,
+        description:
+          "People that each square km of it feeds, for those who live beside it. It does not depend on harvests.",
+      }),
+    ),
   },
   {
     ...strict,
@@ -167,6 +174,32 @@ export const People = Type.Object(
         }),
       },
       { ...strict, description: "The land that suits them." },
+    ),
+    growth: Type.Number({
+      minimum: 0,
+      maximum: 0.1,
+      description: "Share by which they increase each year when they have plenty of food.",
+    }),
+    density: Type.Number({
+      exclusiveMinimum: 0,
+      description:
+        "People that each square km of the best land can feed, with the simplest way of life.",
+    }),
+    restlessness: Type.Number({
+      minimum: 0,
+      maximum: 1,
+      description: "How readily they leave for better land, from 0 to 1.",
+    }),
+    start: Type.Object(
+      {
+        people: Type.Integer({ minimum: 1 }),
+        reach: Type.Number({
+          minimum: 0,
+          description:
+            "How far from the middle of their first homeland they may live, in km of easy travel.",
+        }),
+      },
+      { ...strict, description: "Who there is at the beginning. They all live in one homeland." },
     ),
   },
   strict,

@@ -4,7 +4,7 @@ Creates fantasy worlds by simulating their history. It makes the land, fills it 
 
 The output is a **world bundle**: structured data about what exists, where it is, how it came to be, and what must be true about it. Separate content generators turn that data into towns, dungeons, books and characters, in whatever form a game needs.
 
-**Status:** just started. It makes land, with climate, rivers, biomes, resources, regions and places such as harbours and passes. The simulation of its history has begun, with good and bad harvests, but nobody lives there yet.
+**Status:** just started. It makes land, with climate, rivers, biomes, resources, regions and places such as harbours and passes. The simulation of its history has begun: peoples spread over the land, grow and starve. Settlements come next.
 
 - [Specification](docs/specification.md): what it does and why
 - [Roadmap](docs/roadmap.md): the order of work
