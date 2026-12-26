@@ -6,7 +6,7 @@ import {
   placeKinds,
   type Ruleset,
 } from "@world-generator/schemas";
-import type { GridValues } from "@world-generator/simulation";
+import { countGood, GOOD_LAND, type GridValues } from "@world-generator/simulation";
 
 export interface Grid {
   info: GridInfo;
@@ -28,7 +28,7 @@ export interface Layer {
   id: string;
   label: string;
   /** The heading that it is listed under. */
-  group: "Land" | "Geography" | "Climate" | "Resources";
+  group: "Land" | "Geography" | "Climate" | "Resources" | "Peoples";
   /** Names of the maps it needs. It is offered only for worlds that have them all. */
   needs: readonly string[];
   legend: readonly { colour: string; label: string }[];
@@ -112,9 +112,46 @@ export function layersOf(world: World): Layer[] {
         ...fixedLayers,
         ...rulesetLayers(ruleset, world.deposits),
         ...geographyLayers(world, ruleset),
+        ...homeLayers(world, ruleset),
       ]
     : fixedLayers;
   return all.filter(({ needs }) => needs.every((name) => world.grids.has(name)));
+}
+
+/** Where each people could live, which is known before any of them arrive. */
+function homeLayers({ grids }: World, { peoples = [] }: Partial<Ruleset>): Layer[] {
+  return peoples.map(({ id, colour, home }) => {
+    const none: Colour = [240, 236, 226];
+    const best = readColour(colour);
+    const between = (share: number) =>
+      blend(
+        [
+          [0, none],
+          [1, best],
+        ],
+        share,
+      );
+    const stops: Stops = [
+      [0, none],
+      // A clear step shows where good land begins.
+      [GOOD_LAND - 1, between(0.3)],
+      [GOOD_LAND, between(0.65)],
+      [100, best],
+    ];
+    const good = countGood(grids.get(`home-${id}`)?.values ?? []);
+    return {
+      id: `home-${id}`,
+      group: "Peoples",
+      label: `Land for ${toWords(id).toLowerCase()}`,
+      needs: ["height", `home-${id}`],
+      legend: [
+        { colour: css(none), label: "They cannot live here" },
+        { colour: css(between(0.3)), label: "Poor land" },
+        { colour: css(best), label: `Good land: ${good} cells (they need ${home.least})` },
+      ],
+      paint: ({ grids }) => paintScale(grids, `home-${id}`, stops),
+    };
+  });
 }
 
 const placeColours: Record<Place["kind"], string> = {
@@ -374,6 +411,13 @@ function paintScale(
   return toCanvas(image);
 }
 
+/** Reads a colour such as `#4a7c3f`. */
+function readColour(colour: string): Colour {
+  return [1, 3, 5].map((start) =>
+    parseInt(colour.slice(start, start + 2), 16),
+  ) as unknown as Colour;
+}
+
 /** Colours a map of kinds, such as biomes, with the colours in the ruleset. */
 function paintKinds(
   grids: Grids,
@@ -384,7 +428,7 @@ function paintKinds(
   const height = grids.get("height")!.values;
   const colours = info.names!.map((name) => {
     const colour = items.find(({ id }) => id === name)?.colour ?? "#000000";
-    return [1, 3, 5].map((start) => parseInt(colour.slice(start, start + 2), 16));
+    return readColour(colour);
   });
   const image = new ImageData(info.columns, info.rows);
   for (let i = 0; i < values.length; i++) {

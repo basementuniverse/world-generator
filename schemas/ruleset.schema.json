@@ -172,6 +172,70 @@
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "type": "string"
     },
+    "peoples": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "home": {
+            "additionalProperties": false,
+            "description": "The land that suits them.",
+            "properties": {
+              "biomes": {
+                "description": "How well they live in each biome, from 0 to 1. It is 0 for any left out.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "least": {
+                "description": "Good history cells that a world must have for them.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mountains": {
+                "description": "How much they depend on mountains. At 1 they cannot live anywhere else.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "soil": {
+                "description": "How much they depend on good soil. At 1 they cannot live on barren land, and at 0 it makes no difference.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "biomes",
+              "soil",
+              "mountains",
+              "least"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "colour",
+          "home"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "resources": {
       "items": {
         "anyOf": [
@@ -412,7 +476,8 @@
     "version",
     "rocks",
     "biomes",
-    "resources"
+    "resources",
+    "peoples"
   ],
   "title": "World generator ruleset",
   "type": "object"

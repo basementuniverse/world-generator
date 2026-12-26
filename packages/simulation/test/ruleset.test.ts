@@ -43,6 +43,11 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     `needs a biome "moon"`,
   ],
   [
+    "a people in an unknown biome",
+    ({ peoples }) => (peoples[0]!.home.biomes = { moon: 1 }),
+    `needs a biome "moon"`,
+  ],
+  [
     "a condition on something that is not measured",
     ({ biomes }) => Object.assign(biomes[0]!, { when: { magic: { min: 1 } } }),
     "The ruleset",

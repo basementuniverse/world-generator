@@ -190,7 +190,7 @@ The code must not mention any particular people, resource or biome. The included
 **Requirements**
 
 - **L1.** Every river ends in a lake or the sea and never flows uphill.
-- **L2.** Every world has enough good land for each starting people, or generation stops with a clear message.
+- **L2.** Every world has enough good land for each starting people, or generation stops with a clear message. The ruleset says which land is good for a people, and how many history cells of it they need. The land by itself can always be made, to see what is wrong with it.
 - **L3.** The land stage can be run and viewed by itself.
 - **L4.** Every point on land belongs to a continent or island and to a region, and every point at sea belongs to a sea.
 
@@ -451,6 +451,7 @@ A map can also be produced for an earlier year, showing the settlements, routes 
 | Command | Purpose |
 | --- | --- |
 | `worldgen generate` | Create a bundle from a seed, settings and ruleset |
+| `worldgen land` | Create only the land, and describe it |
 | `worldgen validate` | Check a bundle against its schemas and the requirements here |
 | `worldgen map` | Draw a map image of the world or one area, for any saved year |
 | `worldgen survey` | Run many seeds and report how the histories compare |

@@ -6,8 +6,11 @@ import {
   assertUsableRuleset,
   createWorldId,
   GENERATOR_VERSION,
+  generateLand,
   generateWorld,
+  type LandSummary,
   resolveSettings,
+  summariseLand,
   validateBundle,
 } from "@world-generator/simulation";
 import { readBundle, readJson, writeBundle } from "./files.ts";
@@ -26,6 +29,8 @@ export const usage = `Usage:
     --out <folder>               Where to write the bundle (default: worlds/<seed>)
     --replace                    Replace a world that is already in the folder
 
+  worldgen land [options]        Create only the land, and describe it. It takes the same options
+
   worldgen validate <folder>     Check a world bundle
 
   worldgen help                  Show this text
@@ -36,7 +41,9 @@ export async function run(args: string[], print: (line: string) => void): Promis
   const [command, ...rest] = args;
   switch (command) {
     case "generate":
-      return generate(rest, print);
+      return generate(rest, print, false);
+    case "land":
+      return generate(rest, print, true);
     case "validate":
       return validate(rest, print);
     case "help":
@@ -50,7 +57,11 @@ export async function run(args: string[], print: (line: string) => void): Promis
   }
 }
 
-async function generate(args: string[], print: (line: string) => void): Promise<number> {
+async function generate(
+  args: string[],
+  print: (line: string) => void,
+  landOnly: boolean,
+): Promise<number> {
   const { values: options } = parseArgs({
     args,
     options: {
@@ -80,10 +91,34 @@ async function generate(args: string[], print: (line: string) => void): Promise<
   assertUsableRuleset(ruleset);
 
   const folder = options.out ?? join("worlds", folderName(settings.seed));
-  const bundle = generateWorld(settings, ruleset);
+  const bundle = (landOnly ? generateLand : generateWorld)(settings, ruleset);
   await writeBundle(folder, bundle, options.replace);
   print(`Created ${createWorldId(settings, ruleset, GENERATOR_VERSION)} in ${folder}`);
+  if (landOnly) {
+    const { manifest, problems } = validateBundle(bundle);
+    if (!manifest || problems.length > 0)
+      throw new Error("The land has problems. Please report this.");
+    for (const line of describeLand(summariseLand(bundle, manifest))) print(line);
+  }
   return 0;
+}
+
+function describeLand({ seaShare, highest, counts, peoples }: LandSummary): string[] {
+  const kinds = Object.keys(counts).sort();
+  const width = Math.max(...kinds.map((kind) => kind.length), "highest point".length) + 2;
+  const row = (name: string, value: string) =>
+    `  ${name.replaceAll("-", " ").padEnd(width)}${value}`;
+  return [
+    "",
+    row("sea", `${Math.round(seaShare * 100)}%`),
+    row("highest point", `${Math.round(highest)} m`),
+    ...kinds.map((kind) => row(kind, String(counts[kind]))),
+    "",
+    "Good land, in history cells:",
+    ...peoples.map(({ id, good, least }) =>
+      row(id, `${good}${good < least ? `, which is too little: they need ${least}` : ""}`),
+    ),
+  ];
 }
 
 async function validate(args: string[], print: (line: string) => void): Promise<number> {

@@ -8,6 +8,7 @@ The output is a **world bundle**: structured data about what exists, where it is
 
 - [Specification](docs/specification.md): what it does and why
 - [Roadmap](docs/roadmap.md): the order of work
+- [Ideas](docs/ideas.md): things to explore later
 
 ## Try it
 
@@ -17,6 +18,7 @@ You need [Node](https://nodejs.org) 22.18 or later.
 npm install
 npm run viewer                                          # open the viewer
 npm run worldgen -- generate --seed hello               # create a world in worlds/hello
+npm run worldgen -- land --seed hello --out worlds/land  # create only the land, and describe it
 npm run worldgen -- validate worlds/hello               # check it
 npm run worldgen -- help                                # every option
 ```
