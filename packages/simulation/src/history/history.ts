@@ -1,11 +1,20 @@
-import type { GridInfo, Ruleset, Settings } from "@world-generator/schemas";
+import type {
+  GridInfo,
+  HistoryEvent,
+  Ruleset,
+  Settings,
+  Settlement,
+} from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
 import type { GridValues } from "../bundle/grid.ts";
 import { SEASONS, seasonsOf } from "./calendar.ts";
 import { settleHomelands } from "./arrival.ts";
+import { EventLog } from "./event-log.ts";
+import { famineSystem } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { migrationSystem } from "./migration.ts";
-import { createPopulation, Living, populationSystem } from "./population.ts";
+import { createMarket, createPopulation, Living, populationSystem } from "./population.ts";
+import { createTowns, finishRecords, saveSizes, settlementSystem } from "./settlements.ts";
 import { Snapshots } from "./snapshots.ts";
 import type { System } from "./system.ts";
 import { Travel } from "./travel.ts";
@@ -13,6 +22,8 @@ import { createWeather, weatherSystem } from "./weather.ts";
 
 export interface History {
   snapshots: { info: GridInfo; values: GridValues }[];
+  events: HistoryEvent[];
+  settlements: Settlement[];
 }
 
 /** Called at the start of each year, to show how far the simulation has come. */
@@ -30,13 +41,47 @@ export function simulate(
   const population = createPopulation(map);
   const living = new Living(map, peoples, population);
   const travel = new Travel(map);
-  settleHomelands(map, peoples, living, travel, population, streams.open("history/homelands"));
+  const market = createMarket(map);
+  const towns = createTowns(map);
+  const log = new EventLog(settings.seed);
+  const homelands = settleHomelands(
+    map,
+    peoples,
+    living,
+    travel,
+    population,
+    streams.open("history/homelands"),
+  );
+  peoples.forEach(({ id }, p) => {
+    const { x, y } = map.sites[homelands[p]!]!;
+    const region = map.regions[map.region[homelands[p]!]!]!.id;
+    const people = population.people[p]!.reduce((sum, count) => sum + count, 0);
+    log.add({
+      type: "arrival",
+      date: { year: 0, day: 0 },
+      place: { x, y, region },
+      peoples: [id],
+      outcome: { people: Math.round(people) },
+      significance: 1,
+    });
+  });
 
+  const famines = famineSystem(map, peoples, weather, population, log);
   // In the order that they run in each season.
   const systems: System[] = [
     weatherSystem(map, weather, streams.open("history/weather")),
-    populationSystem(map, peoples, weather, living, population),
-    migrationSystem(map, peoples, living, travel, population, streams.open("history/migration")),
+    populationSystem(map, peoples, weather, living, market, population),
+    settlementSystem(settings.seed, map, peoples, travel, market, population, famines, towns, log),
+    migrationSystem(
+      map,
+      peoples,
+      living,
+      travel,
+      population,
+      streams.open("history/migration"),
+      famines.moved,
+    ),
+    famines,
   ];
   const snapshots = new Snapshots(settings, [
     ...peoples.map(({ id }, p) => ({
@@ -63,13 +108,17 @@ export function simulate(
 
   for (const season of seasonsOf(settings)) {
     if (season.number === 0) {
-      snapshots.take(season.year);
+      if (snapshots.take(season.year)) saveSizes(towns, season.year);
       onYear?.(season.year, settings.years);
     }
     for (const system of systems) system.run(season);
     if (season.number === SEASONS - 1 && season.year === settings.years - 1) {
-      snapshots.take(settings.years);
+      if (snapshots.take(settings.years)) saveSizes(towns, settings.years);
     }
   }
-  return { snapshots: snapshots.maps() };
+  return {
+    snapshots: snapshots.maps(),
+    events: log.events,
+    settlements: finishRecords(towns, peoples),
+  };
 }

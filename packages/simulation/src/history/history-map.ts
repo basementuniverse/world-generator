@@ -26,6 +26,27 @@ export interface HistoryMap {
   homes: readonly Float64Array[];
   /** People that fish and similar resources could feed in each cell. */
   wildFood: Float64Array;
+  /** The region that most of each cell is in, as a position in `regions`, or -1 at sea. */
+  region: Int32Array;
+  regions: readonly Region[];
+  /** The best spot for a settlement in each cell that has land. */
+  sites: readonly (Site | undefined)[];
+}
+
+export interface Region {
+  id: string;
+  x: number;
+  y: number;
+}
+
+export interface Site {
+  x: number;
+  y: number;
+  height: number;
+  /** How much better it is than ordinary ground, from 0 to 1. */
+  value: number;
+  /** The natural place that is here, such as a harbour. */
+  place?: string;
 }
 
 /** The terrain samples in every history cell. */
@@ -89,7 +110,75 @@ export function createHistoryMap(settings: Settings, ruleset: Ruleset, land: Lan
     isSouth: findSouth(settings),
     homes: land.homes.map(({ values }) => Float64Array.from(values, (value) => value / 100)),
     wildFood: findWildFood(settings, ruleset, land, share),
+    ...findRegions(settings, land),
+    sites: findSites(settings, land, isDry),
   };
+}
+
+function findRegions(settings: Settings, { areas, areaMaps }: Land) {
+  const { cellOf } = sampleCells(settings);
+  const regions: Region[] = [];
+  /** The position in `regions` of each area. */
+  const numbers = areas.map(({ id, kind, centre }) =>
+    kind === "region" ? regions.push({ id, x: centre.x, y: centre.y }) - 1 : -1,
+  );
+  const counts = new Map<number, Map<number, number>>();
+  areaMaps.region.values.forEach((area, i) => {
+    if (area === 0) return;
+    const cell = cellOf(i);
+    let inCell = counts.get(cell);
+    if (!inCell) counts.set(cell, (inCell = new Map()));
+    const region = numbers[area - 1]!;
+    inCell.set(region, (inCell.get(region) ?? 0) + 1);
+  });
+  const region = new Int32Array(settings.size.columns * settings.size.rows).fill(-1);
+  for (const [cell, inCell] of counts) {
+    region[cell] = [...inCell].sort(([a, x], [b, y]) => y - x || a - b)[0]![0];
+  }
+  return { region, regions };
+}
+
+/** How much each kind of natural place helps a settlement, compared with a perfect spot. */
+const PLACE_VALUE = {
+  harbour: 1,
+  "river-mouth": 0.9,
+  confluence: 0.8,
+  ford: 0.7,
+  pass: 0.4,
+  hill: 0.3,
+} as const;
+
+function findSites(settings: Settings, land: Land, isDry: readonly boolean[]) {
+  const { cellOf } = sampleCells(settings);
+  const { columns, spacing } = land.height.info;
+  const { values: height } = land.height;
+  const biome = land.surface.biome.values;
+  const soil = land.surface.soil.values;
+  const sites = new Array<Site | undefined>(settings.size.columns * settings.size.rows).fill(
+    undefined,
+  );
+  const best = new Float64Array(sites.length).fill(-1);
+  for (let i = 0; i < height.length; i++) {
+    if (!isDry[biome[i]!]) continue;
+    // Good soil also means flat ground, usually beside a river. Low ground breaks ties.
+    const value = soil[i]! / 100 - height[i]! / 1e6;
+    const cell = cellOf(i);
+    if (value <= best[cell]!) continue;
+    best[cell] = value;
+    sites[cell] = {
+      x: ((i % columns) + 0.5) * spacing,
+      y: (Math.floor(i / columns) + 0.5) * spacing,
+      height: Math.round(height[i]! * 10) / 10,
+      value: 0,
+    };
+  }
+  for (const { id, kind, x, y, height, value: quality } of land.places) {
+    const sample = Math.floor(y / spacing) * columns + Math.floor(x / spacing);
+    const cell = cellOf(sample);
+    const value = PLACE_VALUE[kind] * quality;
+    if (value > (sites[cell]?.value ?? 1)) sites[cell] = { x, y, height, value, place: id };
+  }
+  return sites;
 }
 
 function findSouth({ size, latitude }: Settings): Uint8Array {

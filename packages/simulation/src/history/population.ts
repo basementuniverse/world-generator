@@ -29,6 +29,20 @@ export interface Population {
   hunger: Float64Array;
   /** The same for the year so far, or for the whole year before at the start of one. */
   hungerThisYear: Float64Array;
+  /** People in each cell who starved in the year so far. */
+  starved: Float64Array;
+}
+
+/** What people on the land sell to the settlements around them. */
+export interface Market {
+  /** Share of the food grown in each cell that is sold. */
+  share: Float64Array;
+  /** Food sold in each cell since the settlements last collected it. */
+  sold: Float64Array;
+}
+
+export function createMarket({ land }: HistoryMap): Market {
+  return { share: new Float64Array(land.length), sold: new Float64Array(land.length) };
 }
 
 export function createPopulation({ land, homes }: HistoryMap): Population {
@@ -37,6 +51,7 @@ export function createPopulation({ land, homes }: HistoryMap): Population {
     food: new Float64Array(land.length),
     hunger: new Float64Array(land.length),
     hungerThisYear: new Float64Array(land.length),
+    starved: new Float64Array(land.length),
   };
 }
 
@@ -82,13 +97,17 @@ export function populationSystem(
   peoples: readonly People[],
   weather: Weather,
   living: Living,
+  market: Market,
   population: Population,
 ): System {
-  const { people, food, hunger, hungerThisYear } = population;
+  const { people, food, hunger, hungerThisYear, starved } = population;
   return {
     name: "population",
     run: ({ number }) => {
-      if (number === 0) hungerThisYear.fill(0);
+      if (number === 0) {
+        hungerThisYear.fill(0);
+        starved.fill(0);
+      }
       for (let cell = 0; cell < map.land.length; cell++) {
         let total = 0;
         for (let p = 0; p < people.length; p++) total += people[p]![cell]!;
@@ -100,17 +119,22 @@ export function populationSystem(
         const season = map.isSouth[cell] ? (number + 2) % SEASONS : number;
         const grown = total * usual * YIELD[season]! * weather.harvest[cell]!;
         const need = total / SEASONS;
-        const available = food[cell]! * (1 - STORE.spoils) + grown;
+        // The hungry sell little.
+        const share = market.share[cell]! * Math.max(0, 1 - hunger[cell]! * 3);
+        market.sold[cell]! += grown * share;
+        const available = food[cell]! * (1 - STORE.spoils) + grown * (1 - share);
         const missing = Math.max(0, 1 - available / need);
         food[cell] = Math.min(total * STORE.most, Math.max(0, available - need));
         hunger[cell] = missing;
         hungerThisYear[cell]! += missing / SEASONS;
 
-        const comfort = missing > 0 ? 0 : Math.max(0, Math.min(1, (usual - 1) / (PLENTY - 1)));
+        const comfort =
+          missing > 0 ? 0 : Math.max(0, Math.min(1, (usual * (1 - share) - 1) / (PLENTY - 1)));
         for (let p = 0; p < people.length; p++) {
           const count = people[p]![cell]!;
           if (count === 0) continue;
           const change = (peoples[p]!.growth * comfort) / SEASONS - missing * STARVATION;
+          starved[cell]! += count * missing * STARVATION;
           const left = count * (1 + change);
           people[p]![cell] = left < 1 ? 0 : left;
         }

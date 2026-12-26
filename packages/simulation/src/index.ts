@@ -10,6 +10,7 @@ export * from "./bundle/grid.ts";
 export * from "./bundle/validate.ts";
 export * from "./generate.ts";
 export type { OnYear } from "./history/history.ts";
+export * from "./history/summary.ts";
 export { countGood, GOOD_LAND, NotEnoughLandError } from "./land/homes.ts";
 export * from "./land/summary.ts";
 export * from "./ruleset.ts";

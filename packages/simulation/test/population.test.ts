@@ -5,7 +5,12 @@ import { Random } from "../src/index.ts";
 import { settleHomelands } from "../src/history/arrival.ts";
 import type { HistoryMap } from "../src/history/history-map.ts";
 import { migrationSystem } from "../src/history/migration.ts";
-import { createPopulation, Living, populationSystem } from "../src/history/population.ts";
+import {
+  createMarket,
+  createPopulation,
+  Living,
+  populationSystem,
+} from "../src/history/population.ts";
 import { Travel } from "../src/history/travel.ts";
 import { createWeather } from "../src/history/weather.ts";
 import { drawMap } from "./draw-map.ts";
@@ -18,7 +23,8 @@ function prepare(map: HistoryMap, peoples: readonly People[] = [people]) {
   const population = createPopulation(map);
   const living = new Living(map, peoples, population);
   const travel = new Travel(map);
-  const grow = populationSystem(map, peoples, weather, living, population);
+  const market = createMarket(map);
+  const grow = populationSystem(map, peoples, weather, living, market, population);
   const move = migrationSystem(map, peoples, living, travel, population, new Random("move"));
   const run = (years: number, ...systems: (typeof grow)[]) => {
     for (let year = 0; year < years; year++) {

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "abandoned": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "abandonment": {
+      "description": "The event in which it was abandoned. It is a ruin since then.",
+      "type": "string"
+    },
+    "founded": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "founding": {
+      "description": "The event in which it was founded.",
+      "type": "string"
+    },
+    "height": {
+      "description": "Metres above the sea.",
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "peak": {
+      "description": "When it was largest.",
+      "properties": {
+        "population": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "population"
+      ],
+      "type": "object"
+    },
+    "peoples": {
+      "description": "How many of each people lived in it at the end of the history.",
+      "patternProperties": {
+        "^.*$": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "place": {
+      "description": "The natural place that it was built at, such as a harbour.",
+      "type": "string"
+    },
+    "populations": {
+      "description": "People in it when it was founded, and at the start of every saved year until it was abandoned. Those who live on the land around it are only on the maps.",
+      "items": {
+        "properties": {
+          "population": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "year": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "population"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "previous": {
+      "description": "The ruined settlement that this one was built on.",
+      "type": "string"
+    },
+    "region": {
+      "description": "The region that it is in.",
+      "type": "string"
+    },
+    "x": {
+      "description": "Metres east of the world's north-west corner.",
+      "type": "number"
+    },
+    "y": {
+      "description": "Metres south of the world's north-west corner.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "x",
+    "y",
+    "height",
+    "region",
+    "founded",
+    "founding",
+    "peoples",
+    "peak",
+    "populations"
+  ],
+  "title": "Settlement",
+  "type": "object"
+}
