@@ -252,7 +252,7 @@ Wars must have causes in the simulation, such as land, resources, succession, re
 
 ### 7.6 Eras without fixed ages
 
-There is no "iron age" switch. Developments appear when their conditions are met: steady food surplus allows towns, trade surplus allows roads and ports, and enough literate people allow books and written law. Knowledge spreads by contact and can be lost, so regions can differ at the same time.
+There is no "iron age" switch. Developments appear when their conditions are met: steady food surplus allows towns, trade surplus allows roads and ports, and enough literate people allow books and written law. Knowledge spreads by contact, trade and migration, and can be lost, so regions can differ at the same time. The ruleset says what there is to know, where it is of use, how many people keep it alive, and what changes for those who know it.
 
 The generator identifies eras afterwards, by finding periods in the log that stand out.
 

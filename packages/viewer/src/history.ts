@@ -122,6 +122,9 @@ export const eventColours: Record<string, string> = {
   famine: "#b3262e",
   discovery: "#1f7f96",
   construction: "#8a5a34",
+  invention: "#c2378e",
+  adoption: "#d684b8",
+  loss: "#4b4f78",
   abandonment: "#6d7276",
 };
 
@@ -168,6 +171,13 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       const on = ruin ? ` on the ruins of ${nameOf(ruin.id, "an older one")}` : "";
       return `Founding of ${settlement}${by}${on}`;
     }
+    case "invention":
+    case "adoption":
+    case "loss": {
+      const what = toSentence(participants.find(({ role }) => role === "knowledge")!.id);
+      if (type === "loss") return `${what} forgotten${where}`;
+      return `${what} ${type === "invention" ? "begins" : "becomes common"}${where}`;
+    }
     case "discovery":
       return `Discovery of ${toWords(outcome["found"])}${where}`;
     case "construction":
@@ -178,6 +188,13 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       return toSentence(type);
   }
 }
+
+const reasons: Record<string, string> = {
+  "no-work": "too little work",
+  hunger: "too little food",
+  "no-use": "nobody had a use for it",
+  "too-few-people": "too few people were left",
+};
 
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
@@ -191,7 +208,7 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
       }
       if (name === "years") return `lasted ${amount} ${value === 1 ? "year" : "years"}`;
       if (name === "peak") return `once had ${amount} people`;
-      if (name === "reason") return value === "no-work" ? "too little work" : "too little food";
+      if (name === "reason") return reasons[String(value)] ?? toWords(value);
       return `${amount} ${name.replaceAll("-", " ")}`;
     })
     .join(", ");

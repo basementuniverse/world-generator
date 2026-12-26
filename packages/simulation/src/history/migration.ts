@@ -2,6 +2,7 @@ import type { People } from "@world-generator/schemas";
 import type { Random } from "../basics/random.ts";
 import { NEIGHBOURS } from "../land/drainage.ts";
 import type { HistoryMap } from "./history-map.ts";
+import type { Skills } from "./knowledge.ts";
 import type { Living, Population } from "./population.ts";
 import type { System } from "./system.ts";
 import type { Travel } from "./travel.ts";
@@ -30,6 +31,7 @@ export function migrationSystem(
   living: Living,
   travel: Travel,
   population: Population,
+  skills: Skills,
   random: Random,
   /** Called whenever a group moves. */
   onMove: (from: number, to: number, count: number) => void = () => {},
@@ -42,8 +44,8 @@ export function migrationSystem(
   const gains = new Float64Array(8);
 
   /** Food for each person if a few of a people came to live in a cell. */
-  const prospect = (p: number, cell: number) => {
-    const limit = living.limit(p, cell);
+  const prospect = (p: number, cell: number, from: number) => {
+    const limit = living.limit(p, cell, from);
     return limit < GROUP ? 0 : living.foodAt(living.fullness(cell) + GROUP / limit);
   };
 
@@ -73,7 +75,7 @@ export function migrationSystem(
       if (c < 0 || r < 0 || c >= columns || r >= rows) continue;
       const next = r * columns + c;
       if (map.land[next] === 0) continue;
-      const gain = prospect(p, next) - own + hunger[cell]! * 0.3;
+      const gain = prospect(p, next, cell) - own + hunger[cell]! * 0.3;
       if (gain <= 0.05) continue;
       const weight = gain / map.travel[next]!;
       near[options] = next;
@@ -106,9 +108,9 @@ export function migrationSystem(
     const own = living.foodAt(living.fullness(cell));
     let best = -1;
     let bestValue = 0;
-    travel.visit(cell, EXPEDITION.reach, (other, effort) => {
-      if (map.land[other] === 0 || living.limit(p, other) < leaving) return;
-      const gain = prospect(p, other) - own;
+    const visit = (other: number, effort: number) => {
+      if (map.land[other] === 0 || living.limit(p, other, cell) < leaving) return;
+      const gain = prospect(p, other, cell) - own;
       if (gain <= 0.2) return;
       // They only know roughly what is there, and prefer good land that is not too far.
       const luck = random.range(0.5, 1);
@@ -117,7 +119,8 @@ export function migrationSystem(
         bestValue = value;
         best = other;
       }
-    });
+    };
+    travel.visit(cell, EXPEDITION.reach, visit, skills.seaEffortAt(cell));
     if (best >= 0) move(p, cell, best, leaving);
   };
 

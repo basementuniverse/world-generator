@@ -223,6 +223,104 @@
     "description": {
       "type": "string"
     },
+    "knowledge": {
+      "items": {
+        "additionalProperties": false,
+        "description": "Something useful that people can work out, teach to others, and lose again.",
+        "properties": {
+          "begins": {
+            "additionalProperties": false,
+            "properties": {
+              "chance": {
+                "description": "Chance each year that people in such a cell work it out for themselves.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "people": {
+                "description": "People who must live in a history cell and those around it.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "people",
+              "chance"
+            ],
+            "type": "object"
+          },
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "effects": {
+            "additionalProperties": false,
+            "description": "What changes for those who know it. Resources and buildings can need it as well.",
+            "properties": {
+              "food": {
+                "description": "Extra people that the land can feed, as a share of those it feeds without any knowledge.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "sea": {
+                "description": "Share of the effort of travelling at sea that it saves.",
+                "maximum": 0.95,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "keptBy": {
+            "description": "People in a history cell and those around it who are needed to keep it alive. With fewer, it is slowly forgotten.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "needs": {
+            "additionalProperties": false,
+            "description": "Where it is of use. Elsewhere, nobody learns it, and those who know it forget it. Leave this out if it is useful everywhere.",
+            "properties": {
+              "resources": {
+                "description": "Resources to work with. One of them, found nearby or bought, is enough.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "shore": {
+                "const": true,
+                "description": "The sea or a large lake.",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "spread": {
+            "description": "How quickly people learn it from neighbours and traders, from 0 to 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "colour",
+          "begins",
+          "spread",
+          "keptBy",
+          "effects"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "name": {
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "type": "string"
@@ -291,6 +389,15 @@
           "id": {
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
+          },
+          "knows": {
+            "description": "What all of them know at the beginning.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
           },
           "names": {
             "additionalProperties": false,
@@ -391,6 +498,11 @@
               },
               "kind": {
                 "const": "deposit",
+                "type": "string"
+              },
+              "knowledge": {
+                "description": "What people must know to dig it, or to build with it. Those who do not know it buy little of it.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
                 "type": "string"
               },
               "regions": {
@@ -507,6 +619,11 @@
               },
               "kind": {
                 "const": "cover",
+                "type": "string"
+              },
+              "knowledge": {
+                "description": "What people must know to dig it, or to build with it. Those who do not know it buy little of it.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
                 "type": "string"
               },
               "regions": {
@@ -708,6 +825,7 @@
     "rocks",
     "biomes",
     "resources",
+    "knowledge",
     "peoples",
     "buildings"
   ],

@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     { "id": "basalt", "colour": "#4f4a4d", "when": { "rift": { "min": 0.4 } } },
@@ -160,6 +160,7 @@
   "resources": [
     {
       "id": "iron",
+      "knowledge": "metalworking",
       "colour": "#8c3b2a",
       "kind": "deposit",
       "uses": ["tools", "weapons"],
@@ -323,6 +324,7 @@
     },
     {
       "id": "granite",
+      "knowledge": "masonry",
       "colour": "#b08a80",
       "kind": "cover",
       "uses": ["building"],
@@ -332,6 +334,7 @@
     },
     {
       "id": "limestone",
+      "knowledge": "masonry",
       "colour": "#d8cfa4",
       "kind": "cover",
       "uses": ["building"],
@@ -341,6 +344,7 @@
     },
     {
       "id": "sandstone",
+      "knowledge": "masonry",
       "colour": "#cf9d62",
       "kind": "cover",
       "uses": ["building"],
@@ -350,6 +354,7 @@
     },
     {
       "id": "marble",
+      "knowledge": "masonry",
       "colour": "#cfc9c4",
       "kind": "cover",
       "uses": ["building", "luxury"],
@@ -365,6 +370,43 @@
       "rocks": { "mudstone": 1 },
       "regions": 0.8,
       "regrows": false
+    }
+  ],
+  "knowledge": [
+    {
+      "id": "farming",
+      "colour": "#7a9a2e",
+      "begins": { "people": 1500, "chance": 0.0004 },
+      "spread": 0.12,
+      "keptBy": 250,
+      "effects": { "food": 1 }
+    },
+    {
+      "id": "metalworking",
+      "colour": "#a8442a",
+      "needs": { "resources": ["iron", "copper", "tin"] },
+      "begins": { "people": 800, "chance": 0.004 },
+      "spread": 0.14,
+      "keptBy": 500,
+      "effects": { "food": 0.15 }
+    },
+    {
+      "id": "seafaring",
+      "colour": "#2f6fa8",
+      "needs": { "shore": true },
+      "begins": { "people": 700, "chance": 0.003 },
+      "spread": 0.16,
+      "keptBy": 300,
+      "effects": { "sea": 0.7 }
+    },
+    {
+      "id": "masonry",
+      "colour": "#7d6f8c",
+      "needs": { "resources": ["granite", "limestone", "sandstone", "marble"] },
+      "begins": { "people": 1500, "chance": 0.0004 },
+      "spread": 0.1,
+      "keptBy": 700,
+      "effects": {}
     }
   ],
   "peoples": [
@@ -516,7 +558,8 @@
         }
       },
       "growth": 0.016,
-      "density": 14,
+      "density": 8,
+      "knows": ["farming"],
       "restlessness": 0.6,
       "start": { "people": 9000, "reach": 60 }
     },
@@ -636,7 +679,8 @@
         }
       },
       "growth": 0.012,
-      "density": 7,
+      "density": 4,
+      "knows": ["masonry"],
       "restlessness": 0.25,
       "start": { "people": 7000, "reach": 160 }
     }

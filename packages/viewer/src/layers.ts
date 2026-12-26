@@ -30,7 +30,7 @@ export interface Layer {
   id: string;
   label: string;
   /** The heading that it is listed under. */
-  group: "History" | "Land" | "Geography" | "Climate" | "Resources" | "Peoples";
+  group: "History" | "Knowledge" | "Land" | "Geography" | "Climate" | "Resources" | "Peoples";
   /** Whether it shows one year of the history. */
   changes?: boolean;
   /** Names of the maps it needs. It is offered only for worlds that have them all. */
@@ -197,6 +197,40 @@ function populationLayers(ruleset: Ruleset): Layer[] {
   ];
 }
 
+/** How many of the people in each place know something. */
+function knowledgeLayers(ruleset: Ruleset): Layer[] {
+  const names = (ruleset.peoples ?? []).map(({ id }) => `population-${id}`);
+  return (ruleset.knowledge ?? []).map(({ id, colour }): Layer => {
+    const layer = `knowledge-${id}`;
+    const full = readColour(colour);
+    const shades: Stops = [
+      [0, [222, 217, 204]],
+      [100, full],
+    ];
+    return {
+      id: layer,
+      label: toWords(id),
+      group: "Knowledge",
+      changes: true,
+      needs: ["height", layer, ...names],
+      legend: [
+        ...[100, 50, 0].map((percent) => ({
+          colour: css(blend(shades, percent)),
+          label: percent === 0 ? "Nobody knows it" : `${percent}% of people know it`,
+        })),
+        { colour: css(EMPTY), label: "Nobody lives here" },
+      ],
+      paint: ({ grids }) => {
+        const { info, values } = grids.get(layer)!;
+        const counts = names.map((name) => grids.get(name)!.values);
+        return paintCells(grids, info, (cell) =>
+          counts.some((people) => people[cell]! > 0) ? blend(shades, values[cell]!) : EMPTY,
+        );
+      },
+    };
+  });
+}
+
 function count(values: GridValues): string {
   let sum = 0;
   for (const value of values) sum += value;
@@ -243,6 +277,7 @@ export function layersOf(world: World): Layer[] {
   const all = ruleset
     ? [
         ...populationLayers(ruleset),
+        ...knowledgeLayers(ruleset),
         ...fixedLayers,
         ...rulesetLayers(ruleset, world.deposits),
         ...geographyLayers(world, ruleset),

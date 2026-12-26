@@ -5,7 +5,7 @@ import { FOOD } from "./history/trade.ts";
 /** Checks a ruleset, including the rules that a schema cannot express. */
 export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   assertMatches(Ruleset, value, "The ruleset");
-  const { rocks, biomes, resources, peoples, buildings } = value;
+  const { rocks, biomes, resources, peoples, buildings, knowledge } = value;
   const problems: string[] = [];
 
   /** Checks a list in which the first match is used, and returns the names in it. */
@@ -53,6 +53,25 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
   }
   checkNames("buildings", buildings);
+  checkNames("knowledge", knowledge);
+  /** Reports a name that is used somewhere but not defined. */
+  const checkKnown = (user: string, id: string, items: readonly { id: string }[], kind: string) => {
+    if (!items.some((item) => item.id === id)) problems.push(`${user} needs a ${kind} "${id}"`);
+  };
+  for (const { id, needs } of knowledge) {
+    for (const resource of needs?.resources ?? []) checkKnown(id, resource, resources, "resource");
+  }
+  for (const { id, knowledge: needed } of resources) {
+    if (needed !== undefined) checkKnown(id, needed, knowledge, "knowledge");
+  }
+  for (const { id, knows = [] } of peoples) {
+    for (const known of knows) checkKnown(id, known, knowledge, "knowledge");
+  }
+  for (const effect of ["sea"] as const) {
+    if (knowledge.reduce((sum, { effects }) => sum + (effects[effect] ?? 0), 0) >= 1) {
+      problems.push("all knowledge together must save less than all of the effort at sea");
+    }
+  }
   for (const { id, material } of buildings) {
     if (!resources.some(({ uses }) => uses.includes(material))) {
       problems.push(`the building "${id}" needs a resource that is used for "${material}"`);
