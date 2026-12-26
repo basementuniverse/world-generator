@@ -3,7 +3,7 @@
   "description": "Names are kept apart from records, so that they can be replaced.",
   "properties": {
     "id": {
-      "description": "The settlement, area, river or lake that has this name.",
+      "description": "The settlement, realm, person, family, area, river or lake that has this name.",
       "type": "string"
     },
     "name": {

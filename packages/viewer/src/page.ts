@@ -1,17 +1,22 @@
-import type { HistoryEvent, Settlement } from "@world-generator/schemas";
+import type { HistoryEvent, Realm, Settlement } from "@world-generator/schemas";
 import {
   describeDate,
   describeEvent,
   describeOutcome,
   eventColours,
   type History,
+  capitalIn,
+  isRealm,
   isRuin,
+  ownerIn,
   populationIn,
+  rulerIn,
 } from "./history.ts";
 
 /** What a page can ask the rest of the viewer to do. */
 export interface Actions {
-  openSettlement: (id: string) => void;
+  /** Opens the page of a settlement or realm. */
+  open: (id: string) => void;
   openEvent: (event: HistoryEvent) => void;
 }
 
@@ -81,6 +86,15 @@ export function createSettlementPage(
   rows.push(["Largest", `${peak.population.toLocaleString("en-GB")} people, year ${peak.year}`]);
   const region = history.names.get(settlement.region);
   if (region !== undefined) rows.push(["Region", region]);
+  const owner = ownerIn(settlement, year);
+  if (owner !== undefined) {
+    const realm = history.realmById.get(owner)!;
+    const isCapital = capitalIn(realm, year) === id;
+    rows.push([
+      isCapital ? "Capital of" : "Ruled by",
+      createLink(nameOf(owner, "a realm"), () => actions.open(owner)),
+    ]);
+  }
   const natural = place === undefined ? undefined : history.placeById.get(place);
   if (natural) rows.push(["Built at", `a ${natural.kind.replaceAll("-", " ")}`]);
   const lived = Object.entries(peoples).filter(([, count]) => count > 0);
@@ -92,7 +106,7 @@ export function createSettlementPage(
   const list = <T>(items: readonly T[], show: (item: T) => Child[]) =>
     create("ul", "plain", ...items.map((item) => create("li", "", ...show(item))));
   const linkTo = (other: string) =>
-    createLink(nameOf(other, "another settlement"), () => actions.openSettlement(other));
+    createLink(nameOf(other, "another settlement"), () => actions.open(other));
   // Worlds from before there was trade have none of these.
   const { character = [], buildings = [], trade = [] } = settlement as Partial<Settlement>;
   if (character.length > 0) {
@@ -134,14 +148,14 @@ export function createSettlementPage(
   if (previous !== undefined) {
     rows.push([
       "Built on",
-      createLink(nameOf(previous, "an older ruin"), () => actions.openSettlement(previous)),
+      createLink(nameOf(previous, "an older ruin"), () => actions.open(previous)),
     ]);
   }
   const next = history.settlements.find((other) => other.previous === id);
   if (next) {
     rows.push([
       "Now below",
-      createLink(nameOf(next.id, "a later settlement"), () => actions.openSettlement(next.id)),
+      createLink(nameOf(next.id, "a later settlement"), () => actions.open(next.id)),
     ]);
   }
 
@@ -156,10 +170,95 @@ export function createSettlementPage(
   return [
     create("h2", "", nameOf(id, "Settlement")),
     create("p", "note", state),
-    createChart(settlement, history.years, year),
+    createChart(
+      settlement.populations.map((saved) => [saved.year, saved.population]),
+      peak.population,
+      history.years,
+      year,
+      `People over time. The most was ${peak.population} in year ${peak.year}.`,
+      abandoned?.year,
+    ),
     facts,
+    ...createEventList(events, history, actions),
+  ];
+}
+
+function createEventList(
+  events: readonly HistoryEvent[],
+  history: History,
+  actions: Actions,
+): Node[] {
+  return [
     create("h3", "", "What happened"),
     create("ol", "happened", ...events.map((event) => createEventItem(event, history, actions))),
+  ];
+}
+
+/** Everything that is known about a realm. */
+export function createRealmPage(
+  realm: Realm,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, founded, ended, rulers, sizes, people } = realm;
+  const nameOf = (other: string | undefined, unnamed: string) =>
+    history.names.get(other ?? "") ?? unnamed;
+  const linkTo = (other: string) => createLink(nameOf(other, "unnamed"), () => actions.open(other));
+  const state = isRealm(realm, year)
+    ? `Ruled by ${nameOf(rulerIn(realm, year), "someone")} in year ${Math.floor(year)}`
+    : ended && ended.year <= year
+      ? `Ended in year ${ended.year}`
+      : `Not founded until year ${founded.year}`;
+  const rows: [string, Child][] = [
+    ["Founded", describeDate(founded)],
+    ["Founded by", people.replaceAll("-", " ")],
+  ];
+  if (ended) rows.push(["Ended", describeDate(ended)]);
+  const capital = capitalIn(realm, year);
+  if (capital !== undefined) rows.push(["Capital", linkTo(capital)]);
+  const now = sizes.findLast((size) => size.year <= year);
+  if (now && isRealm(realm, year)) {
+    rows.push(["Land", `${now.area.toLocaleString("en-GB")} square km`]);
+    rows.push(["People", now.people.toLocaleString("en-GB")]);
+  }
+  const towns = history.settlements
+    .filter((town) => ownerIn(town, year) === id)
+    .sort((a, b) => populationIn(b, year) - populationIn(a, year));
+  if (towns.length > 0) {
+    const shown = towns
+      .slice(0, 12)
+      .flatMap((town, i) => [...(i > 0 ? [", "] : []), linkTo(town.id)]);
+    const more = towns.length > 12 ? ` and ${towns.length - 12} more` : "";
+    rows.push([
+      towns.length === 1 ? "Settlement" : `${towns.length} settlements`,
+      create("span", "", ...shown, more),
+    ]);
+  }
+  const reigns = rulers.map(({ person, from, to }) =>
+    create("li", "", `${nameOf(person, "Someone")}, ${from.year} to ${to?.year ?? history.years}`),
+  );
+  rows.push(["Rulers", create("ul", "plain", ...reigns)]);
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  const most = sizes.reduce((best, size) => (size.people > best.people ? size : best), {
+    year: founded.year,
+    people: 0,
+  });
+  const events = (history.eventsOf.get(id) ?? []).filter(({ type }) => type !== "founding");
+  return [
+    create("h2", "", nameOf(id, "Realm")),
+    create("p", "note", state),
+    createChart(
+      sizes.map((size) => [size.year, size.people]),
+      most.people,
+      history.years,
+      year,
+      `People over time. The most was ${most.people} in year ${most.year}.`,
+      ended?.year,
+    ),
+    facts,
+    ...createEventList(events, history, actions),
   ];
 }
 
@@ -167,22 +266,26 @@ const WIDTH = 300;
 const HEIGHT = 110;
 const MARGIN = { left: 34, right: 8, top: 10, bottom: 18 };
 
-/** A line of the people in a settlement over the whole history. */
-function createChart(settlement: Settlement, years: number, year: number): SVGSVGElement {
-  const { populations, abandoned, peak } = settlement;
-  const most = Math.max(peak.population, 1);
+/** A line of the people in something over the whole history. */
+function createChart(
+  saved: readonly (readonly [year: number, people: number])[],
+  largest: number,
+  years: number,
+  year: number,
+  label: string,
+  /** The year in which it came to an end. */
+  end: number | undefined,
+): SVGSVGElement {
+  const most = Math.max(largest, 1);
   const x = (at: number) =>
     MARGIN.left + (at / Math.max(1, years)) * (WIDTH - MARGIN.left - MARGIN.right);
   const y = (people: number) =>
     HEIGHT - MARGIN.bottom - (people / most) * (HEIGHT - MARGIN.top - MARGIN.bottom);
-  const points = populations.map((saved) => [saved.year, saved.population] as const);
-  if (abandoned) points.push([abandoned.year, 0]);
+  const points = [...saved];
+  if (end !== undefined) points.push([end, 0]);
 
   const chart = draw("svg", { viewBox: `0 0 ${WIDTH} ${HEIGHT}`, class: "chart", role: "img" });
-  chart.setAttribute(
-    "aria-label",
-    `People over time. The most was ${peak.population} in year ${peak.year}.`,
-  );
+  chart.setAttribute("aria-label", label);
   const base = y(0);
   const line = (from: [number, number], to: [number, number], more: Record<string, string>) =>
     draw("line", {

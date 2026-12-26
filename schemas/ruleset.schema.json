@@ -399,12 +399,39 @@
             "type": "array",
             "uniqueItems": true
           },
+          "life": {
+            "additionalProperties": false,
+            "description": "How long they live, in years.",
+            "properties": {
+              "adult": {
+                "description": "Age at which they count as grown up.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "children": {
+                "description": "Children who survive their first years, for each couple, on average.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "old": {
+                "description": "Age that many of them reach. Few live more than a fifth longer.",
+                "minimum": 2,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "adult",
+              "old",
+              "children"
+            ],
+            "type": "object"
+          },
           "names": {
             "additionalProperties": false,
             "description": "How they name things.",
             "properties": {
               "forms": {
-                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `other` is used for anything left out.",
+                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. `other` is used for anything left out.",
                 "patternProperties": {
                   "^[a-z0-9]+(-[a-z0-9]+)*$": {
                     "items": {
@@ -415,6 +442,35 @@
                     "type": "array"
                   }
                 },
+                "type": "object"
+              },
+              "persons": {
+                "additionalProperties": false,
+                "description": "Names that they give to their children.",
+                "properties": {
+                  "female": {
+                    "items": {
+                      "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  },
+                  "male": {
+                    "items": {
+                      "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array",
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "female",
+                  "male"
+                ],
                 "type": "object"
               },
               "stems": {
@@ -430,7 +486,8 @@
             },
             "required": [
               "stems",
-              "forms"
+              "forms",
+              "persons"
             ],
             "type": "object"
           },
@@ -459,6 +516,13 @@
               "reach"
             ],
             "type": "object"
+          },
+          "succession": {
+            "description": "How their realms find the next ruler. `eldest` is the eldest child of the last one, and `chosen` is any grown-up relative that the others agree on.",
+            "enum": [
+              "eldest",
+              "chosen"
+            ]
           }
         },
         "required": [
@@ -466,6 +530,8 @@
           "colour",
           "home",
           "names",
+          "life",
+          "succession",
           "growth",
           "density",
           "restlessness",

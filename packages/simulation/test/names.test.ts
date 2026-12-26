@@ -7,6 +7,7 @@ import { createName } from "../src/names/names.ts";
 const style = {
   stems: ["Ash", "Mill"],
   forms: { settlement: ["{}ham"], harbour: ["{}haven"], renewed: ["New {}"], other: ["{}"] },
+  persons: { female: ["Una"], male: ["Bo"] },
 };
 const name = (kinds: string[], taken: string[] = [], base?: string) =>
   createName(style, kinds, new Set(taken), new Random("names"), base);

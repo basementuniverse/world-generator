@@ -5,10 +5,12 @@ import {
   type Lake,
   type Manifest,
   type NamedThing,
+  type Person,
   type Place,
   type Preset,
   presets,
   type River,
+  type Realm,
   type Road,
   type Ruleset,
   type Settlement,
@@ -19,13 +21,15 @@ import {
   filterEvents,
   findTown,
   type History,
+  capitalIn,
+  isRealm,
   isRuin,
   populationIn,
   readHistory,
 } from "./history.ts";
 import { type Grid, gridsAt, type Layer, layersOf, toWords, type World } from "./layers.ts";
 import { type Overlay, WorldMap } from "./map.ts";
-import { type Actions, createEventItem, createSettlementPage } from "./page.ts";
+import { type Actions, createEventItem, createRealmPage, createSettlementPage } from "./page.ts";
 import { drawRoads, drawRoutes, ROAD, ROUTE } from "./roads.ts";
 import { drawTowns, RUIN, TOWN } from "./towns.ts";
 import { drawWater } from "./water.ts";
@@ -67,6 +71,7 @@ const nothing: World = {
   deposits: [],
   areas: [],
   places: [],
+  realms: [],
 };
 let world = nothing;
 const noHistory = readHistory(0, [], [], [], []);
@@ -76,8 +81,8 @@ let year = 0;
 /** Years between the saved years. */
 let period = 1;
 let isPlaying = false;
-/** The settlement whose page is open. */
-let chosenTown: string | undefined;
+/** The settlement or realm whose page is open. */
+let chosen: string | undefined;
 /** The longest list of events to show at once. */
 const MOST_EVENTS = 200;
 let water: Overlay | undefined;
@@ -135,14 +140,25 @@ map.onPoint = showPoint;
 map.onChoose = (position, metresPerPixel) => {
   if (!townsChoice.checked) return;
   const town = findTown(past, year, position, metresPerPixel);
-  if (town) actions.openSettlement(town.id);
+  if (town) return actions.open(town.id);
+  const control = layerChoice.value === "realms" && gridsAt(world.grids, year).get("control");
+  if (!control) return;
+  const { columns, spacing } = control.info;
+  const cell = Math.floor(position.y / spacing) * columns + Math.floor(position.x / spacing);
+  const realm = past.realms[(control.values[cell] ?? 0) - 1];
+  if (realm) actions.open(realm.id);
 };
 const actions: Actions = {
-  openSettlement: (id) => {
-    const settlement = past.settlementById.get(id)!;
-    chosenTown = id;
-    // A settlement from another time is shown as it was when it was largest.
-    if (populationIn(settlement, year) === 0 && !isRuin(settlement, year)) {
+  open: (id) => {
+    chosen = id;
+    const realm = past.realmById.get(id);
+    // Something from another time is shown as it was when it began, or was largest.
+    if (realm && !isRealm(realm, year)) {
+      stopPlaying();
+      showYear(realm.founded.year);
+    }
+    const settlement = past.settlementById.get(realm ? capitalIn(realm, year)! : id)!;
+    if (!realm && populationIn(settlement, year) === 0 && !isRuin(settlement, year)) {
       stopPlaying();
       showYear(settlement.peak.year);
     }
@@ -150,11 +166,14 @@ const actions: Actions = {
     openTab("page");
     showOverlay();
   },
-  openEvent: ({ date, place }) => {
+  openEvent: ({ date, place, participants }) => {
     stopPlaying();
     showYear(date.year);
     map.reveal(place.x, place.y);
-    if (place.settlement !== undefined) actions.openSettlement(place.settlement);
+    const subject = participants.find(
+      ({ id }) => past.realmById.has(id) || past.settlementById.has(id),
+    );
+    if (subject) actions.open(subject.id);
   },
 };
 window.addEventListener("hashchange", () => {
@@ -261,6 +280,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     deposits: lines("land/deposits.ndjson") as Deposit[],
     areas: lines("land/areas.ndjson") as Area[],
     places: lines("land/places.ndjson") as Place[],
+    realms: [],
   };
   const events = lines("history/events.ndjson") as HistoryEvent[];
   const settlements = lines("records/settlements.ndjson") as Settlement[];
@@ -269,16 +289,29 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   const names = lines("names/names.ndjson") as NamedThing[];
   const roads = lines("records/roads.ndjson") as Road[];
   const routes = lines("records/routes.ndjson") as TradeLeg[];
-  past = readHistory(length, events, settlements, world.places, names, roads, routes);
+  const realms = lines("records/realms.ndjson") as Realm[];
+  const persons = lines("records/people.ndjson") as Person[];
+  past = readHistory(
+    length,
+    events,
+    settlements,
+    world.places,
+    names,
+    roads,
+    routes,
+    realms,
+    persons,
+  );
+  world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
-  chosenTown = undefined;
+  chosen = undefined;
   year = length;
   yearChoice.max = String(length);
   timeline.hidden = !hasHistory;
   showChoices();
   water = rivers.length + lakes.length > 0 ? drawWater(rivers, lakes) : undefined;
   showFacts(manifest);
-  const chosen = layerChoice.value;
+  const shown = layerChoice.value;
   const available = layersOf(world);
   const groups = new Map<string, HTMLOptGroupElement>();
   for (const { id, label, group } of available) {
@@ -288,7 +321,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     groups.set(group, options);
   }
   layerChoice.replaceChildren(...groups.values());
-  if (available.some(({ id }) => id === chosen)) layerChoice.value = chosen;
+  if (available.some(({ id }) => id === shown)) layerChoice.value = shown;
   showLayer();
   showYear(year);
   mapArea.setAttribute("aria-busy", "false");
@@ -300,7 +333,7 @@ function showOverlay(): void {
     ...(waterChoice.checked && water ? [water] : []),
     ...(roadsChoice.checked ? [drawRoads(past, year)] : []),
     ...(routesChoice.checked ? [drawRoutes(past, year, period)] : []),
-    ...(townsChoice.checked ? [drawTowns(past, year, chosenTown)] : []),
+    ...(townsChoice.checked ? [drawTowns(past, year, chosen)] : []),
   ];
   map.setOverlay((...drawing) => {
     for (const part of parts) part(...drawing);
@@ -407,7 +440,12 @@ function showEvents(): void {
 }
 
 function showPage(): void {
-  const settlement = chosenTown === undefined ? undefined : past.settlementById.get(chosenTown);
+  const realm = past.realmById.get(chosen ?? "");
+  if (realm) {
+    page.replaceChildren(...createRealmPage(realm, past, year, actions));
+    return;
+  }
+  const settlement = past.settlementById.get(chosen ?? "");
   if (settlement) {
     page.replaceChildren(...createSettlementPage(settlement, past, year, actions));
     return;
@@ -486,7 +524,7 @@ function showPoint(position: { x: number; y: number } | undefined): void {
 function showFailure(message: string): void {
   world = nothing;
   past = noHistory;
-  chosenTown = undefined;
+  chosen = undefined;
   year = 0;
   timeline.hidden = true;
   water = undefined;

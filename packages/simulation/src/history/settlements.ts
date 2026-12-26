@@ -6,6 +6,7 @@ import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Market, Population } from "./population.ts";
+import type { Realms } from "./realms.ts";
 import type { System } from "./system.ts";
 import { noTrade, sizeOf, type Town, type Towns } from "./towns.ts";
 import type { Economy, FoodPlan, Prospect } from "./trade.ts";
@@ -65,6 +66,7 @@ export function settlementSystem(
   troubles: Troubles,
   economy: Economy,
   towns: Towns,
+  realms: Realms,
   log: EventLog,
 ): System {
   const { people, food } = population;
@@ -200,6 +202,7 @@ export function settlementSystem(
       participants: [
         { id: town.id, role: "settlement" },
         // Those who leave for lack of work often lost it to a larger neighbour.
+        ...(town.realm ? [{ id: town.realm.id, role: "realm" }] : []),
         ...(rival && rival !== town ? [{ id: rival.id, role: "rival" }] : []),
       ],
       peoples: mainPeoples(town),
@@ -289,10 +292,12 @@ export function settlementSystem(
       refugees += arrived.count;
       famine ??= arrived.famine;
     }
+    const realm = realms.holder[cell];
     const town: Town = {
       id: "",
       cell,
       record: undefined as unknown as Settlement,
+      realm: undefined,
       people: new Float64Array(peoples.length),
       food: 0,
       served: 0,
@@ -310,7 +315,10 @@ export function settlementSystem(
       type: "founding",
       date,
       place: { x, y, region },
-      participants: previous ? [{ id: previous.id, role: "ruin" }] : [],
+      participants: [
+        ...(realm ? [{ id: realm.id, role: "realm" }] : []),
+        ...(previous ? [{ id: previous.id, role: "ruin" }] : []),
+      ],
       peoples: mainPeoples(town),
       causes: [
         ...(prospect ? [prospect.discovery.id] : []),
@@ -331,6 +339,7 @@ export function settlementSystem(
       ...(place !== undefined && { place }),
       founded: date,
       founding: event.id,
+      owners: [],
       ...(previous && { previous: previous.id }),
       peoples: {},
       character: [],
@@ -339,6 +348,7 @@ export function settlementSystem(
       peak: { year: date.year, population: settlers },
       populations: [{ year: date.year, population: settlers }],
     };
+    realms.give(town, realm, event);
     towns.living.push(town);
     towns.all.push(town);
   };

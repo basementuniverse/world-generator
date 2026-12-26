@@ -1,4 +1,12 @@
-import { eventColours, type History, isRuin, populationIn, radiusOf } from "./history.ts";
+import {
+  capitalIn,
+  eventColours,
+  type History,
+  isRealm,
+  isRuin,
+  populationIn,
+  radiusOf,
+} from "./history.ts";
 import type { Overlay } from "./map.ts";
 
 export const TOWN = "#8c2f1b";
@@ -18,6 +26,9 @@ export function drawTowns(history: History, year: number, chosen: string | undef
     .filter(({ settlement, people }) => people > 0 || isRuin(settlement, year))
     // Ruins go below, and the smallest settlements on top, so that nothing hides them.
     .sort((a, b) => Number(a.people > 0) - Number(b.people > 0) || b.people - a.people);
+  const capitals = new Set(
+    history.realms.filter((realm) => isRealm(realm, year)).map((realm) => capitalIn(realm, year)),
+  );
   const recent = history.events.filter(
     ({ date }) => date.year <= year && date.year > year - SEEN && date.year > 0,
   );
@@ -60,6 +71,12 @@ export function drawTowns(history: History, year: number, chosen: string | undef
       }
       if (people > 0) context.stroke();
       context.fill();
+      if (people > 0 && capitals.has(settlement.id)) {
+        // A white spot marks a capital.
+        context.fillStyle = "white";
+        circle(x, y, radius * 0.4);
+        context.fill();
+      }
       if (settlement.id !== chosen) continue;
       context.save();
       context.strokeStyle = "#101418";

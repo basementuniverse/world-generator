@@ -113,6 +113,46 @@
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
     },
+    "owners": {
+      "description": "Who ruled it, in order. The last one is the latest.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event that brought it about.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "realm": {
+            "description": "The realm, or nothing while it was independent.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "peak": {
       "description": "When it was largest.",
       "properties": {
@@ -224,6 +264,7 @@
     "region",
     "founded",
     "founding",
+    "owners",
     "peoples",
     "character",
     "buildings",

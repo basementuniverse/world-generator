@@ -6,6 +6,8 @@ import type {
   Lake,
   Manifest,
   NamedThing,
+  Person,
+  Realm,
   River,
   Settlement,
   TradeLeg,
@@ -22,6 +24,8 @@ const EVENTS = "history/events.ndjson";
 const SETTLEMENTS = "records/settlements.ndjson";
 const ROUTES = "records/routes.ndjson";
 const DEPOSITS = "land/deposits.ndjson";
+const REALMS = "records/realms.ndjson";
+const PEOPLE = "records/people.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -42,6 +46,8 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const names = read<NamedThing>(NAMES);
   const routes = read<TradeLeg>(ROUTES);
   const deposits = read<Deposit>(DEPOSITS);
+  const realms = read<Realm>(REALMS);
+  const people = read<Person>(PEOPLE);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
@@ -49,7 +55,12 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && settlements && routes && deposits
       ? checkTrade(events, settlements, routes, deposits)
       : []),
-    ...(names && settlements ? checkNames(names, settlements) : []),
+    ...(events && settlements && realms && people
+      ? checkRealms(events, settlements, realms, people)
+      : []),
+    ...(names && settlements
+      ? checkNames(names, [...settlements, ...(realms ?? []), ...(people ?? [])])
+      : []),
   ];
 }
 
@@ -247,8 +258,78 @@ function checkTrade(
   return problems;
 }
 
-/** Every settlement has one name, and no two things share one. */
-function checkNames(names: readonly NamedThing[], settlements: readonly Settlement[]): Problem[] {
+/** Part of H3: realms, their rulers and their settlements agree with each other and with the events. */
+function checkRealms(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+  realms: readonly Realm[],
+  people: readonly Person[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const known = new Set([...realms, ...people].map(({ id }) => id));
+  for (const { id, participants } of events) {
+    for (const { id: other } of participants) {
+      if (/^(realm|person)-/.test(other) && !known.has(other)) {
+        problems.push({ path: EVENTS, message: `${id} has no record for ${other}` });
+      }
+    }
+  }
+  /** Whether something changed on a date because of an event that names it. */
+  const agrees = (id: string, event: string, date: HistoryDate) => {
+    const { participants = [], date: other } = byId.get(event) ?? {};
+    return (
+      participants.some((participant) => participant.id === id) &&
+      other?.year === date.year &&
+      other.day === date.day
+    );
+  };
+  const persons = new Map(people.map((person) => [person.id, person]));
+  const owned = new Map(realms.map(({ id }) => [id, new Set<string>()]));
+  for (const { id, abandoned, owners } of settlements) {
+    const last = owners[owners.length - 1]!;
+    if (!owners.every(({ from, event }) => agrees(id, event, from))) {
+      problems.push({ path: SETTLEMENTS, message: `${id} does not agree with who ruled it` });
+    }
+    if (!abandoned && last.realm !== undefined) owned.get(last.realm)?.add(id);
+  }
+  for (const { id, founded, founding, ended, ending, rulers, capitals, settlements } of realms) {
+    const report = (message: string) =>
+      problems.push({ path: REALMS, message: `${id} ${message}` });
+    if (!agrees(id, founding, founded)) report("does not agree with its founding");
+    if ((ended ?? ending) && !(ending && ended && agrees(id, ending, ended))) {
+      report("does not agree with its end");
+    }
+    if (!capitals.every(({ from, event }) => agrees(id, event, from))) {
+      report("does not agree with the moves of its capital");
+    }
+    rulers.forEach(({ person, from, to, event }, i) => {
+      const { died } = persons.get(person) ?? {};
+      if (!agrees(person, event, from)) report(`does not agree with how ${person} came to power`);
+      if (died && (!to || isBefore(died, to))) report(`is ruled by ${person}, who is dead`);
+      const next = rulers[i + 1]?.from ?? ended;
+      if (to?.year !== next?.year || to?.day !== next?.day) report(`has no ruler after ${person}`);
+    });
+    const own = owned.get(id)!;
+    if (own.size !== settlements.length || !settlements.every((town) => own.has(town))) {
+      report("does not agree with who rules its settlements");
+    }
+  }
+  for (const { id, parents, born, birth, died, death } of people) {
+    const report = (message: string) =>
+      problems.push({ path: PEOPLE, message: `${id} ${message}` });
+    if (birth !== undefined && !agrees(id, birth, born)) report("does not agree with their birth");
+    if ((died ?? death) && !(died && death && agrees(id, death, died))) {
+      report("does not agree with their death");
+    }
+    if (died && isBefore(died, born)) report("died before they were born");
+    if (parents.some((parent) => !persons.has(parent))) report("has a parent without a record");
+  }
+  return problems;
+}
+
+/** Everything with a record has one name, and no two things share one. */
+function checkNames(names: readonly NamedThing[], records: readonly { id: string }[]): Problem[] {
   const problems: Problem[] = [];
   const report = (message: string) => problems.push({ path: NAMES, message });
   const named = new Set<string>();
@@ -259,7 +340,7 @@ function checkNames(names: readonly NamedThing[], settlements: readonly Settleme
     named.add(id);
     used.add(name);
   }
-  for (const { id } of settlements) if (!named.has(id)) report(`has no name for ${id}`);
+  for (const { id } of records) if (!named.has(id)) report(`has no name for ${id}`);
   return problems;
 }
 

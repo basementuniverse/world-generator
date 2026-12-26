@@ -1,9 +1,14 @@
 {
   "files": [
     {
-      "bytes": 168907,
+      "bytes": 286990,
       "path": "history/events.ndjson",
-      "sha256": "b2f34d370ce1ef0bfa0e2f016a73f705368612a6f03229242fdc0fc8d51ed0a2"
+      "sha256": "72bc0d231964d44bc14760a628fb61040070dc77e19dcc9773b4ec8cfadd579a"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/control.bin",
+      "sha256": "3776bfff603751187c5d955de234de27b03cdd03af9d3b682ee7528a03dc8dcb"
     },
     {
       "bytes": 126976,
@@ -201,9 +206,19 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 17167,
+      "bytes": 29591,
       "path": "names/names.ndjson",
-      "sha256": "c4c83a52d863143523ccaf37602d0c79e1812e8140beedc154cc18515db628e6"
+      "sha256": "8ae1187bb5853c0a93ddb99a5ba5ef1d3b9864b855622624ddcf52d08d803ef4"
+    },
+    {
+      "bytes": 33065,
+      "path": "records/people.ndjson",
+      "sha256": "5ea02f5f921bdca78e3871f1ee37d43a0d56a877a41ac16da7069812fda2ebd9"
+    },
+    {
+      "bytes": 13947,
+      "path": "records/realms.ndjson",
+      "sha256": "0bb3f8d51e08cbdf136fa24535d2eee642c153ba08608c5d44784d079f5acb96"
     },
     {
       "bytes": 76365,
@@ -213,22 +228,68 @@
     {
       "bytes": 152970,
       "path": "records/routes.ndjson",
-      "sha256": "7747db99a3b5e07db42a2d4776aa18121fef8b0948a81223b2e6efa2c018aed2"
+      "sha256": "b5998435dcde1b76d334d6786ab046938ae346bf811006b710c95e3ca82e4a94"
     },
     {
-      "bytes": 128190,
+      "bytes": 142746,
       "path": "records/settlements.ndjson",
-      "sha256": "29c082bee29fe7e30642beaffaa87213082e01bcca9f8db6e0cf7a26dcd744e5"
+      "sha256": "761c91fe15d4ac1e1efbeca831d357a55c2155023ad8e02cb430f8d022c8c7b9"
     },
     {
-      "bytes": 22062,
+      "bytes": 26482,
       "path": "ruleset.json",
-      "sha256": "e5cf9914f5ea344512ce8d101fd9b5f29f3d336de2c20678bb622d1b1b463357"
+      "sha256": "30f6bce10309bb4dadaa1ef4e5cb5642b609e701dd36bde70265431c8e0e5b1e"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.13.0",
+  "generatorVersion": "0.14.0",
   "grids": [
+    {
+      "columns": 64,
+      "layer": "control",
+      "meaning": "The realm that holds the history cell, as a line in `records/realms.ndjson`, counted from 1. It is 0 where there is none.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/control.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
     {
       "columns": 64,
       "layer": "harvest",
@@ -998,5 +1059,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-jr8b5viwshu"
+  "worldId": "world-6ka6zyupvl3"
 }

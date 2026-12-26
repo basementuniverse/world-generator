@@ -3,6 +3,8 @@ import type {
   HistoryEvent,
   Road,
   TradeLeg,
+  Person,
+  Realm,
   Ruleset,
   Settings,
   Settlement,
@@ -19,6 +21,9 @@ import { createMarket, createPopulation, Living, populationSystem } from "./popu
 import { buildingSystem } from "./building.ts";
 import { knowledgeSystem, Skills } from "./knowledge.ts";
 import { Network } from "./network.ts";
+import { Persons } from "./persons.ts";
+import { finishRealms, Realms, realmSystem, saveRealmSizes } from "./realms.ts";
+import { rulerSystem } from "./rulers.ts";
 import { Roads } from "./roads.ts";
 import { settlementSystem } from "./settlements.ts";
 import { createTowns, finishRecords, saveSizes } from "./towns.ts";
@@ -32,6 +37,8 @@ export interface History {
   snapshots: { info: GridInfo; values: GridValues }[];
   events: HistoryEvent[];
   settlements: Settlement[];
+  realms: Realm[];
+  persons: Person[];
   routes: TradeLeg[];
   roads: Road[];
 }
@@ -90,6 +97,14 @@ export function simulate(
     log,
     streams.open("history/discoveries"),
   );
+  const realms = new Realms(map);
+  const persons = new Persons(
+    settings.seed,
+    peoples,
+    settings.calendar.daysPerYear,
+    log,
+    streams.open("history/persons"),
+  );
   // In the order that they run in each season.
   const systems: System[] = [
     weatherSystem(map, weather, streams.open("history/weather")),
@@ -104,8 +119,22 @@ export function simulate(
       famines,
       economy,
       towns,
+      realms,
       log,
     ),
+    realmSystem(
+      settings.seed,
+      map,
+      peoples,
+      travel,
+      population,
+      towns,
+      realms,
+      persons,
+      log,
+      streams.open("history/realms"),
+    ),
+    rulerSystem(realms, persons, log, streams.open("history/rulers")),
     buildingSystem(map, ruleset, towns, skills, network, log, streams.open("history/buildings")),
     migrationSystem(
       map,
@@ -149,6 +178,13 @@ export function simulate(
       read: (cell: number) => skills.levels[k]![cell]! * 100,
     })),
     {
+      layer: "control",
+      meaning:
+        "The realm that holds the history cell, as a line in `records/realms.ndjson`, counted from 1. It is 0 where there is none.",
+      numberType: "uint16",
+      read: (cell) => realms.all.indexOf(realms.holder[cell]!) + 1,
+    },
+    {
       layer: "hunger",
       meaning: "Share of the food needed in the year before that people did not have.",
       unit: "%",
@@ -166,6 +202,7 @@ export function simulate(
 
   const save = (year: number) => {
     saveSizes(towns, year);
+    saveRealmSizes(realms, map, population, year);
     network.save(year);
   };
   for (const season of seasonsOf(settings)) {
@@ -180,8 +217,10 @@ export function simulate(
   }
   return {
     snapshots: snapshots.maps(),
-    events: log.events,
+    events: log.inOrder(),
     settlements: finishRecords(towns, peoples, network.roads),
+    realms: finishRealms(realms),
+    persons: persons.all.map(({ record }) => record),
     routes: network.records(),
     roads: network.roads.records(settings.seed, settings.snapshotYears),
   };
