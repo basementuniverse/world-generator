@@ -53,6 +53,16 @@ const fields = {
     },
     { ...strict, description: "Day 0 of each year is the spring equinox." },
   ),
+  years: Type.Integer({
+    minimum: 1,
+    maximum: 10_000,
+    description: "Years of history to simulate.",
+  }),
+  snapshotYears: Type.Integer({
+    minimum: 1,
+    maximum: 1000,
+    description: "Years between the maps that are saved during the history.",
+  }),
 };
 
 /** Every setting, as recorded in a bundle. */
@@ -69,6 +79,8 @@ export const SettingsFile = Type.Object(
     seaShare: Type.Optional(fields.seaShare),
     latitude: Type.Optional(fields.latitude),
     calendar: Type.Optional(fields.calendar),
+    years: Type.Optional(fields.years),
+    snapshotYears: Type.Optional(fields.snapshotYears),
   },
   {
     ...strict,
@@ -94,4 +106,6 @@ export const defaultSettings: Settings = {
   seaShare: 0.6,
   latitude: { north: 65, south: 20 },
   calendar: { daysPerYear: 360 },
+  years: 300,
+  snapshotYears: 10,
 };

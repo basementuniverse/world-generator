@@ -13,8 +13,8 @@ export function encodeGrid(info: GridInfo, values: GridValues): Uint8Array<Array
   if (!(values instanceof arrayTypes[info.numberType])) {
     throw new Error(`${info.path} should hold ${info.numberType} values`);
   }
-  if (values.length !== info.columns * info.rows) {
-    throw new Error(`${info.path} has ${values.length} values, not ${info.columns} x ${info.rows}`);
+  if (values.length !== gridLength(info)) {
+    throw new Error(`${info.path} has ${values.length} values, not ${gridLength(info)}`);
   }
   const bytes = new Uint8Array(
     values.buffer.slice(values.byteOffset, values.byteOffset + values.byteLength),
@@ -34,7 +34,11 @@ export function decodeGrid(info: GridInfo, bytes: Uint8Array): GridValues {
 }
 
 export function gridBytes(info: GridInfo): number {
-  return info.columns * info.rows * numberTypes[info.numberType];
+  return gridLength(info) * numberTypes[info.numberType];
+}
+
+function gridLength({ columns, rows, years }: GridInfo): number {
+  return columns * rows * (years?.length ?? 1);
 }
 
 const arrayTypes = {

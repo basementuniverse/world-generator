@@ -59,6 +59,9 @@ export function countGood(home: ArrayLike<number>): number {
   return count;
 }
 
+/** Says which peoples have too little good land in a world. */
+export class NotEnoughLandError extends Error {}
+
 /** Stops with an explanation if a people has too little good land to begin on. */
 export function assertEnoughLand({ peoples }: Ruleset, homes: readonly LandMap[]): void {
   const problems = peoples.flatMap(({ id, home }, n) => {
@@ -67,7 +70,7 @@ export function assertEnoughLand({ peoples }: Ruleset, homes: readonly LandMap[]
     return [`${found} good history cells for the people "${id}", which needs ${home.least}`];
   });
   if (problems.length === 0) return;
-  throw new Error(
+  throw new NotEnoughLandError(
     `This world has only ${problems.join(", and ")}. Try another seed, a larger world or less sea.`,
   );
 }

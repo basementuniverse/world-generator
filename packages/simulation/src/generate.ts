@@ -2,21 +2,28 @@ import type { Settings } from "@world-generator/schemas";
 import { RandomStreams } from "./basics/random.ts";
 import { type Bundle, BundleWriter } from "./bundle/bundle.ts";
 import { assertEnoughLand } from "./land/homes.ts";
+import { createHistoryMap } from "./history/history-map.ts";
+import { type OnYear, simulate } from "./history/history.ts";
 import { createLand, type Land } from "./land/land.ts";
 import { assertUsableRuleset } from "./ruleset.ts";
 import { assertUsable } from "./settings.ts";
 import { GENERATOR_VERSION } from "./version.ts";
 
 /**
- * Makes a world. The same settings and ruleset always give exactly the same bytes. It stops with an
- * explanation if a people has too little good land.
+ * Makes a world and its history. The same settings and ruleset always give exactly the same bytes. It
+ * throws a `NotEnoughLandError` if a people has too little good land.
  */
-export function generateWorld(settings: Settings, ruleset: unknown): Bundle {
+export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnYear): Bundle {
   assertUsable(settings);
   assertUsableRuleset(ruleset);
-  const land = createLand(settings, ruleset, new RandomStreams(settings.seed));
+  const streams = new RandomStreams(settings.seed);
+  const land = createLand(settings, ruleset, streams);
   assertEnoughLand(ruleset, land.homes);
-  return writeLand(land).finish(settings, ruleset, GENERATOR_VERSION);
+  const map = createHistoryMap(settings, ruleset, land);
+  const history = simulate(settings, map, streams, onYear);
+  const writer = writeLand(land);
+  for (const { info, values } of history.snapshots) writer.addGrid(info, values);
+  return writer.finish(settings, ruleset, GENERATOR_VERSION);
 }
 
 /** Makes only the land, even if there is too little of it for some peoples. */

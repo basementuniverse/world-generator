@@ -10,7 +10,7 @@ import {
   type Ruleset,
 } from "@world-generator/schemas";
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
-import { type Grid, layersOf, toWords, type World } from "./layers.ts";
+import { type Grid, gridsAt, layersOf, toWords, type World } from "./layers.ts";
 import { type Overlay, WorldMap } from "./map.ts";
 import { drawWater } from "./water.ts";
 import type { Reply, Request } from "./worker.ts";
@@ -19,9 +19,13 @@ const element = <T extends HTMLElement>(id: string) => document.getElementById(i
 const form = element<HTMLFormElement>("generate");
 const seed = element<HTMLInputElement>("seed");
 const size = element<HTMLSelectElement>("size");
+const years = element<HTMLInputElement>("years");
 const folder = element<HTMLInputElement>("folder");
 const layerChoice = element<HTMLSelectElement>("layer");
 const waterChoice = element<HTMLInputElement>("water");
+const timeline = element("timeline");
+const yearChoice = element<HTMLInputElement>("year");
+const yearShown = element<HTMLOutputElement>("year-shown");
 const legend = element("legend");
 const mapArea = element("map-area");
 const pointed = element("pointed");
@@ -38,6 +42,8 @@ const nothing: World = {
   places: [],
 };
 let world = nothing;
+/** The years that this world has saved maps for, and which of them is shown. */
+let savedYears: readonly number[] = [];
 let water: Overlay | undefined;
 let worker: Worker | undefined;
 // Only the newest request may change the page.
@@ -59,6 +65,7 @@ folder.addEventListener("change", () => {
 });
 layerChoice.addEventListener("change", showLayer);
 waterChoice.addEventListener("change", showWater);
+yearChoice.addEventListener("input", showLayer);
 element("zoom-in").addEventListener("click", () => map.zoomIn());
 element("zoom-out").addEventListener("click", () => map.zoomOut());
 element("fit").addEventListener("click", () => map.fit());
@@ -71,20 +78,30 @@ window.addEventListener("hashchange", () => {
 readAddress();
 generate();
 
-/** Takes the seed and size from an address such as `#seed=4&size=standard`. */
+/** Takes the settings from an address such as `#seed=4&size=standard&years=300`. */
 function readAddress(): void {
   const address = new URLSearchParams(location.hash.slice(1));
   seed.value = address.get("seed") || seed.value;
   const wanted = address.get("size");
   if (wanted !== null && Object.hasOwn(presets, wanted)) size.value = wanted;
+  const wantedYears = Number(address.get("years"));
+  if (Number.isInteger(wantedYears) && wantedYears >= 1) years.value = String(wantedYears);
 }
 
 function generate(): void {
   // Replacing the address, unlike setting it, does not cause a hashchange event.
-  const address = new URLSearchParams({ seed: seed.value, size: size.value });
+  const address = new URLSearchParams({
+    seed: seed.value,
+    size: size.value,
+    years: years.value,
+  });
   history.replaceState(null, "", `#${address}`);
   const request = begin("Generating…");
-  const settings = { seed: seed.value, size: presets[size.value as Preset] };
+  const settings = {
+    seed: seed.value,
+    size: presets[size.value as Preset],
+    years: Number(years.value),
+  };
   run(request, { settings }, "Generated in this browser");
 }
 
@@ -118,6 +135,10 @@ function run(request: number, work: Request, source: string): void {
   worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
   worker.addEventListener("message", ({ data }: MessageEvent<Reply>) => {
     if (request !== latest) return;
+    if ("progress" in data) {
+      status.textContent = data.progress;
+      return;
+    }
     worker?.terminate();
     if ("error" in data) return showFailure(data.error);
     try {
@@ -152,6 +173,9 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     areas: lines("land/areas.ndjson") as Area[],
     places: lines("land/places.ndjson") as Place[],
   };
+  savedYears = [...found.values()].find(({ info }) => info.years)?.info.years ?? [];
+  yearChoice.max = String(Math.max(0, savedYears.length - 1));
+  yearChoice.value = yearChoice.max;
   water = rivers.length + lakes.length > 0 ? drawWater(rivers, lakes) : undefined;
   showWater();
   showFacts(manifest);
@@ -177,9 +201,15 @@ function showWater(): void {
 function showLayer(): void {
   const layer = layersOf(world).find(({ id }) => id === layerChoice.value);
   mapArea.hidden = !layer;
+  timeline.hidden = !layer?.changes;
   legend.replaceChildren();
   if (!layer) return map.clear();
-  map.show(layer.paint(world), world.grids.get("height")!.info);
+  const year = savedYears[Number(yearChoice.value)] ?? 0;
+  yearShown.textContent = String(year);
+  map.show(
+    layer.paint({ ...world, grids: gridsAt(world.grids, year) }),
+    world.grids.get("height")!.info,
+  );
   for (const { colour, label } of layer.legend) {
     const item = document.createElement("li");
     const swatch = document.createElement("span");
@@ -247,6 +277,7 @@ function showFacts(manifest: Manifest | undefined): void {
     ["Sea", `${Math.round(settings.seaShare * 100)}%`],
     ["Latitude", `${latitude(settings.latitude.north)} to ${latitude(settings.latitude.south)}`],
     ["Year", `${settings.calendar.daysPerYear} days`],
+    ["History", `${settings.years} years`],
     ["Generator", manifest.generatorVersion],
     ["Files", String(manifest.files.length)],
   ];

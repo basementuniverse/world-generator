@@ -40,8 +40,11 @@ test("a world stops with an explanation if a people has too little good land", (
   expect(() => generateLand(settings, demanding)).not.toThrow();
 });
 
-test("with enough good land, the whole world has the same land", () => {
-  expect(generateWorld(settings, rulesetFile)).toEqual(bundle);
+test("a world has the same land as when only the land is made", () => {
+  const world = generateWorld({ ...settings, years: 1 }, rulesetFile);
+  for (const [path, bytes] of generateLand({ ...settings, years: 1 }, rulesetFile)) {
+    if (path !== "manifest.json") expect(world.get(path), path).toEqual(bytes);
+  }
 });
 
 test("a summary counts what is in the bundle", () => {

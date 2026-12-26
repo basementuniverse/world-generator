@@ -79,10 +79,22 @@
       ],
       "type": "object"
     },
+    "snapshotYears": {
+      "description": "Years between the maps that are saved during the history.",
+      "maximum": 1000,
+      "minimum": 1,
+      "type": "integer"
+    },
     "terrainSpacing": {
       "description": "Distance between terrain samples in metres. It must divide the cell size exactly.",
       "maximum": 100000,
       "minimum": 10,
+      "type": "integer"
+    },
+    "years": {
+      "description": "Years of history to simulate.",
+      "maximum": 10000,
+      "minimum": 1,
       "type": "integer"
     }
   },
