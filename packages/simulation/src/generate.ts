@@ -3,7 +3,7 @@ import { RandomStreams } from "./basics/random.ts";
 import { type Bundle, BundleWriter } from "./bundle/bundle.ts";
 import { assertEnoughLand } from "./land/homes.ts";
 import { createHistoryMap } from "./history/history-map.ts";
-import { type OnYear, simulate } from "./history/history.ts";
+import { type History, type OnYear, simulate } from "./history/history.ts";
 import { createLand, type Land } from "./land/land.ts";
 import { createNames } from "./names/names.ts";
 import { assertUsableRuleset } from "./ruleset.ts";
@@ -13,19 +13,36 @@ import { GENERATOR_VERSION } from "./version.ts";
 /**
  * Makes a world and its history. The same settings and ruleset always give exactly the same bytes. It
  * throws a `NotEnoughLandError` if a people has too little good land.
+ *
+ * With `year`, the bundle shows the world as it stood at the start of that year. The whole history is
+ * still simulated, so that everything has the same name as in the finished world.
  */
-export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnYear): Bundle {
+export function generateWorld(
+  settings: Settings,
+  ruleset: unknown,
+  { year, onYear }: { year?: number | undefined; onYear?: OnYear } = {},
+): Bundle {
   assertUsable(settings);
   assertUsableRuleset(ruleset);
+  const { years } = settings;
+  if (year !== undefined && !(Number.isInteger(year) && year >= 1 && year <= years)) {
+    throw new Error(`The year must be a whole number from 1 to ${years}, but it is ${year}`);
+  }
   const streams = new RandomStreams(settings.seed);
   const land = createLand(settings, ruleset, streams);
   assertEnoughLand(ruleset, land.homes);
   const map = createHistoryMap(settings, ruleset, land);
-  const history = simulate(settings, ruleset, map, streams, onYear);
+  const shownYear = year ?? years;
+  const { shown: history, whole } = simulate(settings, ruleset, map, streams, {
+    shownYear,
+    onYear,
+  });
   const writer = writeLand(land);
   for (const { info, values } of history.snapshots) writer.addGrid(info, values);
   writer.addLines("history/events.ndjson", history.events);
-  const names = createNames(ruleset, land, history, streams);
+  const later = findRecorded(whole);
+  for (const id of findRecorded(history)) later.delete(id);
+  const names = createNames(ruleset, land, whole, streams).filter(({ id }) => !later.has(id));
   writer.addLines("legacy/grievances.ndjson", history.grievances);
   writer.addLines("names/names.ndjson", names);
   writer.addLines("records/people.ndjson", history.persons);
@@ -35,7 +52,20 @@ export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnY
   writer.addLines("records/settlements.ndjson", history.settlements);
   writer.addLines("records/treaties.ndjson", history.treaties);
   writer.addLines("records/wars.ndjson", history.wars);
-  return writer.finish(settings, ruleset, GENERATOR_VERSION);
+  return writer.finish(
+    settings,
+    ruleset,
+    GENERATOR_VERSION,
+    shownYear < years ? shownYear : undefined,
+  );
+}
+
+/** Everything in a history that has a name. */
+function findRecorded({ settlements, realms, persons, wars }: History): Set<string> {
+  return new Set([
+    ...[...settlements, ...realms, ...persons, ...wars].map(({ id }) => id),
+    ...persons.map(({ family }) => family),
+  ]);
 }
 
 /** Makes only the land, even if there is too little of it for some peoples. */

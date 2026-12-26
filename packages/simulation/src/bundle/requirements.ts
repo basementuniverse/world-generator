@@ -15,6 +15,7 @@ import type {
   Grievance,
   Treaty,
 } from "@world-generator/schemas";
+import { checkReplay } from "./replay.ts";
 import { readLines } from "../basics/json.ts";
 import type { Bundle } from "./bundle.ts";
 import { decodeGrid } from "./grid.ts";
@@ -71,6 +72,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       ? checkRelations(events, realms, treaties, grievances)
       : []),
     ...(events && realms && wars ? checkWars(events, realms, wars) : []),
+    ...(events && settlements && realms && people && treaties && wars
+      ? checkReplay(events, { settlements, realms, people, treaties, wars })
+      : []),
     ...(names && settlements
       ? checkNames(names, [...settlements, ...(realms ?? []), ...(people ?? []), ...(wars ?? [])])
       : []),

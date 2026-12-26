@@ -66,6 +66,13 @@ export const Manifest = Type.Object(
     generatorVersion: Version,
     worldId: Id,
     settings: Settings,
+    year: Type.Optional(
+      Type.Integer({
+        minimum: 1,
+        description:
+          "The bundle shows the world as it stood at the start of this year, and knows nothing of what came later. If it is left out, that is the end of the history.",
+      }),
+    ),
     files: Type.Array(BundleFile, {
       description: "Every file in the bundle except this one, sorted by path.",
     }),

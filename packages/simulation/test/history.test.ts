@@ -71,8 +71,8 @@ test("harvests vary around the usual one, more where it is dry or cold", () => {
 
 test("a world has a history, with maps that change over time", () => {
   const reported: number[] = [];
-  const bundle = generateWorld({ ...settings, years: 40 }, rulesetFile, (year) => {
-    reported.push(year);
+  const bundle = generateWorld({ ...settings, years: 40 }, rulesetFile, {
+    onYear: (year) => reported.push(year),
   });
   expect(reported).toEqual(Array.from({ length: 40 }, (_, year) => year));
   const { manifest, problems } = validateBundle(bundle);

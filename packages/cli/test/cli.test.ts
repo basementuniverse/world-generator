@@ -47,6 +47,21 @@ test("the land can be made by itself, with a description", async () => {
   expect((await worldgen("validate", "made")).code).toBe(0);
 });
 
+test("a world can be made as it stood in an earlier year", async () => {
+  const settings = join(folder, "settings.json");
+  await writeFile(
+    settings,
+    JSON.stringify({ size: { columns: 64, rows: 64 }, terrainSpacing: 5000, years: 30 }),
+  );
+  const make = (year: string) =>
+    worldgen("generate", "--settings", settings, "--out", "made", "--at", year);
+  const { code, output } = await make("17");
+  expect(code, output).toBe(0);
+  expect(output).toContain("After 17 years");
+  expect((await worldgen("validate", "made")).code).toBe(0);
+  expect((await make("31")).output).toContain("from 1 to 30");
+});
+
 test("a world is replaced only when asked, and never together with other files", async () => {
   const settings = join(folder, "settings.json");
   await writeFile(

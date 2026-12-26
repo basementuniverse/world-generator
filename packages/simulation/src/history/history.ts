@@ -56,14 +56,17 @@ export interface History {
 /** Called at the start of each year, to show how far the simulation has come. */
 export type OnYear = (year: number, years: number) => void;
 
-/** Simulates the history of the land, one season at a time. */
+/**
+ * Simulates the history of the land, one season at a time. It gives the history as it stood at the
+ * start of `shownYear`, and at the end.
+ */
 export function simulate(
   settings: Settings,
   ruleset: Ruleset,
   map: HistoryMap,
   streams: RandomStreams,
-  onYear?: OnYear,
-): History {
+  { shownYear = settings.years, onYear }: { shownYear?: number; onYear?: OnYear | undefined } = {},
+): { shown: History; whole: History } {
   const { peoples } = ruleset;
   const weather = createWeather(map);
   const population = createPopulation(map);
@@ -208,7 +211,7 @@ export function simulate(
       streams.open("history/wars"),
     ),
   ];
-  const snapshots = new Snapshots(settings, [
+  const snapshots = new Snapshots({ ...settings, years: shownYear }, [
     ...peoples.map(({ id }, p) => ({
       layer: `population-${id}`,
       meaning: "The number of this people in the history cell.",
@@ -250,24 +253,34 @@ export function simulate(
     saveRealmSizes(realms, map, population, year);
     network.save(year);
   };
-  for (const season of seasonsOf(settings)) {
-    if (season.number === 0) {
-      if (snapshots.take(season.year)) save(season.year);
-      onYear?.(season.year, settings.years);
-    }
-    for (const system of systems) system.run(season);
-    if (season.number === SEASONS - 1 && season.year === settings.years - 1) {
-      if (snapshots.take(settings.years)) save(settings.years);
-    }
-  }
-  return {
+  const finish = (year: number): History => ({
     snapshots: snapshots.maps(),
     events: log.inOrder(),
     settlements: finishRecords(towns, peoples, network.roads),
     realms: finishRealms(realms),
     persons: persons.all.map(({ record }) => record),
-    ...relations.finish(settings.years),
+    ...relations.finish(year),
     routes: network.records(),
     roads: network.roads.records(settings.seed, settings.snapshotYears),
-  };
+  });
+  let shown: History | undefined;
+  for (const season of seasonsOf(settings)) {
+    if (season.number === 0) {
+      if (season.year < shownYear && snapshots.take(season.year)) save(season.year);
+      onYear?.(season.year, settings.years);
+    }
+    for (const system of systems) system.run(season);
+    if (season.number === SEASONS - 1 && season.year === shownYear - 1) {
+      if (snapshots.take(shownYear)) save(shownYear);
+      shown = finish(shownYear);
+      // The records go on changing, so an earlier year needs a copy of them.
+      if (shownYear < settings.years) shown = copyRecords(shown);
+    }
+  }
+  if (!shown) throw new Error(`There is no year ${shownYear} in this history`);
+  return { shown, whole: shownYear < settings.years ? finish(settings.years) : shown };
+}
+
+function copyRecords({ snapshots, ...records }: History): History {
+  return { snapshots, ...(JSON.parse(JSON.stringify(records)) as Omit<History, "snapshots">) };
 }

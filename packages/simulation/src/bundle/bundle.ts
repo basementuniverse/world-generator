@@ -23,8 +23,15 @@ export function createWorldId(
   settings: Settings,
   ruleset: Ruleset,
   generatorVersion: string,
+  /** The year that it is shown in, unless that is the last one. */
+  year?: number,
 ): string {
-  return createId("world", { settings, ruleset, generatorVersion });
+  return createId("world", {
+    settings,
+    ruleset,
+    generatorVersion,
+    ...(year !== undefined && { year }),
+  });
 }
 
 /** Collects the files of a bundle, then describes them all in the manifest. */
@@ -46,7 +53,7 @@ export class BundleWriter {
     this.#grids.push(info);
   }
 
-  finish(settings: Settings, ruleset: Ruleset, generatorVersion: string): Bundle {
+  finish(settings: Settings, ruleset: Ruleset, generatorVersion: string, year?: number): Bundle {
     this.addJson(RULESET_PATH, ruleset);
     const files: BundleFile[] = Array.from(this.#files, ([path, bytes]) => ({
       path,
@@ -56,8 +63,9 @@ export class BundleWriter {
     const manifest: Manifest = {
       formatVersion: FORMAT_VERSION,
       generatorVersion,
-      worldId: createWorldId(settings, ruleset, generatorVersion),
+      worldId: createWorldId(settings, ruleset, generatorVersion, year),
       settings,
+      ...(year !== undefined && { year }),
       files: files.sort((a, b) => compareText(a.path, b.path)),
       grids: this.#grids.sort((a, b) => compareText(a.path, b.path)),
     };

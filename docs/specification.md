@@ -291,7 +291,7 @@ The log is the most important output. Everything in stage 4 comes from it.
 - **H3.** The present state of every named thing agrees with its events. An automatic check replays the log and compares the two.
 - **H4.** Gradual changes in cells are not events. They are saved as map snapshots at a set interval, every 10 years by default.
 - **H5.** Minor events may be left out of the bundle, but never one that another record refers to.
-- **H6.** The world can be exported as it stood in any simulated year. You could set a game just after a collapse, for example.
+- **H6.** The world can be exported as it stood in any simulated year. You could set a game just after a collapse, for example. It knows nothing of what came later, but everything has the same name as in the finished world.
 
 Year 0 is the start of the simulation, and day 0 is the spring equinox. Deep history uses negative years.
 

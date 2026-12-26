@@ -18,6 +18,7 @@ You need [Node](https://nodejs.org) 22.18 or later.
 npm install
 npm run viewer                                          # open the viewer
 npm run worldgen -- generate --seed hello               # create a world in worlds/hello, and describe it
+npm run worldgen -- generate --seed hello --at 180 --out worlds/then  # the same world as it stood in year 180
 npm run worldgen -- land --seed hello --out worlds/land  # create only the land, and describe it
 npm run worldgen -- validate worlds/hello               # check it
 npm run worldgen -- help                                # every option

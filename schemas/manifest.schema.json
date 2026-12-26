@@ -240,6 +240,11 @@
     "worldId": {
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
+    },
+    "year": {
+      "description": "The bundle shows the world as it stood at the start of this year, and knows nothing of what came later. If it is left out, that is the end of the history.",
+      "minimum": 1,
+      "type": "integer"
     }
   },
   "required": [
