@@ -24,6 +24,8 @@ export interface World {
   places: readonly Place[];
 }
 
+export type Legend = readonly { colour: string; label: string }[];
+
 export interface Layer {
   id: string;
   label: string;
@@ -33,7 +35,7 @@ export interface Layer {
   changes?: boolean;
   /** Names of the maps it needs. It is offered only for worlds that have them all. */
   needs: readonly string[];
-  legend: readonly { colour: string; label: string }[];
+  legend: Legend | ((world: World) => Legend);
   paint(world: World): HTMLCanvasElement;
 }
 
@@ -106,6 +108,101 @@ const amounts: Stops = [
   [100, [140, 60, 30]],
 ];
 
+/** Colours by people for each square km. */
+const densities: Stops = [
+  [0, [240, 236, 226]],
+  [0.2, [250, 222, 158]],
+  [1, [240, 172, 92]],
+  [3, [214, 104, 62]],
+  [8, [146, 40, 62]],
+  [20, [68, 14, 58]],
+];
+const hungers: Stops = [
+  [0, [236, 234, 224]],
+  [5, [240, 190, 120]],
+  [15, [206, 84, 50]],
+  [40, [90, 14, 20]],
+];
+const EMPTY: Colour = [240, 236, 226];
+
+/** Where people live, and who they are. */
+function populationLayers(ruleset: Ruleset): Layer[] {
+  const peoples = ruleset.peoples ?? [];
+  const names = peoples.map(({ id }) => `population-${id}`);
+  const usual = { group: "History" as const, changes: true, needs: ["height", ...names] };
+  if (peoples.length === 0) return [];
+  /** People for each square km in every cell, by people. */
+  const read = (grids: Grids) => {
+    const { info } = grids.get(names[0]!)!;
+    const area = (info.spacing * info.spacing) / 1e6;
+    return { info, counts: names.map((name) => grids.get(name)!.values), area };
+  };
+  return [
+    {
+      ...usual,
+      id: "peoples",
+      label: "Peoples",
+      legend: ({ grids }) =>
+        peoples.map(({ id, colour }, p) => ({
+          colour,
+          label: `${toWords(id)}: ${count(read(grids).counts[p]!)}`,
+        })),
+      paint: ({ grids }) => {
+        const { info, counts, area } = read(grids);
+        const colours = peoples.map(({ colour }) => readColour(colour));
+        return paintCells(grids, info, (cell) => {
+          const total = counts.reduce((sum, values) => sum + values[cell]!, 0) / area;
+          if (total === 0) return EMPTY;
+          // Even a few people can be seen, and more of them have a stronger colour.
+          const strength = 0.25 + 0.75 * Math.min(1, Math.sqrt(total / 8));
+          return EMPTY.map((empty, c) => {
+            const mixed = counts.reduce(
+              (sum, values, p) => sum + (colours[p]![c]! * values[cell]!) / (total * area),
+              0,
+            );
+            return empty + (mixed - empty) * strength;
+          }) as unknown as Colour;
+        });
+      },
+    },
+    {
+      ...usual,
+      id: "population",
+      label: "Population",
+      legend: densities.map(([density, colour]) => ({
+        colour: css(colour),
+        label: density === 0 ? "Nobody" : `${density} for each square km`,
+      })),
+      paint: ({ grids }) => {
+        const { info, counts, area } = read(grids);
+        return paintCells(grids, info, (cell) =>
+          blend(densities, counts.reduce((sum, values) => sum + values[cell]!, 0) / area),
+        );
+      },
+    },
+    {
+      ...usual,
+      id: "hunger",
+      label: "Hunger",
+      needs: [...usual.needs, "hunger"],
+      legend: hungers.map(([percent, colour]) => ({
+        colour: css(colour),
+        label: percent === 0 ? "None" : `${percent}% of food was missing in the last year`,
+      })),
+      paint: ({ grids }) => {
+        const { info, values } = grids.get("hunger")!;
+        return paintCells(grids, info, (cell) => blend(hungers, values[cell]!));
+      },
+    },
+  ];
+}
+
+function count(values: GridValues): string {
+  let sum = 0;
+  for (const value of values) sum += value;
+  return sum.toLocaleString("en-GB");
+}
+
 const harvests: Stops = [
   [40, [140, 81, 10]],
   [75, [223, 194, 125]],
@@ -132,6 +229,7 @@ export function layersOf(world: World): Layer[] {
   const { ruleset } = world;
   const all = ruleset
     ? [
+        ...populationLayers(ruleset),
         ...fixedLayers,
         ...rulesetLayers(ruleset, world.deposits),
         ...geographyLayers(world, ruleset),

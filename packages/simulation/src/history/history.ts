@@ -1,10 +1,14 @@
-import type { GridInfo, Settings } from "@world-generator/schemas";
+import type { GridInfo, Ruleset, Settings } from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
 import type { GridValues } from "../bundle/grid.ts";
 import { SEASONS, seasonsOf } from "./calendar.ts";
+import { settleHomelands } from "./arrival.ts";
 import type { HistoryMap } from "./history-map.ts";
+import { migrationSystem } from "./migration.ts";
+import { createPopulation, Living, populationSystem } from "./population.ts";
 import { Snapshots } from "./snapshots.ts";
 import type { System } from "./system.ts";
+import { Travel } from "./travel.ts";
 import { createWeather, weatherSystem } from "./weather.ts";
 
 export interface History {
@@ -17,15 +21,37 @@ export type OnYear = (year: number, years: number) => void;
 /** Simulates the history of the land, one season at a time. */
 export function simulate(
   settings: Settings,
+  { peoples }: Ruleset,
   map: HistoryMap,
   streams: RandomStreams,
   onYear?: OnYear,
 ): History {
   const weather = createWeather(map);
+  const population = createPopulation(map);
+  const living = new Living(map, peoples, population);
+  const travel = new Travel(map);
+  settleHomelands(map, peoples, living, travel, population, streams.open("history/homelands"));
 
   // In the order that they run in each season.
-  const systems: System[] = [weatherSystem(map, weather, streams.open("history/weather"))];
+  const systems: System[] = [
+    weatherSystem(map, weather, streams.open("history/weather")),
+    populationSystem(map, peoples, weather, living, population),
+    migrationSystem(map, peoples, living, travel, population, streams.open("history/migration")),
+  ];
   const snapshots = new Snapshots(settings, [
+    ...peoples.map(({ id }, p) => ({
+      layer: `population-${id}`,
+      meaning: "The number of this people in the history cell.",
+      numberType: "uint32" as const,
+      read: (cell: number) => population.people[p]![cell]!,
+    })),
+    {
+      layer: "hunger",
+      meaning: "Share of the food needed in the year before that people did not have.",
+      unit: "%",
+      numberType: "uint8",
+      read: (cell) => population.hungerThisYear[cell]! * 100,
+    },
     {
       layer: "harvest",
       meaning: "The harvest of the year before, as a percentage of the usual one.",

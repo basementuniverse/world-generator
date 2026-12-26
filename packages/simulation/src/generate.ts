@@ -20,7 +20,7 @@ export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnY
   const land = createLand(settings, ruleset, streams);
   assertEnoughLand(ruleset, land.homes);
   const map = createHistoryMap(settings, ruleset, land);
-  const history = simulate(settings, map, streams, onYear);
+  const history = simulate(settings, ruleset, map, streams, onYear);
   const writer = writeLand(land);
   for (const { info, values } of history.snapshots) writer.addGrid(info, values);
   return writer.finish(settings, ruleset, GENERATOR_VERSION);

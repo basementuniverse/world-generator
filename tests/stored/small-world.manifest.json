@@ -6,6 +6,21 @@
       "sha256": "896972005936a69227c92c055c223ef0f9ddb80dc88f060a4d1c3f11093fe430"
     },
     {
+      "bytes": 126976,
+      "path": "history/snapshots/hunger.bin",
+      "sha256": "d739fb182aff2bd957d3b37401ff4f796c60ae217e09a637350ad9a32cde4537"
+    },
+    {
+      "bytes": 507904,
+      "path": "history/snapshots/population-dwarves.bin",
+      "sha256": "96a584219b22a1617df1c654bfd29c2b2ac428ddb46b92e2b94feac7c90482ae"
+    },
+    {
+      "bytes": 507904,
+      "path": "history/snapshots/population-humans.bin",
+      "sha256": "c4f555fc24dc10d025f9d30330f726e28868a9520285f00560a347c594b3f81c"
+    },
+    {
       "bytes": 148706,
       "path": "land/areas.ndjson",
       "sha256": "78215f109f3e8bb4ef6f1934206078736d19191c5b862435a4c02cf18c3c7576"
@@ -16,9 +31,9 @@
       "sha256": "a5356fcfb431d755f7d0b1aa35fd5997d4e134a262f7353b33717795468a5d32"
     },
     {
-      "bytes": 2702,
+      "bytes": 2876,
       "path": "land/deposits.ndjson",
-      "sha256": "fe2b4cf38548b551c0d9a150698dcbd2b09f96577cec52670992398a847740bc"
+      "sha256": "868b1d3181668778288e59e483a4c928c58e002a4c1a71cb943520eb48f8e2d7"
     },
     {
       "bytes": 4194304,
@@ -161,13 +176,13 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 11991,
+      "bytes": 12292,
       "path": "ruleset.json",
-      "sha256": "1a0e68b74e2ff7ad85a6939a4c256dfa25e28c6f9d99bae28529ce6a9fd8759f"
+      "sha256": "0c197ba73cb4f0577cbe3c4a048163b9b1d596a7a46da557a869cd56e104f543"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.8.0",
+  "generatorVersion": "0.9.0",
   "grids": [
     {
       "columns": 64,
@@ -182,6 +197,145 @@
       "rows": 64,
       "spacing": 10000,
       "unit": "%",
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "hunger",
+      "meaning": "Share of the food needed in the year before that people did not have.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/hunger.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "%",
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "population-dwarves",
+      "meaning": "The number of this people in the history cell.",
+      "numberType": "uint32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/population-dwarves.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "population-humans",
+      "meaning": "The number of this people in the history cell.",
+      "numberType": "uint32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/population-humans.bin",
+      "rows": 64,
+      "spacing": 10000,
       "years": [
         0,
         10,
@@ -611,5 +765,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-eosandf1ijc"
+  "worldId": "world-z8iuhzjetm6"
 }
