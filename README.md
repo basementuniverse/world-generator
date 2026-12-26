@@ -21,10 +21,11 @@ npm run worldgen -- generate --seed hello               # create a world in worl
 npm run worldgen -- generate --seed hello --at 180 --out worlds/then  # the same world as it stood in year 180
 npm run worldgen -- land --seed hello --out worlds/land  # create only the land, and describe it
 npm run worldgen -- validate worlds/hello               # check it
+npm run worldgen -- survey --worlds 20                  # make many worlds, and compare their histories
 npm run worldgen -- help                                # every option
 ```
 
-The viewer can generate a world itself, or open a folder that `generate` created. Drag to move the map, and scroll to zoom. Press Play to watch the history, and choose a settlement to read about it. The address holds the seed and size, so a link such as `#seed=4&size=standard&years=300` opens the same world.
+The viewer can generate a world itself, or open a folder that `generate` created. Drag to move the map, and scroll to zoom. Press Play to watch the history, and choose a settlement or realm to read about it. Choose any event to see what led to it, back to where it all began. The address holds the seed and size, so a link such as `#seed=4&size=standard&years=300` opens the same world.
 
 ## Working on it
 

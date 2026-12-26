@@ -62,6 +62,23 @@ test("a world can be made as it stood in an earlier year", async () => {
   expect((await make("31")).output).toContain("from 1 to 30");
 });
 
+test("a survey compares several worlds", async () => {
+  const settings = join(folder, "settings.json");
+  await writeFile(
+    settings,
+    JSON.stringify({ size: { columns: 64, rows: 64 }, terrainSpacing: 5000, years: 60 }),
+  );
+  const survey = (...more: string[]) => worldgen("survey", "--settings", settings, ...more);
+  const { code, output } = await survey("--worlds", "3", "--from", "4", "--out", "survey.json");
+  expect(code, output).toBe(0);
+  expect(output).toMatch(/realms at the end( +\d+){5}/);
+  expect(output).toMatch(/ports that trade.* \d+%/);
+  const { worlds } = JSON.parse(await readFile(join(folder, "survey.json"), "utf8"));
+  // They are in the order of their seeds, whichever was ready first.
+  expect(worlds.map(({ seed }: { seed: string }) => seed)).toEqual(["4", "5", "6"]);
+  expect((await survey("--worlds", "none")).output).toContain("--worlds must be");
+});
+
 test("a world is replaced only when asked, and never together with other files", async () => {
   const settings = join(folder, "settings.json");
   await writeFile(

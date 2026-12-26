@@ -1,9 +1,11 @@
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { presets, type SettingsFile } from "@world-generator/schemas";
 import {
   assertUsableRuleset,
+  GENERATOR_VERSION,
   generateLand,
   generateWorld,
   type HistorySummary,
@@ -14,6 +16,7 @@ import {
   validateBundle,
 } from "@world-generator/simulation";
 import { readBundle, readJson, writeBundle } from "./files.ts";
+import { describeSurvey, runSurvey } from "./survey.ts";
 
 const DEFAULT_RULESET = fileURLToPath(
   new URL("../../../rulesets/general-fantasy.json", import.meta.url),
@@ -35,6 +38,13 @@ export const usage = `Usage:
 
   worldgen validate <folder>     Check a world bundle
 
+  worldgen survey [options]      Create many worlds, and compare their histories
+    --worlds <number>            How many (default: 20)
+    --from <number>              The first seed, which the next ones count up from (default: 1)
+    --jobs <number>              Worlds to make at the same time (default: one for each processor)
+    --preset, --years, --settings and --ruleset as above (default: a small world)
+    --out <file>                 Also write every number to a JSON file
+
   worldgen help                  Show this text
 `;
 
@@ -48,6 +58,8 @@ export async function run(args: string[], print: (line: string) => void): Promis
       return generate(rest, print, true);
     case "validate":
       return validate(rest, print);
+    case "survey":
+      return survey(rest, print);
     case "help":
     case "--help":
     case "-h":
@@ -78,23 +90,7 @@ async function generate(
     },
   });
 
-  const file = options.settings === undefined ? {} : await readJson(options.settings);
-  const chosen: SettingsFile = {};
-  if (options.seed !== undefined) chosen.seed = options.seed;
-  if (options.preset !== undefined) {
-    if (!isPreset(options.preset)) {
-      throw new Error(
-        `"${options.preset}" is not a preset. Use ${Object.keys(presets).join(", ")}.`,
-      );
-    }
-    chosen.size = presets[options.preset];
-  }
-  if (options.years !== undefined) chosen.years = Number(options.years);
-  // Resolved by itself first, so that a file that is not an object is reported properly.
-  const settings = resolveSettings({ ...resolveSettings(file), ...chosen });
-  const ruleset = await readJson(options.ruleset ?? DEFAULT_RULESET);
-  assertUsableRuleset(ruleset);
-
+  const { settings, ruleset } = await readInputs(options);
   const folder = options.out ?? join("worlds", folderName(settings.seed));
   const year = options.at === undefined ? undefined : Number(options.at);
   const bundle = landOnly
@@ -170,6 +166,72 @@ function describeLand({ seaShare, highest, counts, peoples }: LandSummary): stri
       row(id, `${good}${good < least ? `, which is too little: they need ${least}` : ""}`),
     ),
   ];
+}
+
+/** Settings and a ruleset from the options that every command that makes worlds has. */
+async function readInputs(options: {
+  seed?: string | undefined;
+  preset?: string | undefined;
+  years?: string | undefined;
+  settings?: string | undefined;
+  ruleset?: string | undefined;
+}) {
+  const file = options.settings === undefined ? {} : await readJson(options.settings);
+  const chosen: SettingsFile = {};
+  if (options.seed !== undefined) chosen.seed = options.seed;
+  if (options.preset !== undefined) {
+    if (!isPreset(options.preset)) {
+      throw new Error(
+        `"${options.preset}" is not a preset. Use ${Object.keys(presets).join(", ")}.`,
+      );
+    }
+    chosen.size = presets[options.preset];
+  }
+  if (options.years !== undefined) chosen.years = Number(options.years);
+  // Resolved by itself first, so that a file that is not an object is reported properly.
+  const settings = resolveSettings({ ...resolveSettings(file), ...chosen });
+  const ruleset = await readJson(options.ruleset ?? DEFAULT_RULESET);
+  assertUsableRuleset(ruleset);
+  return { settings, ruleset };
+}
+
+async function survey(args: string[], print: (line: string) => void): Promise<number> {
+  const { values: options } = parseArgs({
+    args,
+    options: {
+      worlds: { type: "string", default: "20" },
+      from: { type: "string", default: "1" },
+      jobs: { type: "string" },
+      preset: { type: "string" },
+      years: { type: "string" },
+      settings: { type: "string" },
+      ruleset: { type: "string" },
+      out: { type: "string" },
+    },
+  });
+  const count = readCount("worlds", options.worlds);
+  const from = readCount("from", options.from, 0);
+  const jobs = options.jobs === undefined ? undefined : readCount("jobs", options.jobs);
+  const preset = options.preset ?? (options.settings === undefined ? "small" : undefined);
+  const { settings, ruleset } = await readInputs({ ...options, preset });
+  const worlds = Array.from({ length: count }, (_, i) => ({ ...settings, seed: String(from + i) }));
+  const results = await runSurvey(worlds, ruleset, jobs, ({ seed, seconds }, done) => {
+    print(`${done} of ${count}: seed ${seed}, ${seconds} seconds`);
+  });
+  for (const line of describeSurvey(results)) print(line);
+  if (options.out !== undefined) {
+    const { seed: _, ...shared } = settings;
+    const report = { generatorVersion: GENERATOR_VERSION, settings: shared, worlds: results };
+    await writeFile(options.out, `${JSON.stringify(report, undefined, 2)}\n`);
+    print(`\nEvery number is in ${options.out}`);
+  }
+  return results.some((result) => "error" in result) ? 1 : 0;
+}
+
+function readCount(name: string, text: string, least = 1): number {
+  const count = Number(text);
+  if (Number.isInteger(count) && count >= least) return count;
+  throw new Error(`--${name} must be a whole number of at least ${least}, but it is "${text}".`);
 }
 
 async function validate(args: string[], print: (line: string) => void): Promise<number> {

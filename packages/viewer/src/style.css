@@ -329,6 +329,17 @@ dd {
   list-style: none;
 }
 
+/* Each step back in time is set in a little. */
+.causes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.causes .causes {
+  margin-left: 0.6rem;
+}
+
 #events {
   max-height: calc(100vh - 21rem);
   min-height: 12rem;

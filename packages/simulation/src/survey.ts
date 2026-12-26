@@ -1,0 +1,200 @@
+import type { HistoryEvent, Manifest, Realm, Settlement, War } from "@world-generator/schemas";
+import { readLines } from "./basics/json.ts";
+import type { Bundle } from "./bundle/bundle.ts";
+import { summariseHistory } from "./history/summary.ts";
+
+/** What a survey measures in each world, with a label for people. Shares are in %. */
+export const measures = {
+  people: "people at the end",
+  peoples: "peoples that survive",
+  settlements: "settlements at the end",
+  ruins: "ruins at the end",
+  destroyed: "settlements destroyed by war",
+  "realms-early": "realms after a third of the time",
+  "realms-late": "realms after two thirds",
+  realms: "realms at the end",
+  "realm-years": "years that a fallen realm lasted",
+  "largest-share": "% of all people in the largest realm",
+  "largest-share-peak": "most % that one realm ever had",
+  "realms-founded": "realms founded, each century",
+  "realms-ended": "realms ended, each century",
+  splits: "splits, each century",
+  wars: "wars, each century",
+  "war-years": "years that a war lasted",
+  battles: "battles in a war",
+  "won-by-attackers": "% of wars won by attackers",
+  conquests: "conquests, each century",
+  alliances: "alliances, each century",
+  heroes: "heroes",
+  famines: "famines, each century",
+  events: "events",
+  caused: "% of events with a cause",
+  "longest-chain": "events in the longest chain of causes",
+  nudged: "% of events that needed a nudge",
+} as const;
+export type Measure = keyof typeof measures;
+
+/** Situations that a good history produces by itself, from section 3.2 of the specification. */
+export const situations = {
+  "fallen-hero": "a hero who died, and whose war is known",
+  "parted-ports": "ports that trade, in realms that parted in peace",
+  "foreign-material": "a building of material from far away",
+  "lasting-grudge": "a war over something that happened 30 years before",
+  "fallen-capital": "a ruined capital",
+} as const;
+export type Situation = keyof typeof situations;
+
+export interface WorldMeasures {
+  values: Record<Measure, number>;
+  situations: Record<Situation, boolean>;
+  /** How many wars there were for each reason. */
+  reasons: Partial<Record<War["reason"], number>>;
+}
+
+/** Measures the history of a valid bundle, to compare it with others. */
+export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures {
+  const read = <T>(path: string) => [...readLines(bundle.get(path)!)] as T[];
+  const events = read<HistoryEvent>("history/events.ndjson");
+  const realms = read<Realm>("records/realms.ndjson");
+  const settlements = read<Settlement>("records/settlements.ndjson");
+  const wars = read<War>("records/wars.ndjson");
+  const { years, peoples, settlements: towns, events: counts } = summariseHistory(bundle, manifest);
+  const people = peoples.reduce((sum, own) => sum + own.people, towns.people);
+  const each = (type: string) => ((counts[type] ?? 0) / years) * 100;
+  const byId = new Map(events.map((event) => [event.id, event]));
+
+  const saved = [...new Set(realms.flatMap(({ sizes }) => sizes.map(({ year }) => year)))];
+  const sizesAt = (year: number) =>
+    realms.flatMap(({ sizes }) => sizes.filter((size) => size.year === year));
+  /** The realms at the last saved year before a share of the time had passed. */
+  const realmsAfter = (share: number) =>
+    sizesAt(Math.max(0, ...saved.filter((year) => year <= years * share))).length;
+  const largest = (year: number) => Math.max(0, ...sizesAt(year).map((size) => size.people));
+  // Those outside of any realm are only counted at the end, so before that it is a share of these.
+  const shares = saved
+    .filter((year) => sizesAt(year).length > 1)
+    .map((year) => largest(year) / sizesAt(year).reduce((sum, size) => sum + size.people, 1));
+
+  /** How many events led to each one, one after another. */
+  const lengths = new Map<string, number>();
+  for (const { id, causes } of events) {
+    lengths.set(id, 1 + Math.max(0, ...causes.map((cause) => lengths.get(cause) ?? 0)));
+  }
+  const ended = realms.filter((realm) => realm.ended);
+  const over = wars.filter((war) => war.ended);
+  const percent = (count: number, of: number) => (of === 0 ? 0 : (count / of) * 100);
+  const reasons: WorldMeasures["reasons"] = {};
+  for (const { reason } of wars) reasons[reason] = (reasons[reason] ?? 0) + 1;
+
+  const heroes = new Set(
+    events
+      .filter(({ type }) => type === "heroic-deed")
+      .map(({ participants }) => participants.find(({ role }) => role === "hero")!.id),
+  );
+  const dead = new Set(
+    events
+      .filter(({ type }) => type === "death")
+      .map(({ participants }) => participants.find(({ role }) => role === "person")!.id),
+  );
+  return {
+    values: {
+      people,
+      peoples: peoples.filter((own) => own.people > 0).length,
+      settlements: towns.living,
+      ruins: towns.ruined,
+      destroyed: events.filter(({ type, outcome }) => {
+        return type === "abandonment" && outcome["reason"] === "destroyed";
+      }).length,
+      "realms-early": realmsAfter(1 / 3),
+      "realms-late": realmsAfter(2 / 3),
+      realms: realms.length - ended.length,
+      "realm-years": average(ended.map((realm) => realm.ended!.year - realm.founded.year)),
+      "largest-share": percent(largest(years), people),
+      "largest-share-peak": Math.max(0, ...shares) * 100,
+      "realms-founded": each("realm-founding") + each("split"),
+      "realms-ended": each("realm-end") + each("union"),
+      splits: each("split"),
+      wars: each("war"),
+      "war-years": average(over.map((war) => war.ended!.year - war.began.year + 1)),
+      battles: average(wars.map((war) => war.battles)),
+      "won-by-attackers": percent(
+        over.filter(({ winner }) => winner === "attackers").length,
+        over.length,
+      ),
+      conquests: each("conquest"),
+      alliances: each("alliance"),
+      heroes: heroes.size,
+      famines: each("famine"),
+      events: events.length,
+      caused: percent(events.filter(({ causes }) => causes.length > 0).length, events.length),
+      "longest-chain": Math.max(0, ...lengths.values()),
+      nudged: percent(events.filter(({ nudges }) => nudges.length > 0).length, events.length),
+    },
+    situations: {
+      "fallen-hero": [...heroes].some((hero) => dead.has(hero)),
+      "parted-ports": havePartedPorts(settlements, realms, byId),
+      "foreign-material": settlements.some(({ buildings }) => buildings.some(({ from }) => from)),
+      "lasting-grudge": wars.some(({ beginning, began }) =>
+        byId.get(beginning)!.causes.some((cause) => {
+          const { type, date } = byId.get(cause)!;
+          // What lies in the ground is no grudge.
+          return type !== "discovery" && began.year - date.year >= 30;
+        }),
+      ),
+      "fallen-capital": realms.some(({ capitals }) =>
+        capitals.some(({ settlement }) =>
+          settlements.some(({ id, abandoned }) => id === settlement && abandoned),
+        ),
+      ),
+    },
+    reasons,
+  };
+}
+
+/** Whether two ports trade whose realms were one, until one of them left by agreement. */
+function havePartedPorts(
+  settlements: readonly Settlement[],
+  realms: readonly Realm[],
+  events: ReadonlyMap<string, HistoryEvent>,
+): boolean {
+  const ports = new Map(
+    settlements
+      .filter(({ character, abandoned }) => character.includes("port") && !abandoned)
+      .map((port) => [port.id, port]),
+  );
+  const parted = new Set(
+    realms
+      .filter(({ founding }) => events.get(founding)!.outcome["how"] === "agreement")
+      .map(({ id, parent }) => `${id} ${parent}`),
+  );
+  const realmOf = ({ owners }: Settlement) => owners[owners.length - 1]!.realm;
+  return [...ports.values()].some((port) =>
+    port.trade.some(({ with: other }) => {
+      const partner = ports.get(other);
+      if (!partner) return false;
+      const [a, b] = [realmOf(port), realmOf(partner)];
+      return parted.has(`${a} ${b}`) || parted.has(`${b} ${a}`);
+    }),
+  );
+}
+
+export interface Spread {
+  lowest: number;
+  /** A tenth of the worlds are below this. */
+  low: number;
+  middle: number;
+  /** A tenth of the worlds are above this. */
+  high: number;
+  highest: number;
+}
+
+/** How a number differs between worlds. */
+export function findSpread(values: readonly number[]): Spread {
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (share: number) => sorted[Math.round((sorted.length - 1) * share)] ?? 0;
+  return { lowest: at(0), low: at(0.1), middle: at(0.5), high: at(0.9), highest: at(1) };
+}
+
+function average(values: readonly number[]): number {
+  return values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length;
+}

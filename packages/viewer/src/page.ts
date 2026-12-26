@@ -22,6 +22,7 @@ import {
   ownerIn,
   populationIn,
   rulerIn,
+  toSentence,
   treatiesIn,
 } from "./history.ts";
 
@@ -213,6 +214,80 @@ function createEventList(
     create("h3", "", "What happened"),
     create("ol", "happened", ...events.map((event) => createEventItem(event, history, actions))),
   ];
+}
+
+/**
+ * What led to an event, as a tree that goes back to where it all began. Something with many effects is
+ * only followed where it first appears.
+ */
+function createCauses(event: HistoryEvent, history: History, actions: Actions): Node[] {
+  const seen = new Set<string>();
+  const follow = (from: HistoryEvent): Node[] => {
+    const causes = from.causes.map((cause) => history.eventById.get(cause)!);
+    if (causes.length === 0) return [];
+    const items = causes.map((cause) => {
+      const item = createEventItem(cause, history, actions);
+      const isKnown = seen.has(cause.id);
+      seen.add(cause.id);
+      if (!isKnown) item.append(...follow(cause));
+      return item;
+    });
+    return [create("ol", "causes", ...items)];
+  };
+  return follow(event);
+}
+
+/** Everything that is known about an event: who took part, what led to it, and what came of it. */
+export function createEventPage(event: HistoryEvent, history: History, actions: Actions): Node[] {
+  const { id, date, place, participants } = event;
+  const nameOf = (other: string) => history.names.get(other);
+  const rows: [string, Child][] = [["When", describeDate(date)]];
+  const region = nameOf(place.region ?? "");
+  if (region !== undefined) rows.push(["Where", region]);
+  const roles = new Map<string, string[]>();
+  for (const { id: other, role } of participants) {
+    if (!hasPage(history, other)) continue;
+    roles.set(role, [...(roles.get(role) ?? []), other]);
+  }
+  for (const [role, others] of roles) {
+    const links = others.map((other) =>
+      create(
+        "li",
+        "",
+        createLink(nameOf(other) ?? "Unnamed", () => actions.open(other)),
+      ),
+    );
+    rows.push([toSentence(role), create("ul", "plain", ...links)]);
+  }
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  const causes = createCauses(event, history, actions);
+  const effects = history.effectsOf.get(id) ?? [];
+  const outcome = describeOutcome(event);
+  return [
+    create("h2", "", describeEvent(event, history.names)),
+    ...(outcome ? [create("p", "note", toSentence(outcome))] : []),
+    facts,
+    create("h3", "", "Why?"),
+    ...(causes.length > 0
+      ? causes
+      : [create("p", "note", "Nothing in the history led to it. It is where a story begins.")]),
+    ...(effects.length > 0
+      ? [
+          create("h3", "", "What came of it"),
+          create(
+            "ol",
+            "happened",
+            ...effects.map((effect) => createEventItem(effect, history, actions)),
+          ),
+        ]
+      : []),
+  ];
+}
+
+/** Whether something has a page of its own. */
+function hasPage({ settlementById, realmById, personById, warById }: History, id: string): boolean {
+  return [settlementById, realmById, personById, warById].some((records) => records.has(id));
 }
 
 /** Everything that is known about a person. */
