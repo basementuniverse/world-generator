@@ -19,6 +19,7 @@ export function settleHomelands(
   population: Population,
   random: Random,
 ): number[] {
+  const taken = new Set<number>();
   return peoples.map(({ start }, p) => {
     const home = map.homes[p]!;
     const candidates: { cell: number; value: number }[] = [];
@@ -32,9 +33,14 @@ export function settleHomelands(
       candidates.push({ cell, value });
     }
     candidates.sort((a, b) => b.value - a.value || a.cell - b.cell);
-    const { cell: middle } = random.pick(
+    const chosen = random.pick(
       candidates.slice(0, Math.max(1, Math.ceil(candidates.length * CHOICE))),
     );
+    // Two peoples never begin in the very same place, unless there is no other.
+    const { cell: middle } = taken.has(chosen.cell)
+      ? (candidates.find(({ cell }) => !taken.has(cell)) ?? chosen)
+      : chosen;
+    taken.add(middle);
 
     let left = start.people;
     travel.visit(middle, start.reach, (cell) => {
