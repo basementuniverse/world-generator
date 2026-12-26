@@ -2,6 +2,7 @@ import type { People } from "@world-generator/schemas";
 import { exp } from "../basics/math.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { SEASONS } from "./calendar.ts";
+import type { Skills } from "./knowledge.ts";
 import type { System } from "./system.ts";
 import type { Weather } from "./weather.ts";
 
@@ -57,13 +58,15 @@ export function createPopulation({ land, homes }: HistoryMap): Population {
 
 /** Finds how much the land offers, given who lives on it. */
 export class Living {
-  /** The people that each cell could feed if only one people lived there, however hard they work. */
+  /** The same as `limit`, for people who know nothing that would help them. */
   readonly #limits: readonly Float64Array[];
   readonly #people: readonly Float64Array[];
+  readonly #skills: Skills;
 
-  constructor(map: HistoryMap, peoples: readonly People[], population: Population) {
+  constructor(map: HistoryMap, peoples: readonly People[], population: Population, skills: Skills) {
     const area = (map.cellSize * map.cellSize) / 1e6;
     this.#people = population.people;
+    this.#skills = skills;
     this.#limits = peoples.map(({ density }, p) =>
       map.homes[p]!.map((home, cell) =>
         home > 0 ? home * area * density + map.wildFood[cell]! : 0,
@@ -71,8 +74,10 @@ export class Living {
     );
   }
 
-  limit(people: number, cell: number): number {
-    return this.#limits[people]![cell]!;
+  /** The people that a cell could feed. Newcomers from another cell bring what they know. */
+  limit(people: number, cell: number, from = cell): number {
+    const skill = Math.max(this.#skills.foodAt(cell), this.#skills.foodAt(from));
+    return this.#limits[people]![cell]! * (1 + skill);
   }
 
   /** How full a cell is, where 1 is as many people as its land could ever feed. */
@@ -80,7 +85,7 @@ export class Living {
     let sum = 0;
     for (let p = 0; p < this.#people.length; p++) {
       const count = this.#people[p]![cell]!;
-      if (count > 0) sum += count / Math.max(1, this.#limits[p]![cell]!);
+      if (count > 0) sum += count / Math.max(1, this.limit(p, cell));
     }
     return sum;
   }

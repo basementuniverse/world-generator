@@ -3,6 +3,7 @@ import type { Random } from "../basics/random.ts";
 import { SEASONS, type Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { HistoryMap } from "./history-map.ts";
+import type { Skills } from "./knowledge.ts";
 import type { Link, Network } from "./network.ts";
 import type { Population } from "./population.ts";
 import { noTrade, sizeOf, type Town, type Towns } from "./towns.ts";
@@ -35,6 +36,8 @@ export interface Prospect {
 
 /** What settlements need to know about trade. */
 export interface Economy {
+  /** Deposits that people have found, and the events in which they did. */
+  found: ReadonlyMap<Deposit, HistoryEvent>;
   /** Loads that pass through each cell in a year. More people settle where there are more. */
   passing: Float64Array;
   prospects: () => Prospect[];
@@ -63,6 +66,7 @@ export function createEconomy(
   population: Population,
   towns: Towns,
   network: Network,
+  skills: Skills,
   log: EventLog,
   random: Random,
 ): Economy {
@@ -124,7 +128,8 @@ export function createEconomy(
         if (deposit.resource !== resource.id) continue;
         const cell = cellAt(deposit);
         if (towns.effort[cell]! <= MINE_REACH) {
-          add(towns.market[cell], deposit.amount * resource.trade.output);
+          const loads = deposit.amount * resource.trade.output;
+          add(towns.market[cell], loads * skills.canUse(resource, cell));
         }
       }
       return supply;
@@ -213,6 +218,7 @@ export function createEconomy(
   };
 
   return {
+    found: known,
     passing,
     plan: (season, foodFor) => {
       discover(season);
@@ -226,7 +232,9 @@ export function createEconomy(
         const demand = new Map(
           towns.living.map((town) => [
             town,
-            (town.served * need.land + sizeOf(town) * need.settlements) / 1000,
+            (skills.demandFor(resource, town.cell) *
+              (town.served * need.land + sizeOf(town) * need.settlements)) /
+              1000,
           ]),
         );
         for (const [town, loads] of demand) {

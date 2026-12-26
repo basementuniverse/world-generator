@@ -6,7 +6,7 @@ import type { Living, Population } from "./population.ts";
 import type { Travel } from "./travel.ts";
 
 /** How full the cells of a homeland are at first. */
-const FULLNESS = 0.3;
+const FULLNESS = 0.5;
 /** Share of the possible homelands that are good enough to choose from. */
 const CHOICE = 0.2;
 

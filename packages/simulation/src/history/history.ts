@@ -17,6 +17,7 @@ import type { HistoryMap } from "./history-map.ts";
 import { migrationSystem } from "./migration.ts";
 import { createMarket, createPopulation, Living, populationSystem } from "./population.ts";
 import { buildingSystem } from "./building.ts";
+import { knowledgeSystem, Skills } from "./knowledge.ts";
 import { Network } from "./network.ts";
 import { Roads } from "./roads.ts";
 import { settlementSystem } from "./settlements.ts";
@@ -49,7 +50,8 @@ export function simulate(
   const { peoples } = ruleset;
   const weather = createWeather(map);
   const population = createPopulation(map);
-  const living = new Living(map, peoples, population);
+  const skills = new Skills(map, ruleset, population);
+  const living = new Living(map, peoples, population, skills);
   const travel = new Travel(map);
   const market = createMarket(map);
   const towns = createTowns(map);
@@ -62,11 +64,11 @@ export function simulate(
     population,
     streams.open("history/homelands"),
   );
-  peoples.forEach(({ id }, p) => {
+  const arrivals = peoples.map(({ id }, p) => {
     const { x, y } = map.sites[homelands[p]!]!;
     const region = map.regions[map.region[homelands[p]!]!]!.id;
     const people = population.people[p]!.reduce((sum, count) => sum + count, 0);
-    log.add({
+    return log.add({
       type: "arrival",
       date: { year: 0, day: 0 },
       place: { x, y, region },
@@ -77,13 +79,14 @@ export function simulate(
   });
 
   const famines = famineSystem(map, peoples, weather, population, log);
-  const network = new Network(settings.seed, new Roads(map.routes));
+  const network = new Network(settings.seed, new Roads(map.routes), skills);
   const economy = createEconomy(
     map,
     ruleset,
     population,
     towns,
     network,
+    skills,
     log,
     streams.open("history/discoveries"),
   );
@@ -103,15 +106,31 @@ export function simulate(
       towns,
       log,
     ),
-    buildingSystem(map, ruleset, towns, network, log, streams.open("history/buildings")),
+    buildingSystem(map, ruleset, towns, skills, network, log, streams.open("history/buildings")),
     migrationSystem(
       map,
       peoples,
       living,
       travel,
       population,
+      skills,
       streams.open("history/migration"),
-      famines.moved,
+      (from, to, count) => {
+        famines.moved(from, to, count);
+        skills.bring(from, to, count);
+      },
+    ),
+    knowledgeSystem(
+      map,
+      ruleset,
+      skills,
+      population,
+      towns,
+      economy.found,
+      famines,
+      arrivals,
+      log,
+      streams.open("history/knowledge"),
     ),
     famines,
   ];
@@ -121,6 +140,13 @@ export function simulate(
       meaning: "The number of this people in the history cell.",
       numberType: "uint32" as const,
       read: (cell: number) => population.people[p]![cell]!,
+    })),
+    ...ruleset.knowledge.map(({ id }, k) => ({
+      layer: `knowledge-${id}`,
+      meaning: "Share of the people in the history cell who know this.",
+      unit: "%",
+      numberType: "uint8" as const,
+      read: (cell: number) => skills.levels[k]![cell]! * 100,
     })),
     {
       layer: "hunger",

@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 166550,
+      "bytes": 168907,
       "path": "history/events.ndjson",
-      "sha256": "7c0100fa6bd6c74e2ffbfa56a3b77aeb4bc58bece8e97bd1954f95228c8cdc83"
+      "sha256": "b2f34d370ce1ef0bfa0e2f016a73f705368612a6f03229242fdc0fc8d51ed0a2"
     },
     {
       "bytes": 126976,
@@ -13,17 +13,37 @@
     {
       "bytes": 126976,
       "path": "history/snapshots/hunger.bin",
-      "sha256": "fad69c1aed9c1ff207d92da58248d9e4aa53a640d49736d3e816ea1d08a52732"
+      "sha256": "2b5e2377b01654c78725d5e0fb8dda07cf37fd456abf11984e17b5e66f7dd6c9"
+    },
+    {
+      "bytes": 126976,
+      "path": "history/snapshots/knowledge-farming.bin",
+      "sha256": "2c44f9d325516f6cd5604ee9ad3c1c9ea9aa04f50d1319cc1735167c920884de"
+    },
+    {
+      "bytes": 126976,
+      "path": "history/snapshots/knowledge-masonry.bin",
+      "sha256": "d53c6ee82b7e3e607b115c2f812cd18e32cfa6d522dba81a95e41c2a54dd11f7"
+    },
+    {
+      "bytes": 126976,
+      "path": "history/snapshots/knowledge-metalworking.bin",
+      "sha256": "46e10d027529ac2d801d45332a757a801e6c0296826280d1ca820b5299c02c52"
+    },
+    {
+      "bytes": 126976,
+      "path": "history/snapshots/knowledge-seafaring.bin",
+      "sha256": "6107a3a82c3cd153307b0a93aa50a37aa37aedef5aec6bcf356cb1ce3a7b9150"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-dwarves.bin",
-      "sha256": "cc538b352259fd49af3eec1268983d54f5b4754d378642b4723f2ce46aa60438"
+      "sha256": "eacd66fe0f870644aee859d05e42b29c2adf8817aa192678208cc3fcc919ca45"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-humans.bin",
-      "sha256": "88413b53fdf39bd3886c7dcba0f3c1b5a0f76bde3d690b75dc6255a764f33949"
+      "sha256": "6df2d63cbfbf7c29b534dd54d685ee8ba8d080ba90201638a9faf7de3bca9327"
     },
     {
       "bytes": 148706,
@@ -181,33 +201,33 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 17154,
+      "bytes": 17167,
       "path": "names/names.ndjson",
-      "sha256": "88154b5009e016d01e192706852c8acb69f9a70690cca357382ddd5606d99522"
+      "sha256": "c4c83a52d863143523ccaf37602d0c79e1812e8140beedc154cc18515db628e6"
     },
     {
-      "bytes": 59454,
+      "bytes": 76365,
       "path": "records/roads.ndjson",
-      "sha256": "ffd505311df9c5be4361e84982916b3e71ca9f0e4faa3abab0c79c5398e7063e"
+      "sha256": "61c2e928967e59c4e9f7e27cca67c5bebdd5f4fd206b68878522a75baf2a335d"
     },
     {
-      "bytes": 215175,
+      "bytes": 152970,
       "path": "records/routes.ndjson",
-      "sha256": "24d6ddb1153caa189eb473426ed4060a5e9c773cbbf4551422e8c9b910d569c8"
+      "sha256": "7747db99a3b5e07db42a2d4776aa18121fef8b0948a81223b2e6efa2c018aed2"
     },
     {
-      "bytes": 128732,
+      "bytes": 128190,
       "path": "records/settlements.ndjson",
-      "sha256": "17bdf498c07a8366cbe40bb36515bd712291a679fdd7d6836053071cdcc69783"
+      "sha256": "29c082bee29fe7e30642beaffaa87213082e01bcca9f8db6e0cf7a26dcd744e5"
     },
     {
-      "bytes": 20604,
+      "bytes": 22062,
       "path": "ruleset.json",
-      "sha256": "9700411e908510add47c490d1a7cb0ae020cc7756000b9b6d5e1855396dc7d11"
+      "sha256": "e5cf9914f5ea344512ce8d101fd9b5f29f3d336de2c20678bb622d1b1b463357"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.12.0",
+  "generatorVersion": "0.13.0",
   "grids": [
     {
       "columns": 64,
@@ -266,6 +286,194 @@
         "y": 5000
       },
       "path": "history/snapshots/hunger.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "%",
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "knowledge-farming",
+      "meaning": "Share of the people in the history cell who know this.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/knowledge-farming.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "%",
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "knowledge-masonry",
+      "meaning": "Share of the people in the history cell who know this.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/knowledge-masonry.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "%",
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "knowledge-metalworking",
+      "meaning": "Share of the people in the history cell who know this.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/knowledge-metalworking.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "unit": "%",
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "knowledge-seafaring",
+      "meaning": "Share of the people in the history cell who know this.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/knowledge-seafaring.bin",
       "rows": 64,
       "spacing": 10000,
       "unit": "%",
@@ -790,5 +998,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-5ucfbo4zaes"
+  "worldId": "world-jr8b5viwshu"
 }

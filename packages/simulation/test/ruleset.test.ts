@@ -52,6 +52,11 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     ({ buildings }) => (buildings[0]!.material = "dreams"),
     `used for "dreams"`,
   ],
+  [
+    "a people who know something unknown",
+    ({ peoples }) => (peoples[0]!.knows = ["flying"]),
+    `needs a knowledge "flying"`,
+  ],
   ["a resource called food", ({ resources }) => (resources[0]!.id = "food"), "can be called"],
   [
     "a condition on something that is not measured",

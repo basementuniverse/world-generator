@@ -1,9 +1,17 @@
-import type { Building, Deposit, People, Resource, Ruleset } from "@world-generator/schemas";
+import type {
+  Building,
+  Deposit,
+  Knowledge,
+  People,
+  Resource,
+  Ruleset,
+} from "@world-generator/schemas";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import { RandomStreams } from "../src/basics/random.ts";
 import { buildingSystem } from "../src/history/building.ts";
 import { EventLog } from "../src/history/event-log.ts";
 import { famineSystem } from "../src/history/famine.ts";
+import { knowledgeSystem, Skills } from "../src/history/knowledge.ts";
 import { Network } from "../src/history/network.ts";
 import {
   createMarket,
@@ -15,6 +23,7 @@ import { Roads } from "../src/history/roads.ts";
 import { settlementSystem } from "../src/history/settlements.ts";
 import { createTowns } from "../src/history/towns.ts";
 import { createEconomy } from "../src/history/trade.ts";
+import type { System } from "../src/history/system.ts";
 import { Travel } from "../src/history/travel.ts";
 import { createWeather } from "../src/history/weather.ts";
 import { type CellKind, drawMap } from "./draw-map.ts";
@@ -22,6 +31,9 @@ import { type CellKind, drawMap } from "./draw-map.ts";
 export interface SmallSetting {
   resources?: Resource[];
   buildings?: Building[];
+  knowledge?: Knowledge[];
+  /** What everyone knows at the beginning. */
+  knows?: string[];
   deposits?: Deposit[];
 }
 
@@ -29,26 +41,28 @@ export interface SmallSetting {
 export function runSmall(
   lines: readonly string[],
   kinds: Readonly<Record<string, CellKind>>,
-  { resources = [], buildings = [], deposits = [] }: SmallSetting = {},
+  { resources = [], buildings = [], deposits = [], knowledge = [], knows = [] }: SmallSetting = {},
 ) {
   const map = drawMap(lines, kinds, deposits);
-  const peoples = [rulesetFile.peoples[0] as unknown as People];
-  const ruleset = { peoples, resources, buildings } as unknown as Ruleset;
+  const peoples = [{ ...rulesetFile.peoples[0], density: 14, knows } as unknown as People];
+  const ruleset = { peoples, resources, buildings, knowledge } as unknown as Ruleset;
   const streams = new RandomStreams("test");
   const weather = createWeather(map);
   const population = createPopulation(map);
   const market = createMarket(map);
   const towns = createTowns(map);
   const log = new EventLog("test");
-  const living = new Living(map, peoples, population);
+  const skills = new Skills(map, ruleset, population);
+  const living = new Living(map, peoples, population, skills);
   const famines = famineSystem(map, peoples, weather, population, log);
-  const network = new Network("test", new Roads(map.routes));
+  const network = new Network("test", new Roads(map.routes), skills);
   const economy = createEconomy(
     map,
     ruleset,
     population,
     towns,
     network,
+    skills,
     log,
     streams.open("discoveries"),
   );
@@ -66,16 +80,33 @@ export function runSmall(
       towns,
       log,
     ),
-    buildingSystem(map, ruleset, towns, network, log, streams.open("buildings")),
+    buildingSystem(map, ruleset, towns, skills, network, log, streams.open("buildings")),
     famines,
   ];
+  const place = { x: 0, y: 0, region: "region-test" };
+  const date = { year: 0, day: 0 };
+  let teach: System | undefined;
   let year = 0;
   const run = (years: number) => {
+    // This waits for the first people, as they are the ones who know things.
+    teach ??= knowledgeSystem(
+      map,
+      ruleset,
+      skills,
+      population,
+      towns,
+      economy.found,
+      famines,
+      knows.length > 0 ? [log.add({ type: "arrival", date, place, significance: 1 })] : [],
+      log,
+      streams.open("knowledge"),
+    );
     for (const end = year + years; year < end; year++) {
       for (let number = 0; number < 4; number++) {
         for (const system of systems) system.run({ year, number, day: number * 90 });
+        teach.run({ year, number, day: number * 90 });
       }
     }
   };
-  return { map, weather, population, towns, network, economy, log, run };
+  return { map, skills, living, weather, population, towns, network, economy, log, run };
 }

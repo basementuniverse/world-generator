@@ -124,6 +124,10 @@ const resource = {
     minItems: 1,
     description: "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
   }),
+  knowledge: Type.Optional({
+    ...Name,
+    description: "What people must know to dig it, or to build with it. Those who do not know it buy little of it.",
+  }),
   trade: Type.Optional(Trade),
   regions: Type.Number({
     exclusiveMinimum: 0,
@@ -201,6 +205,83 @@ export const Building = Type.Object(
 );
 export type Building = Type.Static<typeof Building>;
 
+export const Knowledge = Type.Object(
+  {
+    id: Name,
+    colour: Colour,
+    needs: Type.Optional(
+      Type.Object(
+        {
+          resources: Type.Optional(
+            Type.Array(Name, {
+              minItems: 1,
+              description: "Resources to work with. One of them, found nearby or bought, is enough.",
+            }),
+          ),
+          shore: Type.Optional(Type.Literal(true, { description: "The sea or a large lake." })),
+        },
+        {
+          ...strict,
+          description:
+            "Where it is of use. Elsewhere, nobody learns it, and those who know it forget it. Leave this out if it is useful everywhere.",
+        },
+      ),
+    ),
+    begins: Type.Object(
+      {
+        people: Type.Integer({
+          minimum: 1,
+          description: "People who must live in a history cell and those around it.",
+        }),
+        chance: Type.Number({
+          minimum: 0,
+          maximum: 1,
+          description: "Chance each year that people in such a cell work it out for themselves.",
+        }),
+      },
+      strict,
+    ),
+    spread: Type.Number({
+      minimum: 0,
+      maximum: 1,
+      description: "How quickly people learn it from neighbours and traders, from 0 to 1.",
+    }),
+    keptBy: Type.Integer({
+      minimum: 1,
+      description:
+        "People in a history cell and those around it who are needed to keep it alive. With fewer, it is slowly forgotten.",
+    }),
+    effects: Type.Object(
+      {
+        food: Type.Optional(
+          Type.Number({
+            minimum: 0,
+            description:
+              "Extra people that the land can feed, as a share of those it feeds without any knowledge.",
+          }),
+        ),
+        sea: Type.Optional(
+          Type.Number({
+            minimum: 0,
+            maximum: 0.95,
+            description: "Share of the effort of travelling at sea that it saves.",
+          }),
+        ),
+      },
+      {
+        ...strict,
+        description:
+          "What changes for those who know it. Resources and buildings can need it as well.",
+      },
+    ),
+  },
+  {
+    ...strict,
+    description: "Something useful that people can work out, teach to others, and lose again.",
+  },
+);
+export type Knowledge = Type.Static<typeof Knowledge>;
+
 export const NameStyle = Type.Object(
   {
     stems: Type.Array(Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" }), {
@@ -259,6 +340,9 @@ export const People = Type.Object(
       description:
         "People that each square km of the best land can feed, with the simplest way of life.",
     }),
+    knows: Type.Optional(
+      Type.Array(Name, { uniqueItems: true, description: "What all of them know at the beginning." }),
+    ),
     restlessness: Type.Number({
       minimum: 0,
       maximum: 1,
@@ -295,6 +379,7 @@ export const Ruleset = Type.Object(
         "The first one whose conditions hold is used. Land, lake and sea must each have one without conditions, after the others.",
     }),
     resources: Type.Array(Type.Union([DepositResource, CoverResource])),
+    knowledge: Type.Array(Knowledge),
     peoples: Type.Array(People),
     buildings: Type.Array(Building),
   },

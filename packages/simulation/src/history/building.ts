@@ -2,6 +2,7 @@ import type { Building, Ruleset } from "@world-generator/schemas";
 import type { Random } from "../basics/random.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { HistoryMap } from "./history-map.ts";
+import type { Skills } from "./knowledge.ts";
 import type { Network } from "./network.ts";
 import type { System } from "./system.ts";
 import { sizeOf, type Town, type Towns } from "./towns.ts";
@@ -25,6 +26,7 @@ export function buildingSystem(
   map: HistoryMap,
   { buildings, resources }: Ruleset,
   towns: Towns,
+  skills: Skills,
   network: Network,
   log: EventLog,
   random: Random,
@@ -41,13 +43,15 @@ export function buildingSystem(
 
   /** Everything with the right use that is nearby or can be bought. */
   const findMaterials = (use: string, town: Town, local: ReadonlyMap<string, number>) =>
-    resources.flatMap(({ id, uses }): Material[] => {
-      if (!uses.includes(use)) return [];
+    resources.flatMap((resource): Material[] => {
+      const { id, uses } = resource;
+      const skill = skills.canUse(resource, town.cell);
+      if (!uses.includes(use) || skill === 0) return [];
       const found: Material[] = [];
       const share = local.get(id) ?? 0;
-      if (share > 0) found.push({ id, weight: share });
+      if (share > 0) found.push({ id, weight: share * skill });
       const partners = [...(town.trade.bought.get(id) ?? [])].sort(([, a], [, b]) => b - a);
-      if (partners[0]) found.push({ id, from: partners[0][0], weight: BOUGHT });
+      if (partners[0]) found.push({ id, from: partners[0][0], weight: BOUGHT * skill });
       return found;
     });
 

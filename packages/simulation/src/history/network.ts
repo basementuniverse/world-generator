@@ -1,13 +1,21 @@
 import type { TradeLeg } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import { LowestFirst } from "../land/drainage.ts";
+import type { Skills } from "./knowledge.ts";
 import type { Roads } from "./roads.ts";
 import { sizeOf, type Town } from "./towns.ts";
 
 /** Farthest that two settlements can be apart and still trade directly, in km of easy travel. */
 const REACH = 150;
-/** Most settlements to look for around one. Those farther away are reached through these. */
+/**
+ * Most settlements to look for around one, as those farther away are reached through these. People
+ * who can sail look farther, because ships pass by the places between.
+ */
 const NEAREST = 16;
+/** Effort at sea, compared with those who cannot sail, below which people send ships. */
+const SAILS = 0.75;
+/** Farthest from the sea that a settlement can have ships, in points of the route map. */
+const SHORE = 3;
 /** A direct way must be this much shorter than the way through others to be worth keeping. */
 const WORTH = 1.12;
 /** Years after which the ways from a settlement are looked for again, as new roads change them. */
@@ -40,12 +48,14 @@ interface Leg {
 export class Network {
   readonly roads: Roads;
   readonly #seed: string;
+  readonly #skills: Skills;
   readonly #links = new Map<Town, Link[]>();
   readonly #points = new Map<number, Town>();
   readonly #legs = new Map<string, Leg>();
   #lastSaved = 0;
 
-  constructor(seed: string, roads: Roads) {
+  constructor(seed: string, roads: Roads, skills: Skills) {
+    this.#skills = skills;
     this.#seed = seed;
     this.roads = roads;
   }
@@ -170,11 +180,14 @@ export class Network {
   #connect(town: Town): void {
     for (const link of [...this.#links.get(town)!]) this.#drop(link);
     const found: { other: Town; cost: number }[] = [];
-    this.roads.visit(this.#pointOf(town), REACH, (point, cost) => {
+    const seaEffort = this.#skills.seaEffortAt(town.cell);
+    const hasShips = seaEffort < SAILS && this.roads.isNearWater(this.#pointOf(town), SHORE);
+    const visit = (point: number, cost: number) => {
       const other = this.#points.get(point);
       if (other && other !== town) found.push({ other, cost });
-      return found.length < NEAREST;
-    });
+      return hasShips || found.length < NEAREST;
+    };
+    this.roads.visit(this.#pointOf(town), REACH, visit, seaEffort);
     for (const { other, cost } of found) {
       let isWorth = true;
       this.visit(town, cost * WORTH, (reached) => {

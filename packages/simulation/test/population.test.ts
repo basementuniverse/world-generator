@@ -1,9 +1,10 @@
-import type { People } from "@world-generator/schemas";
+import type { People, Ruleset } from "@world-generator/schemas";
 import { expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import { Random } from "../src/index.ts";
 import { settleHomelands } from "../src/history/arrival.ts";
 import type { HistoryMap } from "../src/history/history-map.ts";
+import { Skills } from "../src/history/knowledge.ts";
 import { migrationSystem } from "../src/history/migration.ts";
 import {
   createMarket,
@@ -21,11 +22,20 @@ const good = { land: 1, homes: [1] };
 function prepare(map: HistoryMap, peoples: readonly People[] = [people]) {
   const weather = createWeather(map);
   const population = createPopulation(map);
-  const living = new Living(map, peoples, population);
+  const skills = new Skills(map, { knowledge: [] } as unknown as Ruleset, population);
+  const living = new Living(map, peoples, population, skills);
   const travel = new Travel(map);
   const market = createMarket(map);
   const grow = populationSystem(map, peoples, weather, living, market, population);
-  const move = migrationSystem(map, peoples, living, travel, population, new Random("move"));
+  const move = migrationSystem(
+    map,
+    peoples,
+    living,
+    travel,
+    population,
+    skills,
+    new Random("move"),
+  );
   const run = (years: number, ...systems: (typeof grow)[]) => {
     for (let year = 0; year < years; year++) {
       for (let number = 0; number < 4; number++) {

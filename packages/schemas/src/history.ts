@@ -13,7 +13,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding` `discovery`, `construction` or `abandonment`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding` `discovery`, `construction`, `invention`, `adoption`, `loss` or `abandonment`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",

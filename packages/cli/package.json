@@ -1,6 +1,6 @@
 {
   "name": "@world-generator/cli",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -8,7 +8,7 @@
     "worldgen": "./src/main.ts"
   },
   "dependencies": {
-    "@world-generator/schemas": "0.12.0",
-    "@world-generator/simulation": "0.12.0"
+    "@world-generator/schemas": "0.13.0",
+    "@world-generator/simulation": "0.13.0"
   }
 }

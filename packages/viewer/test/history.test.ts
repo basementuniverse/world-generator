@@ -97,6 +97,17 @@ test("events have short labels, even of a type that the viewer does not know", (
   expect(describeEvent(makeEvent("a", 1), none)).toBe("Founding of a settlement by hill giants");
   expect(describeEvent(makeEvent("a", 1, { type: "famine" }), names)).toBe("Famine in Westmark");
   expect(describeEvent(makeEvent("a", 1, { type: "royal-wedding" }), none)).toBe("Royal wedding");
+  const participants = [{ id: "glass-making", role: "knowledge" }];
+  expect(describeEvent(makeEvent("a", 1, { type: "adoption", participants }), names)).toBe(
+    "Glass making becomes common in Westmark",
+  );
+  const loss = makeEvent("a", 1, { type: "loss", participants, outcome: { reason: "no-use" } });
+  expect(describeEvent(loss, names)).toBe("Glass making forgotten in Westmark");
+  expect(describeOutcome(loss)).toBe("nobody had a use for it");
+  const hall = { built: "town-hall", material: "blue-stone" };
+  const built = makeEvent("a", 1, { type: "construction", outcome: hall });
+  expect(describeEvent(built, none)).toBe("Town hall built in a settlement");
+  expect(describeOutcome(built)).toBe("mainly blue stone");
   const famine = makeEvent("a", 1, { type: "famine", outcome: { deaths: 1200, years: 1 } });
   expect(describeOutcome(famine)).toBe("1,200 deaths, lasted 1 year");
 });

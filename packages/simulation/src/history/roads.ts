@@ -5,8 +5,11 @@ import type { RouteMap } from "./route-map.ts";
 
 /** Metres of climb that are as hard as one more km of easy travel. */
 const CLIMB = 60;
-/** Effort of water travel, compared with the effort that the ruleset gives for crossing it. */
-const BOAT = { coast: 0.35, open: 2.5, river: 0.45 };
+/**
+ * Effort of water travel, compared with the effort that the ruleset gives for crossing it. At sea,
+ * this is for people who do not know how to sail.
+ */
+const BOAT = { coast: 0.8, open: 6, river: 0.45 };
 /** Effort of land travel on a track and on a road, compared with none. */
 const EASE = [1, 0.75, 0.55] as const;
 /** Loads a year from which a path becomes a track, and a track a road. */
@@ -58,12 +61,14 @@ export class Roads {
     return Math.floor(y / spacing) * columns + Math.floor(x / spacing);
   }
 
-  /** Effort of going from a point to one beside it. `distance` is in km. */
-  cost(from: number, to: number, distance: number): number {
+  /** Effort of going from a point to one beside it. `distance` is in km, and `seaEffort` as in `Travel`. */
+  cost(from: number, to: number, distance: number, seaEffort = 1): number {
     const { isWater, isOpen, effort, height, crossing, isNavigable, embark } = this.map;
     if (isWater[from] !== isWater[to]) return distance + embark[isWater[from] ? to : from]!;
     const usual = (distance * (effort[from]! + effort[to]!)) / 2;
-    if (isWater[from]) return usual * (isOpen[from] || isOpen[to] ? BOAT.open : BOAT.coast);
+    if (isWater[from]) {
+      return usual * seaEffort * (isOpen[from] || isOpen[to] ? BOAT.open : BOAT.coast);
+    }
     const level =
       this.#hasRoad[from] && this.#hasRoad[to]
         ? (this.#edges.get(this.#key(from, to))?.level ?? 0)
@@ -87,6 +92,7 @@ export class Roads {
     from: number,
     reach: number,
     found: (point: number, effort: number) => boolean | void,
+    seaEffort = 1,
   ): void {
     const { columns, rows, spacing } = this.map;
     const run = ++this.#run;
@@ -111,7 +117,8 @@ export class Roads {
         if (c < 0 || r < 0 || c >= columns || r >= rows) continue;
         const next = r * columns + c;
         if (this.#done[next] === run) continue;
-        const total = effort + this.cost(point, next, n < 4 ? straight : straight * Math.SQRT2);
+        const total =
+          effort + this.cost(point, next, n < 4 ? straight : straight * Math.SQRT2, seaEffort);
         if (total > reach || (this.#seen[next] === run && total >= this.#effort[next]!)) continue;
         this.#seen[next] = run;
         this.#effort[next] = total;
@@ -169,6 +176,19 @@ export class Roads {
         if (edge.level === 0) edge.lost = year;
       }
     }
+  }
+
+  /** Whether there is water within a few points. */
+  isNearWater(point: number, reach: number): boolean {
+    const { columns, rows, isWater } = this.map;
+    const column = point % columns;
+    const row = Math.floor(point / columns);
+    for (let r = Math.max(0, row - reach); r <= Math.min(rows - 1, row + reach); r++) {
+      for (let c = Math.max(0, column - reach); c <= Math.min(columns - 1, column + reach); c++) {
+        if (isWater[r * columns + c]) return true;
+      }
+    }
+    return false;
   }
 
   /** How many tracks and roads meet at a point. */
