@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -887,6 +887,13 @@
         "children": 3
       },
       "succession": "eldest",
+      "temperament": {
+        "ambition": 0.55,
+        "boldness": 0.5,
+        "honour": 0.5,
+        "warcraft": 0.5,
+        "stewardship": 0.5
+      },
       "growth": 0.016,
       "density": 8,
       "knows": ["farming"],
@@ -1097,6 +1104,13 @@
         "children": 2.4
       },
       "succession": "chosen",
+      "temperament": {
+        "ambition": 0.4,
+        "boldness": 0.45,
+        "honour": 0.65,
+        "warcraft": 0.55,
+        "stewardship": 0.55
+      },
       "growth": 0.012,
       "density": 4,
       "knows": ["masonry"],
@@ -1173,6 +1187,122 @@
         "loads": 500
       },
       "material": "building"
+    }
+  ],
+  "manners": [
+    {
+      "id": "great-builder",
+      "of": "ruling",
+      "trait": "stewardship",
+      "when": "high"
+    },
+    {
+      "id": "fair-judge",
+      "of": "ruling",
+      "trait": "honour",
+      "when": "high"
+    },
+    {
+      "id": "generous-host",
+      "of": "ruling",
+      "trait": "honour",
+      "when": "high"
+    },
+    {
+      "id": "careful-treasurer",
+      "of": "ruling",
+      "trait": "stewardship",
+      "when": "high"
+    },
+    {
+      "id": "harsh-tax-collector",
+      "of": "ruling",
+      "trait": "honour",
+      "when": "low"
+    },
+    {
+      "id": "scheming",
+      "of": "ruling",
+      "trait": "honour",
+      "when": "low"
+    },
+    {
+      "id": "absent",
+      "of": "ruling",
+      "trait": "stewardship",
+      "when": "low"
+    },
+    {
+      "id": "wasteful",
+      "of": "ruling",
+      "trait": "stewardship",
+      "when": "low"
+    },
+    {
+      "id": "hungry-for-land",
+      "of": "ruling",
+      "trait": "ambition",
+      "when": "high"
+    },
+    {
+      "id": "content-at-home",
+      "of": "ruling",
+      "trait": "ambition",
+      "when": "low"
+    },
+    {
+      "id": "leads-the-charge",
+      "of": "fighting",
+      "trait": "boldness",
+      "when": "high"
+    },
+    {
+      "id": "single-combat",
+      "of": "fighting",
+      "trait": "boldness",
+      "when": "high"
+    },
+    {
+      "id": "patient-siege",
+      "of": "fighting",
+      "trait": "boldness",
+      "when": "low"
+    },
+    {
+      "id": "strong-defence",
+      "of": "fighting",
+      "trait": "boldness",
+      "when": "low"
+    },
+    {
+      "id": "clever-tricks",
+      "of": "fighting",
+      "trait": "warcraft",
+      "when": "high"
+    },
+    {
+      "id": "strict-drill",
+      "of": "fighting",
+      "trait": "warcraft",
+      "when": "high"
+    },
+    {
+      "id": "ambush-and-raid",
+      "of": "fighting",
+      "trait": "honour",
+      "when": "low"
+    },
+    {
+      "id": "burns-the-land",
+      "of": "fighting",
+      "trait": "honour",
+      "when": "low"
+    },
+    {
+      "id": "spares-the-defeated",
+      "of": "fighting",
+      "trait": "honour",
+      "when": "high"
     }
   ]
 }

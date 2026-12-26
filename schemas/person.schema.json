@@ -55,8 +55,83 @@
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
     },
+    "manner": {
+      "description": "How they ruled and fought, as named in the ruleset, if they ever did.",
+      "properties": {
+        "fighting": {
+          "type": "string"
+        },
+        "ruling": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "offices": {
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event that brought them to it.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "office": {
+            "enum": [
+              "ruler",
+              "general"
+            ]
+          },
+          "realm": {
+            "type": "string"
+          },
+          "to": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "office",
+          "realm",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "parents": {
-      "description": "Those who have a record. For most people, nobody knows who they were.",
+      "description": "Those who have a record. The one whose family they belong to comes first. For most people, nobody knows who they were.",
       "items": {
         "type": "string"
       },
@@ -71,6 +146,87 @@
         "female",
         "male"
       ]
+    },
+    "spouses": {
+      "description": "Those they married, in order. A marriage lasts until one of them dies.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "Left out if it was before year 0.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "person": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "person",
+          "from"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "traits": {
+      "description": "What they were like, from 0 to 1, where 0.5 is usual. It decided what they did.",
+      "properties": {
+        "ambition": {
+          "description": "How much they want more power and land.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "boldness": {
+          "description": "How readily they take risks.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "honour": {
+          "description": "How well they keep promises, and spare the weak.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "stewardship": {
+          "description": "How well they govern.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "warcraft": {
+          "description": "How well they lead in battle.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "ambition",
+        "boldness",
+        "honour",
+        "warcraft",
+        "stewardship"
+      ],
+      "type": "object"
     }
   },
   "required": [
@@ -79,6 +235,10 @@
     "sex",
     "family",
     "parents",
+    "traits",
+    "manner",
+    "spouses",
+    "offices",
     "born"
   ],
   "title": "Person",

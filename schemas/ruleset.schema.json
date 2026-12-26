@@ -321,6 +321,49 @@
       },
       "type": "array"
     },
+    "manners": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A way of ruling or fighting that someone can be known for.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "of": {
+            "enum": [
+              "ruling",
+              "fighting"
+            ]
+          },
+          "trait": {
+            "description": "The trait that leads to it.",
+            "enum": [
+              "ambition",
+              "boldness",
+              "honour",
+              "warcraft",
+              "stewardship"
+            ]
+          },
+          "when": {
+            "description": "Whether they have much or little of it.",
+            "enum": [
+              "high",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "of",
+          "trait",
+          "when"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "name": {
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "type": "string"
@@ -523,6 +566,50 @@
               "eldest",
               "chosen"
             ]
+          },
+          "temperament": {
+            "additionalProperties": false,
+            "description": "What they are usually like. Each person differs from it.",
+            "properties": {
+              "ambition": {
+                "description": "How much they want more power and land.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "boldness": {
+                "description": "How readily they take risks.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "honour": {
+                "description": "How well they keep promises, and spare the weak.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "stewardship": {
+                "description": "How well they govern.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "warcraft": {
+                "description": "How well they lead in battle.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "ambition",
+              "boldness",
+              "honour",
+              "warcraft",
+              "stewardship"
+            ],
+            "type": "object"
           }
         },
         "required": [
@@ -532,6 +619,7 @@
           "names",
           "life",
           "succession",
+          "temperament",
           "growth",
           "density",
           "restlessness",
@@ -893,6 +981,7 @@
     "resources",
     "knowledge",
     "peoples",
+    "manners",
     "buildings"
   ],
   "title": "World generator ruleset",

@@ -112,6 +112,43 @@ export function capitalIn({ capitals }: Realm, year: number): string | undefined
   return latest(capitals, year)?.settlement;
 }
 
+/** Who led the army of a realm in one year. */
+export function generalIn({ personById }: History, realm: string, year: number) {
+  for (const person of personById.values()) {
+    const isGeneral = (person.offices ?? []).some(
+      ({ office, realm: other, from, to }) =>
+        office === "general" &&
+        other === realm &&
+        from.year <= year &&
+        (to === undefined || to.year > year),
+    );
+    if (isGeneral) return person.id;
+  }
+  return undefined;
+}
+
+const traitWords: Record<keyof Person["traits"], readonly [low: string, high: string]> = {
+  ambition: ["content", "ambitious"],
+  boldness: ["cautious", "bold"],
+  honour: ["treacherous", "honourable"],
+  warcraft: ["no leader in war", "skilled in war"],
+  stewardship: ["a poor steward", "an able steward"],
+};
+
+/** What sets someone apart, in words. It is empty for someone who is usual in every way. */
+export function describeTraits(traits: Person["traits"]): string {
+  return (Object.keys(traitWords) as (keyof Person["traits"])[])
+    .filter((trait) => Math.abs(traits[trait] - 0.5) >= 0.17)
+    .sort((a, b) => Math.abs(traits[b] - 0.5) - Math.abs(traits[a] - 0.5))
+    .map((trait) => {
+      const strength = Math.abs(traits[trait] - 0.5) >= 0.33 ? "very " : "";
+      const word = traitWords[trait][traits[trait] > 0.5 ? 1 : 0];
+      // "Very" only fits before a simple word.
+      return word.includes(" ") ? word : strength + word;
+    })
+    .join(", ");
+}
+
 /** Loads of all goods that a trade route carried in a year, taken from the next saved year. */
 export function trafficIn({ traffic }: TradeLeg, year: number, period: number): number {
   const saved = traffic.find((saved) => saved.year >= year);
@@ -171,6 +208,8 @@ export const eventColours: Record<string, string> = {
   succession: "#a07818",
   birth: "#86a83c",
   death: "#7a6a74",
+  marriage: "#d0608a",
+  appointment: "#6a7f3a",
 };
 
 export interface EventFilter {
@@ -217,6 +256,12 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       return `${settlement} becomes the capital of the ${nameIn("realm", "realm")}`;
     case "succession":
       return `${nameIn("ruler", "Someone")} comes to power in the ${nameIn("realm", "realm")}`;
+    case "marriage": {
+      const [one, other] = participants.filter(({ role }) => role === "spouse");
+      return `${nameOf(one?.id, "Someone")} marries ${nameOf(other?.id, "someone")}`;
+    }
+    case "appointment":
+      return `${nameIn("general", "Someone")} leads the army of the ${nameIn("realm", "realm")}`;
     case "birth":
       return `Birth of ${nameIn("child", "someone")}`;
     case "death":
@@ -260,6 +305,8 @@ const reasons: Record<string, string> = {
   eldest: "next in line",
   chosen: "chosen by the family",
   "new-family": "the first of a new family",
+  family: "one of the ruling family",
+  merit: "chosen for skill",
 };
 
 /** What came of an event, as a list of short facts. */

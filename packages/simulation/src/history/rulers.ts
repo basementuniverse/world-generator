@@ -25,11 +25,23 @@ export function rulerSystem(
       const able = findRelatives(last).filter(
         (person) => isFree(person) && persons.isAdult(person, date),
       );
-      // Of close relatives, who come first, any of a few may be chosen.
-      heir = able.length > 0 ? random.pick(able.slice(0, 4)) : findHeir(last, isFree);
+      // Of close relatives, who come first, the best is usually chosen.
+      heir =
+        able.length > 0
+          ? random.pickWeighted(able.slice(0, 5), ({ traits }) => {
+              const merit = traits.stewardship + traits.honour + traits.warcraft + 0.1;
+              return merit * merit * merit;
+            })
+          : findHeir(last, isFree);
     }
     const isRelated = heir !== undefined;
-    heir ??= persons.introduce(people, capital, date, `follows ${last.id}`);
+    heir ??= persons.introduce({
+      people,
+      home: capital,
+      date,
+      why: `follows ${last.id} in ${realm.id}`,
+      hasFamily: true,
+    });
     const { x, y, region } = capital.record;
     const event = log.add({
       type: "succession",
@@ -51,6 +63,49 @@ export function rulerSystem(
     realms.crown(realm, heir, event);
   };
 
+  /** Finds the best leader for the army, in the ruler's family or outside it. */
+  const appoint = (realm: Realm, season: Season) => {
+    const date = dateOf(season);
+    const { ruler, capital } = realm;
+    const relatives = findRelatives(ruler)
+      .slice(0, 8)
+      .filter(
+        (person) =>
+          !person.death &&
+          persons.isAdult(person, date) &&
+          !persons.isOld(person, date) &&
+          !person.record.offices.some(({ to }) => !to),
+      )
+      .sort((a, b) => b.traits.warcraft - a.traits.warcraft);
+    const last = realm.general;
+    const isFamily = relatives[0] !== undefined && relatives[0].traits.warcraft >= 0.62;
+    const general = isFamily
+      ? relatives[0]!
+      : persons.introduce({
+          people: realm.people,
+          home: capital,
+          date,
+          why: `leads the army of ${realm.id}`,
+          known: ["warcraft"],
+        });
+    const { x, y, region } = capital.record;
+    const event = log.add({
+      type: "appointment",
+      date,
+      place: { x, y, region, settlement: capital.id },
+      participants: [
+        { id: general.id, role: "general" },
+        { id: realm.id, role: "realm" },
+        { id: ruler.id, role: "ruler" },
+      ],
+      peoples: [general.record.people],
+      causes: last?.death ? [last.death.id] : [],
+      outcome: { by: isFamily ? "family" : "merit" },
+      significance: 0.1,
+    });
+    realms.entrust(realm, general, event);
+  };
+
   return {
     name: "rulers",
     run: (season) => {
@@ -58,10 +113,16 @@ export function rulerSystem(
         const realm = realms.living.find(({ ruler }) => ruler === person);
         if (realm) succeed(realm, season, death);
       });
-      for (const { ruler } of realms.living) {
+      for (const realm of realms.living) {
+        const { ruler, general } = realm;
+        // Smaller realms are led to war by their rulers.
+        if (season.number === 0 && realm.towns.length >= 3) {
+          const isFit = general && !general.death && !persons.isOld(general, dateOf(season));
+          if (!isFit || general === ruler) appoint(realm, season);
+        }
         // Grandchildren matter too, because a child may die before the ruler does.
         for (const parent of [ruler, ...ruler.children]) {
-          if (!parent.death) persons.mayBear(parent, season);
+          if (!parent.death) persons.liveOn(parent, season);
         }
       }
     },
@@ -81,6 +142,7 @@ export function findHeir(person: Figure, isFree: (person: Figure) => boolean): F
     }
     return undefined;
   };
+  // Only the family that has ruled so far counts.
   for (let from: Figure | undefined = person; from; from = from.parents[0]) {
     const heir = search(from);
     if (heir) return heir;
@@ -88,13 +150,13 @@ export function findHeir(person: Figure, isFree: (person: Figure) => boolean): F
   return undefined;
 }
 
-/** Everyone who descends from the same people, with the closest first. */
+/** Everyone in the same family, with the closest first. */
 export function findRelatives(person: Figure): Figure[] {
   const found = [person];
   for (let i = 0; i < found.length; i++) {
     const { children, parents } = found[i]!;
     for (const next of [...[...children].sort(byAge), ...parents]) {
-      if (!found.includes(next)) found.push(next);
+      if (next.record.family === person.record.family && !found.includes(next)) found.push(next);
     }
   }
   return found.slice(1);

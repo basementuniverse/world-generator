@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import {
   describeEvent,
   describeOutcome,
+  describeTraits,
   filterEvents,
   findTown,
   isInUse,
@@ -199,4 +200,12 @@ test("a realm, its ruler and its settlements are known for every year", () => {
     "realm-a",
     undefined,
   ]);
+});
+
+test("people are described by what sets them apart", () => {
+  const usual = { ambition: 0.5, boldness: 0.6, honour: 0.45, warcraft: 0.5, stewardship: 0.5 };
+  expect(describeTraits(usual)).toBe("");
+  expect(describeTraits({ ...usual, honour: 0.1, warcraft: 0.7 })).toBe(
+    "very treacherous, skilled in war",
+  );
 });

@@ -315,7 +315,12 @@ function checkRealms(
       report("does not agree with who rules its settlements");
     }
   }
-  for (const { id, parents, born, birth, died, death } of people) {
+  const reigns = new Set(
+    realms.flatMap(({ id, rulers }) =>
+      rulers.map(({ person, from, event }) => [person, id, from.year, from.day, event].join()),
+    ),
+  );
+  for (const { id, parents, spouses, offices, born, birth, died, death } of people) {
     const report = (message: string) =>
       problems.push({ path: PEOPLE, message: `${id} ${message}` });
     if (birth !== undefined && !agrees(id, birth, born)) report("does not agree with their birth");
@@ -324,6 +329,23 @@ function checkRealms(
     }
     if (died && isBefore(died, born)) report("died before they were born");
     if (parents.some((parent) => !persons.has(parent))) report("has a parent without a record");
+    for (const { person, from, event } of spouses) {
+      if (!persons.get(person)?.spouses.some((other) => other.person === id)) {
+        report(`is married to ${person}, who does not say so`);
+      }
+      if (event !== undefined && !agrees(id, event, from)) report("does not agree with a marriage");
+    }
+    for (const { office, realm, from, to, event } of offices) {
+      if (!agrees(id, event, from)) report(`does not agree with how they became ${office}`);
+      if (died && (!to || isBefore(died, to))) report(`is still ${office} after their death`);
+      if (office !== "ruler") continue;
+      if (!reigns.delete([id, realm, from.year, from.day, event].join())) {
+        report(`rules ${realm}, which does not say so`);
+      }
+    }
+  }
+  if (reigns.size > 0) {
+    problems.push({ path: REALMS, message: `has ${reigns.size} rulers who do not say so` });
   }
   return problems;
 }

@@ -90,6 +90,13 @@ export function sizeOf({ people }: Town): number {
   return sum;
 }
 
+/** The most numerous people in a settlement, as a position in the ruleset. */
+export function mainPeople({ people }: Town): number {
+  let main = 0;
+  for (let p = 1; p < people.length; p++) if (people[p]! > people[main]!) main = p;
+  return main;
+}
+
 /** Saves how many people live in each settlement at the start of a year. */
 export function saveSizes({ living }: Towns, year: number): void {
   for (const town of living) {
