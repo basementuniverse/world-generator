@@ -319,7 +319,10 @@ export function realmSystem(
     realms.living.push(realm);
     realms.moveCapital(realm, capital, event);
     realms.crown(realm, founder, event);
-    if (parent?.general === founder) realms.entrust(parent, undefined, event);
+    // Nobody leads the army of one realm and rules another.
+    for (const other of realms.living) {
+      if (other.general === founder) realms.entrust(other, undefined, event);
+    }
     for (const town of members) realms.give(town, realm, event);
     realm.strength = realm.towns.reduce((sum, town) => sum + sizeOf(town) + town.served, 0);
     return realm;

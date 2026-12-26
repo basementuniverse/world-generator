@@ -167,6 +167,7 @@ export function runSmall(
     population,
     towns,
     realms,
+    founder: realmPart,
     relations,
     persons,
     network,

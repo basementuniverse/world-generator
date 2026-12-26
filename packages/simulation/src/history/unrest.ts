@@ -36,7 +36,7 @@ const PRESSURE = {
 /** Chance each year for every 1 of pressure above what people bear. */
 const CHANCE = 0.22;
 /** Years for which a new realm or a settlement that changed hands stays as it is. */
-const SETTLED = 12;
+const SETTLED = 25;
 
 /** Lets settlements that are badly ruled, far away or different break away from their realms. */
 export function unrestSystem(
