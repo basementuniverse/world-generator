@@ -14,6 +14,7 @@ import {
   readHistory,
   rulerIn,
   trafficIn,
+  treatiesIn,
 } from "../src/history.ts";
 
 const makeEvent = (id: string, year: number, more: Partial<HistoryEvent> = {}): HistoryEvent => ({
@@ -207,5 +208,30 @@ test("people are described by what sets them apart", () => {
   expect(describeTraits(usual)).toBe("");
   expect(describeTraits({ ...usual, honour: 0.1, warcraft: 0.7 })).toBe(
     "very treacherous, skilled in war",
+  );
+});
+
+test("treaties are found while they last, and described with both realms", () => {
+  const treaty = {
+    id: "treaty-a",
+    kind: "tribute" as const,
+    between: ["realm-a", "realm-b"],
+    from: { year: 10, day: 0 },
+    event: "event-a",
+    to: { year: 20, day: 0 },
+    ending: "event-b",
+  };
+  const past = readHistory(50, [], [], [], [], [], [], [], [], [treaty]);
+  const count = (year: number) => treatiesIn(past, "realm-b", year).length;
+  expect([9, 10, 19, 20].map(count)).toEqual([0, 1, 1, 0]);
+  const names = new Map([
+    ["realm-a", "Realm of Ash"],
+    ["realm-b", "Kingdom of Birch"],
+  ]);
+  const participants = ["realm-a", "realm-b"].map((id) => ({ id, role: "realm" }));
+  const say = (type: string) => describeEvent(makeEvent("a", 1, { type, participants }), names);
+  expect(say("tribute")).toBe("The Realm of Ash begins to pay tribute to the Kingdom of Birch");
+  expect(say("border-dispute")).toBe(
+    "Border dispute between the Realm of Ash and the Kingdom of Birch",
   );
 });

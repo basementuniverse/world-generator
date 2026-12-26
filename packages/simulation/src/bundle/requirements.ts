@@ -11,6 +11,8 @@ import type {
   River,
   Settlement,
   TradeLeg,
+  Grievance,
+  Treaty,
 } from "@world-generator/schemas";
 import { readLines } from "../basics/json.ts";
 import type { Bundle } from "./bundle.ts";
@@ -26,6 +28,8 @@ const ROUTES = "records/routes.ndjson";
 const DEPOSITS = "land/deposits.ndjson";
 const REALMS = "records/realms.ndjson";
 const PEOPLE = "records/people.ndjson";
+const TREATIES = "records/treaties.ndjson";
+const GRIEVANCES = "legacy/grievances.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -48,6 +52,8 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const deposits = read<Deposit>(DEPOSITS);
   const realms = read<Realm>(REALMS);
   const people = read<Person>(PEOPLE);
+  const treaties = read<Treaty>(TREATIES);
+  const grievances = read<Grievance>(GRIEVANCES);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
@@ -57,6 +63,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       : []),
     ...(events && settlements && realms && people
       ? checkRealms(events, settlements, realms, people)
+      : []),
+    ...(events && realms && treaties && grievances
+      ? checkRelations(events, realms, treaties, grievances)
       : []),
     ...(names && settlements
       ? checkNames(names, [...settlements, ...(realms ?? []), ...(people ?? [])])
@@ -346,6 +355,45 @@ function checkRealms(
   }
   if (reigns.size > 0) {
     problems.push({ path: REALMS, message: `has ${reigns.size} rulers who do not say so` });
+  }
+  return problems;
+}
+
+/** Part of H3: treaties and grievances agree with the realms and events that they are about. */
+function checkRelations(
+  events: readonly HistoryEvent[],
+  realms: readonly Realm[],
+  treaties: readonly Treaty[],
+  grievances: readonly Grievance[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const known = new Map(realms.map((realm) => [realm.id, realm]));
+  /** Whether an event on this date names at least so many of these realms. */
+  const agrees = (id: string, date: HistoryDate, both: readonly string[], least: number) => {
+    const event = byId.get(id);
+    if (event?.date.year !== date.year || event.date.day !== date.day) return false;
+    const named = both.filter((realm) => event.participants.some(({ id }) => id === realm));
+    return named.length >= least;
+  };
+  for (const { id, between, from, event, to, ending } of treaties) {
+    const report = (message: string) =>
+      problems.push({ path: TREATIES, message: `${id} ${message}` });
+    const parties = between.map((realm) => known.get(realm));
+    if (parties.includes(undefined)) report("is between realms without a record");
+    if (!agrees(event, from, between, 2)) report("does not agree with how it began");
+    if ((to ?? ending) && !(to && ending && agrees(ending, to, between, 1))) {
+      report("does not agree with how it ended");
+    }
+    if (parties.some((realm) => realm?.ended && (!to || isBefore(realm.ended, to)))) {
+      report("goes on after one of its realms ended");
+    }
+  }
+  for (const { id, holder, against, event } of grievances) {
+    const report = (message: string) =>
+      problems.push({ path: GRIEVANCES, message: `${id} ${message}` });
+    if (!known.has(holder) || !known.has(against)) report("is between realms without a record");
+    if (!byId.has(event)) report(`is about ${event}, which is not in the log`);
   }
   return problems;
 }

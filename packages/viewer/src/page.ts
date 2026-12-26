@@ -1,9 +1,10 @@
-import type { HistoryEvent, Person, Realm, Settlement } from "@world-generator/schemas";
+import type { HistoryEvent, Person, Realm, Settlement, Treaty } from "@world-generator/schemas";
 import {
   describeDate,
   describeEvent,
   describeOutcome,
   describeTraits,
+  describeWrong,
   generalIn,
   eventColours,
   type History,
@@ -13,6 +14,7 @@ import {
   ownerIn,
   populationIn,
   rulerIn,
+  treatiesIn,
 } from "./history.ts";
 
 /** What a page can ask the rest of the viewer to do. */
@@ -279,7 +281,7 @@ export function createRealmPage(
   year: number,
   actions: Actions,
 ): Node[] {
-  const { id, founded, ended, rulers, sizes, people } = realm;
+  const { id, founded, ended, rulers, sizes, people, parent } = realm;
   const nameOf = (other: string | undefined, unnamed: string) =>
     history.names.get(other ?? "") ?? unnamed;
   const linkTo = (other: string) => createLink(nameOf(other, "unnamed"), () => actions.open(other));
@@ -292,6 +294,7 @@ export function createRealmPage(
     ["Founded", describeDate(founded)],
     ["Founded by", people.replaceAll("-", " ")],
   ];
+  if (parent !== undefined) rows.push(["Broke away from", linkTo(parent)]);
   if (ended) rows.push(["Ended", describeDate(ended)]);
   const capital = capitalIn(realm, year);
   if (capital !== undefined) rows.push(["Capital", linkTo(capital)]);
@@ -318,6 +321,27 @@ export function createRealmPage(
   );
   const general = isRealm(realm, year) ? generalIn(history, id, year) : undefined;
   if (general !== undefined) rows.push(["Army led by", linkTo(general)]);
+  const list = (items: readonly Child[][]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
+  const treaties = isRealm(realm, year) ? treatiesIn(history, id, year) : [];
+  for (const [name, isKind] of [
+    ["Allies", ({ kind }: Treaty) => kind === "alliance"],
+    ["Pays tribute to", ({ kind, between }: Treaty) => kind === "tribute" && between[0] === id],
+    ["Gets tribute from", ({ kind, between }: Treaty) => kind === "tribute" && between[1] === id],
+  ] as const) {
+    const others = treaties.filter(isKind).map(({ between, from }) => {
+      return [linkTo(between.find((other) => other !== id)!), `, since ${from.year}`];
+    });
+    if (others.length > 0) rows.push([name, list(others)]);
+  }
+  const wrongs = history.grievances.flatMap((grievance) => {
+    const event = history.eventById.get(grievance.event)!;
+    // How strongly they are still felt is only known for the last year.
+    if (grievance.holder !== id || grievance.left === 0 || event.date.year > year) return [];
+    const about = createLink(describeWrong(grievance), () => actions.openEvent(event));
+    return [[linkTo(grievance.against), " for ", about, `, year ${event.date.year}`]];
+  });
+  if (wrongs.length > 0) rows.push(["Still blames", list(wrongs)]);
   rows.push(["Rulers", create("ul", "plain", ...reigns)]);
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));

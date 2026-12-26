@@ -4,11 +4,17 @@ import type { Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Figure, Persons } from "./persons.ts";
 import type { Realm, Realms } from "./realms.ts";
+import type { Relations } from "./relations.ts";
+import { uniteRealms } from "./diplomacy.ts";
 import type { System } from "./system.ts";
+
+/** Chance that someone who already rules one realm also gets another that they are next in line for. */
+const UNION = 0.6;
 
 /** Lets rulers and their families live and die, and finds who rules next. */
 export function rulerSystem(
   realms: Realms,
+  relations: Relations,
   persons: Persons,
   log: EventLog,
   random: Random,
@@ -20,8 +26,24 @@ export function rulerSystem(
       !person.death && !realms.living.some(({ ruler }) => ruler === person);
     const { capital, record, people } = realm;
     let heir: Figure | undefined;
-    if (record.succession === "eldest") heir = findHeir(last, isFree);
-    else {
+    /** Another realm whose ruler was next in line, but was passed over. */
+    let rival: Realm | undefined;
+    if (record.succession === "eldest") {
+      const first = findHeir(last, ({ death }) => !death);
+      const other = realms.living.find(({ ruler }) => ruler === first);
+      if (other && random.chance(UNION)) {
+        // The smaller of the two becomes part of the larger one.
+        if (other.strength >= realm.strength) {
+          uniteRealms(log, realms, relations, realm, other, season, [death.id], "inheritance");
+          return;
+        }
+        const event = crown(realm, first!, season, death, "eldest");
+        uniteRealms(log, realms, relations, other, realm, season, [event.id], "inheritance");
+        return;
+      }
+      rival = other;
+      heir = findHeir(last, isFree);
+    } else {
       const able = findRelatives(last).filter(
         (person) => isFree(person) && persons.isAdult(person, date),
       );
@@ -42,6 +64,20 @@ export function rulerSystem(
       why: `follows ${last.id} in ${realm.id}`,
       hasFamily: true,
     });
+    const event = crown(realm, heir, season, death, isRelated ? record.succession : "new-family");
+    if (rival) relations.resent(rival, realm, "passed-over", 0.45, event);
+  };
+
+  const crown = (
+    realm: Realm,
+    heir: Figure,
+    season: Season,
+    death: HistoryEvent,
+    by: string,
+  ): HistoryEvent => {
+    const date = dateOf(season);
+    const last = realm.ruler;
+    const { capital } = realm;
     const { x, y, region } = capital.record;
     const event = log.add({
       type: "succession",
@@ -54,13 +90,11 @@ export function rulerSystem(
       ],
       peoples: [heir.record.people],
       causes: [death.id],
-      outcome: {
-        by: isRelated ? record.succession : "new-family",
-        age: persons.ageOf(heir, date),
-      },
-      significance: isRelated ? 0.3 : 0.45,
+      outcome: { by, age: persons.ageOf(heir, date) },
+      significance: by === "new-family" ? 0.45 : 0.3,
     });
     realms.crown(realm, heir, event);
+    return event;
   };
 
   /** Finds the best leader for the army, in the ruler's family or outside it. */
@@ -113,6 +147,8 @@ export function rulerSystem(
         const realm = realms.living.find(({ ruler }) => ruler === person);
         if (realm) succeed(realm, season, death);
       });
+      /** Each only once, as a child of one ruler can be another. */
+      const parents = new Set<Figure>();
       for (const realm of realms.living) {
         const { ruler, general } = realm;
         // Smaller realms are led to war by their rulers.
@@ -121,10 +157,9 @@ export function rulerSystem(
           if (!isFit || general === ruler) appoint(realm, season);
         }
         // Grandchildren matter too, because a child may die before the ruler does.
-        for (const parent of [ruler, ...ruler.children]) {
-          if (!parent.death) persons.liveOn(parent, season);
-        }
+        for (const parent of [ruler, ...ruler.children]) if (!parent.death) parents.add(parent);
       }
+      for (const parent of parents) persons.liveOn(parent, season);
     },
   };
 }

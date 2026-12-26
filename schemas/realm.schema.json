@@ -88,6 +88,10 @@
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
     },
+    "parent": {
+      "description": "The realm that it broke away from.",
+      "type": "string"
+    },
     "people": {
       "description": "The people who founded it, as named in the ruleset.",
       "type": "string"

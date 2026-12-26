@@ -26,12 +26,14 @@ export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnY
   for (const { info, values } of history.snapshots) writer.addGrid(info, values);
   writer.addLines("history/events.ndjson", history.events);
   const names = createNames(ruleset, land, history, streams);
+  writer.addLines("legacy/grievances.ndjson", history.grievances);
   writer.addLines("names/names.ndjson", names);
   writer.addLines("records/people.ndjson", history.persons);
   writer.addLines("records/realms.ndjson", history.realms);
   writer.addLines("records/roads.ndjson", history.roads);
   writer.addLines("records/routes.ndjson", history.routes);
   writer.addLines("records/settlements.ndjson", history.settlements);
+  writer.addLines("records/treaties.ndjson", history.treaties);
   return writer.finish(settings, ruleset, GENERATOR_VERSION);
 }
 

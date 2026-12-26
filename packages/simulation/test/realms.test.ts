@@ -1,4 +1,11 @@
-import type { Person, Realm, Settlement } from "@world-generator/schemas";
+import type {
+  Grievance,
+  HistoryEvent,
+  Person,
+  Realm,
+  Settlement,
+  Treaty,
+} from "@world-generator/schemas";
 import { beforeAll, expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import {
@@ -10,6 +17,7 @@ import {
   validateBundle,
 } from "../src/index.ts";
 import { checkRequirements } from "../src/bundle/requirements.ts";
+import { uniteRealms } from "../src/history/diplomacy.ts";
 import type { Figure } from "../src/history/persons.ts";
 import { findHeir, findRelatives } from "../src/history/rulers.ts";
 import { runSmall } from "./small-history.ts";
@@ -86,6 +94,53 @@ test("rulers have families, and larger realms have a general", () => {
   expect(years).toEqual([...years].sort((a, b) => a - b));
 });
 
+/** Two realms on both sides of mountains. */
+const makeNeighbours = () => {
+  const small = divided("^^^^");
+  const people = small.population.people[0]!;
+  people.fill(300);
+  for (let cell = 0; cell < people.length; cell++) {
+    if (cell % 18 >= 7 && cell % 18 < 11) people[cell] = 0;
+  }
+  small.run(80);
+  const [a, b] = small.realms.living;
+  const year = 80;
+  const wrong = small.log.add({
+    type: "border-dispute",
+    date: { year, day: 0 },
+    place: { x: 0, y: 0, region: "region-test" },
+    participants: [a!, b!].map(({ id }) => ({ id, role: "realm" })),
+    significance: 0.2,
+  });
+  return { ...small, a: a!, b: b!, year, wrong };
+};
+
+test("a grievance makes a realm think worse of another, and fades with the years", () => {
+  const { relations, a, b, year, wrong } = makeNeighbours();
+  const before = relations.opinion(a, b, year);
+  const other = relations.opinion(b, a, year);
+  relations.resent(a, b, "border", 0.5, wrong);
+  expect(relations.opinion(a, b, year)).toBeCloseTo(before - 0.5);
+  expect(relations.opinion(b, a, year)).toBeCloseTo(other);
+  expect(relations.resentment(a, b, year + 45)).toBeCloseTo(0.5 / Math.E);
+  relations.fade(year + 200);
+  expect(relations.resentment(a, b, year + 200)).toBe(0);
+  expect(relations.finish(year + 200).grievances.at(-1)!.left).toBe(0);
+});
+
+test("a realm that joins another brings its settlements and its grievances", () => {
+  const { relations, realms, log, a, b, year, wrong } = makeNeighbours();
+  const towns = [...a.towns];
+  relations.agree("alliance", a, b, wrong);
+  const season = { year: year + 1, number: 0, day: 0 };
+  const event = uniteRealms(log, realms, relations, a, b, season, [wrong.id], "agreement");
+  expect(realms.living).not.toContain(a);
+  expect(a.record.ending).toBe(event.id);
+  for (const town of towns) expect(town.realm).toBe(b);
+  expect(relations.alliesOf(b)).toEqual([]);
+  expect(relations.finish(season.year).treaties.at(-1)).toMatchObject({ ending: event.id });
+});
+
 const makePerson = (id: string, born: number, parent?: Figure): Figure => {
   const person = {
     id,
@@ -114,14 +169,17 @@ test("the eldest child comes first, then their children, then brothers and siste
   expect(findRelatives(ruler).slice(0, 3)).toEqual([first, second, old]);
 });
 
+const TREATIES = "records/treaties.ndjson";
+const GRIEVANCES = "legacy/grievances.ndjson";
 const SETTLEMENTS = "records/settlements.ndjson";
 const REALMS = "records/realms.ndjson";
 let bundle: Bundle;
 beforeAll(() => {
   const settings = resolveSettings({
-    size: { columns: 64, rows: 64 },
+    seed: "7",
+    size: { columns: 80, rows: 80 },
     terrainSpacing: 2500,
-    years: 200,
+    years: 300,
   });
   bundle = generateWorld(settings, rulesetFile);
 });
@@ -162,4 +220,36 @@ test("realms that disagree with the rest of the history are reported", () => {
     }),
   ).toContain("rulers who do not say so");
   expect(problemsWith("records/people.ndjson", (people) => people.pop())).toContain("no record");
+});
+
+test("realms break apart and make treaties, always for a reason", () => {
+  const events = [...readLines(bundle.get("history/events.ndjson")!)] as HistoryEvent[];
+  const of = (type: string) => events.filter((event) => event.type === type);
+  for (const type of ["split", "border-dispute", "alliance", "tribute", "marriage"]) {
+    expect(of(type).length, type).toBeGreaterThan(0);
+  }
+  for (const { causes, outcome, participants } of of("split")) {
+    expect(causes.length).toBeGreaterThan(0);
+    expect(outcome["reason"]).toBeDefined();
+    expect(participants.map(({ role }) => role)).toContain("parent");
+  }
+  for (const { causes } of of("border-dispute")) expect(causes.length).toBe(1);
+});
+
+test("treaties and grievances that disagree with the events are reported", () => {
+  expect(
+    problemsWith<Treaty>(TREATIES, ([first]) => {
+      first!.from = { year: 1, day: 1 };
+    }),
+  ).toContain("how it began");
+  expect(
+    problemsWith<Treaty>(TREATIES, (treaties) => {
+      delete treaties.find(({ ending }) => ending)!.ending;
+    }),
+  ).toContain("how it ended");
+  expect(
+    problemsWith<Grievance>(GRIEVANCES, ([first]) => {
+      first!.event = "event-unknown";
+    }),
+  ).toContain("not in the log");
 });

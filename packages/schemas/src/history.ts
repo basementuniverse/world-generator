@@ -14,7 +14,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment` or `succession`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused` or `tribute-end`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -137,6 +137,7 @@ export const Realm = Type.Object(
     founding: Type.String({ description: "The event in which it was founded." }),
     ended: Type.Optional(HistoryDate),
     ending: Type.Optional(Type.String({ description: "The event in which it ended." })),
+    parent: Type.Optional(Type.String({ description: "The realm that it broke away from." })),
     succession: Type.String({
       description: "How it finds its next ruler, as in the ruleset.",
     }),
@@ -221,6 +222,49 @@ export const Person = Type.Object(
   },
 );
 export type Person = Type.Static<typeof Person>;
+
+export const Treaty = Type.Object(
+  {
+    id: Id,
+    kind: Type.Enum(["alliance", "tribute"], {
+      description: "Allies help each other. With tribute, the first realm pays the second.",
+    }),
+    between: Type.Array(Type.String(), {
+      minItems: 2,
+      maxItems: 2,
+      description: "The two realms.",
+    }),
+    from: HistoryDate,
+    event: Type.String({ description: "The event in which it was agreed." }),
+    to: Type.Optional(HistoryDate),
+    ending: Type.Optional(Type.String({ description: "The event that ended it." })),
+  },
+  { title: "Treaty" },
+);
+export type Treaty = Type.Static<typeof Treaty>;
+
+export const Grievance = Type.Object(
+  {
+    id: Id,
+    holder: Type.String({ description: "The realm that was wronged, or thinks so." }),
+    against: Type.String({ description: "The realm that it blames." }),
+    reason: Type.Enum(
+      ["border", "rebellion", "misrule", "tribute", "refused-tribute", "passed-over"],
+      {
+        description:
+          "`misrule` is why a new realm broke away, and `passed-over` is a ruler who was next in line for the other realm.",
+      },
+    ),
+    event: Type.String({ description: "The event that it is about." }),
+    strength: Type.Number({ minimum: 0, description: "How strongly it was felt at first." }),
+    left: Type.Number({
+      minimum: 0,
+      description: "How strongly it is still felt at the end of the history. 0 is forgotten.",
+    }),
+  },
+  { title: "Grievance", description: "A wrong that a realm remembers, often for generations." },
+);
+export type Grievance = Type.Static<typeof Grievance>;
 
 /** A direct connection between two settlements. Goods that go farther use several of them. */
 export const TradeLeg = Type.Object(

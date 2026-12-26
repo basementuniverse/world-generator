@@ -319,6 +319,7 @@ export function settlementSystem(
       cell,
       record: undefined as unknown as Settlement,
       realm: undefined,
+      founder: undefined,
       people: new Float64Array(peoples.length),
       food: 0,
       served: 0,
@@ -375,6 +376,7 @@ export function settlementSystem(
       relative ??
       persons.introduce({ people: mainPeople(town), home: town, date, why: `founds ${town.id}` });
     founder.home = town;
+    town.founder = founder;
     event.participants.push({ id: founder.id, role: "founder" });
     towns.living.push(town);
     towns.all.push(town);

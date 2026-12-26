@@ -22,6 +22,9 @@ import {
 import { Persons } from "../src/history/persons.ts";
 import { Realms, realmSystem } from "../src/history/realms.ts";
 import { rulerSystem } from "../src/history/rulers.ts";
+import { Relations } from "../src/history/relations.ts";
+import { diplomacySystem } from "../src/history/diplomacy.ts";
+import { unrestSystem } from "../src/history/unrest.ts";
 import { Roads } from "../src/history/roads.ts";
 import { settlementSystem } from "../src/history/settlements.ts";
 import { createTowns } from "../src/history/towns.ts";
@@ -72,7 +75,21 @@ export function runSmall(
   );
   const travel = new Travel(map);
   const persons = new Persons("test", ruleset, 360, log, streams.open("persons"));
-  const realms = new Realms(map, persons);
+  const realms = new Realms(map, persons, travel);
+  const relations = new Relations("test");
+  const realmPart = realmSystem(
+    "test",
+    map,
+    peoples,
+    travel,
+    population,
+    towns,
+    realms,
+    relations,
+    persons,
+    log,
+    streams.open("realms"),
+  );
   const systems = [
     populationSystem(map, peoples, weather, living, market, population),
     settlementSystem(
@@ -90,19 +107,10 @@ export function runSmall(
       log,
       streams.open("founders"),
     ),
-    realmSystem(
-      "test",
-      map,
-      peoples,
-      travel,
-      population,
-      towns,
-      realms,
-      persons,
-      log,
-      streams.open("realms"),
-    ),
-    rulerSystem(realms, persons, log, streams.open("rulers")),
+    realmPart,
+    rulerSystem(realms, relations, persons, log, streams.open("rulers")),
+    unrestSystem(realms, relations, persons, famines, realmPart, log, streams.open("unrest")),
+    diplomacySystem(map, realms, relations, persons, log, streams.open("diplomacy")),
     buildingSystem(map, ruleset, towns, skills, network, log, streams.open("buildings")),
     famines,
   ];
@@ -139,6 +147,7 @@ export function runSmall(
     population,
     towns,
     realms,
+    relations,
     persons,
     network,
     economy,
