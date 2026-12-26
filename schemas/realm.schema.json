@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "capitals": {
+      "description": "Where it was ruled from, in order.",
+      "items": {
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "settlement": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "settlement",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "ended": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "ending": {
+      "description": "The event in which it ended.",
+      "type": "string"
+    },
+    "founded": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "founding": {
+      "description": "The event in which it was founded.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "people": {
+      "description": "The people who founded it, as named in the ruleset.",
+      "type": "string"
+    },
+    "rulers": {
+      "description": "Everyone who ruled it, in order.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event that brought them to power.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "person": {
+            "type": "string"
+          },
+          "to": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "person",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "settlements": {
+      "description": "Its settlements at the end of the history. It is empty for one that ended.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "sizes": {
+      "description": "How large it was at the start of every saved year.",
+      "items": {
+        "properties": {
+          "area": {
+            "description": "Square km of land.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "people": {
+            "description": "Everyone who lived in it, on the land and in settlements.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "settlements": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "year": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "settlements",
+          "area",
+          "people"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "succession": {
+      "description": "How it finds its next ruler, as in the ruleset.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "people",
+    "founded",
+    "founding",
+    "succession",
+    "rulers",
+    "capitals",
+    "settlements",
+    "sizes"
+  ],
+  "title": "Realm",
+  "type": "object"
+}

@@ -1,26 +1,80 @@
 {
   "name": "general-fantasy",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
-    { "id": "basalt", "colour": "#4f4a4d", "when": { "rift": { "min": 0.4 } } },
+    {
+      "id": "basalt",
+      "colour": "#4f4a4d",
+      "when": {
+        "rift": {
+          "min": 0.4
+        }
+      }
+    },
     {
       "id": "marble",
       "colour": "#d9d4cf",
-      "when": { "youngMountains": { "min": 0.3 }, "variation": { "min": 0.76 } }
+      "when": {
+        "youngMountains": {
+          "min": 0.3
+        },
+        "variation": {
+          "min": 0.76
+        }
+      }
     },
-    { "id": "granite", "colour": "#b08a80", "when": { "youngMountains": { "min": 0.35 } } },
-    { "id": "slate", "colour": "#6d7a8c", "when": { "oldMountains": { "min": 0.35 } } },
-    { "id": "limestone", "colour": "#d8cfa4", "when": { "variation": { "min": 0.6 } } },
-    { "id": "sandstone", "colour": "#cf9d62", "when": { "variation": { "min": 0.38 } } },
-    { "id": "mudstone", "colour": "#8d8463" }
+    {
+      "id": "granite",
+      "colour": "#b08a80",
+      "when": {
+        "youngMountains": {
+          "min": 0.35
+        }
+      }
+    },
+    {
+      "id": "slate",
+      "colour": "#6d7a8c",
+      "when": {
+        "oldMountains": {
+          "min": 0.35
+        }
+      }
+    },
+    {
+      "id": "limestone",
+      "colour": "#d8cfa4",
+      "when": {
+        "variation": {
+          "min": 0.6
+        }
+      }
+    },
+    {
+      "id": "sandstone",
+      "colour": "#cf9d62",
+      "when": {
+        "variation": {
+          "min": 0.38
+        }
+      }
+    },
+    {
+      "id": "mudstone",
+      "colour": "#8d8463"
+    }
   ],
   "biomes": [
     {
       "id": "sea-ice",
       "colour": "#dce8ee",
       "on": "sea",
-      "when": { "warmest": { "max": 1 } },
+      "when": {
+        "warmest": {
+          "max": 1
+        }
+      },
       "soil": 0,
       "travel": 5
     },
@@ -28,16 +82,36 @@
       "id": "shallow-sea",
       "colour": "#6fa3bf",
       "on": "sea",
-      "when": { "height": { "min": -200 } },
+      "when": {
+        "height": {
+          "min": -200
+        }
+      },
       "soil": 0,
       "travel": 0.4
     },
-    { "id": "deep-sea", "colour": "#2c5379", "on": "sea", "soil": 0, "travel": 0.5 },
-    { "id": "lake", "colour": "#4a86ad", "on": "lake", "soil": 0, "travel": 0.4 },
+    {
+      "id": "deep-sea",
+      "colour": "#2c5379",
+      "on": "sea",
+      "soil": 0,
+      "travel": 0.5
+    },
+    {
+      "id": "lake",
+      "colour": "#4a86ad",
+      "on": "lake",
+      "soil": 0,
+      "travel": 0.4
+    },
     {
       "id": "glacier",
       "colour": "#f3f7f9",
-      "when": { "warmest": { "max": 1 } },
+      "when": {
+        "warmest": {
+          "max": 1
+        }
+      },
       "area": "glacier",
       "soil": 0,
       "travel": 6
@@ -45,21 +119,39 @@
     {
       "id": "bare-mountain",
       "colour": "#a39c94",
-      "when": { "warmest": { "max": 9 }, "slope": { "min": 0.12 } },
+      "when": {
+        "warmest": {
+          "max": 9
+        },
+        "slope": {
+          "min": 0.12
+        }
+      },
       "soil": 0,
       "travel": 5
     },
     {
       "id": "mountain-meadow",
       "colour": "#a9bf8a",
-      "when": { "warmest": { "max": 11 }, "height": { "min": 1000 } },
+      "when": {
+        "warmest": {
+          "max": 11
+        },
+        "height": {
+          "min": 1000
+        }
+      },
       "soil": 0.12,
       "travel": 2
     },
     {
       "id": "tundra",
       "colour": "#b9b79c",
-      "when": { "warmest": { "max": 9 } },
+      "when": {
+        "warmest": {
+          "max": 9
+        }
+      },
       "area": "tundra",
       "soil": 0.04,
       "travel": 1.8
@@ -68,9 +160,15 @@
       "id": "marsh",
       "colour": "#5f8a7c",
       "when": {
-        "slope": { "max": 0.003 },
-        "wetness": { "min": 0.95 },
-        "variation": { "min": 0.55 }
+        "slope": {
+          "max": 0.003
+        },
+        "wetness": {
+          "min": 0.95
+        },
+        "variation": {
+          "min": 0.55
+        }
       },
       "area": "marsh",
       "soil": 0.35,
@@ -79,7 +177,14 @@
     {
       "id": "desert",
       "colour": "#ead9a6",
-      "when": { "wetness": { "max": 0.27 }, "temperature": { "min": 10 } },
+      "when": {
+        "wetness": {
+          "max": 0.27
+        },
+        "temperature": {
+          "min": 10
+        }
+      },
       "area": "desert",
       "soil": 0.03,
       "travel": 2
@@ -87,7 +192,14 @@
     {
       "id": "steppe",
       "colour": "#cfc88a",
-      "when": { "wetness": { "max": 0.55 }, "temperature": { "max": 14 } },
+      "when": {
+        "wetness": {
+          "max": 0.55
+        },
+        "temperature": {
+          "max": 14
+        }
+      },
       "area": "grassland",
       "soil": 0.35,
       "travel": 1
@@ -95,14 +207,22 @@
     {
       "id": "scrubland",
       "colour": "#c9b072",
-      "when": { "wetness": { "max": 0.42 } },
+      "when": {
+        "wetness": {
+          "max": 0.42
+        }
+      },
       "soil": 0.22,
       "travel": 1.3
     },
     {
       "id": "boreal-forest",
       "colour": "#4b7564",
-      "when": { "temperature": { "max": 4 } },
+      "when": {
+        "temperature": {
+          "max": 4
+        }
+      },
       "area": "forest",
       "soil": 0.22,
       "travel": 2.2
@@ -110,7 +230,14 @@
     {
       "id": "grassland",
       "colour": "#a8c06a",
-      "when": { "wetness": { "max": 0.9 }, "temperature": { "max": 17 } },
+      "when": {
+        "wetness": {
+          "max": 0.9
+        },
+        "temperature": {
+          "max": 17
+        }
+      },
       "area": "grassland",
       "soil": 0.75,
       "travel": 1
@@ -118,7 +245,11 @@
     {
       "id": "savanna",
       "colour": "#c4bd5c",
-      "when": { "wetness": { "max": 0.6 } },
+      "when": {
+        "wetness": {
+          "max": 0.6
+        }
+      },
       "area": "grassland",
       "soil": 0.45,
       "travel": 1.1
@@ -126,7 +257,14 @@
     {
       "id": "temperate-rainforest",
       "colour": "#2f6650",
-      "when": { "wetness": { "min": 2.8 }, "temperature": { "max": 16 } },
+      "when": {
+        "wetness": {
+          "min": 2.8
+        },
+        "temperature": {
+          "max": 16
+        }
+      },
       "area": "forest",
       "soil": 0.45,
       "travel": 3
@@ -134,7 +272,11 @@
     {
       "id": "mixed-forest",
       "colour": "#5f8f58",
-      "when": { "temperature": { "max": 9 } },
+      "when": {
+        "temperature": {
+          "max": 9
+        }
+      },
       "area": "forest",
       "soil": 0.5,
       "travel": 2
@@ -142,7 +284,11 @@
     {
       "id": "broadleaf-forest",
       "colour": "#78a650",
-      "when": { "temperature": { "max": 17 } },
+      "when": {
+        "temperature": {
+          "max": 17
+        }
+      },
       "area": "forest",
       "soil": 0.65,
       "travel": 2
@@ -150,12 +296,22 @@
     {
       "id": "dry-woodland",
       "colour": "#93984a",
-      "when": { "wetness": { "max": 1 } },
+      "when": {
+        "wetness": {
+          "max": 1
+        }
+      },
       "area": "forest",
       "soil": 0.5,
       "travel": 1.6
     },
-    { "id": "rainforest", "colour": "#23713c", "area": "forest", "soil": 0.4, "travel": 3.5 }
+    {
+      "id": "rainforest",
+      "colour": "#23713c",
+      "area": "forest",
+      "soil": 0.4,
+      "travel": 3.5
+    }
   ],
   "resources": [
     {
@@ -167,7 +323,10 @@
       "rocks": ["slate", "sandstone"],
       "density": 8,
       "trade": {
-        "need": { "land": 12, "settlements": 25 },
+        "need": {
+          "land": 12,
+          "settlements": 25
+        },
         "output": 750,
         "labour": 0.35,
         "carry": 450
@@ -236,7 +395,10 @@
       "rocks": ["mudstone", "limestone"],
       "density": 1.5,
       "trade": {
-        "need": { "land": 20, "settlements": 25 },
+        "need": {
+          "land": 20,
+          "settlements": 25
+        },
         "output": 2200,
         "labour": 0.16,
         "carry": 600
@@ -248,9 +410,16 @@
       "colour": "#7a5a2e",
       "kind": "cover",
       "uses": ["building", "ships", "fuel"],
-      "biomes": { "broadleaf-forest": 1, "mixed-forest": 0.4, "dry-woodland": 0.2 },
+      "biomes": {
+        "broadleaf-forest": 1,
+        "mixed-forest": 0.4,
+        "dry-woodland": 0.2
+      },
       "trade": {
-        "need": { "land": 0, "settlements": 150 },
+        "need": {
+          "land": 0,
+          "settlements": 150
+        },
         "output": 1.5,
         "labour": 0.15,
         "carry": 220
@@ -263,7 +432,11 @@
       "colour": "#2f5d4b",
       "kind": "cover",
       "uses": ["building", "ships", "fuel"],
-      "biomes": { "boreal-forest": 1, "mixed-forest": 0.6, "temperate-rainforest": 0.7 },
+      "biomes": {
+        "boreal-forest": 1,
+        "mixed-forest": 0.6,
+        "temperate-rainforest": 0.7
+      },
       "regions": 0.8,
       "regrows": true
     },
@@ -272,7 +445,10 @@
       "colour": "#a0522d",
       "kind": "cover",
       "uses": ["building", "ships", "luxury"],
-      "biomes": { "dry-woodland": 1, "rainforest": 0.3 },
+      "biomes": {
+        "dry-woodland": 1,
+        "rainforest": 0.3
+      },
       "regions": 0.3,
       "regrows": true
     },
@@ -281,7 +457,9 @@
       "colour": "#5b2c1a",
       "kind": "cover",
       "uses": ["building", "luxury"],
-      "biomes": { "rainforest": 1 },
+      "biomes": {
+        "rainforest": 1
+      },
       "regions": 0.6,
       "regrows": true
     },
@@ -290,7 +468,11 @@
       "colour": "#8a6f5a",
       "kind": "cover",
       "uses": ["clothing", "luxury"],
-      "biomes": { "boreal-forest": 1, "tundra": 0.6, "mixed-forest": 0.3 },
+      "biomes": {
+        "boreal-forest": 1,
+        "tundra": 0.6,
+        "mixed-forest": 0.3
+      },
       "regions": 0.5,
       "regrows": true
     },
@@ -299,7 +481,11 @@
       "colour": "#b8860b",
       "kind": "cover",
       "uses": ["riding", "war"],
-      "biomes": { "steppe": 1, "grassland": 0.7, "savanna": 0.4 },
+      "biomes": {
+        "steppe": 1,
+        "grassland": 0.7,
+        "savanna": 0.4
+      },
       "regions": 0.4,
       "regrows": true
     },
@@ -308,7 +494,11 @@
       "colour": "#c8102e",
       "kind": "cover",
       "uses": ["food", "luxury"],
-      "biomes": { "rainforest": 1, "savanna": 0.3, "dry-woodland": 0.3 },
+      "biomes": {
+        "rainforest": 1,
+        "savanna": 0.3,
+        "dry-woodland": 0.3
+      },
       "regions": 0.2,
       "regrows": true
     },
@@ -317,7 +507,11 @@
       "colour": "#2a6f97",
       "kind": "cover",
       "uses": ["food"],
-      "biomes": { "shallow-sea": 1, "lake": 0.8, "deep-sea": 0.1 },
+      "biomes": {
+        "shallow-sea": 1,
+        "lake": 0.8,
+        "deep-sea": 0.1
+      },
       "regions": 0.6,
       "regrows": true,
       "feeds": 2
@@ -328,7 +522,9 @@
       "colour": "#b08a80",
       "kind": "cover",
       "uses": ["building"],
-      "rocks": { "granite": 1 },
+      "rocks": {
+        "granite": 1
+      },
       "regions": 1,
       "regrows": false
     },
@@ -338,7 +534,9 @@
       "colour": "#d8cfa4",
       "kind": "cover",
       "uses": ["building"],
-      "rocks": { "limestone": 1 },
+      "rocks": {
+        "limestone": 1
+      },
       "regions": 1,
       "regrows": false
     },
@@ -348,7 +546,9 @@
       "colour": "#cf9d62",
       "kind": "cover",
       "uses": ["building"],
-      "rocks": { "sandstone": 1 },
+      "rocks": {
+        "sandstone": 1
+      },
       "regions": 1,
       "regrows": false
     },
@@ -358,7 +558,9 @@
       "colour": "#cfc9c4",
       "kind": "cover",
       "uses": ["building", "luxury"],
-      "rocks": { "marble": 1 },
+      "rocks": {
+        "marble": 1
+      },
       "regions": 0.6,
       "regrows": false
     },
@@ -367,7 +569,9 @@
       "colour": "#a8643f",
       "kind": "cover",
       "uses": ["building", "pottery"],
-      "rocks": { "mudstone": 1 },
+      "rocks": {
+        "mudstone": 1
+      },
       "regions": 0.8,
       "regrows": false
     }
@@ -376,34 +580,58 @@
     {
       "id": "farming",
       "colour": "#7a9a2e",
-      "begins": { "people": 1500, "chance": 0.0004 },
+      "begins": {
+        "people": 1500,
+        "chance": 0.0004
+      },
       "spread": 0.12,
       "keptBy": 250,
-      "effects": { "food": 1 }
+      "effects": {
+        "food": 1
+      }
     },
     {
       "id": "metalworking",
       "colour": "#a8442a",
-      "needs": { "resources": ["iron", "copper", "tin"] },
-      "begins": { "people": 800, "chance": 0.004 },
+      "needs": {
+        "resources": ["iron", "copper", "tin"]
+      },
+      "begins": {
+        "people": 800,
+        "chance": 0.004
+      },
       "spread": 0.14,
       "keptBy": 500,
-      "effects": { "food": 0.15 }
+      "effects": {
+        "food": 0.15
+      }
     },
     {
       "id": "seafaring",
       "colour": "#2f6fa8",
-      "needs": { "shore": true },
-      "begins": { "people": 700, "chance": 0.003 },
+      "needs": {
+        "shore": true
+      },
+      "begins": {
+        "people": 700,
+        "chance": 0.003
+      },
       "spread": 0.16,
       "keptBy": 300,
-      "effects": { "sea": 0.7 }
+      "effects": {
+        "sea": 0.7
+      }
     },
     {
       "id": "masonry",
       "colour": "#7d6f8c",
-      "needs": { "resources": ["granite", "limestone", "sandstone", "marble"] },
-      "begins": { "people": 1500, "chance": 0.0004 },
+      "needs": {
+        "resources": ["granite", "limestone", "sandstone", "marble"]
+      },
+      "begins": {
+        "people": 1500,
+        "chance": 0.0004
+      },
       "spread": 0.1,
       "keptBy": 700,
       "effects": {}
@@ -554,14 +782,119 @@
           "glacier": ["{} Ice"],
           "river": ["River {}", "{} Water", "{}burn"],
           "lake": ["{} Lake", "{}mere"],
-          "other": ["{}"]
+          "other": ["{}"],
+          "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
+          "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"]
+        },
+        "persons": {
+          "female": [
+            "Aelith",
+            "Agnes",
+            "Alys",
+            "Averil",
+            "Beatrix",
+            "Brenna",
+            "Cecily",
+            "Clemence",
+            "Edith",
+            "Eleanor",
+            "Elswyth",
+            "Emma",
+            "Estrild",
+            "Freda",
+            "Gisela",
+            "Godiva",
+            "Golda",
+            "Gwendal",
+            "Hawis",
+            "Hild",
+            "Isolde",
+            "Ismay",
+            "Joan",
+            "Juliana",
+            "Kendra",
+            "Leofrun",
+            "Mabel",
+            "Matilda",
+            "Merewen",
+            "Mildred",
+            "Muriel",
+            "Odila",
+            "Osyth",
+            "Petronel",
+            "Rohese",
+            "Rowena",
+            "Sabeline",
+            "Sunniva",
+            "Sybil",
+            "Thea",
+            "Wilda",
+            "Winifred",
+            "Wynn",
+            "Ysolt"
+          ],
+          "male": [
+            "Alaric",
+            "Aldous",
+            "Aldric",
+            "Ansel",
+            "Baldwin",
+            "Bertram",
+            "Brand",
+            "Cedric",
+            "Conrad",
+            "Cuthbert",
+            "Drogo",
+            "Dunstan",
+            "Eadric",
+            "Edgar",
+            "Edmund",
+            "Edric",
+            "Edwin",
+            "Garrick",
+            "Geoffrey",
+            "Godric",
+            "Guthlac",
+            "Harold",
+            "Hereward",
+            "Hugh",
+            "Ivo",
+            "Kenric",
+            "Lambert",
+            "Leofric",
+            "Merrick",
+            "Osbert",
+            "Oswin",
+            "Osric",
+            "Piers",
+            "Ranulf",
+            "Redwald",
+            "Roderick",
+            "Roland",
+            "Sigbert",
+            "Theobald",
+            "Tristram",
+            "Ulric",
+            "Walter",
+            "Wilfred",
+            "Wystan"
+          ]
         }
       },
+      "life": {
+        "adult": 17,
+        "old": 68,
+        "children": 3
+      },
+      "succession": "eldest",
       "growth": 0.016,
       "density": 8,
       "knows": ["farming"],
       "restlessness": 0.6,
-      "start": { "people": 9000, "reach": 60 }
+      "start": {
+        "people": 9000,
+        "reach": 60
+      }
     },
     {
       "id": "dwarves",
@@ -675,25 +1008,171 @@
           "glacier": ["{}jokul"],
           "river": ["{}elv", "{}a"],
           "lake": ["{}vatn", "{}tarn"],
-          "other": ["{}"]
+          "other": ["{}"],
+          "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
+          "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"]
+        },
+        "persons": {
+          "female": [
+            "Asgrid",
+            "Bera",
+            "Brynja",
+            "Dagna",
+            "Dis",
+            "Dolla",
+            "Eldra",
+            "Frida",
+            "Gerd",
+            "Gudrun",
+            "Gunnhild",
+            "Halla",
+            "Hervor",
+            "Hilda",
+            "Inga",
+            "Jorunn",
+            "Kadlin",
+            "Katla",
+            "Marn",
+            "Nalla",
+            "Nyra",
+            "Ragna",
+            "Runa",
+            "Sigga",
+            "Signy",
+            "Skadi",
+            "Svala",
+            "Thora",
+            "Thyra",
+            "Tova",
+            "Ulfa",
+            "Unna",
+            "Vigdis",
+            "Yrsa"
+          ],
+          "male": [
+            "Alrik",
+            "Bofi",
+            "Borin",
+            "Brokk",
+            "Dain",
+            "Dolgrim",
+            "Dorin",
+            "Durgan",
+            "Einar",
+            "Farin",
+            "Fundin",
+            "Galar",
+            "Gorm",
+            "Grimar",
+            "Hannar",
+            "Hogni",
+            "Ivaldi",
+            "Jari",
+            "Kettil",
+            "Lofar",
+            "Modsog",
+            "Nain",
+            "Norgrim",
+            "Olin",
+            "Orri",
+            "Radsvid",
+            "Regin",
+            "Skafid",
+            "Sindri",
+            "Sturla",
+            "Thekk",
+            "Thorgar",
+            "Thrar",
+            "Tyrgan",
+            "Ulfar",
+            "Vestri",
+            "Vigg",
+            "Yngvar"
+          ]
         }
       },
+      "life": {
+        "adult": 40,
+        "old": 190,
+        "children": 2.4
+      },
+      "succession": "chosen",
       "growth": 0.012,
       "density": 4,
       "knows": ["masonry"],
       "restlessness": 0.25,
-      "start": { "people": 7000, "reach": 160 }
+      "start": {
+        "people": 7000,
+        "reach": 160
+      }
     }
   ],
   "buildings": [
-    { "id": "hall", "when": { "people": 120 }, "material": "building" },
-    { "id": "market", "when": { "people": 250, "loads": 100 }, "material": "building" },
-    { "id": "quay", "when": { "shipped": 150 }, "material": "building" },
-    { "id": "mine-works", "when": { "mining": 100 }, "material": "building" },
-    { "id": "bridge", "when": { "roads": 3, "loads": 300 }, "material": "building" },
-    { "id": "temple", "when": { "people": 450 }, "material": "building" },
-    { "id": "granary", "when": { "people": 300 }, "material": "building" },
-    { "id": "walls", "when": { "people": 800 }, "material": "building" },
-    { "id": "guildhall", "when": { "people": 1200, "loads": 500 }, "material": "building" }
+    {
+      "id": "hall",
+      "when": {
+        "people": 120
+      },
+      "material": "building"
+    },
+    {
+      "id": "market",
+      "when": {
+        "people": 250,
+        "loads": 100
+      },
+      "material": "building"
+    },
+    {
+      "id": "quay",
+      "when": {
+        "shipped": 150
+      },
+      "material": "building"
+    },
+    {
+      "id": "mine-works",
+      "when": {
+        "mining": 100
+      },
+      "material": "building"
+    },
+    {
+      "id": "bridge",
+      "when": {
+        "roads": 3,
+        "loads": 300
+      },
+      "material": "building"
+    },
+    {
+      "id": "temple",
+      "when": {
+        "people": 450
+      },
+      "material": "building"
+    },
+    {
+      "id": "granary",
+      "when": {
+        "people": 300
+      },
+      "material": "building"
+    },
+    {
+      "id": "walls",
+      "when": {
+        "people": 800
+      },
+      "material": "building"
+    },
+    {
+      "id": "guildhall",
+      "when": {
+        "people": 1200,
+        "loads": 500
+      },
+      "material": "building"
+    }
   ]
 }

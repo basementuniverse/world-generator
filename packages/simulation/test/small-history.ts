@@ -19,6 +19,9 @@ import {
   Living,
   populationSystem,
 } from "../src/history/population.ts";
+import { Persons } from "../src/history/persons.ts";
+import { Realms, realmSystem } from "../src/history/realms.ts";
+import { rulerSystem } from "../src/history/rulers.ts";
 import { Roads } from "../src/history/roads.ts";
 import { settlementSystem } from "../src/history/settlements.ts";
 import { createTowns } from "../src/history/towns.ts";
@@ -66,20 +69,37 @@ export function runSmall(
     log,
     streams.open("discoveries"),
   );
+  const travel = new Travel(map);
+  const realms = new Realms(map);
+  const persons = new Persons("test", peoples, 360, log, streams.open("persons"));
   const systems = [
     populationSystem(map, peoples, weather, living, market, population),
     settlementSystem(
       "test",
       map,
       peoples,
-      new Travel(map),
+      travel,
       market,
       population,
       famines,
       economy,
       towns,
+      realms,
       log,
     ),
+    realmSystem(
+      "test",
+      map,
+      peoples,
+      travel,
+      population,
+      towns,
+      realms,
+      persons,
+      log,
+      streams.open("realms"),
+    ),
+    rulerSystem(realms, persons, log, streams.open("rulers")),
     buildingSystem(map, ruleset, towns, skills, network, log, streams.open("buildings")),
     famines,
   ];
@@ -108,5 +128,18 @@ export function runSmall(
       }
     }
   };
-  return { map, skills, living, weather, population, towns, network, economy, log, run };
+  return {
+    map,
+    skills,
+    living,
+    weather,
+    population,
+    towns,
+    realms,
+    persons,
+    network,
+    economy,
+    log,
+    run,
+  };
 }

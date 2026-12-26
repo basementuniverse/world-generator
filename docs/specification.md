@@ -157,7 +157,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 
 | Part | What it defines |
 | --- | --- |
-| Peoples | Lifespan, fertility, preferred terrain and climate, temperament, physical traits, special abilities |
+| Peoples | Lifespan, fertility, how rulers are succeeded, preferred terrain and climate, temperament, physical traits, special abilities |
 | Starting cultures | Values, customs, building style, favoured crafts, language |
 | Rocks | The kinds of rock, and where each occurs |
 | Biomes | Conditions in which each occurs, farming value, travel cost |

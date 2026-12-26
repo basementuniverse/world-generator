@@ -8,9 +8,11 @@ export type NewEvent = Pick<HistoryEvent, "type" | "place"> &
     significance: number;
   };
 
-/** Everything that happened, in the order that it happened. */
+/** Everything that happened. */
 export class EventLog {
+  /** In the order that it happened, except for what was `recalled`. */
   readonly events: HistoryEvent[] = [];
+  readonly #recalled: HistoryEvent[] = [];
   readonly #seed: string;
   readonly #dates = new Map<string, HistoryDate>();
 
@@ -22,7 +24,32 @@ export class EventLog {
    * Adds an event. Its outcome can still be changed while it goes on. Two events of the same type, on
    * the same day and at the same spot, must have different participants.
    */
-  add({
+  add(event: NewEvent): HistoryEvent {
+    const last = this.events[this.events.length - 1];
+    if (last && isBefore(event.date, last.date)) {
+      throw new Error(`A ${event.type} was recorded too late`);
+    }
+    const added = this.#create(event);
+    this.events.push(added);
+    return added;
+  }
+
+  /** Adds something from the past that only matters now, such as the birth of a new ruler. */
+  recall(event: NewEvent): HistoryEvent {
+    const added = this.#create(event);
+    this.#recalled.push(added);
+    return added;
+  }
+
+  /** Every event, in the order that it happened. */
+  inOrder(): HistoryEvent[] {
+    // Sorting keeps the order of events on the same day.
+    return [...this.#recalled, ...this.events].sort(
+      (a, b) => a.date.year - b.date.year || a.date.day - b.date.day,
+    );
+  }
+
+  #create({
     type,
     date,
     place,
@@ -39,8 +66,6 @@ export class EventLog {
       participants,
     });
     if (this.#dates.has(id)) throw new Error(`The same ${type} was recorded twice`);
-    const last = this.events[this.events.length - 1];
-    if (last && isBefore(date, last.date)) throw new Error(`A ${type} was recorded too late`);
     for (const cause of causes) {
       const known = this.#dates.get(cause);
       if (!known || isBefore(date, known)) throw new Error(`A ${type} came before its cause`);
@@ -59,7 +84,6 @@ export class EventLog {
       significance: Math.round(Math.max(0, Math.min(1, significance)) * 100) / 100,
       nudges: [],
     };
-    this.events.push(event);
     return event;
   }
 }

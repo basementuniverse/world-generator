@@ -282,9 +282,12 @@ export const Knowledge = Type.Object(
 );
 export type Knowledge = Type.Static<typeof Knowledge>;
 
+const ProperName = Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" });
+const GivenNames = Type.Array(ProperName, { minItems: 1, uniqueItems: true });
+
 export const NameStyle = Type.Object(
   {
-    stems: Type.Array(Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" }), {
+    stems: Type.Array(ProperName, {
       minItems: 1,
       uniqueItems: true,
       description: "The first part of every name, such as `Harrow`.",
@@ -294,8 +297,12 @@ export const NameStyle = Type.Object(
       Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
       {
         description:
-          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `other` is used for anything left out.",
+          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. `other` is used for anything left out.",
       },
+    ),
+    persons: Type.Object(
+      { female: GivenNames, male: GivenNames },
+      { ...strict, description: "Names that they give to their children." },
     ),
   },
   { ...strict, description: "How they name things." },
@@ -330,6 +337,24 @@ export const People = Type.Object(
       { ...strict, description: "The land that suits them." },
     ),
     names: NameStyle,
+    life: Type.Object(
+      {
+        adult: Type.Integer({ minimum: 1, description: "Age at which they count as grown up." }),
+        old: Type.Integer({
+          minimum: 2,
+          description: "Age that many of them reach. Few live more than a fifth longer.",
+        }),
+        children: Type.Number({
+          minimum: 0,
+          description: "Children who survive their first years, for each couple, on average.",
+        }),
+      },
+      { ...strict, description: "How long they live, in years." },
+    ),
+    succession: Type.Enum(["eldest", "chosen"], {
+      description:
+        "How their realms find the next ruler. `eldest` is the eldest child of the last one, and `chosen` is any grown-up relative that the others agree on.",
+    }),
     growth: Type.Number({
       minimum: 0,
       maximum: 0.1,

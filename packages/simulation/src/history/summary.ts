@@ -1,6 +1,7 @@
 import type {
   HistoryEvent,
   Manifest,
+  Realm,
   Road,
   Ruleset,
   Settlement,
@@ -17,6 +18,8 @@ export interface HistorySummary {
   peoples: { id: string; people: number }[];
   /** Settlements that people lived in at the end, and those that were ruins by then. */
   settlements: { living: number; ruined: number; people: number; largest: number };
+  /** Realms that existed at the end, and those that had ended by then. */
+  realms: { living: number; ended: number };
   /** How many settlements have each character at the end. */
   characters: Record<Settlement["character"][number], number>;
   /** Trade routes in use at the end, and the km of tracks and roads then. */
@@ -45,6 +48,8 @@ export function summariseHistory(bundle: Bundle, manifest: Manifest): HistorySum
   for (const road of readLines(bundle.get("records/roads.ndjson")!) as Iterable<Road>) {
     if (road.abandoned === undefined) length[road.quality] += measure(road.points) / 1000;
   }
+  const realms = [...readLines(bundle.get("records/realms.ndjson")!)] as Realm[];
+  const ended = realms.filter((realm) => realm.ended).length;
   return {
     years,
     peoples: peoples.map(({ id }) => {
@@ -62,6 +67,7 @@ export function summariseHistory(bundle: Bundle, manifest: Manifest): HistorySum
       people: sizes.reduce((sum, size) => sum + size, 0),
       largest: Math.max(0, ...sizes),
     },
+    realms: { living: realms.length - ended, ended },
     characters,
     trade: {
       routes: routes.filter(({ traffic }) => traffic[traffic.length - 1]!.year === years).length,

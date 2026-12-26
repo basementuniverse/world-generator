@@ -22,6 +22,8 @@ export interface World {
   deposits: readonly Deposit[];
   areas: readonly Area[];
   places: readonly Place[];
+  /** The names of the realms, in the order of their numbers on the map. */
+  realms: readonly string[];
 }
 
 export type Legend = readonly { colour: string; label: string }[];
@@ -197,6 +199,51 @@ function populationLayers(ruleset: Ruleset): Layer[] {
   ];
 }
 
+const UNRULED: Colour = [233, 229, 218];
+
+/** The colour of a realm, by its number on the map. */
+export function realmColour(number: number): Colour {
+  return manyColours(number + 2);
+}
+
+/** Who holds the land. */
+const realmLayer: Layer = {
+  id: "realms",
+  label: "Realms",
+  group: "History",
+  changes: true,
+  needs: ["height", "control"],
+  legend: ({ grids, realms }) => {
+    const { info, values } = grids.get("control")!;
+    const cells = new Map<number, number>();
+    for (const value of values) cells.set(value, (cells.get(value) ?? 0) + 1);
+    cells.delete(0);
+    const area = (info.spacing * info.spacing) / 1e6;
+    return [
+      ...[...cells]
+        .sort(([, a], [, b]) => b - a)
+        .map(([realm, count]) => ({
+          colour: css(realmColour(realm)),
+          label: `${realms[realm - 1] ?? "Unnamed"}: ${(count * area).toLocaleString("en-GB")} square km`,
+        })),
+      { colour: css(UNRULED), label: "No realm" },
+    ];
+  },
+  paint: ({ grids }) => {
+    const { info, values } = grids.get("control")!;
+    return paintCells(grids, info, (cell) => {
+      const realm = values[cell]!;
+      if (realm === 0) return UNRULED;
+      const { columns } = info;
+      const isBorder = [cell - 1, cell + 1, cell - columns, cell + columns].some(
+        (other) => values[other] !== undefined && values[other] !== 0 && values[other] !== realm,
+      );
+      const colour = realmColour(realm);
+      return isBorder ? (colour.map((value) => value * 0.82) as unknown as Colour) : colour;
+    });
+  },
+};
+
 /** How many of the people in each place know something. */
 function knowledgeLayers(ruleset: Ruleset): Layer[] {
   const names = (ruleset.peoples ?? []).map(({ id }) => `population-${id}`);
@@ -276,6 +323,7 @@ export function layersOf(world: World): Layer[] {
   const { ruleset } = world;
   const all = ruleset
     ? [
+        realmLayer,
         ...populationLayers(ruleset),
         ...knowledgeLayers(ruleset),
         ...fixedLayers,

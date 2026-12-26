@@ -1,6 +1,6 @@
 # World generator roadmap
 
-**Status:** approved, 25 December 2026. Milestones 0, 1 and 2 are finished.
+**Status:** approved, 25 December 2026. Milestones 0, 1 and 2 are finished, and milestone 3 has started.
 
 This is the order of work for version 1 of the world generator, as described in the [specification](specification.md). Codes such as L1 or H3 refer to its requirements.
 

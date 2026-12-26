@@ -13,7 +13,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding` `discovery`, `construction`, `invention`, `adoption`, `loss` or `abandonment`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death` or `succession`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -63,6 +63,16 @@ export const Settlement = Type.Object(
     ),
     founded: HistoryDate,
     founding: Type.String({ description: "The event in which it was founded." }),
+    owners: Type.Array(
+      Type.Object({
+        realm: Type.Optional(
+          Type.String({ description: "The realm, or nothing while it was independent." }),
+        ),
+        from: HistoryDate,
+        event: Type.String({ description: "The event that brought it about." }),
+      }),
+      { minItems: 1, description: "Who ruled it, in order. The last one is the latest." },
+    ),
     abandoned: Type.Optional(HistoryDate),
     abandonment: Type.Optional(
       Type.String({ description: "The event in which it was abandoned. It is a ruin since then." }),
@@ -117,6 +127,75 @@ export const Settlement = Type.Object(
   { title: "Settlement" },
 );
 export type Settlement = Type.Static<typeof Settlement>;
+
+export const Realm = Type.Object(
+  {
+    id: Id,
+    people: Type.String({ description: "The people who founded it, as named in the ruleset." }),
+    founded: HistoryDate,
+    founding: Type.String({ description: "The event in which it was founded." }),
+    ended: Type.Optional(HistoryDate),
+    ending: Type.Optional(Type.String({ description: "The event in which it ended." })),
+    succession: Type.String({
+      description: "How it finds its next ruler, as in the ruleset.",
+    }),
+    rulers: Type.Array(
+      Type.Object({
+        person: Type.String(),
+        from: HistoryDate,
+        event: Type.String({ description: "The event that brought them to power." }),
+        to: Type.Optional(HistoryDate),
+      }),
+      { minItems: 1, description: "Everyone who ruled it, in order." },
+    ),
+    capitals: Type.Array(
+      Type.Object({ settlement: Type.String(), from: HistoryDate, event: Type.String() }),
+      { minItems: 1, description: "Where it was ruled from, in order." },
+    ),
+    settlements: Type.Array(Type.String(), {
+      description: "Its settlements at the end of the history. It is empty for one that ended.",
+    }),
+    sizes: Type.Array(
+      Type.Object({
+        year: Type.Integer(),
+        settlements: Type.Integer({ minimum: 0 }),
+        area: Type.Number({ minimum: 0, description: "Square km of land." }),
+        people: Type.Integer({
+          minimum: 0,
+          description: "Everyone who lived in it, on the land and in settlements.",
+        }),
+      }),
+      { description: "How large it was at the start of every saved year." },
+    ),
+  },
+  { title: "Realm" },
+);
+export type Realm = Type.Static<typeof Realm>;
+
+export const Person = Type.Object(
+  {
+    id: Id,
+    people: Type.String({ description: "As named in the ruleset." }),
+    sex: Type.Enum(["female", "male"]),
+    family: Type.String({
+      description: "Shared by those who descend from the same founder. It has a name of its own.",
+    }),
+    parents: Type.Array(Type.String(), {
+      description: "Those who have a record. For most people, nobody knows who they were.",
+    }),
+    born: Type.Object(HistoryDate.properties, {
+      description: "It can be before year 0. There is no event for that.",
+    }),
+    birth: Type.Optional(Type.String({ description: "The event in which they were born." })),
+    died: Type.Optional(HistoryDate),
+    death: Type.Optional(Type.String({ description: "The event in which they died." })),
+  },
+  {
+    title: "Person",
+    description: "Someone who mattered to the history, or a close relative. Most people have none.",
+  },
+);
+export type Person = Type.Static<typeof Person>;
 
 /** A direct connection between two settlements. Goods that go farther use several of them. */
 export const TradeLeg = Type.Object(

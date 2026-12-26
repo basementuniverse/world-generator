@@ -2,7 +2,9 @@ import type {
   HistoryDate,
   HistoryEvent,
   NamedThing,
+  Person,
   Place,
+  Realm,
   Road,
   Settlement,
   TradeLeg,
@@ -16,12 +18,16 @@ export interface History {
   eventById: ReadonlyMap<string, HistoryEvent>;
   settlements: readonly Settlement[];
   settlementById: ReadonlyMap<string, Settlement>;
-  /** The events that each settlement took part in. */
+  /** In the order of their numbers on the map of who holds the land. */
+  realms: readonly Realm[];
+  realmById: ReadonlyMap<string, Realm>;
+  personById: ReadonlyMap<string, Person>;
+  /** The events that each settlement, realm and person took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
-  /** The names of settlements, areas, rivers and lakes. Older worlds have none. */
+  /** The names of settlements, realms, people, areas, rivers and lakes. Older worlds have none. */
   names: ReadonlyMap<string, string>;
 }
 
@@ -34,6 +40,9 @@ export function readHistory(
   // Worlds from before there was trade have neither.
   roads: readonly Road[] = [],
   routes: readonly TradeLeg[] = [],
+  // And worlds from before there were realms have none of these.
+  realms: readonly Realm[] = [],
+  persons: readonly Person[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -51,6 +60,9 @@ export function readHistory(
     eventById: byId(events),
     settlements,
     settlementById: byId(settlements),
+    realms,
+    realmById: byId(realms),
+    personById: byId(persons),
     eventsOf,
     roads,
     routes,
@@ -72,6 +84,32 @@ export function populationIn({ populations, abandoned }: Settlement, year: numbe
 
 export function isRuin({ abandoned }: Settlement, year: number): boolean {
   return abandoned !== undefined && abandoned.year <= year;
+}
+
+/** The last of a list of changes that had happened by a year. */
+function latest<T extends { from: HistoryDate }>(changes: readonly T[], year: number) {
+  return changes.findLast(({ from }) => from.year <= year);
+}
+
+/** The realm that a settlement belonged to in one year. */
+export function ownerIn(
+  { owners = [], abandoned }: Partial<Settlement>,
+  year: number,
+): string | undefined {
+  return abandoned && abandoned.year <= year ? undefined : latest(owners, year)?.realm;
+}
+
+export function isRealm({ founded, ended }: Realm, year: number): boolean {
+  return founded.year <= year && !(ended && ended.year <= year);
+}
+
+/** Who ruled a realm in one year, and from where. */
+export function rulerIn({ rulers }: Realm, year: number): string | undefined {
+  return latest(rulers, year)?.person;
+}
+
+export function capitalIn({ capitals }: Realm, year: number): string | undefined {
+  return latest(capitals, year)?.settlement;
 }
 
 /** Loads of all goods that a trade route carried in a year, taken from the next saved year. */
@@ -126,6 +164,13 @@ export const eventColours: Record<string, string> = {
   adoption: "#d684b8",
   loss: "#4b4f78",
   abandonment: "#6d7276",
+  "realm-founding": "#1d4fa3",
+  joining: "#5f8fd6",
+  "capital-move": "#3d6b8f",
+  "realm-end": "#2b2f36",
+  succession: "#a07818",
+  birth: "#86a83c",
+  death: "#7a6a74",
 };
 
 export interface EventFilter {
@@ -159,7 +204,23 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
   const settlement = nameOf(place.settlement, "a settlement");
   const region = names.get(place.region ?? "");
   const where = region === undefined ? "" : ` in ${region}`;
+  const nameIn = (role: string, unnamed: string) =>
+    nameOf(participants.find((other) => other.role === role)?.id, unnamed);
   switch (type) {
+    case "realm-founding":
+      return `${nameIn("founder", "Someone")} founds the ${nameIn("realm", "realm")}`;
+    case "realm-end":
+      return `End of the ${nameIn("realm", "realm")}`;
+    case "joining":
+      return `${settlement} joins the ${nameIn("realm", "realm")}`;
+    case "capital-move":
+      return `${settlement} becomes the capital of the ${nameIn("realm", "realm")}`;
+    case "succession":
+      return `${nameIn("ruler", "Someone")} comes to power in the ${nameIn("realm", "realm")}`;
+    case "birth":
+      return `Birth of ${nameIn("child", "someone")}`;
+    case "death":
+      return `Death of ${nameIn("person", "someone")}`;
     case "arrival":
       return `Arrival of the first ${who[0]}${where}`;
     case "failed-harvest":
@@ -194,6 +255,11 @@ const reasons: Record<string, string> = {
   hunger: "too little food",
   "no-use": "nobody had a use for it",
   "too-few-people": "too few people were left",
+  "old-age": "old age",
+  deserted: "nobody was left",
+  eldest: "next in line",
+  chosen: "chosen by the family",
+  "new-family": "the first of a new family",
 };
 
 /** What came of an event, as a list of short facts. */
@@ -206,6 +272,8 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
       if (type === "failed-harvest" && name === "harvest") {
         return `${Math.round(Number(value) * 100)}% of the usual harvest`;
       }
+      if (name === "age") return `at the age of ${amount}`;
+      if (name === "by") return reasons[String(value)] ?? toWords(value);
       if (name === "years") return `lasted ${amount} ${value === 1 ? "year" : "years"}`;
       if (name === "peak") return `once had ${amount} people`;
       if (name === "reason") return reasons[String(value)] ?? toWords(value);

@@ -1,4 +1,4 @@
-import type { HistoryEvent, Settlement } from "@world-generator/schemas";
+import type { HistoryEvent, Realm, Settlement } from "@world-generator/schemas";
 import { expect, test } from "vitest";
 import {
   describeEvent,
@@ -6,9 +6,12 @@ import {
   filterEvents,
   findTown,
   isInUse,
+  isRealm,
   isRuin,
+  ownerIn,
   populationIn,
   readHistory,
+  rulerIn,
   trafficIn,
 } from "../src/history.ts";
 
@@ -35,6 +38,7 @@ const makeSettlement = (id: string, x: number, more: Partial<Settlement> = {}): 
   region: "region-a",
   founded: { year: 14, day: 0 },
   founding: "event-a",
+  owners: [{ from: { year: 14, day: 0 }, event: "event-a" }],
   peoples: {},
   character: [],
   buildings: [],
@@ -158,5 +162,41 @@ test("roads and trade are shown only in the years when they were used", () => {
   };
   expect([5, 11, 20, 25, 35, 41].map((year) => trafficIn(route, year, 10))).toEqual([
     0, 8, 8, 0, 2, 0,
+  ]);
+});
+
+test("a realm, its ruler and its settlements are known for every year", () => {
+  const at = (year: number) => ({ year, day: 0 });
+  const realm: Realm = {
+    id: "realm-a",
+    people: "hill-giants",
+    founded: at(10),
+    founding: "event-a",
+    ended: at(40),
+    ending: "event-b",
+    succession: "eldest",
+    rulers: [
+      { person: "first", from: at(10), to: at(25), event: "event-a" },
+      { person: "second", from: at(25), to: at(40), event: "event-c" },
+    ],
+    capitals: [{ settlement: "town", from: at(10), event: "event-a" }],
+    settlements: [],
+    sizes: [],
+  };
+  expect([9, 10, 39, 40].map((year) => isRealm(realm, year))).toEqual([false, true, true, false]);
+  expect([9, 24, 25].map((year) => rulerIn(realm, year))).toEqual([undefined, "first", "second"]);
+  const town = makeSettlement("town", 0, {
+    owners: [
+      { from: at(5), event: "event-d" },
+      { realm: "realm-a", from: at(10), event: "event-a" },
+    ],
+    abandoned: at(30),
+  });
+  expect([4, 5, 10, 29, 30].map((year) => ownerIn(town, year))).toEqual([
+    undefined,
+    undefined,
+    "realm-a",
+    "realm-a",
+    undefined,
   ]);
 });

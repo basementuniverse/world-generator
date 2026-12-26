@@ -9,13 +9,13 @@ const NAMED_RIVER = 20;
 const NAMED_LAKE = 2e7;
 
 /**
- * Names every settlement, and the land around them. A name depends only on the thing itself, unless
+ * Names every settlement, realm and person with a record, and the land around them. A name depends only on the thing itself, unless
  * something else already has it, so one more settlement does not rename the others.
  */
 export function createNames(
   { peoples }: Ruleset,
   { areas, rivers, lakes, places }: Land,
-  { events, settlements }: History,
+  { events, settlements, realms, persons }: History,
   streams: RandomStreams,
 ): NamedThing[] {
   if (peoples.length === 0) return [];
@@ -24,7 +24,13 @@ export function createNames(
   const result: NamedThing[] = [];
   const names = new Map<string, string>();
   const add = (id: string, people: string, kinds: readonly string[], base?: string) => {
-    const name = createName(styles.get(people)!, kinds, taken, streams.open(`names/${id}`), base);
+    give(
+      id,
+      people,
+      createName(styles.get(people)!, kinds, taken, streams.open(`names/${id}`), base),
+    );
+  };
+  const give = (id: string, people: string, name: string) => {
     taken.add(name);
     names.set(id, name);
     result.push({ id, name, people });
@@ -73,7 +79,57 @@ export function createNames(
     const { x, y } = outline[0]![0]!;
     if (area >= NAMED_LAKE) add(id, nearest(x, y), ["lake"]);
   }
+
+  for (const { id, family, people, sex } of persons) {
+    if (!names.has(family)) add(family, people, ["family"]);
+    const random = streams.open(`names/${id}`);
+    const given = random.pick(styles.get(people)!.persons[sex]);
+    give(
+      id,
+      people,
+      number((nth) => `${given}${nth} ${names.get(family)!}`, taken),
+    );
+  }
+  const byId = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  for (const { id, people, capitals } of realms) {
+    const random = streams.open(`names/${id}`);
+    const { region, id: capital } = byId.get(capitals[0]!.settlement)!;
+    const { forms } = styles.get(people)!;
+    const choices = random
+      .shuffle([...(forms["realm"] ?? forms["other"]!)])
+      .flatMap((form) => [region, capital].map((base) => join(form, names.get(base)!)));
+    const free = choices.find((name) => !taken.has(name));
+    give(id, people, free ?? number((nth) => `${choices[0]!}${nth}`, taken));
+  }
   return result;
+}
+
+/** Adds a number to a name that something else has, as in `Edwin II`. */
+function number(write: (nth: string) => string, taken: ReadonlySet<string>): string {
+  for (let n = 1; ; n++) {
+    const name = write(n === 1 ? "" : ` ${toRoman(n)}`);
+    if (!taken.has(name)) return name;
+  }
+}
+
+const NUMERALS = [
+  [100, "C"],
+  [90, "XC"],
+  [50, "L"],
+  [40, "XL"],
+  [10, "X"],
+  [9, "IX"],
+  [5, "V"],
+  [4, "IV"],
+  [1, "I"],
+] as const;
+
+function toRoman(number: number): string {
+  let text = "";
+  for (const [value, letters] of NUMERALS) {
+    for (; number >= value; number -= value) text += letters;
+  }
+  return text;
 }
 
 /** Attempts at a simple name before a longer one is made. */

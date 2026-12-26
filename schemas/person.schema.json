@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Someone who mattered to the history, or a close relative. Most people have none.",
+  "properties": {
+    "birth": {
+      "description": "The event in which they were born.",
+      "type": "string"
+    },
+    "born": {
+      "description": "It can be before year 0. There is no event for that.",
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "death": {
+      "description": "The event in which they died.",
+      "type": "string"
+    },
+    "died": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "family": {
+      "description": "Shared by those who descend from the same founder. It has a name of its own.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "parents": {
+      "description": "Those who have a record. For most people, nobody knows who they were.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "people": {
+      "description": "As named in the ruleset.",
+      "type": "string"
+    },
+    "sex": {
+      "enum": [
+        "female",
+        "male"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "people",
+    "sex",
+    "family",
+    "parents",
+    "born"
+  ],
+  "title": "Person",
+  "type": "object"
+}

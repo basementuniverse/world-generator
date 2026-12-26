@@ -120,7 +120,7 @@ function writeTable(rows: readonly (readonly [name: string, value: number | stri
 }
 
 function describeHistory(history: HistorySummary): string[] {
-  const { years, peoples, settlements, characters, trade, events } = history;
+  const { years, peoples, settlements, realms, characters, trade, events } = history;
   return [
     "",
     `After ${years} years:`,
@@ -130,6 +130,8 @@ function describeHistory(history: HistorySummary): string[] {
       ["settlements", settlements.living],
       ["largest settlement", settlements.largest],
       ["ruins", settlements.ruined],
+      ["realms", realms.living],
+      ["realms that ended", realms.ended],
       ["ports", characters.port],
       ["crossroads", characters.crossroads],
       ["mining settlements", characters.mining],

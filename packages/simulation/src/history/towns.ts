@@ -1,5 +1,6 @@
 import type { People, Settlement } from "@world-generator/schemas";
 import type { HistoryMap } from "./history-map.ts";
+import type { Realm } from "./realms.ts";
 import type { Roads } from "./roads.ts";
 
 /**
@@ -46,6 +47,8 @@ export interface Town {
   id: string;
   cell: number;
   record: Settlement;
+  /** Who rules it, unless it is independent. */
+  realm: Realm | undefined;
   /** How many of each people live in it, in the order of the ruleset. */
   people: Float64Array;
   /** Food in store. A person eats 1 in a year. */
