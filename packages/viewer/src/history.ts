@@ -1,4 +1,10 @@
-import type { HistoryDate, HistoryEvent, Place, Settlement } from "@world-generator/schemas";
+import type {
+  HistoryDate,
+  HistoryEvent,
+  NamedThing,
+  Place,
+  Settlement,
+} from "@world-generator/schemas";
 
 /** Everything in a bundle that says what happened, arranged so that it is quick to look up. */
 export interface History {
@@ -11,6 +17,8 @@ export interface History {
   /** The events that each settlement took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   placeById: ReadonlyMap<string, Place>;
+  /** The names of settlements, areas, rivers and lakes. Older worlds have none. */
+  names: ReadonlyMap<string, string>;
 }
 
 export function readHistory(
@@ -18,6 +26,7 @@ export function readHistory(
   events: readonly HistoryEvent[],
   settlements: readonly Settlement[],
   places: readonly Place[],
+  names: readonly NamedThing[],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -37,6 +46,7 @@ export function readHistory(
     settlementById: byId(settlements),
     eventsOf,
     placeById: byId(places),
+    names: new Map(names.map(({ id, name }) => [id, name])),
   };
 }
 
@@ -115,24 +125,29 @@ export function filterEvents(events: readonly HistoryEvent[], filter: EventFilte
   return found;
 }
 
-/** A short factual label, such as "Founding of a settlement by humans". */
-export function describeEvent(event: HistoryEvent): string {
-  const { type, peoples, outcome } = event;
+/** A short factual label, such as "Founding of Harrowford by humans". */
+export function describeEvent(event: HistoryEvent, names: History["names"]): string {
+  const { type, peoples, outcome, place, participants } = event;
   const who = peoples.map((id) => id.replaceAll("-", " "));
   const by = who.length > 0 ? ` by ${who[0]}` : "";
+  const nameOf = (id: string | undefined, unnamed: string) => names.get(id ?? "") ?? unnamed;
+  const settlement = nameOf(place.settlement, "a settlement");
+  const region = names.get(place.region ?? "");
+  const where = region === undefined ? "" : ` in ${region}`;
   switch (type) {
     case "arrival":
-      return `Arrival of the first ${who[0]}`;
+      return `Arrival of the first ${who[0]}${where}`;
     case "failed-harvest":
-      return "Failed harvest";
+      return `Failed harvest${where}`;
     case "famine":
-      return "Famine";
-    case "founding":
-      return event.participants.some(({ role }) => role === "ruin")
-        ? `Settlement founded on a ruin${by}`
-        : `Settlement founded${by}`;
+      return `Famine${where}`;
+    case "founding": {
+      const ruin = participants.find(({ role }) => role === "ruin");
+      const on = ruin ? ` on the ruins of ${nameOf(ruin.id, "an older one")}` : "";
+      return `Founding of ${settlement}${by}${on}`;
+    }
     case "abandonment":
-      return `Settlement abandoned${outcome["reason"] === "hunger" ? " to hunger" : ""}`;
+      return `End of ${settlement}${outcome["reason"] === "hunger" ? " by hunger" : ""}`;
     default:
       return toSentence(type);
   }

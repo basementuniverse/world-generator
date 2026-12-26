@@ -36,13 +36,17 @@ function createLink(text: string, action: () => void): HTMLButtonElement {
 }
 
 /** One event, as an item in a list. */
-export function createEventItem(event: HistoryEvent, { openEvent }: Actions): HTMLLIElement {
+export function createEventItem(
+  event: HistoryEvent,
+  { names }: History,
+  { openEvent }: Actions,
+): HTMLLIElement {
   const outcome = describeOutcome(event);
   const button = create(
     "button",
     "event",
     create("small", "", describeDate(event.date)),
-    create("span", "", describeEvent(event)),
+    create("span", "", describeEvent(event, names)),
     ...(outcome ? [create("small", "", outcome)] : []),
   );
   button.type = "button";
@@ -59,6 +63,7 @@ export function createSettlementPage(
   actions: Actions,
 ): Node[] {
   const { id, founded, abandoned, peak, previous, place, peoples } = settlement;
+  const nameOf = (other: string, unnamed: string) => history.names.get(other) ?? unnamed;
   const people = populationIn(settlement, year);
   const state = isRuin(settlement, year)
     ? `A ruin since year ${abandoned!.year}`
@@ -68,6 +73,8 @@ export function createSettlementPage(
   const rows: [string, Child][] = [["Founded", describeDate(founded)]];
   if (abandoned) rows.push(["Abandoned", describeDate(abandoned)]);
   rows.push(["Largest", `${peak.population.toLocaleString("en-GB")} people, year ${peak.year}`]);
+  const region = history.names.get(settlement.region);
+  if (region !== undefined) rows.push(["Region", region]);
   const natural = place === undefined ? undefined : history.placeById.get(place);
   if (natural) rows.push(["Built at", `a ${natural.kind.replaceAll("-", " ")}`]);
   const lived = Object.entries(peoples).filter(([, count]) => count > 0);
@@ -77,13 +84,16 @@ export function createSettlementPage(
     rows.push([`Year ${history.years}`, list.join(", ")]);
   }
   if (previous !== undefined) {
-    rows.push(["Built on", createLink("an older ruin", () => actions.openSettlement(previous))]);
+    rows.push([
+      "Built on",
+      createLink(nameOf(previous, "an older ruin"), () => actions.openSettlement(previous)),
+    ]);
   }
   const next = history.settlements.find((other) => other.previous === id);
   if (next) {
     rows.push([
       "Now below",
-      createLink("a later settlement", () => actions.openSettlement(next.id)),
+      createLink(nameOf(next.id, "a later settlement"), () => actions.openSettlement(next.id)),
     ]);
   }
 
@@ -96,12 +106,12 @@ export function createSettlementPage(
     (a, b) => a.date.year - b.date.year || a.date.day - b.date.day,
   );
   return [
-    create("h2", "", "Settlement"),
+    create("h2", "", nameOf(id, "Settlement")),
     create("p", "note", state),
     createChart(settlement, history.years, year),
     facts,
     create("h3", "", "What happened"),
-    create("ol", "happened", ...events.map((event) => createEventItem(event, actions))),
+    create("ol", "happened", ...events.map((event) => createEventItem(event, history, actions))),
   ];
 }
 

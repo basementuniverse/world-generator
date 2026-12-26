@@ -51,7 +51,10 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
   }
   checkNames("peoples", peoples);
-  for (const { id, home } of peoples) {
+  for (const { id, home, names } of peoples) {
+    if (!Object.hasOwn(names.forms, "other")) {
+      problems.push(`the people "${id}" needs names of the form "other", for anything left out`);
+    }
     for (const name of Object.keys(home.biomes)) {
       if (!biomeNames.has(name)) problems.push(`the people "${id}" needs a biome "${name}"`);
     }

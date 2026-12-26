@@ -5,6 +5,7 @@ import { assertEnoughLand } from "./land/homes.ts";
 import { createHistoryMap } from "./history/history-map.ts";
 import { type OnYear, simulate } from "./history/history.ts";
 import { createLand, type Land } from "./land/land.ts";
+import { createNames } from "./names/names.ts";
 import { assertUsableRuleset } from "./ruleset.ts";
 import { assertUsable } from "./settings.ts";
 import { GENERATOR_VERSION } from "./version.ts";
@@ -24,6 +25,8 @@ export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnY
   const writer = writeLand(land);
   for (const { info, values } of history.snapshots) writer.addGrid(info, values);
   writer.addLines("history/events.ndjson", history.events);
+  const names = createNames(ruleset, land, history, streams);
+  writer.addLines("names/names.ndjson", names);
   writer.addLines("records/settlements.ndjson", history.settlements);
   return writer.finish(settings, ruleset, GENERATOR_VERSION);
 }

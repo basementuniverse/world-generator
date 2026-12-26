@@ -237,6 +237,41 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
           },
+          "names": {
+            "additionalProperties": false,
+            "description": "How they name things.",
+            "properties": {
+              "forms": {
+                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `other` is used for anything left out.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "items": {
+                      "pattern": "^[^{}]*\\{\\}[^{}]*$",
+                      "type": "string"
+                    },
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "stems": {
+                "description": "The first part of every name, such as `Harrow`.",
+                "items": {
+                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "stems",
+              "forms"
+            ],
+            "type": "object"
+          },
           "restlessness": {
             "description": "How readily they leave for better land, from 0 to 1.",
             "maximum": 1,
@@ -268,6 +303,7 @@
           "id",
           "colour",
           "home",
+          "names",
           "growth",
           "density",
           "restlessness",

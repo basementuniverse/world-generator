@@ -78,8 +78,20 @@ test("events are filtered, with the latest first", () => {
 });
 
 test("events have short labels, even of a type that the viewer does not know", () => {
-  expect(describeEvent(makeEvent("a", 1))).toBe("Settlement founded by hill giants");
-  expect(describeEvent(makeEvent("a", 1, { type: "royal-wedding" }))).toBe("Royal wedding");
+  const none = new Map<string, string>();
+  const place = { x: 0, y: 0, region: "region-a", settlement: "town" };
+  const founding = makeEvent("a", 1, { place, participants: [{ id: "old", role: "ruin" }] });
+  const names = new Map([
+    ["town", "New Harrowford"],
+    ["old", "Harrowford"],
+    ["region-a", "Westmark"],
+  ]);
+  expect(describeEvent(founding, names)).toBe(
+    "Founding of New Harrowford by hill giants on the ruins of Harrowford",
+  );
+  expect(describeEvent(makeEvent("a", 1), none)).toBe("Founding of a settlement by hill giants");
+  expect(describeEvent(makeEvent("a", 1, { type: "famine" }), names)).toBe("Famine in Westmark");
+  expect(describeEvent(makeEvent("a", 1, { type: "royal-wedding" }), none)).toBe("Royal wedding");
   const famine = makeEvent("a", 1, { type: "famine", outcome: { deaths: 1200, years: 1 } });
   expect(describeOutcome(famine)).toBe("1,200 deaths, lasted 1 year");
 });
@@ -89,13 +101,13 @@ test("the history links settlements with their events", () => {
     makeEvent("a", 1),
     makeEvent("b", 2, { causes: ["a"], participants: [{ id: "town", role: "settlement" }] }),
   ];
-  const past = readHistory(10, events, [makeSettlement("town", 0)], []);
+  const past = readHistory(10, events, [makeSettlement("town", 0)], [], []);
   expect(past.eventsOf.get("town")).toEqual([events[1]]);
 });
 
 test("the settlement under the pointer is found, and people come before ruins", () => {
   const ruin = makeSettlement("ruin", 1000, { abandoned: { year: 15, day: 0 } });
-  const past = readHistory(50, [], [ruin, makeSettlement("town", 1800)], []);
+  const past = readHistory(50, [], [ruin, makeSettlement("town", 1800)], [], []);
   const at = (x: number, year: number) => findTown(past, year, { x, y: 0 }, 1000 / 5)?.id;
   expect(at(1000, 30)).toBe("ruin");
   expect(at(1500, 30)).toBe("town");
