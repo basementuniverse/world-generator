@@ -1,5 +1,6 @@
 import type {
   Area,
+  Deposit,
   HistoryDate,
   HistoryEvent,
   Lake,
@@ -7,6 +8,7 @@ import type {
   NamedThing,
   River,
   Settlement,
+  TradeLeg,
 } from "@world-generator/schemas";
 import { readLines } from "../basics/json.ts";
 import type { Bundle } from "./bundle.ts";
@@ -18,6 +20,8 @@ const LAKES = "land/lakes.ndjson";
 const AREAS = "land/areas.ndjson";
 const EVENTS = "history/events.ndjson";
 const SETTLEMENTS = "records/settlements.ndjson";
+const ROUTES = "records/routes.ndjson";
+const DEPOSITS = "land/deposits.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -36,10 +40,15 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const events = read<HistoryEvent>(EVENTS);
   const settlements = read<Settlement>(SETTLEMENTS);
   const names = read<NamedThing>(NAMES);
+  const routes = read<TradeLeg>(ROUTES);
+  const deposits = read<Deposit>(DEPOSITS);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
     ...(events && settlements ? checkHistory(events, settlements) : []),
+    ...(events && settlements && routes && deposits
+      ? checkTrade(events, settlements, routes, deposits)
+      : []),
     ...(names && settlements ? checkNames(names, settlements) : []),
   ];
 }
@@ -159,6 +168,80 @@ function checkHistory(
     const ruined = previous === undefined ? undefined : records.get(previous)?.abandoned;
     if (previous !== undefined && !(ruined && !isBefore(founded, ruined))) {
       report(`stands on ${previous}, which was not a ruin yet`);
+    }
+  }
+  return problems;
+}
+
+/** Part of H3: trade and buildings agree with the settlements and events that they are part of. */
+function checkTrade(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+  routes: readonly TradeLeg[],
+  deposits: readonly Deposit[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const records = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  const found = new Set(deposits.map(({ id }) => id));
+  for (const { id, participants } of events) {
+    for (const { id: deposit, role } of participants) {
+      if (role === "deposit" && !found.has(deposit)) {
+        problems.push({ path: EVENTS, message: `${id} is about ${deposit}, which does not exist` });
+      }
+    }
+  }
+  /** Whether a settlement had people at any time in a year. */
+  const hasPeople = (id: string, year: number) => {
+    const record = records.get(id);
+    return (
+      record !== undefined &&
+      record.founded.year <= year &&
+      year <= (record.abandoned?.year ?? year)
+    );
+  };
+  for (const { id, between, traffic } of routes) {
+    const report = (message: string) =>
+      problems.push({ path: ROUTES, message: `${id} ${message}` });
+    for (const end of between) {
+      const record = records.get(end);
+      if (!record) report(`goes to ${end}, which does not exist`);
+      // Traffic is saved at the end of the years that it counts.
+      else if (traffic.some(({ year }) => year < record.founded.year)) {
+        report(`has traffic before ${end} was founded`);
+      }
+    }
+  }
+  const sales = new Set(
+    settlements.flatMap(({ id, trade }) =>
+      trade.map(({ good, direction, with: other, loads }) =>
+        [id, direction, good, other, loads].join(),
+      ),
+    ),
+  );
+  for (const { id, buildings, trade } of settlements) {
+    const report = (message: string) =>
+      problems.push({ path: SETTLEMENTS, message: `${id} ${message}` });
+    for (const { kind, built, construction, material, from } of buildings) {
+      const event = byId.get(construction);
+      if (
+        event?.type !== "construction" ||
+        event.place.settlement !== id ||
+        event.outcome["built"] !== kind ||
+        event.outcome["material"] !== material ||
+        event.date.year !== built.year
+      ) {
+        report(`does not agree with the construction of its ${kind}`);
+      }
+      if (from !== undefined && !hasPeople(from, built.year)) {
+        report(`has a ${kind} made of ${material} from ${from}, where nobody lived`);
+      }
+    }
+    for (const { good, direction, with: other, loads } of trade) {
+      const opposite = direction === "bought" ? "sold" : "bought";
+      if (!sales.has([other, opposite, good, id, loads].join())) {
+        report(`${direction} ${good}, but ${other} does not say so`);
+      }
     }
   }
   return problems;

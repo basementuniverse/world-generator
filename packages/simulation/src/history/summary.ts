@@ -1,4 +1,11 @@
-import type { HistoryEvent, Manifest, Ruleset, Settlement } from "@world-generator/schemas";
+import type {
+  HistoryEvent,
+  Manifest,
+  Road,
+  Ruleset,
+  Settlement,
+  TradeLeg,
+} from "@world-generator/schemas";
 import { readLines } from "../basics/json.ts";
 import { decodeText } from "../basics/text.ts";
 import { type Bundle, RULESET_PATH } from "../bundle/bundle.ts";
@@ -10,6 +17,10 @@ export interface HistorySummary {
   peoples: { id: string; people: number }[];
   /** Settlements that people lived in at the end, and those that were ruins by then. */
   settlements: { living: number; ruined: number; people: number; largest: number };
+  /** How many settlements have each character at the end. */
+  characters: Record<Settlement["character"][number], number>;
+  /** Trade routes in use at the end, and the km of tracks and roads then. */
+  trade: { routes: number; tracks: number; roads: number };
   /** How many events there are of each type. */
   events: Record<string, number>;
 }
@@ -26,8 +37,16 @@ export function summariseHistory(bundle: Bundle, manifest: Manifest): HistorySum
   ) as Iterable<HistoryEvent>) {
     events[type] = (events[type] ?? 0) + 1;
   }
+  const characters = { port: 0, crossroads: 0, mining: 0 };
+  for (const { character } of living) for (const kind of character) characters[kind]++;
+  const { years } = manifest.settings;
+  const routes = [...readLines(bundle.get("records/routes.ndjson")!)] as TradeLeg[];
+  const length = { track: 0, road: 0 };
+  for (const road of readLines(bundle.get("records/roads.ndjson")!) as Iterable<Road>) {
+    if (road.abandoned === undefined) length[road.quality] += measure(road.points) / 1000;
+  }
   return {
-    years: manifest.settings.years,
+    years,
     peoples: peoples.map(({ id }) => {
       const info = manifest.grids.find(({ layer }) => layer === `population-${id}`)!;
       const values = decodeGrid(info, bundle.get(info.path)!);
@@ -43,6 +62,22 @@ export function summariseHistory(bundle: Bundle, manifest: Manifest): HistorySum
       people: sizes.reduce((sum, size) => sum + size, 0),
       largest: Math.max(0, ...sizes),
     },
+    characters,
+    trade: {
+      routes: routes.filter(({ traffic }) => traffic[traffic.length - 1]!.year === years).length,
+      tracks: Math.round(length.track),
+      roads: Math.round(length.road),
+    },
     events,
   };
+}
+
+/** The length of a line, in metres. */
+function measure(points: Road["points"]): number {
+  let sum = 0;
+  for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1]!, points[i]!];
+    sum += Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+  }
+  return sum;
 }

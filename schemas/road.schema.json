@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Something built on the ground. It ends where it meets other roads, or where its history differs.",
+  "properties": {
+    "abandoned": {
+      "description": "The year in which it was lost, if it was not used any more.",
+      "type": "integer"
+    },
+    "built": {
+      "description": "The year in which it first became a track.",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "points": {
+      "items": {
+        "properties": {
+          "x": {
+            "description": "Metres east of the world's north-west corner.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Metres south of the world's north-west corner.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "quality": {
+      "description": "The best that it ever was. A road has bridges, and a track may not.",
+      "enum": [
+        "track",
+        "road"
+      ]
+    },
+    "traffic": {
+      "description": "Loads and travellers a year at the end of the history.",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "quality",
+    "built",
+    "traffic",
+    "points"
+  ],
+  "title": "Road",
+  "type": "object"
+}

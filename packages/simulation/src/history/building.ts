@@ -1,0 +1,106 @@
+import type { Building, Ruleset } from "@world-generator/schemas";
+import type { Random } from "../basics/random.ts";
+import { dateOf, type EventLog } from "./event-log.ts";
+import type { HistoryMap } from "./history-map.ts";
+import type { Network } from "./network.ts";
+import type { System } from "./system.ts";
+import { sizeOf, type Town, type Towns } from "./towns.ts";
+
+/** Chance of building something each year, once a settlement can. */
+const CHANCE = 0.15;
+/** How likely a material that has to be bought is chosen, compared with plenty of a local one. */
+const BOUGHT = 0.8;
+/** Farthest that people bring a material from the land around them, in km of easy travel. */
+const LOCAL = 25;
+
+interface Material {
+  id: string;
+  /** Who supplied it, if it was bought. */
+  from?: Town;
+  weight: number;
+}
+
+/** Lets settlements build things, and records what they are made of and where it came from. */
+export function buildingSystem(
+  map: HistoryMap,
+  { buildings, resources }: Ruleset,
+  towns: Towns,
+  network: Network,
+  log: EventLog,
+  random: Random,
+): System {
+  const isReady = ({ when }: Building, town: Town) => {
+    const { trade, record } = town;
+    const { people = 0, loads = 0, shipped = 0, mining = 0, roads = 0 } = when;
+    if (sizeOf(town) < people || trade.loads < loads) return false;
+    if (trade.shipped < shipped || trade.mining < mining) return false;
+    return (
+      roads === 0 || network.roads.meetingAt(network.roads.pointAt(record.x, record.y)) >= roads
+    );
+  };
+
+  /** Everything with the right use that is nearby or can be bought. */
+  const findMaterials = (use: string, town: Town, local: ReadonlyMap<string, number>) =>
+    resources.flatMap(({ id, uses }): Material[] => {
+      if (!uses.includes(use)) return [];
+      const found: Material[] = [];
+      const share = local.get(id) ?? 0;
+      if (share > 0) found.push({ id, weight: share });
+      const partners = [...(town.trade.bought.get(id) ?? [])].sort(([, a], [, b]) => b - a);
+      if (partners[0]) found.push({ id, from: partners[0][0], weight: BOUGHT });
+      return found;
+    });
+
+  /** The largest share of a nearby cell that each resource covers, from 0 to 1. */
+  const findLocal = () => {
+    const local = new Map<Town, Map<string, number>>(towns.living.map((town) => [town, new Map()]));
+    towns.market.forEach((town, cell) => {
+      const own = town && local.get(town);
+      if (!own || towns.effort[cell]! > LOCAL) return;
+      for (const [id, values] of map.covers) {
+        own.set(id, Math.max(own.get(id) ?? 0, values[cell]! / 100));
+      }
+    });
+    return local;
+  };
+
+  return {
+    name: "buildings",
+    run: (season) => {
+      // Building happens in summer.
+      if (season.number !== 1) return;
+      let local: Map<Town, Map<string, number>> | undefined;
+      for (const town of towns.living) {
+        for (const building of buildings) {
+          const { record } = town;
+          if (record.buildings.some(({ kind }) => kind === building.id)) continue;
+          if (!isReady(building, town) || !random.chance(CHANCE)) continue;
+          local ??= findLocal();
+          const materials = findMaterials(building.material, town, local.get(town)!);
+          if (materials.length === 0) continue;
+          const { id: material, from } = random.pickWeighted(materials, ({ weight }) => weight);
+          const event = log.add({
+            type: "construction",
+            date: dateOf(season),
+            place: { x: record.x, y: record.y, region: record.region, settlement: town.id },
+            participants: [
+              { id: town.id, role: "settlement" },
+              ...(from ? [{ id: from.id, role: "supplier" }] : []),
+            ],
+            outcome: { built: building.id, material },
+            significance: 0.05 + sizeOf(town) / 8000,
+          });
+          record.buildings.push({
+            kind: building.id,
+            built: event.date,
+            construction: event.id,
+            material,
+            ...(from && { from: from.id }),
+          });
+          // One at a time.
+          break;
+        }
+      }
+    },
+  };
+}

@@ -9,8 +9,10 @@ import {
   type Preset,
   presets,
   type River,
+  type Road,
   type Ruleset,
   type Settlement,
+  type TradeLeg,
 } from "@world-generator/schemas";
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
 import {
@@ -24,6 +26,7 @@ import {
 import { type Grid, gridsAt, type Layer, layersOf, toWords, type World } from "./layers.ts";
 import { type Overlay, WorldMap } from "./map.ts";
 import { type Actions, createEventItem, createSettlementPage } from "./page.ts";
+import { drawRoads, drawRoutes, ROAD, ROUTE } from "./roads.ts";
 import { drawTowns, RUIN, TOWN } from "./towns.ts";
 import { drawWater } from "./water.ts";
 import type { Reply, Request } from "./worker.ts";
@@ -36,6 +39,8 @@ const years = element<HTMLInputElement>("years");
 const folder = element<HTMLInputElement>("folder");
 const layerChoice = element<HTMLSelectElement>("layer");
 const waterChoice = element<HTMLInputElement>("water");
+const roadsChoice = element<HTMLInputElement>("roads");
+const routesChoice = element<HTMLInputElement>("routes");
 const townsChoice = element<HTMLInputElement>("towns");
 const play = element<HTMLButtonElement>("play");
 const speed = element<HTMLSelectElement>("speed");
@@ -68,6 +73,8 @@ const noHistory = readHistory(0, [], [], [], []);
 let past: History = noHistory;
 /** The year that is shown. It has a fraction while the history plays. */
 let year = 0;
+/** Years between the saved years. */
+let period = 1;
 let isPlaying = false;
 /** The settlement whose page is open. */
 let chosenTown: string | undefined;
@@ -94,10 +101,12 @@ folder.addEventListener("change", () => {
 });
 layerChoice.addEventListener("change", showLayer);
 waterChoice.addEventListener("change", showOverlay);
-townsChoice.addEventListener("change", () => {
-  showOverlay();
-  showLegend();
-});
+for (const choice of [roadsChoice, routesChoice, townsChoice]) {
+  choice.addEventListener("change", () => {
+    showOverlay();
+    showLegend();
+  });
+}
 yearChoice.addEventListener("input", () => {
   stopPlaying();
   showYear(Number(yearChoice.value));
@@ -258,7 +267,10 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   const hasHistory = [...found.values()].some(({ info }) => info.years);
   const length = hasHistory ? (manifest?.settings.years ?? 0) : 0;
   const names = lines("names/names.ndjson") as NamedThing[];
-  past = readHistory(length, events, settlements, world.places, names);
+  const roads = lines("records/roads.ndjson") as Road[];
+  const routes = lines("records/routes.ndjson") as TradeLeg[];
+  past = readHistory(length, events, settlements, world.places, names, roads, routes);
+  period = manifest?.settings.snapshotYears ?? 1;
   chosenTown = undefined;
   year = length;
   yearChoice.max = String(length);
@@ -286,6 +298,8 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
 function showOverlay(): void {
   const parts = [
     ...(waterChoice.checked && water ? [water] : []),
+    ...(roadsChoice.checked ? [drawRoads(past, year)] : []),
+    ...(routesChoice.checked ? [drawRoutes(past, year, period)] : []),
     ...(townsChoice.checked ? [drawTowns(past, year, chosenTown)] : []),
   ];
   map.setOverlay((...drawing) => {
@@ -424,6 +438,12 @@ function showLegend(): void {
     const ruins = past.settlements.filter((town) => isRuin(town, year)).length;
     rows.push({ colour: TOWN, label: `Settlements: ${living}` });
     rows.push({ colour: RUIN, label: `Ruins: ${ruins}` });
+  }
+  if (roadsChoice.checked && past.roads.length > 0) {
+    rows.push({ colour: ROAD, label: "Roads, and thinner tracks" });
+  }
+  if (routesChoice.checked && past.routes.length > 0) {
+    rows.push({ colour: ROUTE, label: "Trade, wider where there is more" });
   }
   legend.replaceChildren(
     ...rows.map(({ colour, label }) => {

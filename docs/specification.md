@@ -396,7 +396,7 @@ my-world/
     events.ndjson        one event per line
     snapshots/           maps of population, culture and control over time
   records/               geographic areas, settlements, realms, cultures, religions, organisations,
-                         people, routes, artifacts, sites, powers
+                         people, roads, routes, artifacts, sites, powers
   legacy/                accounts, grievances, hooks, eras
   briefs/                one file per kind of brief
   languages/             naming and dialect data

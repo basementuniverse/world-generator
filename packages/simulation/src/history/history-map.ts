@@ -1,7 +1,8 @@
-import type { Ruleset, Settings } from "@world-generator/schemas";
+import type { Deposit, Ruleset, Settings } from "@world-generator/schemas";
 import { evaporationLimit } from "../land/climate.ts";
 import { measureLand, smoothStep } from "../land/height.ts";
 import type { Land } from "../land/land.ts";
+import { createRouteMap, type RouteMap } from "./route-map.ts";
 
 /**
  * The land as the history sees it, by history cell. It never changes. Simulation systems use nothing
@@ -31,6 +32,11 @@ export interface HistoryMap {
   regions: readonly Region[];
   /** The best spot for a settlement in each cell that has land. */
   sites: readonly (Site | undefined)[];
+  deposits: readonly Deposit[];
+  /** How much each resource that is spread over the land covers of each cell, from 0 to 100. */
+  covers: ReadonlyMap<string, ArrayLike<number>>;
+  /** A finer map, for finding ways. */
+  routes: RouteMap;
 }
 
 export interface Region {
@@ -99,11 +105,14 @@ export function createHistoryMap(settings: Settings, ruleset: Ruleset, land: Lan
     if (samples > 0) risk[cell]! /= samples;
     share[cell]! /= each;
   }
+  const sites = findSites(settings, land, isDry);
+  const { size } = measureLand(settings);
+  const spots = [...sites.filter((site) => site !== undefined), ...land.deposits];
   return {
     columns,
     rows,
     cellSize: settings.cellSize,
-    size: measureLand(settings).size,
+    size,
     land: share,
     risk,
     travel,
@@ -111,7 +120,12 @@ export function createHistoryMap(settings: Settings, ruleset: Ruleset, land: Lan
     homes: land.homes.map(({ values }) => Float64Array.from(values, (value) => value / 100)),
     wildFood: findWildFood(settings, ruleset, land, share),
     ...findRegions(settings, land),
-    sites: findSites(settings, land, isDry),
+    sites,
+    deposits: land.deposits,
+    covers: new Map(
+      land.covers.map(({ info, values }) => [info.layer.replace(/^resource-/, ""), values]),
+    ),
+    routes: createRouteMap(settings, ruleset, land, size, spots),
   };
 }
 

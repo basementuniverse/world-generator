@@ -1,10 +1,11 @@
 import { Ruleset } from "@world-generator/schemas";
 import { assertMatches } from "./bundle/check.ts";
+import { FOOD } from "./history/trade.ts";
 
 /** Checks a ruleset, including the rules that a schema cannot express. */
 export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   assertMatches(Ruleset, value, "The ruleset");
-  const { rocks, biomes, resources, peoples } = value;
+  const { rocks, biomes, resources, peoples, buildings } = value;
   const problems: string[] = [];
 
   /** Checks a list in which the first match is used, and returns the names in it. */
@@ -37,6 +38,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   const biomeNames = checkNames("biomes", biomes);
   checkNames("resources", resources);
   for (const resource of resources) {
+    if (resource.id === FOOD) problems.push(`no resource can be called "${FOOD}"`);
     const usedRocks =
       resource.kind === "deposit" ? resource.rocks : Object.keys(resource.rocks ?? {});
     const usedBiomes = resource.kind === "cover" ? Object.keys(resource.biomes ?? {}) : [];
@@ -48,6 +50,12 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
     for (const id of usedBiomes) {
       if (!biomeNames.has(id)) problems.push(`the resource "${resource.id}" needs a biome "${id}"`);
+    }
+  }
+  checkNames("buildings", buildings);
+  for (const { id, material } of buildings) {
+    if (!resources.some(({ uses }) => uses.includes(material))) {
+      problems.push(`the building "${id}" needs a resource that is used for "${material}"`);
     }
   }
   checkNames("peoples", peoples);

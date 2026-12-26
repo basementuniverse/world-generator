@@ -23,6 +23,66 @@
       "description": "The event in which it was abandoned. It is a ruin since then.",
       "type": "string"
     },
+    "buildings": {
+      "description": "What was built, in order.",
+      "items": {
+        "properties": {
+          "built": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "construction": {
+            "description": "The event in which it was built.",
+            "type": "string"
+          },
+          "from": {
+            "description": "The settlement that supplied the material. If this is left out, it came from the land around.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "The name of the building in the ruleset.",
+            "type": "string"
+          },
+          "material": {
+            "description": "The resource that it is mainly made of.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "built",
+          "construction",
+          "material"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "character": {
+      "description": "What it lived from at the end, or when it was abandoned: ships, travellers or mines. Many settlements have none of these. It is worked out from trade, and never decides anything.",
+      "items": {
+        "enum": [
+          "port",
+          "crossroads",
+          "mining"
+        ]
+      },
+      "type": "array"
+    },
     "founded": {
       "properties": {
         "day": {
@@ -113,6 +173,40 @@
       "description": "The region that it is in.",
       "type": "string"
     },
+    "trade": {
+      "description": "What it bought and sold in the last year. It is empty for a ruin.",
+      "items": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "bought",
+              "sold"
+            ]
+          },
+          "good": {
+            "description": "A resource in the ruleset, or `food`.",
+            "type": "string"
+          },
+          "loads": {
+            "description": "Loads in the last year.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "with": {
+            "description": "The other settlement.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "good",
+          "direction",
+          "with",
+          "loads"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "x": {
       "description": "Metres east of the world's north-west corner.",
       "type": "number"
@@ -131,6 +225,9 @@
     "founded",
     "founding",
     "peoples",
+    "character",
+    "buildings",
+    "trade",
     "peak",
     "populations"
   ],

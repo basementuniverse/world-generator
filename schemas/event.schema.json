@@ -118,7 +118,7 @@
       "type": "number"
     },
     "type": {
-      "description": "`arrival`, `failed-harvest`, `famine`, `founding` or `abandonment`. More will be added.",
+      "description": "`arrival`, `failed-harvest`, `famine`, `founding` `discovery`, `construction` or `abandonment`. More will be added.",
       "type": "string"
     }
   },

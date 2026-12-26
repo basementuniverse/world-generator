@@ -27,6 +27,8 @@ export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnY
   writer.addLines("history/events.ndjson", history.events);
   const names = createNames(ruleset, land, history, streams);
   writer.addLines("names/names.ndjson", names);
+  writer.addLines("records/roads.ndjson", history.roads);
+  writer.addLines("records/routes.ndjson", history.routes);
   writer.addLines("records/settlements.ndjson", history.settlements);
   return writer.finish(settings, ruleset, GENERATOR_VERSION);
 }

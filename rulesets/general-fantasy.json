@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     { "id": "basalt", "colour": "#4f4a4d", "when": { "rift": { "min": 0.4 } } },
@@ -165,6 +165,12 @@
       "uses": ["tools", "weapons"],
       "rocks": ["slate", "sandstone"],
       "density": 8,
+      "trade": {
+        "need": { "land": 12, "settlements": 25 },
+        "output": 750,
+        "labour": 0.35,
+        "carry": 450
+      },
       "regions": 0.6
     },
     {
@@ -228,6 +234,12 @@
       "uses": ["food"],
       "rocks": ["mudstone", "limestone"],
       "density": 1.5,
+      "trade": {
+        "need": { "land": 20, "settlements": 25 },
+        "output": 2200,
+        "labour": 0.16,
+        "carry": 600
+      },
       "regions": 0.3
     },
     {
@@ -236,6 +248,12 @@
       "kind": "cover",
       "uses": ["building", "ships", "fuel"],
       "biomes": { "broadleaf-forest": 1, "mixed-forest": 0.4, "dry-woodland": 0.2 },
+      "trade": {
+        "need": { "land": 0, "settlements": 150 },
+        "output": 1.5,
+        "labour": 0.15,
+        "carry": 220
+      },
       "regions": 0.6,
       "regrows": true
     },
@@ -622,5 +640,16 @@
       "restlessness": 0.25,
       "start": { "people": 7000, "reach": 160 }
     }
+  ],
+  "buildings": [
+    { "id": "hall", "when": { "people": 120 }, "material": "building" },
+    { "id": "market", "when": { "people": 250, "loads": 100 }, "material": "building" },
+    { "id": "quay", "when": { "shipped": 150 }, "material": "building" },
+    { "id": "mine-works", "when": { "mining": 100 }, "material": "building" },
+    { "id": "bridge", "when": { "roads": 3, "loads": 300 }, "material": "building" },
+    { "id": "temple", "when": { "people": 450 }, "material": "building" },
+    { "id": "granary", "when": { "people": 300 }, "material": "building" },
+    { "id": "walls", "when": { "people": 800 }, "material": "building" },
+    { "id": "guildhall", "when": { "people": 1200, "loads": 500 }, "material": "building" }
   ]
 }
