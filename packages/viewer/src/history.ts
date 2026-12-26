@@ -25,6 +25,8 @@ export interface History {
   realms: readonly Realm[];
   realmById: ReadonlyMap<string, Realm>;
   personById: ReadonlyMap<string, Person>;
+  /** The events that each event led to. */
+  effectsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   /** The events that each settlement, realm and person took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   treaties: readonly Treaty[];
@@ -62,6 +64,14 @@ export function readHistory(
       else eventsOf.set(id, [event]);
     }
   }
+  const effectsOf = new Map<string, HistoryEvent[]>();
+  for (const event of events) {
+    for (const cause of event.causes) {
+      const known = effectsOf.get(cause);
+      if (known) known.push(event);
+      else effectsOf.set(cause, [event]);
+    }
+  }
   const byId = <T extends { id: string }>(items: readonly T[]) =>
     new Map(items.map((item) => [item.id, item]));
   return {
@@ -74,6 +84,7 @@ export function readHistory(
     realmById: byId(realms),
     personById: byId(persons),
     eventsOf,
+    effectsOf,
     treaties,
     grievances,
     wars,
@@ -492,7 +503,7 @@ function toWords(name: unknown): string {
   return String(name).replaceAll("-", " ");
 }
 
-function toSentence(name: string): string {
+export function toSentence(name: string): string {
   return capitalise(toWords(name));
 }
 

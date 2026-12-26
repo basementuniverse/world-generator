@@ -147,3 +147,13 @@ test("each people starts together on land that suits it", () => {
     if (cell % 14 > 7) expect(count).toBe(0);
   });
 });
+
+test("two peoples who like the same land do not begin in the same place", () => {
+  const both = rulesetFile.peoples as unknown as People[];
+  const map = drawMap(["gggg"], { g: { land: 1, homes: [1, 1] } });
+  for (const seed of ["a", "b", "c", "d", "e", "f"]) {
+    const { population, living, travel } = prepare(map, both);
+    const [one, other] = settleHomelands(map, both, living, travel, population, new Random(seed));
+    expect(one).not.toBe(other);
+  }
+});

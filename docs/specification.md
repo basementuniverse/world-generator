@@ -497,7 +497,7 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - how many peoples and cultures survive
 - how many events have a recorded cause, and how long the chains are
 - how often nudges were needed
-- how many worlds contain each of the situations in section 3.2
+- how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet
 
 We set acceptable ranges after watching some real runs. You remain the judge of whether the histories are worth reading.
 

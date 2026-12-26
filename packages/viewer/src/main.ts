@@ -35,6 +35,7 @@ import { type Overlay, WorldMap } from "./map.ts";
 import {
   type Actions,
   createEventItem,
+  createEventPage,
   createPersonPage,
   createRealmPage,
   createSettlementPage,
@@ -181,17 +182,13 @@ const actions: Actions = {
     openTab("page");
     showOverlay();
   },
-  openEvent: ({ date, place, participants }) => {
+  openEvent: ({ id, date, place }) => {
     stopPlaying();
     showYear(date.year);
+    chosen = id;
     map.reveal(place.x, place.y);
-    const war = participants.find(({ id }) => past.warById.has(id));
-    const subject = participants.find(({ id }) => {
-      const realm = past.realmById.get(id);
-      // One that has just come to an end would be shown in another year.
-      return realm ? isRealm(realm, date.year) : past.settlementById.has(id);
-    });
-    if (war ?? subject) actions.open((war ?? subject)!.id);
+    openTab("page");
+    showOverlay();
   },
 };
 window.addEventListener("hashchange", () => {
@@ -461,6 +458,11 @@ function showEvents(): void {
 }
 
 function showPage(): void {
+  const event = past.eventById.get(chosen ?? "");
+  if (event) {
+    page.replaceChildren(...createEventPage(event, past, actions));
+    return;
+  }
   const person = past.personById.get(chosen ?? "");
   if (person) {
     page.replaceChildren(...createPersonPage(person, past, year, actions));
