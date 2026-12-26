@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -603,7 +603,8 @@
       "spread": 0.14,
       "keptBy": 500,
       "effects": {
-        "food": 0.15
+        "food": 0.15,
+        "war": 0.3
       }
     },
     {
@@ -783,6 +784,7 @@
           "river": ["River {}", "{} Water", "{}burn"],
           "lake": ["{} Lake", "{}mere"],
           "other": ["{}"],
+          "war": ["War of {}", "{} War"],
           "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
           "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"]
         },
@@ -1016,6 +1018,7 @@
           "river": ["{}elv", "{}a"],
           "lake": ["{}vatn", "{}tarn"],
           "other": ["{}"],
+          "war": ["War of {}", "{} War"],
           "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
           "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"]
         },
@@ -1175,6 +1178,7 @@
     },
     {
       "id": "walls",
+      "defence": 0.8,
       "when": {
         "people": 800
       },

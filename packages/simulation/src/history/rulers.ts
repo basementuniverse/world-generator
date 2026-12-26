@@ -11,6 +11,11 @@ import type { System } from "./system.ts";
 /** Chance that someone who already rules one realm also gets another that they are next in line for. */
 const UNION = 0.6;
 
+/** Finds who rules after someone died. */
+export interface Successions {
+  succeed: (realm: Realm, season: Season, death: HistoryEvent) => void;
+}
+
 /** Lets rulers and their families live and die, and finds who rules next. */
 export function rulerSystem(
   realms: Realms,
@@ -18,7 +23,7 @@ export function rulerSystem(
   persons: Persons,
   log: EventLog,
   random: Random,
-): System {
+): System & Successions {
   const succeed = (realm: Realm, season: Season, death: HistoryEvent) => {
     const date = dateOf(season);
     const last = realm.ruler;
@@ -101,27 +106,29 @@ export function rulerSystem(
   const appoint = (realm: Realm, season: Season) => {
     const date = dateOf(season);
     const { ruler, capital } = realm;
+    const isFit = (person: Figure) =>
+      !person.death &&
+      persons.isAdult(person, date) &&
+      !persons.isOld(person, date) &&
+      !person.record.offices.some(({ to }) => !to);
     const relatives = findRelatives(ruler)
       .slice(0, 8)
-      .filter(
-        (person) =>
-          !person.death &&
-          persons.isAdult(person, date) &&
-          !persons.isOld(person, date) &&
-          !person.record.offices.some(({ to }) => !to),
-      )
+      .filter(isFit)
       .sort((a, b) => b.traits.warcraft - a.traits.warcraft);
     const last = realm.general;
     const isFamily = relatives[0] !== undefined && relatives[0].traits.warcraft >= 0.62;
-    const general = isFamily
-      ? relatives[0]!
-      : persons.introduce({
-          people: realm.people,
-          home: capital,
-          date,
-          why: `leads the army of ${realm.id}`,
-          known: ["warcraft"],
-        });
+    // Someone who is already famous comes first.
+    const hero = realm.heroes.find(isFit);
+    const general =
+      hero ??
+      (isFamily ? relatives[0]! : undefined) ??
+      persons.introduce({
+        people: realm.people,
+        home: capital,
+        date,
+        why: `leads the army of ${realm.id} from ${date.year}`,
+        known: ["warcraft"],
+      });
     const { x, y, region } = capital.record;
     const event = log.add({
       type: "appointment",
@@ -134,7 +141,7 @@ export function rulerSystem(
       ],
       peoples: [general.record.people],
       causes: last?.death ? [last.death.id] : [],
-      outcome: { by: isFamily ? "family" : "merit" },
+      outcome: { by: hero ? "fame" : isFamily ? "family" : "merit" },
       significance: 0.1,
     });
     realms.entrust(realm, general, event);
@@ -142,6 +149,7 @@ export function rulerSystem(
 
   return {
     name: "rulers",
+    succeed,
     run: (season) => {
       persons.age(season, (person, death) => {
         const realm = realms.living.find(({ ruler }) => ruler === person);

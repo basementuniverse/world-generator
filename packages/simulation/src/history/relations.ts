@@ -2,12 +2,14 @@ import type {
   Grievance as GrievanceRecord,
   HistoryEvent,
   Treaty as TreatyRecord,
+  War as WarRecord,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import { exp } from "../basics/math.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { spouseOf } from "./persons.ts";
 import type { Realm, Realms } from "./realms.ts";
+import type { Town } from "./towns.ts";
 
 /** Years after which people feel a grievance about a third as strongly. */
 const FADES = 45;
@@ -39,6 +41,33 @@ export interface Treaty {
   between: readonly [Realm, Realm];
 }
 
+/** Those who fight together in a war. */
+export interface Side {
+  /** The realm whose war it is. */
+  leader: Realm;
+  members: Realm[];
+  /** Battles won, settlements defeated, and people lost. */
+  wins: number;
+  taken: number;
+  lost: number;
+  /** Seasons in which it could do nothing. */
+  idle: number;
+}
+
+export interface War {
+  record: WarRecord;
+  causes: ReadonlySet<string>;
+  attackers: Side;
+  defenders: Side;
+  /** The side that goes on the attack next. It changes with the fortunes of war. */
+  onAttack: Side;
+  /** A settlement that lies open after a battle was won near it. */
+  target: Town | undefined;
+  battles: number;
+  /** The last battle, or the beginning. */
+  last: HistoryEvent;
+}
+
 /** How much two realms have to do with each other. */
 export interface Contact {
   a: Realm;
@@ -57,6 +86,11 @@ export class Relations {
   treaties: Treaty[] = [];
   grievances: Grievance[] = [];
   contacts: Contact[] = [];
+  readonly allWars: War[] = [];
+  /** Those that go on. */
+  wars: War[] = [];
+  /** The year in which each truce ends. */
+  readonly #truces = new Map<string, number>();
   readonly #seed: string;
 
   constructor(seed: string) {
@@ -140,7 +174,48 @@ export class Relations {
     this.treaties = this.treaties.filter((other) => other !== treaty);
   }
 
-  /** Remembers a wrong. A new one of the same kind makes the old one stronger instead of joining it. */
+  beginWar(war: War): void {
+    this.allWars.push(war);
+    this.wars.push(war);
+  }
+
+  /** Ends a war because of an event. Nobody attacks an enemy of this war again before a year. */
+  endWar(war: War, event: HistoryEvent, winner: WarRecord["winner"], until: number): void {
+    const { record, attackers, defenders } = war;
+    record.ended = event.date;
+    record.ending = event.id;
+    record.winner = winner!;
+    this.wars = this.wars.filter((other) => other !== war);
+    for (const { id: one } of attackers.members) {
+      for (const { id: other } of defenders.members) this.#truces.set(pairOf(one, other), until);
+    }
+  }
+
+  isInWar(realm: Realm): boolean {
+    return this.wars.some(
+      ({ attackers, defenders }) =>
+        attackers.members.includes(realm) || defenders.members.includes(realm),
+    );
+  }
+
+  areAtWar(a: Realm, b: Realm): boolean {
+    return this.wars.some(({ attackers: { members: one }, defenders: { members: other } }) => {
+      return (one.includes(a) && other.includes(b)) || (one.includes(b) && other.includes(a));
+    });
+  }
+
+  hasTruce({ id: a }: Realm, { id: b }: Realm, year: number): boolean {
+    return (this.#truces.get(pairOf(a, b)) ?? -Infinity) > year;
+  }
+
+  /** Lets a realm forget what it held against another, because it has had its revenge. */
+  settle(holder: Realm, against: Realm): void {
+    this.grievances = this.grievances.filter(
+      (own) => own.holder !== holder || own.against !== against,
+    );
+  }
+
+  /** Remembers a wrong. */
   resent(
     holder: Realm,
     against: Realm,
@@ -223,9 +298,18 @@ export class Relations {
     }
   }
 
-  finish(year: number): { treaties: TreatyRecord[]; grievances: GrievanceRecord[] } {
+  finish(year: number): {
+    treaties: TreatyRecord[];
+    grievances: GrievanceRecord[];
+    wars: WarRecord[];
+  } {
     const felt = new Set(this.grievances);
     return {
+      wars: this.allWars.map(({ record, battles, attackers, defenders }) => ({
+        ...record,
+        battles,
+        lost: { attackers: Math.round(attackers.lost), defenders: Math.round(defenders.lost) },
+      })),
       treaties: this.allTreaties.map(({ record }) => record),
       grievances: this.allGrievances.map((own) => ({
         ...own.record,
@@ -233,6 +317,10 @@ export class Relations {
       })),
     };
   }
+}
+
+function pairOf(a: string, b: string): string {
+  return a < b ? `${a} ${b}` : `${b} ${a}`;
 }
 
 /** Where something between realms happens: in the capital of the first. */

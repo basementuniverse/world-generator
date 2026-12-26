@@ -69,6 +69,11 @@ export class Skills {
     return 1 - this.#sum("sea", cell);
   }
 
+  /** How much better people from a cell fight than without any knowledge, as a share. */
+  warAt(cell: number): number {
+    return this.#sum("war", cell);
+  }
+
   /** Mixes what newcomers know with what the people of a cell know. Call it before they arrive. */
   bring(from: number, to: number, count: number): void {
     let there = 0;
@@ -92,7 +97,7 @@ export class Skills {
     this.#food[cell] = this.#sum("food", cell);
   }
 
-  #sum(effect: "food" | "sea", cell: number): number {
+  #sum(effect: "food" | "sea" | "war", cell: number): number {
     let sum = 0;
     this.all.forEach(({ effects }, k) => (sum += (effects[effect] ?? 0) * this.levels[k]![cell]!));
     return sum;

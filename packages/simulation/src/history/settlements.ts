@@ -57,6 +57,18 @@ const HUNGER = { dies: 0.1, leaves: 0.2 };
 /** A settlement with fewer people than this is abandoned. */
 const ABANDONED = 30;
 
+/** Brings settlements to an end by force. */
+export interface Destroyer {
+  /** Those who are still alive flee to the land around. */
+  destroy: (
+    town: Town,
+    season: Season,
+    battle: HistoryEvent,
+    by: Realm,
+    deaths: number,
+  ) => HistoryEvent;
+}
+
 /** Founds settlements where enough people gather, and lets them grow, shrink and fall into ruin. */
 export function settlementSystem(
   seed: string,
@@ -72,7 +84,7 @@ export function settlementSystem(
   persons: Persons,
   log: EventLog,
   random: Random,
-): System {
+): System & Destroyer {
   const { people, food } = population;
   /** What each cell could sell in a year. */
   const offered = new Float64Array(map.land.length);
@@ -214,10 +226,37 @@ export function settlementSystem(
       outcome: { reason: isHungry ? "hunger" : "no-work", peak: record.peak.population },
       significance: 0.15 + record.peak.population / 2500,
     });
+    ruin(town, event);
+  };
+
+  const destroy: Destroyer["destroy"] = (town, season, battle, by, deaths) => {
+    const { x, y, region, peak } = town.record;
+    const event = log.add({
+      type: "abandonment",
+      date: dateOf(season),
+      place: { x, y, region, settlement: town.id },
+      participants: [
+        { id: town.id, role: "settlement" },
+        ...(town.realm ? [{ id: town.realm.id, role: "realm" }] : []),
+        { id: by.id, role: "destroyer" },
+      ],
+      peoples: mainPeoples(town),
+      causes: [battle.id],
+      outcome: { reason: "destroyed", deaths, peak: peak.population },
+      significance: 0.4 + peak.population / 2500,
+    });
+    ruin(town, event);
+    towns.living = towns.living.filter((other) => other !== town);
+    return event;
+  };
+
+  /** Leaves a settlement empty. */
+  const ruin = (town: Town, event: HistoryEvent) => {
+    const { record, cell } = town;
     leave(town, 1);
     food[cell]! += town.food;
     town.food = 0;
-    record.abandoned = date;
+    record.abandoned = event.date;
     record.abandonment = event.id;
     ruins.set(cell, town);
   };
@@ -237,7 +276,9 @@ export function settlementSystem(
       if (gathered === 0) continue;
       const score =
         (gathered + economy.passing[cell]! * FOUNDING.passing) * (1 + FOUNDING.site * site.value);
-      if (score >= FOUNDING.people) candidates.push({ cell, score });
+      // Travellers alone make no settlement.
+      const isEnough = gathered * FOUNDING.share >= ABANDONED * 1.5;
+      if (isEnough && score >= FOUNDING.people) candidates.push({ cell, score });
     }
     candidates.sort((a, b) => b.score - a.score || a.cell - b.cell);
     const taken = new Set(towns.living.map(({ cell }) => cell));
@@ -384,6 +425,7 @@ export function settlementSystem(
 
   return {
     name: "settlements",
+    destroy,
     run: (season) => {
       for (let cell = 0; cell < market.sold.length; cell++) {
         const town = towns.market[cell];

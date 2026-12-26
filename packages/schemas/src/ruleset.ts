@@ -122,7 +122,7 @@ const resource = {
   colour: Colour,
   uses: Type.Array(Name, {
     minItems: 1,
-    description: "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
+    description: "What it is good for, such as `tools`, `fuel`, `building` `luxury` or `war`. Realms fight over anything good for `weapons` or `money`.",
   }),
   knowledge: Type.Optional({
     ...Name,
@@ -200,6 +200,9 @@ export const Building = Type.Object(
       description:
         "The use that its main material must have, such as `building`. It can be any resource with this use that is found nearby, or that the settlement buys.",
     }),
+    defence: AtLeast(
+      "How much stronger it makes those who defend the settlement, as a share. Leave it out if it is no help.",
+    ),
   },
   { ...strict, description: "Something that settlements build, once each." },
 );
@@ -265,6 +268,12 @@ export const Knowledge = Type.Object(
             minimum: 0,
             maximum: 0.95,
             description: "Share of the effort of travelling at sea that it saves.",
+          }),
+        ),
+        war: Type.Optional(
+          Type.Number({
+            minimum: 0,
+            description: "How much better an army fights, as a share.",
           }),
         ),
       },

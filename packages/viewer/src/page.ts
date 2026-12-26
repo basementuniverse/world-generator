@@ -1,10 +1,18 @@
-import type { HistoryEvent, Person, Realm, Settlement, Treaty } from "@world-generator/schemas";
+import type {
+  HistoryEvent,
+  Person,
+  Realm,
+  Settlement,
+  Treaty,
+  War,
+} from "@world-generator/schemas";
 import {
   describeDate,
   describeEvent,
   describeOutcome,
   describeTraits,
   describeWrong,
+  describeReason,
   generalIn,
   eventColours,
   type History,
@@ -334,6 +342,17 @@ export function createRealmPage(
     });
     if (others.length > 0) rows.push([name, list(others)]);
   }
+  const wars = history.wars
+    .filter(({ attackers, defenders, began }) => {
+      return (
+        began.year <= year && [...attackers, ...defenders].some(({ realm: other }) => other === id)
+      );
+    })
+    .map(({ id: war, began, ended }) => [
+      linkTo(war),
+      `, ${began.year} to ${ended ? ended.year : "now"}`,
+    ]);
+  if (wars.length > 0) rows.push(["Wars", list(wars)]);
   const wrongs = history.grievances.flatMap((grievance) => {
     const event = history.eventById.get(grievance.event)!;
     // How strongly they are still felt is only known for the last year.
@@ -361,6 +380,46 @@ export function createRealmPage(
       `People over time. The most was ${most.people} in year ${most.year}.`,
       ended?.year,
     ),
+    facts,
+    ...createEventList(events, history, actions),
+  ];
+}
+
+/** Everything that is known about a war. */
+export function createWarPage(war: War, history: History, actions: Actions): Node[] {
+  const { id, attackers, defenders, began, beginning, ended, ending, winner, battles, lost } = war;
+  const linkTo = (other: string) =>
+    createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
+  const side = (members: War["attackers"]) =>
+    create("ul", "plain", ...members.map(({ realm }) => create("li", "", linkTo(realm))));
+  const count = (value: number) => value.toLocaleString("en-GB");
+  const state = !ended
+    ? `It still goes on in year ${history.years}`
+    : winner === "nobody"
+      ? "Nobody won"
+      : `Won by the ${winner}`;
+  const rows: [string, Child][] = [
+    ["Began", describeDate(began)],
+    ...(ended ? [["Ended", describeDate(ended)] as [string, Child]] : []),
+    ["About", describeReason(war)],
+    ["Attackers", side(attackers)],
+    ["Defenders", side(defenders)],
+    ["Battles", count(battles)],
+    ["Soldiers lost", `${count(lost.attackers)} and ${count(lost.defenders)}`],
+  ];
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  // What led to it, what happened in it, and what came of its battles.
+  const own = history.eventsOf.get(id) ?? [];
+  const ids = new Set([...own.map((event) => event.id), ...(ending === undefined ? [] : [ending])]);
+  const causes = new Set(history.eventById.get(beginning)?.causes);
+  const events = history.events.filter(
+    (event) =>
+      ids.has(event.id) || causes.has(event.id) || event.causes.some((cause) => ids.has(cause)),
+  );
+  return [
+    create("h2", "", history.names.get(id) ?? "War"),
+    create("p", "note", state),
     facts,
     ...createEventList(events, history, actions),
   ];

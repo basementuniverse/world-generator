@@ -34,6 +34,7 @@ export function generateWorld(settings: Settings, ruleset: unknown, onYear?: OnY
   writer.addLines("records/routes.ndjson", history.routes);
   writer.addLines("records/settlements.ndjson", history.settlements);
   writer.addLines("records/treaties.ndjson", history.treaties);
+  writer.addLines("records/wars.ndjson", history.wars);
   return writer.finish(settings, ruleset, GENERATOR_VERSION);
 }
 

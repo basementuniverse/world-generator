@@ -14,7 +14,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused` or `tribute-end`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder` or `peace`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -223,6 +223,20 @@ export const Person = Type.Object(
 );
 export type Person = Type.Static<typeof Person>;
 
+const grievanceReasons = [
+  "border",
+  "rebellion",
+  "misrule",
+  "tribute",
+  "refused-tribute",
+  "passed-over",
+  "invasion",
+  "betrayal",
+  "conquest",
+  "plunder",
+  "destruction",
+] as const;
+
 export const Treaty = Type.Object(
   {
     id: Id,
@@ -249,10 +263,10 @@ export const Grievance = Type.Object(
     holder: Type.String({ description: "The realm that was wronged, or thinks so." }),
     against: Type.String({ description: "The realm that it blames." }),
     reason: Type.Enum(
-      ["border", "rebellion", "misrule", "tribute", "refused-tribute", "passed-over"],
+      [...grievanceReasons],
       {
         description:
-          "`misrule` is why a new realm broke away, and `passed-over` is a ruler who was next in line for the other realm.",
+          "`invasion` is an attack, `betrayal` is an ally who attacked or did not come to help, `misrule` is why a new realm broke away, and `passed-over` is a ruler who was next in line for the other realm.",
       },
     ),
     event: Type.String({ description: "The event that it is about." }),
@@ -265,6 +279,44 @@ export const Grievance = Type.Object(
   { title: "Grievance", description: "A wrong that a realm remembers, often for generations." },
 );
 export type Grievance = Type.Static<typeof Grievance>;
+
+const Member = Type.Object({
+  realm: Type.String(),
+  from: HistoryDate,
+  event: Type.String({ description: "The event that brought it into the war." }),
+});
+
+export const War = Type.Object(
+  {
+    id: Id,
+    reason: Type.Enum([...grievanceReasons, "riches", "hunger"], {
+      description:
+        "What it was mainly about: a grievance, as in `legacy/grievances.ndjson`, `riches` in the ground of the other realm, or `hunger` at home.",
+    }),
+    began: HistoryDate,
+    beginning: Type.String({ description: "The event that began it, which has its causes." }),
+    attackers: Type.Array(Member, {
+      minItems: 1,
+      description: "The realm that began it, and then those that came to its aid.",
+    }),
+    defenders: Type.Array(Member, {
+      minItems: 1,
+      description: "The realm that was attacked, and then those that came to its aid.",
+    }),
+    ended: Type.Optional(HistoryDate),
+    ending: Type.Optional(
+      Type.String({ description: "The peace, or the end of the last realm that it was about." }),
+    ),
+    winner: Type.Optional(Type.Enum(["attackers", "defenders", "nobody"])),
+    battles: Type.Integer({ minimum: 0, description: "Battles and sieges." }),
+    lost: Type.Object(
+      { attackers: Type.Integer({ minimum: 0 }), defenders: Type.Integer({ minimum: 0 }) },
+      { description: "Soldiers who died." },
+    ),
+  },
+  { title: "War" },
+);
+export type War = Type.Static<typeof War>;
 
 /** A direct connection between two settlements. Goods that go farther use several of them. */
 export const TradeLeg = Type.Object(

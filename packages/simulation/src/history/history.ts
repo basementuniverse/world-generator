@@ -7,6 +7,7 @@ import type {
   Person,
   Realm,
   Treaty,
+  War,
   Ruleset,
   Settings,
   Settlement,
@@ -36,6 +37,7 @@ import { createEconomy } from "./trade.ts";
 import { Snapshots } from "./snapshots.ts";
 import type { System } from "./system.ts";
 import { Travel } from "./travel.ts";
+import { warSystem } from "./war.ts";
 import { createWeather, weatherSystem } from "./weather.ts";
 
 export interface History {
@@ -46,6 +48,7 @@ export interface History {
   persons: Person[];
   treaties: Treaty[];
   grievances: Grievance[];
+  wars: War[];
   routes: TradeLeg[];
   roads: Road[];
 }
@@ -127,27 +130,29 @@ export function simulate(
     log,
     streams.open("history/realms"),
   );
+  const settlementPart = settlementSystem(
+    settings.seed,
+    map,
+    peoples,
+    travel,
+    market,
+    population,
+    famines,
+    economy,
+    towns,
+    realms,
+    persons,
+    log,
+    streams.open("history/founders"),
+  );
+  const rulerPart = rulerSystem(realms, relations, persons, log, streams.open("history/rulers"));
   // In the order that they run in each season.
   const systems: System[] = [
     weatherSystem(map, weather, streams.open("history/weather")),
     populationSystem(map, peoples, weather, living, market, population),
-    settlementSystem(
-      settings.seed,
-      map,
-      peoples,
-      travel,
-      market,
-      population,
-      famines,
-      economy,
-      towns,
-      realms,
-      persons,
-      log,
-      streams.open("history/founders"),
-    ),
+    settlementPart,
     realmPart,
-    rulerSystem(realms, relations, persons, log, streams.open("history/rulers")),
+    rulerPart,
     unrestSystem(
       realms,
       relations,
@@ -185,6 +190,23 @@ export function simulate(
       streams.open("history/knowledge"),
     ),
     famines,
+    warSystem(
+      settings.seed,
+      map,
+      ruleset,
+      population,
+      skills,
+      economy.found,
+      famines,
+      realms,
+      relations,
+      persons,
+      realmPart,
+      rulerPart,
+      settlementPart,
+      log,
+      streams.open("history/wars"),
+    ),
   ];
   const snapshots = new Snapshots(settings, [
     ...peoples.map(({ id }, p) => ({

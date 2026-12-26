@@ -170,6 +170,11 @@
         "additionalProperties": false,
         "description": "Something that settlements build, once each.",
         "properties": {
+          "defence": {
+            "description": "How much stronger it makes those who defend the settlement, as a share. Leave it out if it is no help.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
           "id": {
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
@@ -266,6 +271,11 @@
               "sea": {
                 "description": "Share of the effort of travelling at sea that it saves.",
                 "maximum": 0.95,
+                "minimum": 0,
+                "type": "number"
+              },
+              "war": {
+                "description": "How much better an army fights, as a share.",
                 "minimum": 0,
                 "type": "number"
               }
@@ -722,7 +732,7 @@
                 "type": "object"
               },
               "uses": {
-                "description": "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
+                "description": "What it is good for, such as `tools`, `fuel`, `building` `luxury` or `war`. Realms fight over anything good for `weapons` or `money`.",
                 "items": {
                   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
                   "type": "string"
@@ -849,7 +859,7 @@
                 "type": "object"
               },
               "uses": {
-                "description": "What it is good for, such as `tools`, `fuel`, `building` or `luxury`.",
+                "description": "What it is good for, such as `tools`, `fuel`, `building` `luxury` or `war`. Realms fight over anything good for `weapons` or `money`.",
                 "items": {
                   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
                   "type": "string"
