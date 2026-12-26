@@ -247,6 +247,7 @@ export const eventColours: Record<string, string> = {
   war: "#8c1c1c",
   "war-joined": "#a8483f",
   "alliance-broken": "#7d3f5e",
+  "turn-of-fortune": "#c98a1b",
   battle: "#c0392b",
   siege: "#a93226",
   "heroic-deed": "#d4a017",
@@ -322,6 +323,12 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       return `${toSubject(nameIn("realm", "realm"), "joins", "join")} the war of the ${nameIn("ally", "realm")}`;
     case "alliance-broken":
       return `${toSubject(nameIn("realm", "realm"), "does", "do")} not come to the help of the ${nameIn("ally", "realm")}`;
+    case "turn-of-fortune":
+      return describeTurn(
+        String(outcome["how"]),
+        `the ${nameIn("favoured", "realm")}`,
+        `the ${nameIn("unlucky", "realm")}`,
+      );
     case "battle":
       return `Battle${where}`;
     case "siege":
@@ -383,6 +390,26 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       return `End of ${settlement}${outcome["reason"] === "hunger" ? " by hunger" : ""}`;
     default:
       return toSentence(type);
+  }
+}
+
+/** What let the weaker side win a battle. */
+function describeTurn(how: string, favoured: string, unlucky: string): string {
+  switch (how) {
+    case "surprise":
+      return `A surprise attack helps ${favoured}`;
+    case "storm":
+      return `A storm helps ${favoured}`;
+    case "sickness":
+      return `Sickness spreads in the army of ${unlucky}`;
+    case "last-stand":
+      return `A desperate last stand helps ${favoured}`;
+    case "overconfidence":
+      return `The army of ${unlucky} is too sure of itself`;
+    case "quarrel":
+      return `Allies of ${unlucky} quarrel before a battle`;
+    default:
+      return `Luck helps ${favoured}`;
   }
 }
 
@@ -452,12 +479,13 @@ export function describeWrong({ reason }: Grievance): string {
 
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
-  if (type === "discovery") return "";
+  // Its label says it all.
+  if (type === "discovery" || type === "turn-of-fortune") return "";
   if (type === "alliance" && outcome["reason"] === "family") return "between related families";
   const count = (name: string) => Number(outcome[name] ?? 0).toLocaleString("en-GB");
   if (type === "battle" || type === "siege") {
     const isWon = outcome["winner"] === "attackers";
-    return `${isWon ? "the attackers win" : "the defenders win"}, ${count("attackers")} against ${count("defenders")}, ${count("attackers-lost")} and ${count("defenders-lost")} die`;
+    return `${isWon ? "the attackers win" : "the defenders win"}${outcome["odds"] === "against" ? " against the odds" : ""}, ${count("attackers")} against ${count("defenders")}, ${count("attackers-lost")} and ${count("defenders-lost")} die`;
   }
   if (type === "peace") {
     const { winner, terms } = outcome;

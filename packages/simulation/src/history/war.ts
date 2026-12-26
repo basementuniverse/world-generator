@@ -58,6 +58,8 @@ const WEARY = { year: 0.1, lost: 0.9, idle: 0.2, least: 0.3, bold: 0.5 };
 const TRUCE = 12;
 /** A realm that loses its capital falls apart if it has no more settlements than this, or by chance. */
 const FALL = { settlements: 2, chance: 0.2 };
+/** Chance that a realm that is all but lost may live on if it pays tribute, for an honourable winner. */
+const SUBMITS = { least: 0.25, honour: 0.6, hatred: 0.3 };
 /** What the defeated and the plundered hold against the winner. */
 const WRONGS = { war: 0.2, conquest: 0.3, plunder: 0.35, destruction: 0.5, betrayal: 0.5 };
 
@@ -379,7 +381,7 @@ export function warSystem(
     }
     const garrison = armies.gather(enemy, town.cell, commanders[1], SIEGE.aid);
     const outcome = battles.attack(war, attack, garrison, town, season);
-    if (outcome.isWon) take(side, town, outcome.event, season);
+    if (outcome.isWon) take(war, side, town, outcome.event, season);
     else war.onAttack = enemy;
     bury(outcome, season);
   };
@@ -393,7 +395,7 @@ export function warSystem(
   };
 
   /** Decides what happens to a settlement that was defeated. */
-  const take = (side: Side, town: Town, siege: HistoryEvent, season: Season) => {
+  const take = (war: War, side: Side, town: Town, siege: HistoryEvent, season: Season) => {
     const loser = town.realm!;
     const { year } = season;
     const effortFrom = ({ capital }: Realm) => realms.effortsFrom(capital.cell)[town.cell]!;
@@ -404,6 +406,19 @@ export function warSystem(
     const isStranger = mainPeople(town) !== taker.people;
     const hatred = Math.min(1, relations.resentment(taker, loser, year));
     const cruelty = Math.min(1, (1 - honour) * 0.6 + hatred * 0.3 + (isStranger ? 0.1 : 0));
+    const others = loser.towns.filter((other) => other !== town && !other.record.abandoned);
+    const isCapital = town === loser.capital;
+    const isLast = others.length === 0 || (isCapital && others.length <= FALL.settlements);
+    if (isLast && taker === side.leader && canPayTribute(loser, taker)) {
+      const { least, honour: worth, hatred: cost } = SUBMITS;
+      if (
+        loser === enemyOf(war, side).leader &&
+        random.chance(least + honour * worth - hatred * cost)
+      ) {
+        makePeace(war, side === war.attackers ? "attackers" : "defenders", season, true);
+        return;
+      }
+    }
     const canHold = effortFrom(taker) <= REACH.hold;
     const isLarge = sizeOf(town) > 600;
     if (random.chance(cruelty * cruelty * (canHold ? 0.12 : 0.35) * (isLarge ? 0.3 : 1))) {
@@ -437,11 +452,7 @@ export function warSystem(
       relations.resent(loser, taker, "plunder", WRONGS.plunder, event);
       return;
     }
-    const others = loser.towns.filter((other) => other !== town && !other.record.abandoned);
-    const isCapital = town === loser.capital;
-    const falls =
-      others.length === 0 ||
-      (isCapital && (others.length <= FALL.settlements || random.chance(FALL.chance)));
+    const falls = isLast || (isCapital && random.chance(FALL.chance));
     const near = realms.effortsFrom(taker.capital.cell);
     // The rest gives in, or is left to itself where the winner cannot hold it.
     const given = falls ? others.filter(({ cell }) => near[cell]! <= REACH.hold) : [];
@@ -528,19 +539,28 @@ export function warSystem(
     makePeace(war, lead >= 2 ? "attackers" : lead <= -2 ? "defenders" : "nobody", season);
   };
 
-  const makePeace = (war: War, winner: "attackers" | "defenders" | "nobody", season: Season) => {
+  const canPayTribute = (payer: Realm, receiver: Realm) =>
+    !relations.overlordOf(payer) &&
+    !relations.overlordOf(receiver) &&
+    !relations.treatyOf("tribute", receiver, payer);
+
+  const makePeace = (
+    war: War,
+    winner: "attackers" | "defenders" | "nobody",
+    season: Season,
+    submits = false,
+  ) => {
     const { attackers, defenders, record } = war;
     const [won, lost] =
       winner === "defenders"
         ? [defenders.leader, attackers.leader]
         : [attackers.leader, defenders.leader];
     const paysTribute =
-      winner !== "nobody" &&
-      won.strength > lost.strength * 1.8 &&
-      !relations.overlordOf(lost) &&
-      !relations.overlordOf(won) &&
-      !relations.treatyOf("tribute", won, lost) &&
-      random.chance(0.6);
+      submits ||
+      (winner !== "nobody" &&
+        won.strength > lost.strength * 1.8 &&
+        canPayTribute(lost, won) &&
+        random.chance(0.6));
     const event = log.add({
       type: "peace",
       date: dateOf(season),
