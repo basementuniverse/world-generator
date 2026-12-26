@@ -33,10 +33,12 @@ function generate(file: SettingsFile): Reply {
   const settings = resolveSettings(file);
   try {
     return check(
-      generateWorld(settings, ruleset, (year, years) => {
-        if (year % 10 !== 0) return;
-        const progress: Reply = { progress: `Simulating year ${year} of ${years}…` };
-        postMessage(progress);
+      generateWorld(settings, ruleset, {
+        onYear: (year, years) => {
+          if (year % 10 !== 0) return;
+          const progress: Reply = { progress: `Simulating year ${year} of ${years}…` };
+          postMessage(progress);
+        },
       }),
     );
   } catch (error) {

@@ -45,7 +45,7 @@ export function summariseHistory(bundle: Bundle, manifest: Manifest): HistorySum
   }
   const characters = { port: 0, crossroads: 0, mining: 0 };
   for (const { character } of living) for (const kind of character) characters[kind]++;
-  const { years } = manifest.settings;
+  const years = manifest.year ?? manifest.settings.years;
   const routes = [...readLines(bundle.get("records/routes.ndjson")!)] as TradeLeg[];
   const length = { track: 0, road: 0 };
   for (const road of readLines(bundle.get("records/roads.ndjson")!) as Iterable<Road>) {

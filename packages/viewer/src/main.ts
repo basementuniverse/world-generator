@@ -303,7 +303,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   const events = lines("history/events.ndjson") as HistoryEvent[];
   const settlements = lines("records/settlements.ndjson") as Settlement[];
   const hasHistory = [...found.values()].some(({ info }) => info.years);
-  const length = hasHistory ? (manifest?.settings.years ?? 0) : 0;
+  const length = hasHistory ? (manifest?.year ?? manifest?.settings.years ?? 0) : 0;
   const names = lines("names/names.ndjson") as NamedThing[];
   const roads = lines("records/roads.ndjson") as Road[];
   const routes = lines("records/routes.ndjson") as TradeLeg[];

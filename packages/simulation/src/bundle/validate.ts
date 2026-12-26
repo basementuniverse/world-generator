@@ -118,7 +118,8 @@ export function validateBundle(bundle: Bundle): ValidationResult {
   const ruleset = readJson(RULESET_PATH) as Ruleset | undefined;
   if (
     ruleset &&
-    manifest.worldId !== createWorldId(manifest.settings, ruleset, manifest.generatorVersion)
+    manifest.worldId !==
+      createWorldId(manifest.settings, ruleset, manifest.generatorVersion, manifest.year)
   ) {
     report(MANIFEST_PATH, "has a world id that does not match its settings, ruleset and version");
   }

@@ -4,8 +4,6 @@ import { parseArgs } from "node:util";
 import { presets, type SettingsFile } from "@world-generator/schemas";
 import {
   assertUsableRuleset,
-  createWorldId,
-  GENERATOR_VERSION,
   generateLand,
   generateWorld,
   type HistorySummary,
@@ -27,6 +25,7 @@ export const usage = `Usage:
     --seed <text>                Any text (default: 1)
     --preset <name>              World size: ${Object.keys(presets).join(", ")} (default: standard)
     --years <number>             Years of history (default: 300)
+    --at <year>                  Show the world as it stood at the start of this year
     --settings <file>            Settings file. The options above override it
     --ruleset <file>             Ruleset file (default: general-fantasy)
     --out <folder>               Where to write the bundle (default: worlds/<seed>)
@@ -71,6 +70,7 @@ async function generate(
       seed: { type: "string" },
       preset: { type: "string" },
       years: { type: "string" },
+      at: { type: "string" },
       settings: { type: "string" },
       ruleset: { type: "string" },
       out: { type: "string" },
@@ -96,13 +96,16 @@ async function generate(
   assertUsableRuleset(ruleset);
 
   const folder = options.out ?? join("worlds", folderName(settings.seed));
-  const bundle = (landOnly ? generateLand : generateWorld)(settings, ruleset);
+  const year = options.at === undefined ? undefined : Number(options.at);
+  const bundle = landOnly
+    ? generateLand(settings, ruleset)
+    : generateWorld(settings, ruleset, { year });
   await writeBundle(folder, bundle, options.replace);
-  print(`Created ${createWorldId(settings, ruleset, GENERATOR_VERSION)} in ${folder}`);
   const { manifest, problems } = validateBundle(bundle);
   if (!manifest || problems.length > 0) {
     throw new Error("The world has problems. Please report this.");
   }
+  print(`Created ${manifest.worldId} in ${folder}`);
   const lines = landOnly
     ? describeLand(summariseLand(bundle, manifest))
     : describeHistory(summariseHistory(bundle, manifest));
