@@ -80,6 +80,21 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     },
     "needs a weakness",
   ],
+  [
+    "a weakness that is not explained",
+    ({ weaknesses }) => weaknesses.pop(),
+    `needs a weakness "lay-down-arms"`,
+  ],
+  [
+    "a grave that is not on the way",
+    ({ sites }) => (sites[0]!.features.at(-1)!.place = "side"),
+    "needs a way from its first feature",
+  ],
+  [
+    "fewer at most than at least",
+    ({ sites }) => (sites[1]!.features[2]!.count = { least: 3, most: 2 }),
+    "more at least than at most",
+  ],
   ["no way to fight", (ruleset) => (ruleset.manners = []), "needs one of fighting"],
   ["a resource called food", ({ resources }) => (resources[0]!.id = "food"), "can be called"],
   [

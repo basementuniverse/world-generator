@@ -5,6 +5,7 @@ import type {
   Ruleset,
   Settlement,
   Site,
+  SiteKind,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import type { Random, RandomStreams } from "../basics/random.ts";
@@ -15,6 +16,8 @@ import { createLocalEvent } from "./local-event.ts";
 
 /** How far a tomb is from the settlement or battlefield that it belongs to, in metres. */
 const AWAY = { least: 700, most: 5000 };
+/** Fewest metres between two tombs, so that a game can bring them closer together. */
+const APART = 2000;
 /** Metres around a place that it is compared with, because a tomb should be seen from afar. */
 const VIEW = 1500;
 /** How much of that is chance, in metres of height. */
@@ -36,7 +39,7 @@ export function buildTombs(
   const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const styles = new Map(peoples.map(({ id, graves }) => [id, graves]));
   const heroes = new Set<string>();
-  const used = new Set<number>();
+  const used: { x: number; y: number }[] = [];
   const result: { sites: Site[]; events: HistoryEvent[] } = { sites: [], events: [] };
 
   const usedFor = (use: string) =>
@@ -51,8 +54,8 @@ export function buildTombs(
     const spot = findSpot(land, place, used, random);
     // There is nowhere left to build it.
     if (!spot) return;
-    used.add(spot.sample);
-    const { sample: _, ...position } = spot;
+    used.push(spot);
+    const position = spot;
     const town = towns.get(place.settlement ?? "");
     const material =
       kind.material === undefined
@@ -74,13 +77,12 @@ export function buildTombs(
       outcome: { built: kind.id, ...(material && { material: material.resource }) },
       significance: 0.1,
     });
-    const features = kind.features
-      .filter(({ chance }) => random.chance(chance))
-      .map(({ id: feature, holdsGrave = false }) => ({
-        id: createId("feature", seed, { site: id, feature }),
-        kind: feature,
-        holds: holdsGrave ? [person.id, ...grave.map((artifact) => artifact.id)] : [],
-      }));
+    const features = planFeatures(
+      kind.features.filter(({ chance }) => random.chance(chance)),
+      (feature) => createId("feature", seed, { site: id, feature }),
+      [person.id, ...grave.map((artifact) => artifact.id)],
+      streams.open(`legacy/${id}/plan`),
+    );
     result.events.push(event);
     result.sites.push({
       id,
@@ -109,6 +111,41 @@ export function buildTombs(
     if (heroes.has(person.id) || grave.length > 0) build(person, event, grave);
   }
   return result;
+}
+
+/** Says how the features of a tomb belong together, and how those that do something work. */
+function planFeatures(
+  kinds: SiteKind["features"],
+  idOf: (feature: string) => string,
+  grave: readonly string[],
+  random: Random,
+): Site["features"] {
+  const choose = <T extends { weight: number; strength: { least: number; most: number } }>(
+    options: readonly T[],
+  ) => {
+    const { weight: _, strength, ...chosen } = random.pickWeighted(options, ({ weight }) => weight);
+    const { least, most } = strength;
+    return { ...chosen, strength: Math.round(random.range(least, most) * 100) / 100 };
+  };
+  /** The last feature on the way to the grave so far. */
+  let last: SiteKind["features"][number] | undefined;
+  return kinds.map((kind) => {
+    const { id, holdsGrave, place, size, count, trap } = kind;
+    const from = last;
+    const closed = (place === "way" ? from?.hides : undefined) ?? kind.closed;
+    if (place === "way") last = kind;
+    return {
+      id: idOf(id),
+      kind: id,
+      holds: holdsGrave ? [...grave] : [],
+      place,
+      ...(from && { from: idOf(from.id) }),
+      size,
+      count: count ? random.integer(count.least, count.most) : 1,
+      ...(closed && { closed: choose(closed) }),
+      ...(trap && { trap: choose(trap) }),
+    };
+  });
 }
 
 /**
@@ -156,13 +193,19 @@ function findMaterial(
 function findSpot(
   { height, isLake, areaMaps, areas }: Land,
   { x, y }: { x: number; y: number },
-  used: ReadonlySet<number>,
+  used: readonly { x: number; y: number }[],
   random: Random,
 ) {
   const { columns, rows, spacing } = height.info;
   const { values } = height;
   const isDry = (sample: number) =>
     values[sample]! > 0 && areaMaps.region.values[sample]! > 0 && isLake[sample] === 0;
+  const isFree = (c: number, r: number) =>
+    used.every((other) => {
+      const across = (c + 0.5) * spacing - other.x;
+      const down = (r + 0.5) * spacing - other.y;
+      return across * across + down * down >= APART * APART;
+    });
   const column = Math.floor(x / spacing);
   const row = Math.floor(y / spacing);
   const view = Math.max(1, Math.round(VIEW / spacing));
@@ -193,7 +236,7 @@ function findSpot(
         const distance = Math.sqrt(across * across + down * down);
         const sample = r * columns + c;
         if (distance < AWAY.least || distance > most) continue;
-        if (used.has(sample) || !isDry(sample)) continue;
+        if (!isDry(sample) || !isFree(c, r)) continue;
         const value = riseOf(c, r) + random.float() * TASTE;
         if (value <= highest) continue;
         highest = value;
@@ -202,7 +245,6 @@ function findSpot(
     }
     if (best < 0) continue;
     return {
-      sample: best,
       x: ((best % columns) + 0.5) * spacing,
       y: (Math.floor(best / columns) + 0.5) * spacing,
       height: Math.round(values[best]! * 10) / 10,

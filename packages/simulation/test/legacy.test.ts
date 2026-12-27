@@ -1,4 +1,4 @@
-import type { Artifact, HistoryEvent, Person, Site } from "@world-generator/schemas";
+import type { Artifact, HistoryEvent, Person, Site, SiteKind } from "@world-generator/schemas";
 import { beforeAll, expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import {
@@ -52,6 +52,12 @@ test("tombs stand on dry land, near where someone was buried", () => {
     spots.add(`${x} ${y}`);
   }
   expect(spots.size).toBe(sites.length);
+  // A game can bring places closer together, so tombs are never next to each other.
+  sites.forEach(({ x, y }, i) => {
+    for (const other of sites.slice(i + 1)) {
+      expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThanOrEqual(2000);
+    }
+  });
 });
 
 test("tombs hold their dead, and every artifact that was buried with them", () => {
@@ -65,6 +71,35 @@ test("tombs hold their dead, and every artifact that was buried with them", () =
     expect(others).toEqual([]);
     expect(grave!.holds).toContain(id);
   }
+});
+
+test("every feature of a tomb can be reached, and works in a way that its kind allows", () => {
+  const kinds = new Map(
+    (rulesetFile.sites as SiteKind[]).map(({ id, features }) => [id, features]),
+  );
+  let closed = 0;
+  for (const { kind, features } of sites) {
+    const options = new Map(kinds.get(kind)!.map((feature) => [feature.id, feature]));
+    const ids = new Map(features.map((feature) => [feature.id, feature]));
+    let last: Site["features"][number] | undefined;
+    for (const feature of features) {
+      const option = options.get(feature.kind)!;
+      expect(feature).toMatchObject({ place: option.place, size: option.size });
+      expect(feature.from).toBe(last?.id);
+      expect(feature.count).toBeGreaterThanOrEqual(option.count?.least ?? 1);
+      expect(feature.count).toBeLessThanOrEqual(option.count?.most ?? 1);
+      const before = options.get(ids.get(feature.from ?? "")?.kind ?? "");
+      const ways = (feature.place === "way" ? before?.hides : undefined) ?? option.closed;
+      expect(feature.closed !== undefined).toBe(ways !== undefined);
+      if (feature.closed) {
+        closed++;
+        expect(ways!.map((way) => way.with)).toContain(feature.closed.with);
+      }
+      expect(feature.trap !== undefined).toBe(option.trap !== undefined);
+      if (feature.place === "way") last = feature;
+    }
+  }
+  expect(closed).toBeGreaterThan(0);
 });
 
 test("those who haunt their tombs died by violence, and fight as they did in life", () => {
@@ -114,6 +149,8 @@ test("sites that disagree with the rest are reported", () => {
   expect(problemsWith((site) => (site.haunting!.weakness.fact.value = "sings"))).toContain(
     "another way of fighting",
   );
+  expect(problemsWith((site) => (site.haunting!.wields = "artifact-x"))).toContain("does not hold");
+  expect(problemsWith((site) => delete site.features[1]!.from)).toContain("has no way to");
   expect(problemsWith((site) => (site.features = []))).toContain("no place for its dead");
   expect(problemsWith((site) => site.features[0]!.holds.push("artifact-x"))).toContain(
     "which is not in",

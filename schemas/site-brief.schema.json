@@ -2,6 +2,143 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "What a generator of tombs, dungeons and other places has to build.",
   "properties": {
+    "hidden": {
+      "description": "What the game needs to know, but the content must not tell. It can show it in what happens.",
+      "properties": {
+        "occupants": {
+          "items": {
+            "properties": {
+              "clues": {
+                "description": "Every copy that can still be found. There may be none.",
+                "items": {
+                  "properties": {
+                    "account": {
+                      "description": "The book that tells how they fought.",
+                      "type": "string"
+                    },
+                    "organisation": {
+                      "description": "Who has a copy.",
+                      "type": "string"
+                    },
+                    "settlement": {
+                      "description": "Where that is.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "account",
+                    "organisation",
+                    "settlement"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "fighting": {
+                "description": "How they fight, as named in the ruleset.",
+                "type": "string"
+              },
+              "person": {
+                "description": "Who it was in life.",
+                "type": "string"
+              },
+              "weakness": {
+                "description": "What defeats them: who has to do what, and how much weaker they are then.",
+                "properties": {
+                  "does": {
+                    "description": "What they have to do or be, such as `brings-light`.",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "As named in the ruleset, which also explains it.",
+                    "type": "string"
+                  },
+                  "lasts": {
+                    "description": "Whether it is weaker only as long as this is so, or from then on.",
+                    "enum": [
+                      "meanwhile",
+                      "whole-fight"
+                    ]
+                  },
+                  "loses": {
+                    "additionalProperties": false,
+                    "description": "How much weaker it is then.",
+                    "minProperties": 1,
+                    "properties": {
+                      "attack": {
+                        "description": "How much of it is lost. At 1, nothing is left.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "defence": {
+                        "description": "How much of it is lost. At 1, nothing is left.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "hostility": {
+                        "description": "How much of it is lost. At 1, nothing is left.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "senses": {
+                        "description": "How much of it is lost. At 1, nothing is left.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "speed": {
+                        "description": "How much of it is lost. At 1, nothing is left.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "when": {
+                    "description": "When they have to do it, such as `before-its-first-blow`. If this is left out, any time counts.",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  "who": {
+                    "description": "Whose behaviour matters: whoever fights it, all of them together, or its own.",
+                    "enum": [
+                      "opponent",
+                      "all-opponents",
+                      "itself"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "who",
+                  "does",
+                  "lasts",
+                  "loses"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "person",
+              "fighting",
+              "weakness",
+              "clues"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "occupants"
+      ],
+      "type": "object"
+    },
     "id": {
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
@@ -14,7 +151,7 @@
       "description": "Suggestions, which can be ignored.",
       "properties": {
         "depicts": {
-          "description": "Events that its builders would have wanted to show, such as on its walls.",
+          "description": "Events that its builders would have wanted to show, such as on its walls. If one of them is in a secret, only what happened can be shown, and not what the secret says.",
           "items": {
             "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
             "type": "string"
@@ -78,6 +215,10 @@
           ],
           "type": "object"
         },
+        "cause": {
+          "description": "What they died of, such as `battle` or `old-age`.",
+          "type": "string"
+        },
         "condition": {
           "description": "`avoided` is for a haunted place, and `forgotten` is for one with no living settlement near it.",
           "enum": [
@@ -86,10 +227,67 @@
             "forgotten"
           ]
         },
+        "died": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        },
         "features": {
           "description": "What it has, from the outside in. It is not a layout.",
           "items": {
             "properties": {
+              "closed": {
+                "description": "What closes the way into it. Nobody has opened it since. If this is left out, the way is open.",
+                "properties": {
+                  "opens": {
+                    "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                    "enum": [
+                      "force",
+                      "mechanism",
+                      "search"
+                    ]
+                  },
+                  "strength": {
+                    "description": "Compared with others in the same world, where 1 is the strongest.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "with": {
+                    "description": "What closes the way, such as `stone-slab`.",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "with",
+                  "opens",
+                  "strength"
+                ],
+                "type": "object"
+              },
+              "count": {
+                "description": "How many of it there are.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "from": {
+                "description": "The feature that it is reached from, or that it stands in. If this is left out, it is reached from outside.",
+                "type": "string"
+              },
               "holds": {
                 "description": "The person who lies there, and the artifacts that are with them.",
                 "items": {
@@ -104,12 +302,58 @@
               "kind": {
                 "description": "As named in the ruleset, such as `burial-chamber`.",
                 "type": "string"
+              },
+              "place": {
+                "description": "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room.",
+                "enum": [
+                  "way",
+                  "side",
+                  "inside"
+                ]
+              },
+              "size": {
+                "description": "For a room or passage, `small` is up to about 4 metres across, `medium` about 8, and `large` 12 or more. For a thing, it is compared with others of its kind.",
+                "enum": [
+                  "small",
+                  "medium",
+                  "large"
+                ]
+              },
+              "trap": {
+                "description": "What is waiting in it. It still works.",
+                "properties": {
+                  "does": {
+                    "description": "What happens then, such as `arrows`.",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  "strength": {
+                    "description": "Compared with others in the same world, where 1 is the strongest.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "trigger": {
+                    "description": "What sets it off, such as `tripwire`.",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "trigger",
+                  "does",
+                  "strength"
+                ],
+                "type": "object"
               }
             },
             "required": [
               "id",
               "kind",
-              "holds"
+              "holds",
+              "place",
+              "size",
+              "count"
             ],
             "type": "object"
           },
@@ -144,10 +388,6 @@
           "description": "Whoever or whatever is in it, apart from the dead who rest.",
           "items": {
             "properties": {
-              "fighting": {
-                "description": "How they fight, as named in the ruleset.",
-                "type": "string"
-              },
               "kind": {
                 "description": "As named in the ruleset.",
                 "type": "string"
@@ -174,8 +414,14 @@
                 ],
                 "type": "object"
               },
-              "weakness": {
-                "description": "What defeats them, as named in the ruleset.",
+              "strength": {
+                "description": "How dangerous it is, from what the person was like in life. 1 is the most.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wields": {
+                "description": "The artifact that it fights with, out of those in the grave. If this is left out, it has nothing special.",
                 "type": "string"
               }
             },
@@ -183,8 +429,7 @@
               "kind",
               "person",
               "since",
-              "fighting",
-              "weakness"
+              "strength"
             ],
             "type": "object"
           },
@@ -238,8 +483,19 @@
         "condition",
         "biome",
         "rock",
+        "died",
+        "cause",
         "occupants"
       ],
+      "type": "object"
+    },
+    "names": {
+      "description": "The name of everything that the brief refers to and that has one, by id. They are the same as in `names/names.ndjson`.",
+      "patternProperties": {
+        "^.*$": {
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "secret": {
@@ -303,7 +559,9 @@
     "subject",
     "must",
     "may",
+    "hidden",
     "secret",
+    "names",
     "sources"
   ],
   "title": "Site brief",

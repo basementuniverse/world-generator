@@ -47,11 +47,6 @@ export function generateWorld(
     createLegacy(settings.seed, until, ruleset, land, from);
   const legacy = derive(history, shownYear);
   const wholeLegacy = history === whole ? legacy : derive(whole, years);
-  const briefs = writeBriefs(settings.seed, shownYear, land, history, legacy);
-  writer.addLines("briefs/accounts.ndjson", briefs.accounts);
-  writer.addLines("briefs/artifacts.ndjson", briefs.artifacts);
-  writer.addLines("briefs/people.ndjson", briefs.people);
-  writer.addLines("briefs/sites.ndjson", briefs.sites);
   writer.addLines("history/events.ndjson", legacy.events);
   const later = findRecorded(whole);
   for (const id of findLeft(wholeLegacy)) later.add(id);
@@ -60,6 +55,19 @@ export function generateWorld(
   const names = createNames(ruleset, land, whole, wholeLegacy, streams).filter(
     ({ id }) => !later.has(id),
   );
+  const briefs = writeBriefs(
+    settings.seed,
+    shownYear,
+    land,
+    history,
+    legacy,
+    names,
+    ruleset.weaknesses,
+  );
+  writer.addLines("briefs/accounts.ndjson", briefs.accounts);
+  writer.addLines("briefs/artifacts.ndjson", briefs.artifacts);
+  writer.addLines("briefs/people.ndjson", briefs.people);
+  writer.addLines("briefs/sites.ndjson", briefs.sites);
   writer.addLines("legacy/accounts.ndjson", legacy.accounts);
   writer.addLines("legacy/grievances.ndjson", history.grievances);
   writer.addLines("names/names.ndjson", names);

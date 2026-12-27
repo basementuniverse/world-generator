@@ -1,29 +1,29 @@
 {
   "files": [
     {
-      "bytes": 64774,
+      "bytes": 82782,
       "path": "briefs/accounts.ndjson",
-      "sha256": "a024f915bb9c32d19581de066fd78b00f584acee2c023012da8c9cc993ac5d21"
+      "sha256": "c0e5ca1fc08f71e52e195c7bce00262812d18377e8ce8f9bf94951c47e5b6948"
     },
     {
-      "bytes": 24039,
+      "bytes": 31745,
       "path": "briefs/artifacts.ndjson",
-      "sha256": "921621c2667f5909ff162160515e81c683f1278c5edb60680efdb752df9b7ee4"
+      "sha256": "d15c497b6671bc8b9575e3868108c39900c04defbea9077d7c6071f1e1614fdb"
     },
     {
-      "bytes": 233968,
+      "bytes": 301412,
       "path": "briefs/people.ndjson",
-      "sha256": "35b00bdcb6ddf800a34bdedce088415c3241a97089a7d07daee4a1c281efe3c1"
+      "sha256": "d5606861fd9f0af55a35361ec9399e27a208921df064f5849a6c241a2fbc16b8"
     },
     {
-      "bytes": 23881,
+      "bytes": 41427,
       "path": "briefs/sites.ndjson",
-      "sha256": "5e45158a3010e794f42725d20d25defadffeaf9ca75495aaa31d78171fd4b0b3"
+      "sha256": "59210f85d7219608fccac094b820b522176a9ebbf79c922effdda2c66e0694b5"
     },
     {
       "bytes": 1197797,
       "path": "history/events.ndjson",
-      "sha256": "df5a1b1e3950a605c85839e5f1abdc7f7db5b55b90fc79404096f6b9fac6adc1"
+      "sha256": "556ea6e1b6d2fd77b6346279284b7e8a11763cf601c1d0d24b758d9f7178e75a"
     },
     {
       "bytes": 253952,
@@ -238,7 +238,7 @@
     {
       "bytes": 410821,
       "path": "maps/index.ndjson",
-      "sha256": "c432166659c2fcf6422e95a0d5c994cef9de468d400c4ab8ff4eec018e7cbd93"
+      "sha256": "01d6bcba52eecb9b17a994ac1d51e006fe3c112dd1284c8c0af805913c96b5e2"
     },
     {
       "bytes": 108566,
@@ -248,7 +248,7 @@
     {
       "bytes": 17312,
       "path": "records/artifacts.ndjson",
-      "sha256": "3c68e541747f1acb77efaef3d62075df473f81c01ed6b73b17d5e2d8bd7ab11c"
+      "sha256": "92f4bd9f1e88e021383ee0c7e48c5ba21556f75457fea9c8c186de6672e36064"
     },
     {
       "bytes": 3535,
@@ -258,7 +258,7 @@
     {
       "bytes": 327817,
       "path": "records/people.ndjson",
-      "sha256": "540f000dcdb48ca1a6a8765a738dae2e30545954424672854327645c8f6fd1ca"
+      "sha256": "c67a9c6995f215548d3e2777b69bcdc1ecfcc73c5ae1d2d38fa994a3c465e589"
     },
     {
       "bytes": 33745,
@@ -281,9 +281,9 @@
       "sha256": "7ff800082626b27c2f6b3a3e834736c071da6b1f0bdfd87b3efc6a71541a9317"
     },
     {
-      "bytes": 15965,
+      "bytes": 24568,
       "path": "records/sites.ndjson",
-      "sha256": "8a024249f059d3b0cbe1afbd2012cbe33171eb2e424d115fb46126716c6ebf92"
+      "sha256": "1fdb8ee1791a0fffed3f671183bc9c6045ed58f886f2b2e22f1276053b29a111"
     },
     {
       "bytes": 7454,
@@ -296,13 +296,13 @@
       "sha256": "e2fc0f29f589a15690a361111c6308b6b1afa71ca155ced956e80cf2c529a7ea"
     },
     {
-      "bytes": 34127,
+      "bytes": 40593,
       "path": "ruleset.json",
-      "sha256": "1b2ec286be49e4773d7ef86a6b024e3ff281b0e2300610060695bc1f73e3e647"
+      "sha256": "d39c6543a028641f2394cf0928f2bb0763a6b60d2d85586789d6622efe6cae90"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.23.0",
+  "generatorVersion": "0.24.0",
   "grids": [
     {
       "columns": 64,
@@ -1119,5 +1119,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-bw0mmkufvmw"
+  "worldId": "world-s42cljaww6h"
 }

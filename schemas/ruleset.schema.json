@@ -304,6 +304,11 @@
           "id": {
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
+          },
+          "wields": {
+            "description": "The purpose of the artifacts that it fights with, such as `weapon`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
           }
         },
         "required": [
@@ -446,7 +451,7 @@
             ]
           },
           "weakness": {
-            "description": "For a way of fighting: what defeats someone who fights like this, and still does so after their death.",
+            "description": "For a way of fighting: which of the weaknesses defeats someone who fights like this, and still does so after their death.",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
           },
@@ -1156,6 +1161,137 @@
                   "minimum": 0,
                   "type": "number"
                 },
+                "closed": {
+                  "description": "What can close the way into it.",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "opens": {
+                        "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                        "enum": [
+                          "force",
+                          "mechanism",
+                          "search"
+                        ]
+                      },
+                      "strength": {
+                        "additionalProperties": false,
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "with": {
+                        "description": "What closes the way, such as `stone-slab`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "with",
+                      "opens",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "count": {
+                  "additionalProperties": false,
+                  "description": "How many there are. If this is left out, there is one.",
+                  "properties": {
+                    "least": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "most": {
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "type": "object"
+                },
+                "hides": {
+                  "description": "What can close the way on from it, for something that hides the rest.",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "opens": {
+                        "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                        "enum": [
+                          "force",
+                          "mechanism",
+                          "search"
+                        ]
+                      },
+                      "strength": {
+                        "additionalProperties": false,
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "with": {
+                        "description": "What closes the way, such as `stone-slab`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "with",
+                      "opens",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
                 "holdsGrave": {
                   "const": true,
                   "description": "Whether the dead and what they own lie there.",
@@ -1164,11 +1300,81 @@
                 "id": {
                   "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
                   "type": "string"
+                },
+                "place": {
+                  "description": "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
+                  "enum": [
+                    "way",
+                    "side",
+                    "inside"
+                  ]
+                },
+                "size": {
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large"
+                  ]
+                },
+                "trap": {
+                  "description": "What can be in it. One of them is.",
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "does": {
+                        "description": "What happens then, such as `arrows`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      },
+                      "strength": {
+                        "additionalProperties": false,
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "trigger": {
+                        "description": "What sets it off, such as `tripwire`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "trigger",
+                      "does",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
                 }
               },
               "required": [
                 "id",
-                "chance"
+                "chance",
+                "place",
+                "size"
               ],
               "type": "object"
             },
@@ -1196,6 +1402,96 @@
     "version": {
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "type": "string"
+    },
+    "weaknesses": {
+      "items": {
+        "additionalProperties": false,
+        "description": "How to defeat someone who fights in a certain way, as a condition and its effect.",
+        "properties": {
+          "description": {
+            "description": "What it means, for whoever makes a game. It is not in the bundle.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "does": {
+            "description": "What they have to do or be, such as `brings-light`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "lasts": {
+            "description": "Whether it is weaker only as long as this is so, or from then on.",
+            "enum": [
+              "meanwhile",
+              "whole-fight"
+            ]
+          },
+          "loses": {
+            "additionalProperties": false,
+            "description": "How much weaker it is then.",
+            "minProperties": 1,
+            "properties": {
+              "attack": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "defence": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "hostility": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "senses": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "speed": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "when": {
+            "description": "When they have to do it, such as `before-its-first-blow`. If this is left out, any time counts.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "who": {
+            "description": "Whose behaviour matters: whoever fights it, all of them together, or its own.",
+            "enum": [
+              "opponent",
+              "all-opponents",
+              "itself"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "who",
+          "does",
+          "lasts",
+          "loses"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     }
   },
   "required": [
@@ -1210,6 +1506,7 @@
     "buildings",
     "artifacts",
     "sites",
+    "weaknesses",
     "hauntings",
     "organisations"
   ],

@@ -315,12 +315,83 @@ export const Manner = Type.Object(
     weakness: Type.Optional({
       ...Name,
       description:
-        "For a way of fighting: what defeats someone who fights like this, and still does so after their death.",
+        "For a way of fighting: which of the weaknesses defeats someone who fights like this, and still does so after their death.",
     }),
   },
   { ...strict, description: "A way of ruling or fighting that someone can be known for." },
 );
 export type Manner = Type.Static<typeof Manner>;
+
+/** What an opponent of one of the dead can take away from it. */
+const Loss = { ...Share, description: "How much of it is lost. At 1, nothing is left." };
+
+export const Weakness = Type.Object(
+  {
+    id: Name,
+    description: Type.String({
+      minLength: 1,
+      description: "What it means, for whoever makes a game. It is not in the bundle.",
+    }),
+    who: Type.Enum(["opponent", "all-opponents", "itself"], {
+      description: "Whose behaviour matters: whoever fights it, all of them together, or its own.",
+    }),
+    does: { ...Name, description: "What they have to do or be, such as `brings-light`." },
+    when: Type.Optional({
+      ...Name,
+      description: "When they have to do it, such as `before-its-first-blow`. If this is left out, any time counts.",
+    }),
+    lasts: Type.Enum(["meanwhile", "whole-fight"], {
+      description: "Whether it is weaker only as long as this is so, or from then on.",
+    }),
+    loses: Type.Object(
+      {
+        attack: Type.Optional(Loss),
+        defence: Type.Optional(Loss),
+        speed: Type.Optional(Loss),
+        senses: Type.Optional(Loss),
+        hostility: Type.Optional(Loss),
+      },
+      { ...strict, minProperties: 1, description: "How much weaker it is then." },
+    ),
+  },
+  {
+    ...strict,
+    description: "How to defeat someone who fights in a certain way, as a condition and its effect.",
+  },
+);
+export type Weakness = Type.Static<typeof Weakness>;
+
+const Strengths = Type.Object(
+  { least: Share, most: Share },
+  { ...strict, description: "How strong it can be, compared with others in the same world." },
+);
+const Weight = Type.Number({ exclusiveMinimum: 0, description: "How common it is." });
+
+export const Closure = Type.Object(
+  {
+    with: { ...Name, description: "What closes the way, such as `stone-slab`." },
+    opens: Type.Enum(["force", "mechanism", "search"], {
+      description:
+        "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+    }),
+    strength: Strengths,
+    weight: Weight,
+  },
+  strict,
+);
+
+export const TrapKind = Type.Object(
+  {
+    trigger: { ...Name, description: "What sets it off, such as `tripwire`." },
+    does: { ...Name, description: "What happens then, such as `arrows`." },
+    strength: Strengths,
+    weight: Weight,
+  },
+  strict,
+);
+
+export const featurePlaces = ["way", "side", "inside"] as const;
+export const featureSizes = ["small", "medium", "large"] as const;
 
 export const SiteKind = Type.Object(
   {
@@ -337,6 +408,29 @@ export const SiteKind = Type.Object(
           chance: { ...Share, description: "How often it is there. At 1, it always is." },
           holdsGrave: Type.Optional(
             Type.Literal(true, { description: "Whether the dead and what they own lie there." }),
+          ),
+          place: Type.Enum([...featurePlaces], {
+            description:
+              "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
+          }),
+          size: Type.Enum([...featureSizes]),
+          count: Type.Optional(
+            Type.Object(
+              { least: Type.Integer({ minimum: 1 }), most: Type.Integer({ minimum: 1 }) },
+              { ...strict, description: "How many there are. If this is left out, there is one." },
+            ),
+          ),
+          closed: Type.Optional(
+            Type.Array(Closure, { minItems: 1, description: "What can close the way into it." }),
+          ),
+          hides: Type.Optional(
+            Type.Array(Closure, {
+              minItems: 1,
+              description: "What can close the way on from it, for something that hides the rest.",
+            }),
+          ),
+          trap: Type.Optional(
+            Type.Array(TrapKind, { minItems: 1, description: "What can be in it. One of them is." }),
           ),
         },
         strict,
@@ -376,6 +470,10 @@ export const HauntingKind = Type.Object(
       { least: Type.Integer({ minimum: 0 }), most: Type.Integer({ minimum: 0 }) },
       { ...strict, description: "Years until they do." },
     ),
+    wields: Type.Optional({
+      ...Name,
+      description: "The purpose of the artifacts that it fights with, such as `weapon`.",
+    }),
     apart: Type.Integer({
       minimum: 0,
       description: "Fewest years between two of this kind in one world, so that it stays special.",
@@ -546,6 +644,7 @@ export const Ruleset = Type.Object(
     buildings: Type.Array(Building),
     artifacts: Type.Array(ArtifactKind),
     sites: Type.Array(SiteKind),
+    weaknesses: Type.Array(Weakness),
     hauntings: Type.Array(HauntingKind),
     organisations: Type.Array(OrganisationKind),
   },

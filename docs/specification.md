@@ -126,6 +126,7 @@ A content generator applies its game's scale. These figures use the RPG's starti
 | Large | 256 x 256 | 2,560 km per side | 128 km per side | 16,384 km² |
 
 - **Standard fits the size you described.** The areas above include sea.
+- **Buildings and tombs are not scaled.** A room of 8 metres is 8 metres in the game too, because people have to fit in it. Only the land between them shrinks. Tombs are therefore at least 2 km apart in the bundle, which is still 100 metres at 1:20.
 - **You can change the ratio later without generating a new world.** At 1:10, the same Standard world would be 128 km per side in the game.
 - **The ratio of 20 matches the RPG's clock**, which runs 20 times faster than real time. A journey the history calls "two days on foot" then takes a walking player about two game days. A different ratio would break that match unless the clock changed too.
 - **Travel time also depends on movement speed.** At a steady run of 5 m/s, crossing a 64 km world in a straight line takes about 3.6 hours. At a walk of 1.4 m/s it takes about 12.7 hours. A journey between neighbouring realms is much shorter than that, so if it feels too quick, slower travel or a ratio of 10 would lengthen it.
@@ -334,10 +335,16 @@ A **brief** is a set of instructions for one piece of content. It is how the gen
 - **subject:** the record it describes
 - **must:** facts and features the content is required to include
 - **may:** suggestions that can be ignored
+- **hidden:** what the game needs to know but the content must not tell, such as how to beat whoever haunts a tomb. The game can show it in what happens
 - **secret:** facts the content must not reveal
+- **names:** the name of everything the brief refers to, by id
 - **sources:** the events behind it
 
-A brief repeats what its record says, so that a content generator does not have to join files. Where it uses an id, that thing has a record, and often a brief too. A secret is a fact that the content must not tell, because a player has to find it out elsewhere. The tomb of someone who haunts it says how to beat them, for the game to use, and keeps secret the fact that gives this away.
+A brief repeats what its record says, and the names of what it refers to, so that a content generator rarely has to join files. Where it uses an id, that thing has a record, and often a brief too. A secret is a fact that the content must not tell, because a player has to find it out elsewhere. The tomb of someone who haunts it says how to beat them under `hidden`, lists every copy of the books that give a clue, and keeps the fact itself secret. The brief of that person keeps the same secret.
+
+**Tombs.** A tomb's brief lists its features from the outside in. Each says how large it is, how many there are, and which feature it is reached from. It also says what closes the way into it and how to get past, and what sets off a trap and what the trap does. This is still not a layout. Whoever haunts it has a strength from 0 to 1, and the artifact they fight with if they have one. Their weakness is a condition (who has to do what, and when) and its effect (how much of their attack, defence, speed, senses or hostility they lose). The ruleset explains every weakness in a sentence.
+
+Strengths compare things within one world. A game decides how much health or damage they stand for.
 
 Features have ids of their own, so events, accounts and other briefs can refer to a tavern before anybody has designed it.
 

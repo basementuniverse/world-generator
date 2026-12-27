@@ -62,10 +62,34 @@ test("a haunted tomb says what is in it and how to beat it, but keeps the clue s
   const records = new Map(linesOf<Site>("records/sites.ndjson").map((site) => [site.id, site]));
   const haunted = sites.filter(({ must }) => must.occupants.length > 0);
   expect(haunted.length).toBeGreaterThan(0);
-  for (const { subject, must, may, secret } of haunted) {
+  for (const { subject, must, may, hidden, secret } of haunted) {
     const { weakness, since } = records.get(subject)!.haunting!;
     const [ghost] = must.occupants;
-    expect(ghost).toMatchObject({ since, weakness: weakness.kind, fighting: weakness.fact.value });
+    expect(ghost!.since).toEqual(since);
+    const [told] = hidden.occupants;
+    expect(told).toMatchObject({
+      person: ghost!.person,
+      weakness: { kind: weakness.kind },
+      fighting: weakness.fact.value,
+    });
+    const {
+      id: _,
+      description,
+      ...rule
+    } = rulesetFile.weaknesses.find(({ id }) => id === weakness.kind)!;
+    expect(told!.weakness).toEqual({ kind: weakness.kind, ...rule });
+    // Prose stays in the ruleset.
+    expect(JSON.stringify(told)).not.toContain(description);
+    const armed = artifacts.filter(
+      ({ must: { whereabouts } }) => whereabouts.person === ghost!.person,
+    );
+    expect(ghost!.wields !== undefined).toBe(armed.length > 0);
+    if (ghost!.wields) expect(armed.map((brief) => brief.subject)).toContain(ghost!.wields);
+    // Their own brief keeps the same secret.
+    const own = people.find((brief) => brief.subject === ghost!.person)!;
+    expect(own.secret).toEqual(secret);
+    expect(own.must.manner).not.toHaveProperty("fighting");
+    expect(own.hidden.fighting).toBe(weakness.fact.value);
     expect(must.condition).toBe("avoided");
     expect(secret).toEqual([weakness.fact]);
     const [spot] = may.placement;
@@ -75,6 +99,30 @@ test("a haunted tomb says what is in it and how to beat it, but keeps the clue s
   for (const { must, secret } of sites) {
     expect(must.age).toBe(YEARS - must.built.year);
     if (must.occupants.length === 0) expect(secret).toEqual([]);
+  }
+});
+
+test("a haunted tomb lists every copy of the books that give its secret away", () => {
+  const books = new Map(accounts.map((brief) => [brief.subject, brief.must]));
+  const clues = sites.flatMap(({ hidden, secret }) =>
+    hidden.occupants.flatMap((occupant) => occupant.clues.map((clue) => ({ clue, secret }))),
+  );
+  expect(clues.length).toBeGreaterThan(0);
+  for (const { clue, secret } of clues) {
+    const { facts, copies } = books.get(clue.account)!;
+    expect(facts.map(({ id }) => id)).toContain(secret[0]!.id);
+    expect(copies).toContainEqual({ organisation: clue.organisation, settlement: clue.settlement });
+  }
+});
+
+test("a brief has the name of everything that it refers to", () => {
+  const names = new Map(
+    linesOf<{ id: string; name: string }>("names/names.ndjson").map(({ id, name }) => [id, name]),
+  );
+  for (const { subject, must, names: own } of [...sites, ...artifacts, ...accounts, ...people]) {
+    expect(own[subject]).toBe(names.get(subject));
+    for (const [id, name] of Object.entries(own)) expect(name).toBe(names.get(id));
+    if ("maker" in must) expect(own[must.maker]).toBe(names.get(must.maker));
   }
 });
 
@@ -112,6 +160,9 @@ test("briefs that disagree with the rest are reported", () => {
   expect(inSite((brief) => (brief.subject = "site-x"))).toContain("has no brief for");
   expect(inSite(({ must }) => (must.biome = "A dark wood."))).toContain("has text in it");
   expect(inSite(({ sources }) => sources.push("event-00000000000"))).toContain("refers to");
+  expect(inSite(({ must, secret }) => (must.purpose = secret[0]!.value))).toContain("tells ");
+  expect(inSite(({ names, must }) => (names[must.person] = "Nobody"))).toContain("another name");
+  expect(inSite(({ names, must }) => delete names[must.person])).toContain("does not name");
   expect(inSite(({ may, secret }) => (may.depicts[0] = secret[0]!.id))).toContain("tells fact-");
   const inBook = (change: (brief: AccountBrief) => void) =>
     problemsWith("briefs/accounts.ndjson", accounts, change);

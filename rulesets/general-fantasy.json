@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -897,8 +897,15 @@
         "children": 3
       },
       "succession": "eldest",
-      "graves": { "home": "chamber-tomb", "battlefield": "barrow" },
-      "makes": { "sword": 1, "spear": 0.5, "axe": 0.3 },
+      "graves": {
+        "home": "chamber-tomb",
+        "battlefield": "barrow"
+      },
+      "makes": {
+        "sword": 1,
+        "spear": 0.5,
+        "axe": 0.3
+      },
       "temperament": {
         "ambition": 0.55,
         "boldness": 0.5,
@@ -1125,8 +1132,15 @@
         "children": 2.4
       },
       "succession": "chosen",
-      "graves": { "home": "rock-hall", "battlefield": "cairn" },
-      "makes": { "warhammer": 1, "axe": 1, "sword": 0.2 },
+      "graves": {
+        "home": "rock-hall",
+        "battlefield": "cairn"
+      },
+      "makes": {
+        "warhammer": 1,
+        "axe": 1,
+        "sword": 0.2
+      },
       "temperament": {
         "ambition": 0.4,
         "boldness": 0.45,
@@ -1214,52 +1228,380 @@
     }
   ],
   "artifacts": [
-    { "id": "sword", "purpose": "weapon", "material": "weapons" },
-    { "id": "spear", "purpose": "weapon", "material": "weapons" },
-    { "id": "axe", "purpose": "weapon", "material": "weapons" },
-    { "id": "warhammer", "purpose": "weapon", "material": "weapons" }
+    {
+      "id": "sword",
+      "purpose": "weapon",
+      "material": "weapons"
+    },
+    {
+      "id": "spear",
+      "purpose": "weapon",
+      "material": "weapons"
+    },
+    {
+      "id": "axe",
+      "purpose": "weapon",
+      "material": "weapons"
+    },
+    {
+      "id": "warhammer",
+      "purpose": "weapon",
+      "material": "weapons"
+    }
   ],
   "sites": [
     {
       "id": "chamber-tomb",
       "material": "monuments",
       "features": [
-        { "id": "sealed-door", "chance": 1 },
-        { "id": "antechamber", "chance": 1 },
-        { "id": "offering-room", "chance": 0.5 },
-        { "id": "guard-statues", "chance": 0.5 },
-        { "id": "false-tomb", "chance": 0.25 },
-        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+        {
+          "id": "sealed-door",
+          "chance": 1,
+          "place": "way",
+          "size": "medium",
+          "closed": [
+            {
+              "with": "stone-slab",
+              "opens": "force",
+              "strength": {
+                "least": 0.4,
+                "most": 0.9
+              },
+              "weight": 2
+            },
+            {
+              "with": "counterweighted-door",
+              "opens": "mechanism",
+              "strength": {
+                "least": 0.6,
+                "most": 1
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "antechamber",
+          "chance": 1,
+          "place": "way",
+          "size": "medium"
+        },
+        {
+          "id": "offering-room",
+          "chance": 0.5,
+          "place": "side",
+          "size": "small"
+        },
+        {
+          "id": "guard-statues",
+          "chance": 0.5,
+          "place": "inside",
+          "size": "large",
+          "count": {
+            "least": 2,
+            "most": 6
+          }
+        },
+        {
+          "id": "false-tomb",
+          "chance": 0.25,
+          "place": "way",
+          "size": "medium",
+          "hides": [
+            {
+              "with": "hidden-door",
+              "opens": "search",
+              "strength": {
+                "least": 0.3,
+                "most": 0.9
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "burial-chamber",
+          "chance": 1,
+          "holdsGrave": true,
+          "place": "way",
+          "size": "large"
+        }
       ]
     },
     {
       "id": "barrow",
       "features": [
-        { "id": "low-entrance", "chance": 1 },
-        { "id": "stone-passage", "chance": 1 },
-        { "id": "side-cell", "chance": 0.6 },
-        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+        {
+          "id": "low-entrance",
+          "chance": 1,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "packed-earth",
+              "opens": "force",
+              "strength": {
+                "least": 0.1,
+                "most": 0.4
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "stone-passage",
+          "chance": 1,
+          "place": "way",
+          "size": "small"
+        },
+        {
+          "id": "side-cell",
+          "chance": 0.6,
+          "place": "side",
+          "size": "small",
+          "count": {
+            "least": 1,
+            "most": 4
+          }
+        },
+        {
+          "id": "burial-chamber",
+          "chance": 1,
+          "holdsGrave": true,
+          "place": "way",
+          "size": "medium"
+        }
       ]
     },
     {
       "id": "rock-hall",
       "material": "monuments",
       "features": [
-        { "id": "carved-gate", "chance": 1 },
-        { "id": "hall-of-deeds", "chance": 1 },
-        { "id": "forge-shrine", "chance": 0.5 },
-        { "id": "trapped-passage", "chance": 0.5 },
-        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+        {
+          "id": "carved-gate",
+          "chance": 1,
+          "place": "way",
+          "size": "large",
+          "closed": [
+            {
+              "with": "stone-gate",
+              "opens": "mechanism",
+              "strength": {
+                "least": 0.6,
+                "most": 1
+              },
+              "weight": 2
+            },
+            {
+              "with": "iron-bound-door",
+              "opens": "force",
+              "strength": {
+                "least": 0.6,
+                "most": 1
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "hall-of-deeds",
+          "chance": 1,
+          "place": "way",
+          "size": "large"
+        },
+        {
+          "id": "forge-shrine",
+          "chance": 0.5,
+          "place": "side",
+          "size": "medium"
+        },
+        {
+          "id": "trapped-passage",
+          "chance": 0.5,
+          "place": "way",
+          "size": "small",
+          "trap": [
+            {
+              "trigger": "tripwire",
+              "does": "arrows",
+              "strength": {
+                "least": 0.3,
+                "most": 0.8
+              },
+              "weight": 1
+            },
+            {
+              "trigger": "pressure-plate",
+              "does": "rolling-boulder",
+              "strength": {
+                "least": 0.6,
+                "most": 1
+              },
+              "weight": 1
+            },
+            {
+              "trigger": "pressure-plate",
+              "does": "falling-stones",
+              "strength": {
+                "least": 0.4,
+                "most": 0.9
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "burial-chamber",
+          "chance": 1,
+          "holdsGrave": true,
+          "place": "way",
+          "size": "large"
+        }
       ]
     },
     {
       "id": "cairn",
       "features": [
-        { "id": "blocked-entrance", "chance": 1 },
-        { "id": "narrow-shaft", "chance": 0.5 },
-        { "id": "ring-of-shields", "chance": 0.5 },
-        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+        {
+          "id": "blocked-entrance",
+          "chance": 1,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "piled-stones",
+              "opens": "force",
+              "strength": {
+                "least": 0.2,
+                "most": 0.6
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "narrow-shaft",
+          "chance": 0.5,
+          "place": "way",
+          "size": "small"
+        },
+        {
+          "id": "burial-chamber",
+          "chance": 1,
+          "holdsGrave": true,
+          "place": "way",
+          "size": "medium"
+        },
+        {
+          "id": "ring-of-shields",
+          "chance": 0.5,
+          "place": "inside",
+          "size": "medium",
+          "count": {
+            "least": 8,
+            "most": 20
+          }
+        }
       ]
+    }
+  ],
+  "weaknesses": [
+    {
+      "id": "lure-it-forward",
+      "description": "It rushes at whoever draws back, and is open to attack once it is far from its grave.",
+      "who": "itself",
+      "does": "leaves-its-grave",
+      "lasts": "meanwhile",
+      "loses": {
+        "defence": 0.6
+      }
+    },
+    {
+      "id": "challenge-it-alone",
+      "description": "It keeps to the rules of a duel against one opponent, and holds nothing back against several.",
+      "who": "all-opponents",
+      "does": "are-only-one",
+      "lasts": "meanwhile",
+      "loses": {
+        "attack": 0.5,
+        "defence": 0.5
+      }
+    },
+    {
+      "id": "strike-first",
+      "description": "It waits until it is ready, so an attack before that throws it off for good.",
+      "who": "opponent",
+      "does": "strikes",
+      "when": "before-it-is-ready",
+      "lasts": "whole-fight",
+      "loses": {
+        "attack": 0.3,
+        "defence": 0.5
+      }
+    },
+    {
+      "id": "strike-from-behind",
+      "description": "It guards its front so well that it cannot turn quickly.",
+      "who": "opponent",
+      "does": "strikes",
+      "when": "from-behind",
+      "lasts": "meanwhile",
+      "loses": {
+        "defence": 0.8
+      }
+    },
+    {
+      "id": "stand-still",
+      "description": "It expects others to walk into its tricks, and loses sight of anyone who does not move.",
+      "who": "opponent",
+      "does": "stands-still",
+      "lasts": "meanwhile",
+      "loses": {
+        "senses": 1
+      }
+    },
+    {
+      "id": "break-its-rhythm",
+      "description": "It repeats the same drill, and cannot defend itself between one blow and the next.",
+      "who": "opponent",
+      "does": "strikes",
+      "when": "between-its-blows",
+      "lasts": "meanwhile",
+      "loses": {
+        "defence": 0.7
+      }
+    },
+    {
+      "id": "bring-light",
+      "description": "It relies on the dark, and can hardly see or hide when there is a bright light.",
+      "who": "opponent",
+      "does": "brings-light",
+      "lasts": "meanwhile",
+      "loses": {
+        "attack": 0.3,
+        "senses": 0.7
+      }
+    },
+    {
+      "id": "bring-water",
+      "description": "It burns as the land did, until water puts out the fire.",
+      "who": "opponent",
+      "does": "throws-water",
+      "lasts": "whole-fight",
+      "loses": {
+        "attack": 0.6,
+        "speed": 0.3
+      }
+    },
+    {
+      "id": "lay-down-arms",
+      "description": "It does not harm anyone who has no weapon in hand.",
+      "who": "all-opponents",
+      "does": "are-unarmed",
+      "lasts": "meanwhile",
+      "loses": {
+        "hostility": 1
+      }
     }
   ],
   "hauntings": [
@@ -1267,12 +1609,21 @@
       "id": "restless-warrior",
       "deaths": ["battle", "executed"],
       "chance": 0.75,
-      "after": { "least": 1, "most": 12 },
-      "apart": 15
+      "after": {
+        "least": 1,
+        "most": 12
+      },
+      "apart": 15,
+      "wields": "weapon"
     }
   ],
   "organisations": [
-    { "id": "chroniclers", "building": "temple", "writes": true, "library": "members" }
+    {
+      "id": "chroniclers",
+      "building": "temple",
+      "writes": true,
+      "library": "members"
+    }
   ],
   "manners": [
     {
