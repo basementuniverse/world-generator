@@ -1,6 +1,6 @@
 # World generator roadmap
 
-**Status:** approved, 25 December 2026. Milestones 0 to 3 are built, and checkpoint A is next.
+**Status:** approved, 25 December 2026. Milestones 0 to 3 are finished. Checkpoint A was passed on 27 December 2026, and milestone 4 is next.
 
 This is the order of work for version 1 of the world generator, as described in the [specification](specification.md). Codes such as L1 or H3 refer to its requirements.
 
@@ -29,7 +29,7 @@ The order follows three rules:
 | **Checkpoint A** | **Is the history interesting?** | |
 | 4. One story, end to end | A hero's tomb goes from simulation to game | 6 |
 | **Checkpoint B** | **Does the bundle give a game what it needs?** | |
-| 5. Deeper history | 1,000 years on a Standard world | 8 |
+| 5. Deeper history | 1,000 years on a Standard world | 9 |
 | 6. Full legacy | Local stories, accounts, hooks and all briefs | 6 |
 | 7. Version 1 | A documented release that others can use | 5 |
 
@@ -93,6 +93,8 @@ You watch several worlds and read their events. I bring survey results from at l
 - change part of the design
 
 We also set the first acceptable ranges for the survey and replace the speed targets with measured ones.
+
+**Decided on 27 December 2026:** continue with milestone 4, after one round of tuning. The [specification](specification.md#111-speed-targets) has the ranges and the targets.
 
 ### Milestone 4: one story, end to end
 
