@@ -4,6 +4,7 @@ import { type Bundle, BundleWriter } from "./bundle/bundle.ts";
 import { assertEnoughLand } from "./land/homes.ts";
 import { createHistoryMap } from "./history/history-map.ts";
 import { type History, type OnYear, simulate } from "./history/history.ts";
+import { createLegacy } from "./legacy/legacy.ts";
 import { createLand, type Land } from "./land/land.ts";
 import { createNames } from "./names/names.ts";
 import { assertUsableRuleset } from "./ruleset.ts";
@@ -39,18 +40,27 @@ export function generateWorld(
   });
   const writer = writeLand(land);
   for (const { info, values } of history.snapshots) writer.addGrid(info, values);
-  writer.addLines("history/events.ndjson", history.events);
+  const derive = (from: History, until: number) =>
+    createLegacy(settings.seed, until, ruleset, land, from);
+  const legacy = derive(history, shownYear);
+  const { sites } = history === whole ? legacy : derive(whole, years);
+  writer.addLines("history/events.ndjson", legacy.events);
   const later = findRecorded(whole);
+  for (const { id } of sites) later.add(id);
   for (const id of findRecorded(history)) later.delete(id);
-  const names = createNames(ruleset, land, whole, streams).filter(({ id }) => !later.has(id));
+  for (const { id } of legacy.sites) later.delete(id);
+  const names = createNames(ruleset, land, whole, sites, streams).filter(
+    ({ id }) => !later.has(id),
+  );
   writer.addLines("legacy/grievances.ndjson", history.grievances);
   writer.addLines("names/names.ndjson", names);
-  writer.addLines("records/artifacts.ndjson", history.artifacts);
-  writer.addLines("records/people.ndjson", history.persons);
+  writer.addLines("records/artifacts.ndjson", legacy.artifacts);
+  writer.addLines("records/people.ndjson", legacy.persons);
   writer.addLines("records/realms.ndjson", history.realms);
   writer.addLines("records/roads.ndjson", history.roads);
   writer.addLines("records/routes.ndjson", history.routes);
   writer.addLines("records/settlements.ndjson", history.settlements);
+  writer.addLines("records/sites.ndjson", legacy.sites);
   writer.addLines("records/treaties.ndjson", history.treaties);
   writer.addLines("records/wars.ndjson", history.wars);
   return writer.finish(

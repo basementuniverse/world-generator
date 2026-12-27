@@ -38,6 +38,10 @@
           "description": "The settlement that was there then.",
           "type": "string"
         },
+        "site": {
+          "description": "The site that it is in. The position is then exact.",
+          "type": "string"
+        },
         "x": {
           "description": "Metres east of the world's north-west corner.",
           "type": "number"

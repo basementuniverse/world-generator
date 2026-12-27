@@ -9,6 +9,7 @@ import type {
   Realm,
   Road,
   Settlement,
+  Site,
   TradeLeg,
   Treaty,
   War,
@@ -28,7 +29,7 @@ export interface History {
   personById: ReadonlyMap<string, Person>;
   /** The events that each event led to. */
   effectsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
-  /** The events that each settlement, realm, person and artifact took part in. */
+  /** The events that each settlement, realm, person, artifact and site took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   treaties: readonly Treaty[];
   grievances: readonly Grievance[];
@@ -36,10 +37,12 @@ export interface History {
   warById: ReadonlyMap<string, War>;
   artifacts: readonly Artifact[];
   artifactById: ReadonlyMap<string, Artifact>;
+  sites: readonly Site[];
+  siteById: ReadonlyMap<string, Site>;
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
-  /** The names of settlements, realms, people, artifacts, areas, rivers and lakes. Older worlds have none. */
+  /** The names of settlements, realms, people, artifacts, sites, areas, rivers and lakes. Older worlds have none. */
   names: ReadonlyMap<string, string>;
 }
 
@@ -59,6 +62,7 @@ export function readHistory(
   grievances: readonly Grievance[] = [],
   wars: readonly War[] = [],
   artifacts: readonly Artifact[] = [],
+  sites: readonly Site[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -95,6 +99,8 @@ export function readHistory(
     warById: byId(wars),
     artifacts,
     artifactById: byId(artifacts),
+    sites,
+    siteById: byId(sites),
     roads,
     routes,
     placeById: byId(places),
@@ -228,6 +234,19 @@ export function findTown(
   return best;
 }
 
+/** The site at a place on the map, if one that was already there is near enough. */
+export function findSite(
+  { sites }: History,
+  year: number,
+  { x, y }: { x: number; y: number },
+  metresPerPixel: number,
+): Site | undefined {
+  const distance = (site: Site) => Math.hypot(site.x - x, site.y - y) / metresPerPixel;
+  return sites
+    .filter((site) => site.built.year <= year && distance(site) <= 8)
+    .sort((a, b) => distance(a) - distance(b))[0];
+}
+
 /** Colours of events, on the map and in the list. */
 export const eventColours: Record<string, string> = {
   arrival: "#7b56c4",
@@ -272,6 +291,8 @@ export const eventColours: Record<string, string> = {
   capture: "#a35a2a",
   "artifact-loss": "#5c6470",
   burial: "#5a5148",
+  "tomb-building": "#74685a",
+  haunting: "#6a3fb5",
 };
 
 export interface EventFilter {
@@ -381,6 +402,10 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       const more = artifact ? ` with ${nameOf(artifact.id, "something")}` : "";
       return `Burial of ${nameIn("person", "someone")}${more}`;
     }
+    case "tomb-building":
+      return `${nameIn("site", "A tomb")} is built`;
+    case "haunting":
+      return `${nameIn("person", "Someone")} begins to haunt their tomb`;
     case "birth":
       return `Birth of ${nameIn("child", "someone")}`;
     case "death":
@@ -520,6 +545,9 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
   if (type === "war" && outcome["reason"] === "rebellion") return "to win back those who rebelled";
   if (type === "making")
     return `${toWords(outcome["made"])}, mainly ${toWords(outcome["material"])}`;
+  if (type === "tomb-building" || type === "haunting") {
+    return toWords(outcome["built"] ?? outcome["kind"]);
+  }
   if (type === "burial") return outcome["where"] === "battlefield" ? "where they fell" : "at home";
   if (type === "inheritance") return outcome["by"] === "ruler" ? "there was no heir" : "";
   if (type === "construction") return `mainly ${toWords(outcome["material"])}`;

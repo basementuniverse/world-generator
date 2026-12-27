@@ -4,6 +4,7 @@ import type {
   Person,
   Realm,
   Settlement,
+  Site,
   Treaty,
   War,
 } from "@world-generator/schemas";
@@ -168,6 +169,10 @@ export function createSettlementPage(
       }),
     ]);
   }
+  const tombs = history.sites.filter((site) => site.settlement === id && site.built.year <= year);
+  if (tombs.length > 0) {
+    rows.push(["Tombs", list(tombs, (tomb) => [linkTo(tomb.id), `, year ${tomb.built.year}`])]);
+  }
   if (previous !== undefined) {
     rows.push([
       "Built on",
@@ -288,8 +293,8 @@ export function createEventPage(event: HistoryEvent, history: History, actions: 
 
 /** Whether something has a page of its own. */
 function hasPage(history: History, id: string): boolean {
-  const { settlementById, realmById, personById, warById, artifactById } = history;
-  return [settlementById, realmById, personById, warById, artifactById].some((records) =>
+  const { settlementById, realmById, personById, warById, artifactById, siteById } = history;
+  return [settlementById, realmById, personById, warById, artifactById, siteById].some((records) =>
     records.has(id),
   );
 }
@@ -321,6 +326,8 @@ export function createPersonPage(
     ["People", `${kind}, ${sex}`],
   ];
   if (died) rows.push(["Died", describeDate(died)]);
+  const tomb = person.burial?.site;
+  if (tomb !== undefined) rows.push(["Buried", linkTo(tomb)]);
   const known = describeTraits(traits);
   if (known) rows.push(["Was", known]);
   for (const [name, way] of [
@@ -365,6 +372,78 @@ export function createPersonPage(
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
   return [
     create("h2", "", nameOf(id)),
+    create("p", "note", state),
+    facts,
+    ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
+  ];
+}
+
+/** Everything that is known about a tomb. */
+export function createSitePage(
+  site: Site,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, kind, people, person, settlement, region, built, material, features } = site;
+  const linkTo = (other: string) =>
+    createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
+  const list = (items: readonly Child[][]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
+  const haunting = site.haunting && site.haunting.since.year <= year ? site.haunting : undefined;
+  const state =
+    built.year > year
+      ? `Not built until year ${built.year}`
+      : haunting
+        ? `Haunted since year ${haunting.since.year}`
+        : "Nothing stirs here";
+  const rows: [string, Child][] = [
+    ["Kind", `${toSentence(kind)}, in the way of ${people.replaceAll("-", " ")}`],
+    ["Built", describeDate(built)],
+    ["Grave of", linkTo(person)],
+  ];
+  if (settlement !== undefined) rows.push(["Near", linkTo(settlement)]);
+  const area = history.names.get(region);
+  if (area !== undefined) rows.push(["Region", area]);
+  rows.push(["Height", `${Math.round(site.height).toLocaleString("en-GB")} m`]);
+  rows.push([
+    "Material",
+    create(
+      "span",
+      "",
+      ...(material === undefined
+        ? ["Earth and loose stone"]
+        : [
+            toSentence(material.resource),
+            ...(material.from === undefined ? [] : [" from ", linkTo(material.from)]),
+          ]),
+    ),
+  ]);
+  rows.push([
+    "Has",
+    list(
+      features.map(({ kind, holds }) => [
+        toSentence(kind),
+        ...holds.flatMap((other, i) => [i === 0 ? ", with " : " and ", linkTo(other)]),
+      ]),
+    ),
+  ]);
+  if (haunting) {
+    const { kind, weakness } = haunting;
+    rows.push([
+      "Haunted by",
+      create("span", "", linkTo(haunting.person), `, a ${kind.replaceAll("-", " ")}`),
+    ]);
+    rows.push([
+      "In life",
+      `known for this way of fighting: ${weakness.fact.value.replaceAll("-", " ")}`,
+    ]);
+    rows.push(["Weakness", toSentence(weakness.kind)]);
+  }
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  return [
+    create("h2", "", history.names.get(id) ?? "Tomb"),
     create("p", "note", state),
     facts,
     ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
@@ -430,7 +509,9 @@ export function createArtifactPage(
     ],
   ];
   const region = history.names.get(place?.region ?? "");
-  if (region !== undefined && since.year <= year) {
+  if (place?.site !== undefined && since.year <= year) {
+    rows.push(["Buried in", linkTo(place.site)]);
+  } else if (region !== undefined && since.year <= year) {
     rows.push([state === "buried" ? "Buried in" : "Lost in", region]);
   }
   const facts = create("dl", "");

@@ -16,6 +16,7 @@ import {
   type Road,
   type Ruleset,
   type Settlement,
+  type Site,
   type TradeLeg,
   type Treaty,
   type War,
@@ -23,6 +24,7 @@ import {
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
 import {
   filterEvents,
+  findSite,
   findTown,
   type History,
   capitalIn,
@@ -41,9 +43,11 @@ import {
   createPersonPage,
   createRealmPage,
   createSettlementPage,
+  createSitePage,
   createWarPage,
 } from "./page.ts";
 import { drawRoads, drawRoutes, ROAD, ROUTE } from "./roads.ts";
+import { drawSites, HAUNTED, TOMB } from "./sites.ts";
 import { drawTowns, RUIN, TOWN } from "./towns.ts";
 import { drawWater } from "./water.ts";
 import type { Reply, Request } from "./worker.ts";
@@ -59,6 +63,7 @@ const waterChoice = element<HTMLInputElement>("water");
 const roadsChoice = element<HTMLInputElement>("roads");
 const routesChoice = element<HTMLInputElement>("routes");
 const townsChoice = element<HTMLInputElement>("towns");
+const sitesChoice = element<HTMLInputElement>("sites");
 const play = element<HTMLButtonElement>("play");
 const speed = element<HTMLSelectElement>("speed");
 const eventType = element<HTMLSelectElement>("event-type");
@@ -119,7 +124,7 @@ folder.addEventListener("change", () => {
 });
 layerChoice.addEventListener("change", showLayer);
 waterChoice.addEventListener("change", showOverlay);
-for (const choice of [roadsChoice, routesChoice, townsChoice]) {
+for (const choice of [roadsChoice, routesChoice, townsChoice, sitesChoice]) {
   choice.addEventListener("change", () => {
     showOverlay();
     showLegend();
@@ -151,6 +156,8 @@ element("zoom-out").addEventListener("click", () => map.zoomOut());
 element("fit").addEventListener("click", () => map.fit());
 map.onPoint = showPoint;
 map.onChoose = (position, metresPerPixel) => {
+  const site = sitesChoice.checked && findSite(past, year, position, metresPerPixel);
+  if (site) return actions.open(site.id);
   if (!townsChoice.checked) return;
   const town = findTown(past, year, position, metresPerPixel);
   if (town) return actions.open(town.id);
@@ -165,6 +172,17 @@ const actions: Actions = {
   open: (id) => {
     chosen = id;
     if ([past.personById, past.warById, past.artifactById].some((records) => records.has(id))) {
+      openTab("page");
+      showOverlay();
+      return;
+    }
+    const site = past.siteById.get(id);
+    if (site) {
+      if (site.built.year > year) {
+        stopPlaying();
+        showYear(site.built.year);
+      }
+      map.reveal(site.x, site.y);
       openTab("page");
       showOverlay();
       return;
@@ -322,6 +340,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("legacy/grievances.ndjson") as Grievance[],
     lines("records/wars.ndjson") as War[],
     lines("records/artifacts.ndjson") as Artifact[],
+    lines("records/sites.ndjson") as Site[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
@@ -355,6 +374,7 @@ function showOverlay(): void {
     ...(roadsChoice.checked ? [drawRoads(past, year)] : []),
     ...(routesChoice.checked ? [drawRoutes(past, year, period)] : []),
     ...(townsChoice.checked ? [drawTowns(past, year, chosen)] : []),
+    ...(sitesChoice.checked ? [drawSites(past, year, chosen)] : []),
   ];
   map.setOverlay((...drawing) => {
     for (const part of parts) part(...drawing);
@@ -481,6 +501,11 @@ function showPage(): void {
     page.replaceChildren(...createArtifactPage(artifact, past, year, actions));
     return;
   }
+  const site = past.siteById.get(chosen ?? "");
+  if (site) {
+    page.replaceChildren(...createSitePage(site, past, year, actions));
+    return;
+  }
   const realm = past.realmById.get(chosen ?? "");
   if (realm) {
     page.replaceChildren(...createRealmPage(realm, past, year, actions));
@@ -517,6 +542,12 @@ function showLegend(): void {
     const ruins = past.settlements.filter((town) => isRuin(town, year)).length;
     rows.push({ colour: TOWN, label: `Settlements: ${living}` });
     rows.push({ colour: RUIN, label: `Ruins: ${ruins}` });
+  }
+  if (sitesChoice.checked && past.sites.length > 0) {
+    const tombs = past.sites.filter(({ built }) => built.year <= year);
+    const haunted = tombs.filter(({ haunting }) => haunting && haunting.since.year <= year).length;
+    rows.push({ colour: TOMB, label: `Tombs: ${tombs.length - haunted}` });
+    rows.push({ colour: HAUNTED, label: `Haunted tombs: ${haunted}` });
   }
   if (roadsChoice.checked && past.roads.length > 0) {
     rows.push({ colour: ROAD, label: "Roads, and thinner tracks" });

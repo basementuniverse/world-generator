@@ -158,7 +158,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Part | What it defines |
 | --- | --- |
 | Peoples | Lifespan, fertility, how rulers are succeeded, preferred terrain and climate, temperament, physical traits, special abilities |
-| Manners | Ways of ruling and fighting that a person can be known for |
+| Manners | Ways of ruling and fighting that a person can be known for, and what defeats those who fight like that |
 | Starting cultures | Values, customs, building style, favoured crafts, language |
 | Rocks | The kinds of rock, and where each occurs |
 | Biomes | Conditions in which each occurs, farming value, travel cost |
@@ -168,6 +168,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Organisations | Guilds, orders, temples and similar: why they form, their ranks, what members gain access to |
 | Languages | Sounds, name stems, name structures and how languages change over time |
 | Places and features | Kinds of site and building, and what each can contain |
+| Tombs | Kinds of tomb, what each can contain, and which of them each people builds |
 | Local stories | Patterns for small events within a settlement or site (section 8.2) |
 | Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
 | Deep history | Optional facts older than the simulation (section 6.2) |
@@ -313,6 +314,8 @@ This stage turns the history into things a player might find, and describes them
 | Lairs and hauntings | Abandoned places, violent or unresolved deaths |
 | Grudges, debts and claims | Unsettled grievances between families, realms and organisations |
 | Hooks | Unresolved tensions, missing artifacts, disputed land |
+
+**The dead who do not rest.** Someone who died by violence can haunt their tomb. They still fight as they did in life, so anybody who learns how they fought can work out their weakness. The site records the weakness, and also the one fact that leads to it. That fact is what an account has to include.
 
 **Truth and accounts are kept apart.** The event log is always true. An account may be wrong, and the bundle records exactly how. A game can therefore let a player discover that two books disagree, and know which is right.
 
