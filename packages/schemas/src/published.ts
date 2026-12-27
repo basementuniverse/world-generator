@@ -4,6 +4,7 @@ import { Artifact, Grievance, HistoryEvent, Person, Realm, Road, Settlement, Tra
 import { Account, Organisation, Site } from "./legacy.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
 import { Manifest } from "./manifest.ts";
+import { MapEntry } from "./maps.ts";
 import { NamedThing } from "./names.ts";
 import { Ruleset } from "./ruleset.ts";
 import { SettingsFile } from "./settings.ts";
@@ -20,6 +21,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "grievance.schema.json": Grievance,
   "lake.schema.json": Lake,
   "manifest.schema.json": Manifest,
+  "map.schema.json": MapEntry,
   "name.schema.json": NamedThing,
   "organisation.schema.json": Organisation,
   "person-brief.schema.json": PersonBrief,
@@ -58,6 +60,7 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "land/rivers.ndjson": River,
   "legacy/accounts.ndjson": Account,
   "legacy/grievances.ndjson": Grievance,
+  "maps/index.ndjson": MapEntry,
   "names/names.ndjson": NamedThing,
   "records/artifacts.ndjson": Artifact,
   "records/organisations.ndjson": Organisation,

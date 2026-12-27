@@ -236,6 +236,11 @@
       "sha256": "c9b063e61c3a4e326e5091962a6f2b7bee77397ab97b58277acebfec80cb3f38"
     },
     {
+      "bytes": 410821,
+      "path": "maps/index.ndjson",
+      "sha256": "c432166659c2fcf6422e95a0d5c994cef9de468d400c4ab8ff4eec018e7cbd93"
+    },
+    {
       "bytes": 108566,
       "path": "names/names.ndjson",
       "sha256": "e20f8ba29182865c1a87057adc0412647c7c5f497337cf097d93053ac32dd9de"
@@ -297,7 +302,7 @@
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.22.0",
+  "generatorVersion": "0.23.0",
   "grids": [
     {
       "columns": 64,
@@ -1114,5 +1119,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-tlqkw61u4h1"
+  "worldId": "world-bw0mmkufvmw"
 }

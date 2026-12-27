@@ -4,6 +4,7 @@ export * from "./history.ts";
 export * from "./land.ts";
 export * from "./legacy.ts";
 export * from "./manifest.ts";
+export * from "./maps.ts";
 export * from "./names.ts";
 export * from "./published.ts";
 export * from "./ruleset.ts";

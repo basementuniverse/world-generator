@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What is on a map of the world, or of one continent, region or realm, at the time that the bundle shows.",
+  "properties": {
+    "extent": {
+      "description": "The smallest rectangle around it, in metres.",
+      "properties": {
+        "height": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        "x": {
+          "description": "The western edge.",
+          "type": "number"
+        },
+        "y": {
+          "description": "The northern edge.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "height"
+      ],
+      "type": "object"
+    },
+    "features": {
+      "description": "Natural features and ruins. The kind is that of the area or place, `lake`, or `ruin` for a settlement that nobody lives in. A large one is listed where its middle is.",
+      "items": {
+        "properties": {
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "importance": {
+            "description": "Compared with the most important of its kind in the world. A map can leave out those with less.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "x": {
+            "description": "Metres east of the world's north-west corner.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Metres south of the world's north-west corner.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "x",
+          "y",
+          "importance"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "grids": {
+      "description": "Which part of each map file covers it, counted in samples from the north-west corner. Files with the same samples are listed together.",
+      "items": {
+        "properties": {
+          "column": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "columns": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "paths": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "row": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rows": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "paths",
+          "column",
+          "row",
+          "columns",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "world",
+        "continent",
+        "region",
+        "realm"
+      ]
+    },
+    "neighbours": {
+      "description": "What it borders on: realms for a realm, regions for a region, and seas for a continent.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "of": {
+      "description": "The area or realm that it shows. A map of the world has none.",
+      "type": "string"
+    },
+    "outline": {
+      "description": "Its borders, as closed shapes. It can have several parts, and holes. Those of a realm follow its history cells exactly, and others are simplified like the outline of an area.",
+      "items": {
+        "items": {
+          "properties": {
+            "x": {
+              "description": "Metres east of the world's north-west corner.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Metres south of the world's north-west corner.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y"
+          ],
+          "type": "object"
+        },
+        "minItems": 3,
+        "type": "array"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "rivers": {
+      "items": {
+        "properties": {
+          "crossings": {
+            "description": "Where it crosses the border, in order from its start.",
+            "items": {
+              "properties": {
+                "enters": {
+                  "description": "Whether it comes into the map here. Otherwise it leaves.",
+                  "type": "boolean"
+                },
+                "other": {
+                  "description": "What is on the other side. The map of it has the same crossing at exactly the same place.",
+                  "type": "string"
+                },
+                "x": {
+                  "description": "Metres east of the world's north-west corner.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "Metres south of the world's north-west corner.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "enters"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "crossings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "roads": {
+      "description": "Tracks and roads that are still used.",
+      "items": {
+        "properties": {
+          "crossings": {
+            "description": "Where it crosses the border, in order from its start.",
+            "items": {
+              "properties": {
+                "enters": {
+                  "description": "Whether it comes into the map here. Otherwise it leaves.",
+                  "type": "boolean"
+                },
+                "other": {
+                  "description": "What is on the other side. The map of it has the same crossing at exactly the same place.",
+                  "type": "string"
+                },
+                "x": {
+                  "description": "Metres east of the world's north-west corner.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "Metres south of the world's north-west corner.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "enters"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "crossings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "routes": {
+      "description": "Trade routes that still carry goods.",
+      "items": {
+        "properties": {
+          "crossings": {
+            "description": "Where it crosses the border, in order from its start.",
+            "items": {
+              "properties": {
+                "enters": {
+                  "description": "Whether it comes into the map here. Otherwise it leaves.",
+                  "type": "boolean"
+                },
+                "other": {
+                  "description": "What is on the other side. The map of it has the same crossing at exactly the same place.",
+                  "type": "string"
+                },
+                "x": {
+                  "description": "Metres east of the world's north-west corner.",
+                  "type": "number"
+                },
+                "y": {
+                  "description": "Metres south of the world's north-west corner.",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x",
+                "y",
+                "enters"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "crossings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "settlements": {
+      "description": "Those that people live in.",
+      "items": {
+        "properties": {
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "importance": {
+            "description": "Compared with the most important of its kind in the world. A map can leave out those with less.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "x": {
+            "description": "Metres east of the world's north-west corner.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Metres south of the world's north-west corner.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "x",
+          "y",
+          "importance"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sites": {
+      "items": {
+        "properties": {
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "importance": {
+            "description": "Compared with the most important of its kind in the world. A map can leave out those with less.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "x": {
+            "description": "Metres east of the world's north-west corner.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Metres south of the world's north-west corner.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "x",
+          "y",
+          "importance"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "extent",
+    "outline",
+    "settlements",
+    "sites",
+    "features",
+    "rivers",
+    "roads",
+    "routes",
+    "neighbours",
+    "grids"
+  ],
+  "title": "Map entry",
+  "type": "object"
+}

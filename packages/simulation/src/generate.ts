@@ -7,6 +7,8 @@ import { type History, type OnYear, simulate } from "./history/history.ts";
 import { writeBriefs } from "./legacy/briefs.ts";
 import { createLegacy, type Legacy } from "./legacy/legacy.ts";
 import { createLand, type Land } from "./land/land.ts";
+import { indexMaps } from "./maps/index-maps.ts";
+import { readMapSource } from "./maps/map-source.ts";
 import { createNames } from "./names/names.ts";
 import { assertUsableRuleset } from "./ruleset.ts";
 import { assertUsable } from "./settings.ts";
@@ -71,6 +73,9 @@ export function generateWorld(
   writer.addLines("records/sites.ndjson", legacy.sites);
   writer.addLines("records/treaties.ndjson", history.treaties);
   writer.addLines("records/wars.ndjson", history.wars);
+  const { files, grids } = writer.added;
+  const source = readMapSource(files, grids);
+  writer.addLines("maps/index.ndjson", indexMaps(settings.seed, source, shownYear));
   return writer.finish(
     settings,
     ruleset,
