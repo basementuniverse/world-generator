@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What somebody wrote about something that happened.",
+  "properties": {
+    "about": {
+      "description": "The war that it is about.",
+      "type": "string"
+    },
+    "author": {
+      "description": "The organisation that wrote it.",
+      "type": "string"
+    },
+    "copies": {
+      "description": "Where it can be found.",
+      "items": {
+        "properties": {
+          "lost": {
+            "description": "When it was lost, together with the settlement.",
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "organisation": {
+            "description": "Whose library it is in.",
+            "type": "string"
+          },
+          "settlement": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "organisation",
+          "settlement"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "events": {
+      "description": "What it is based on, in the order that it happened.",
+      "items": {
+        "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "facts": {
+      "description": "What it must say. All of it is true.",
+      "items": {
+        "description": "Something that is true, and that others can know, write down or get wrong.",
+        "properties": {
+          "about": {
+            "description": "The person or other record that it is about.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Where it showed, as far as this source knows.",
+            "items": {
+              "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it says about them, such as `fighting`.",
+            "type": "string"
+          },
+          "value": {
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "kind",
+          "value",
+          "events"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "`book`. More will be added.",
+      "type": "string"
+    },
+    "people": {
+      "description": "The people whose way of writing it shows.",
+      "type": "string"
+    },
+    "viewpoint": {
+      "description": "The realm on whose side it is.",
+      "type": "string"
+    },
+    "writing": {
+      "description": "The event in which it was written.",
+      "type": "string"
+    },
+    "written": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "about",
+    "written",
+    "writing",
+    "author",
+    "people",
+    "viewpoint",
+    "events",
+    "facts",
+    "copies"
+  ],
+  "title": "Account",
+  "type": "object"
+}

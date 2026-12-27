@@ -1,5 +1,6 @@
 import {
   type Area,
+  type Account,
   type Artifact,
   type Deposit,
   type Grievance,
@@ -16,6 +17,7 @@ import {
   type Road,
   type Ruleset,
   type Settlement,
+  type Organisation,
   type Site,
   type TradeLeg,
   type Treaty,
@@ -37,7 +39,9 @@ import { type Grid, gridsAt, type Layer, layersOf, toWords, type World } from ".
 import { type Overlay, WorldMap } from "./map.ts";
 import {
   type Actions,
+  createAccountPage,
   createArtifactPage,
+  createOrganisationPage,
   createEventItem,
   createEventPage,
   createPersonPage,
@@ -171,7 +175,9 @@ map.onChoose = (position, metresPerPixel) => {
 const actions: Actions = {
   open: (id) => {
     chosen = id;
-    if ([past.personById, past.warById, past.artifactById].some((records) => records.has(id))) {
+    const { personById, warById, artifactById, organisationById, accountById } = past;
+    const placeless = [personById, warById, artifactById, organisationById, accountById];
+    if (placeless.some((records) => records.has(id))) {
       openTab("page");
       showOverlay();
       return;
@@ -341,6 +347,8 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("records/wars.ndjson") as War[],
     lines("records/artifacts.ndjson") as Artifact[],
     lines("records/sites.ndjson") as Site[],
+    lines("records/organisations.ndjson") as Organisation[],
+    lines("legacy/accounts.ndjson") as Account[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
@@ -499,6 +507,16 @@ function showPage(): void {
   const artifact = past.artifactById.get(chosen ?? "");
   if (artifact) {
     page.replaceChildren(...createArtifactPage(artifact, past, year, actions));
+    return;
+  }
+  const organisation = past.organisationById.get(chosen ?? "");
+  if (organisation) {
+    page.replaceChildren(...createOrganisationPage(organisation, past, year, actions));
+    return;
+  }
+  const account = past.accountById.get(chosen ?? "");
+  if (account) {
+    page.replaceChildren(...createAccountPage(account, past, year, actions));
     return;
   }
   const site = past.siteById.get(chosen ?? "");

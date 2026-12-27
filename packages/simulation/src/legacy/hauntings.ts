@@ -1,12 +1,9 @@
 import type { HistoryEvent, Ruleset, Site } from "@world-generator/schemas";
-import { createId } from "../basics/ids.ts";
 import type { RandomStreams } from "../basics/random.ts";
 import { isBefore } from "../history/event-log.ts";
 import type { History } from "../history/history.ts";
+import { createFightingFact } from "./facts.ts";
 import { createLocalEvent } from "./local-event.ts";
-
-/** Events that show how someone fought. */
-const FIGHTS = new Set(["battle", "siege", "heroic-deed"]);
 
 /**
  * Lets some of the dead haunt their tombs, before the end of the history. It adds what it finds to the
@@ -59,10 +56,6 @@ export function findHauntings(
       significance: 0.3,
     });
     result.push(event);
-    const fights = events.filter(
-      ({ type, participants }) => FIGHTS.has(type) && participants.some((other) => other.id === id),
-    );
-    const fact = { about: id, kind: "fighting", value: manner.fighting! };
     site.haunting = {
       kind: kind.id,
       person: id,
@@ -70,7 +63,7 @@ export function findHauntings(
       event: event.id,
       weakness: {
         kind: weakness,
-        fact: { id: createId("fact", seed, fact), ...fact, events: fights.map(({ id }) => id) },
+        fact: createFightingFact(seed, id, manner.fighting!, events),
       },
     };
   }

@@ -1,4 +1,7 @@
 import type {
+  Account,
+  Fact,
+  Organisation,
   Artifact,
   HistoryEvent,
   Person,
@@ -173,6 +176,15 @@ export function createSettlementPage(
   if (tombs.length > 0) {
     rows.push(["Tombs", list(tombs, (tomb) => [linkTo(tomb.id), `, year ${tomb.built.year}`])]);
   }
+  const seated = history.organisations.filter(
+    ({ seat, founded }) => seat === id && founded.year <= year,
+  );
+  if (seated.length > 0) {
+    rows.push([
+      "Organisations",
+      list(seated, (own) => [linkTo(own.id), `, year ${own.founded.year}`]),
+    ]);
+  }
   if (previous !== undefined) {
     rows.push([
       "Built on",
@@ -293,10 +305,16 @@ export function createEventPage(event: HistoryEvent, history: History, actions: 
 
 /** Whether something has a page of its own. */
 function hasPage(history: History, id: string): boolean {
-  const { settlementById, realmById, personById, warById, artifactById, siteById } = history;
-  return [settlementById, realmById, personById, warById, artifactById, siteById].some((records) =>
-    records.has(id),
-  );
+  return [
+    history.settlementById,
+    history.realmById,
+    history.personById,
+    history.warById,
+    history.artifactById,
+    history.siteById,
+    history.organisationById,
+    history.accountById,
+  ].some((records) => records.has(id));
 }
 
 /** Everything that is known about a person. */
@@ -439,6 +457,16 @@ export function createSitePage(
       `known for this way of fighting: ${weakness.fact.value.replaceAll("-", " ")}`,
     ]);
     rows.push(["Weakness", toSentence(weakness.kind)]);
+    const clues = history.accounts.filter(
+      ({ facts, written }) =>
+        written.year <= year && facts.some(({ id: fact }) => fact === weakness.fact.id),
+    );
+    if (clues.length > 0) {
+      rows.push([
+        "Clue in",
+        list(clues.map((book) => [linkTo(book.id), `, year ${book.written.year}`])),
+      ]);
+    }
   }
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
@@ -447,6 +475,107 @@ export function createSitePage(
     create("p", "note", state),
     facts,
     ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
+  ];
+}
+
+/** Everything that is known about an organisation. */
+export function createOrganisationPage(
+  organisation: Organisation,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, kind, people, seat, building, library, founded, ended } = organisation;
+  const linkTo = (other: string) =>
+    createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
+  const state =
+    founded.year > year
+      ? `Not founded until year ${founded.year}`
+      : ended && ended.year <= year
+        ? `Ended in year ${ended.year}, with the settlement`
+        : `Has been here for ${Math.floor(year) - founded.year} years`;
+  const rows: [string, Child][] = [
+    ["Kind", `${toSentence(kind)}, in the way of ${people.replaceAll("-", " ")}`],
+    ["Founded", describeDate(founded)],
+    ["Seat", create("span", "", `The ${building.replaceAll("-", " ")} in `, linkTo(seat))],
+    ["Library", library === "open" ? "Open to everybody" : "Only for members"],
+  ];
+  const books = history.accounts.filter(
+    ({ written, copies }) =>
+      written.year <= year && copies.some((copy) => copy.organisation === id),
+  );
+  if (books.length > 0) {
+    const items = books.map((book) =>
+      create("li", "", linkTo(book.id), `, year ${book.written.year}`),
+    );
+    rows.push(["Books", create("ul", "plain", ...items)]);
+  }
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  return [
+    create("h2", "", history.names.get(id) ?? "Organisation"),
+    create("p", "note", state),
+    facts,
+    ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
+  ];
+}
+
+/** Everything that is known about a book. */
+export function createAccountPage(
+  account: Account,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, kind, about, written, author, viewpoint, copies, facts: told, events } = account;
+  const linkTo = (other: string) =>
+    createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
+  const list = (items: readonly Child[][]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
+  const state =
+    written.year > year
+      ? `Not written until year ${written.year}`
+      : `Written in year ${written.year}`;
+  const rows: [string, Child][] = [
+    ["Kind", toSentence(kind)],
+    ["About", linkTo(about)],
+    ["Written by", linkTo(author)],
+    ["On the side of", linkTo(viewpoint)],
+    [
+      "Copies",
+      list(
+        copies.map(({ organisation, lost }) => [
+          linkTo(organisation),
+          lost && lost.year <= year ? `, lost in year ${lost.year}` : "",
+        ]),
+      ),
+    ],
+    ["Must say", list(told.map((fact) => describeFact(fact, linkTo)))],
+  ];
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  return [
+    create("h2", "", history.names.get(id) ?? "Book"),
+    create("p", "note", state),
+    facts,
+    create("h3", "", "What it is based on"),
+    create(
+      "ol",
+      "happened",
+      ...events.map((event) => createEventItem(history.eventById.get(event)!, history, actions)),
+    ),
+  ];
+}
+
+/** One thing that a book has to say. */
+function describeFact({ about, kind, value }: Fact, linkTo: (id: string) => HTMLElement): Child[] {
+  const words = value.replaceAll("-", " ");
+  if (kind === "reason") return [`Why the war began: ${words}`];
+  if (kind === "winner") return [value === "nobody" ? "That nobody won" : `That the ${words} won`];
+  return [
+    kind === "fighting" ? "How " : "What ",
+    linkTo(about),
+    kind === "fighting" ? ` fought: ${words}` : ` did: ${words}`,
   ];
 }
 

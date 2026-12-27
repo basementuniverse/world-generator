@@ -98,7 +98,7 @@
                   "type": "string"
                 },
                 "events": {
-                  "description": "Where it showed.",
+                  "description": "Where it showed, as far as this source knows.",
                   "items": {
                     "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
                     "type": "string"
@@ -114,7 +114,7 @@
                   "type": "string"
                 },
                 "value": {
-                  "description": "For `fighting`, it is the way that they fought, as named in the ruleset.",
+                  "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
                   "type": "string"
                 }
               },

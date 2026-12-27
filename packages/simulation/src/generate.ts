@@ -4,7 +4,7 @@ import { type Bundle, BundleWriter } from "./bundle/bundle.ts";
 import { assertEnoughLand } from "./land/homes.ts";
 import { createHistoryMap } from "./history/history-map.ts";
 import { type History, type OnYear, simulate } from "./history/history.ts";
-import { createLegacy } from "./legacy/legacy.ts";
+import { createLegacy, type Legacy } from "./legacy/legacy.ts";
 import { createLand, type Land } from "./land/land.ts";
 import { createNames } from "./names/names.ts";
 import { assertUsableRuleset } from "./ruleset.ts";
@@ -43,18 +43,20 @@ export function generateWorld(
   const derive = (from: History, until: number) =>
     createLegacy(settings.seed, until, ruleset, land, from);
   const legacy = derive(history, shownYear);
-  const { sites } = history === whole ? legacy : derive(whole, years);
+  const wholeLegacy = history === whole ? legacy : derive(whole, years);
   writer.addLines("history/events.ndjson", legacy.events);
   const later = findRecorded(whole);
-  for (const { id } of sites) later.add(id);
+  for (const id of findLeft(wholeLegacy)) later.add(id);
   for (const id of findRecorded(history)) later.delete(id);
-  for (const { id } of legacy.sites) later.delete(id);
-  const names = createNames(ruleset, land, whole, sites, streams).filter(
+  for (const id of findLeft(legacy)) later.delete(id);
+  const names = createNames(ruleset, land, whole, wholeLegacy, streams).filter(
     ({ id }) => !later.has(id),
   );
+  writer.addLines("legacy/accounts.ndjson", legacy.accounts);
   writer.addLines("legacy/grievances.ndjson", history.grievances);
   writer.addLines("names/names.ndjson", names);
   writer.addLines("records/artifacts.ndjson", legacy.artifacts);
+  writer.addLines("records/organisations.ndjson", legacy.organisations);
   writer.addLines("records/people.ndjson", legacy.persons);
   writer.addLines("records/realms.ndjson", history.realms);
   writer.addLines("records/roads.ndjson", history.roads);
@@ -77,6 +79,11 @@ function findRecorded({ settlements, realms, persons, wars, artifacts }: History
     ...[...settlements, ...realms, ...persons, ...wars, ...artifacts].map(({ id }) => id),
     ...persons.map(({ family }) => family),
   ]);
+}
+
+/** Everything in a legacy that has a name. */
+function findLeft({ sites, organisations, accounts }: Legacy): string[] {
+  return [...sites, ...organisations, ...accounts].map(({ id }) => id);
 }
 
 /** Makes only the land, even if there is too little of it for some peoples. */

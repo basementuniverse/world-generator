@@ -1,6 +1,7 @@
-import type { NamedThing, NameStyle, Ruleset, Site } from "@world-generator/schemas";
+import type { NamedThing, NameStyle, Ruleset } from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
 import type { History } from "../history/history.ts";
+import type { Legacy } from "../legacy/legacy.ts";
 import type { Land } from "../land/land.ts";
 
 /** Rivers with less water at their end, in cubic metres a second, have no name. */
@@ -9,14 +10,14 @@ const NAMED_RIVER = 20;
 const NAMED_LAKE = 2e7;
 
 /**
- * Names every settlement, realm, war, artifact, site and person with a record, and the land around them. A name depends only on the thing itself, unless
+ * Names every settlement, realm, war, artifact, site, organisation, account and person with a record, and the land around them. A name depends only on the thing itself, unless
  * something else already has it, so one more settlement does not rename the others.
  */
 export function createNames(
   { peoples }: Ruleset,
   { areas, rivers, lakes, places }: Land,
   { events, settlements, realms, persons, wars, artifacts }: History,
-  sites: readonly Site[],
+  { sites, organisations, accounts }: Legacy,
   streams: RandomStreams,
 ): NamedThing[] {
   if (peoples.length === 0) return [];
@@ -124,15 +125,22 @@ export function createNames(
     );
   }
   for (const { id, kind, people } of artifacts) add(id, people, [kind, "artifact"]);
-  for (const { id, kind, people, person } of sites) {
+  /** Names something after something else. */
+  const nameAfter = (id: string, people: string, kinds: readonly string[], base: string) => {
     const { forms } = styles.get(people)!;
-    const form = streams.open(`names/${id}`).pick(forms[kind] ?? forms["grave"] ?? ["Grave of {}"]);
+    const kind = [...kinds, "other"].find((kind) => Object.hasOwn(forms, kind))!;
+    const form = streams.open(`names/${id}`).pick(forms[kind]!);
     give(
       id,
       people,
-      number((nth) => `${join(form, names.get(person)!)}${nth}`, taken),
+      number((nth) => `${join(form, names.get(base)!)}${nth}`, taken),
     );
+  };
+  for (const { id, kind, people, person } of sites) nameAfter(id, people, [kind, "grave"], person);
+  for (const { id, kind, people, seat } of organisations) {
+    nameAfter(id, people, [kind, "organisation"], seat);
   }
+  for (const { id, kind, people, about } of accounts) nameAfter(id, people, [kind], about);
   return result;
 }
 

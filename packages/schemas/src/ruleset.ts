@@ -348,6 +348,22 @@ export const SiteKind = Type.Object(
 );
 export type SiteKind = Type.Static<typeof SiteKind>;
 
+export const OrganisationKind = Type.Object(
+  {
+    id: Name,
+    building: {
+      ...Name,
+      description: "The building that it needs. A settlement with one also has the organisation.",
+    },
+    writes: Type.Optional(
+      Type.Literal(true, { description: "Whether it writes books about what happened." }),
+    ),
+    library: Type.Enum(["open", "members"], { description: "Who can read its books." }),
+  },
+  { ...strict, description: "A kind of organisation that people can join." },
+);
+export type OrganisationKind = Type.Static<typeof OrganisationKind>;
+
 export const HauntingKind = Type.Object(
   {
     id: Name,
@@ -405,7 +421,7 @@ export const NameStyle = Type.Object(
       Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
       {
         description:
-          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. `other` is used for anything left out.",
+          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. `other` is used for anything left out.",
       },
     ),
     persons: Type.Object(
@@ -531,6 +547,7 @@ export const Ruleset = Type.Object(
     artifacts: Type.Array(ArtifactKind),
     sites: Type.Array(SiteKind),
     hauntings: Type.Array(HauntingKind),
+    organisations: Type.Array(OrganisationKind),
   },
   {
     ...strict,

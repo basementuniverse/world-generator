@@ -16,6 +16,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     artifacts,
     sites,
     hauntings,
+    organisations,
   } = value;
   const problems: string[] = [];
 
@@ -102,6 +103,8 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   for (const { id, after } of hauntings) {
     if (after.least > after.most) problems.push(`the haunting "${id}" begins before it can`);
   }
+  checkNames("organisations", organisations);
+  for (const { id, building } of organisations) checkKnown(id, building, buildings, "building");
   checkNames("sites", sites);
   for (const { id, material, features } of sites) {
     checkNames(`the site "${id}"`, features);

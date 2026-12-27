@@ -1,9 +1,19 @@
-import type { Artifact, HistoryEvent, Person, Ruleset, Site } from "@world-generator/schemas";
+import type {
+  Account,
+  Artifact,
+  Organisation,
+  HistoryEvent,
+  Person,
+  Ruleset,
+  Site,
+} from "@world-generator/schemas";
 import { RandomStreams } from "../basics/random.ts";
 import { isBefore } from "../history/event-log.ts";
 import type { History } from "../history/history.ts";
 import type { Land } from "../land/land.ts";
+import { writeAccounts } from "./accounts.ts";
 import { findHauntings } from "./hauntings.ts";
+import { foundOrganisations } from "./organisations.ts";
 import { buildTombs } from "./tombs.ts";
 
 /** What a history left behind. */
@@ -14,6 +24,8 @@ export interface Legacy {
   artifacts: Artifact[];
   persons: Person[];
   sites: Site[];
+  organisations: Organisation[];
+  accounts: Account[];
 }
 
 /**
@@ -31,6 +43,15 @@ export function createLegacy(
   const streams = new RandomStreams(seed);
   const { sites, events: built } = buildTombs(seed, ruleset, land, history, streams);
   const haunted = findHauntings(seed, years, ruleset, history, sites, streams);
+  const { organisations, events: founded } = foundOrganisations(seed, ruleset, history);
+  const { accounts, events: written } = writeAccounts(
+    seed,
+    years,
+    ruleset,
+    history,
+    organisations,
+    streams,
+  );
   const graves = new Map(sites.map((site) => [site.person, site]));
   const spotOf = ({ id, x, y, region, settlement }: Site) => ({
     x,
@@ -40,7 +61,7 @@ export function createLegacy(
     site: id,
   });
   return {
-    events: mergeEvents(history.events, [...built, ...haunted]),
+    events: mergeEvents(history.events, [...built, ...founded, ...haunted, ...written]),
     artifacts: history.artifacts.map((artifact) => {
       const { whereabouts } = artifact;
       const site = graves.get(whereabouts.person ?? "");
@@ -55,6 +76,8 @@ export function createLegacy(
         : person;
     }),
     sites,
+    organisations,
+    accounts,
   };
 }
 

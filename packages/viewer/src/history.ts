@@ -1,9 +1,11 @@
 import type {
+  Account,
   Artifact,
   Grievance,
   HistoryDate,
   HistoryEvent,
   NamedThing,
+  Organisation,
   Person,
   Place,
   Realm,
@@ -29,7 +31,7 @@ export interface History {
   personById: ReadonlyMap<string, Person>;
   /** The events that each event led to. */
   effectsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
-  /** The events that each settlement, realm, person, artifact and site took part in. */
+  /** The events that each record took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   treaties: readonly Treaty[];
   grievances: readonly Grievance[];
@@ -39,10 +41,14 @@ export interface History {
   artifactById: ReadonlyMap<string, Artifact>;
   sites: readonly Site[];
   siteById: ReadonlyMap<string, Site>;
+  organisations: readonly Organisation[];
+  organisationById: ReadonlyMap<string, Organisation>;
+  accounts: readonly Account[];
+  accountById: ReadonlyMap<string, Account>;
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
-  /** The names of settlements, realms, people, artifacts, sites, areas, rivers and lakes. Older worlds have none. */
+  /** The names of everything with a record, and of areas, rivers and lakes. Older worlds have none. */
   names: ReadonlyMap<string, string>;
 }
 
@@ -63,6 +69,8 @@ export function readHistory(
   wars: readonly War[] = [],
   artifacts: readonly Artifact[] = [],
   sites: readonly Site[] = [],
+  organisations: readonly Organisation[] = [],
+  accounts: readonly Account[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -101,6 +109,10 @@ export function readHistory(
     artifactById: byId(artifacts),
     sites,
     siteById: byId(sites),
+    organisations,
+    organisationById: byId(organisations),
+    accounts,
+    accountById: byId(accounts),
     roads,
     routes,
     placeById: byId(places),
@@ -293,6 +305,8 @@ export const eventColours: Record<string, string> = {
   burial: "#5a5148",
   "tomb-building": "#74685a",
   haunting: "#6a3fb5",
+  "organisation-founding": "#2f7f86",
+  writing: "#4a6b8a",
 };
 
 export interface EventFilter {
@@ -406,6 +420,10 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       return `${nameIn("site", "A tomb")} is built`;
     case "haunting":
       return `${nameIn("person", "Someone")} begins to haunt their tomb`;
+    case "organisation-founding":
+      return `Founding of ${nameIn("organisation", "an organisation")}`;
+    case "writing":
+      return `${nameIn("author", "Someone")} write ${nameIn("account", "a book")}`;
     case "birth":
       return `Birth of ${nameIn("child", "someone")}`;
     case "death":
@@ -548,6 +566,7 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
   if (type === "tomb-building" || type === "haunting") {
     return toWords(outcome["built"] ?? outcome["kind"]);
   }
+  if (type === "organisation-founding") return toWords(outcome["kind"]);
   if (type === "burial") return outcome["where"] === "battlefield" ? "where they fell" : "at home";
   if (type === "inheritance") return outcome["by"] === "ruler" ? "there was no heir" : "";
   if (type === "construction") return `mainly ${toWords(outcome["material"])}`;
