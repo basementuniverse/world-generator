@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 1155616,
+      "bytes": 1169795,
       "path": "history/events.ndjson",
-      "sha256": "5f4c46a3b7f43fe722050d5453509281bf50453916f9c62efd2674c0c7fee9e8"
+      "sha256": "61a9b74dc541fb0eb8c0c15adc5694b48ac6af148b49a192bb42b91ea2b0e3de"
     },
     {
       "bytes": 253952,
@@ -211,19 +211,19 @@
       "sha256": "c9b063e61c3a4e326e5091962a6f2b7bee77397ab97b58277acebfec80cb3f38"
     },
     {
-      "bytes": 101268,
+      "bytes": 103447,
       "path": "names/names.ndjson",
-      "sha256": "ca0dd93ba86f23739774d680d4dbb5f00da4e652ce3d45f09d7d6f5742b2ebdc"
+      "sha256": "5f70c60664ce4a3a1b9ca12b8f5c52a5cf1e76a069b0c030f0d586d735207242"
     },
     {
-      "bytes": 16892,
+      "bytes": 17312,
       "path": "records/artifacts.ndjson",
-      "sha256": "802d3b5efad2690b758115029592ec3b9a93a93850a58e41f109304a47a054fd"
+      "sha256": "3c68e541747f1acb77efaef3d62075df473f81c01ed6b73b17d5e2d8bd7ab11c"
     },
     {
-      "bytes": 327125,
+      "bytes": 327817,
       "path": "records/people.ndjson",
-      "sha256": "befb62913851adeb35c475ef2b3c758dd3ff9087cac7359cc6e55a9c5b9d92b8"
+      "sha256": "540f000dcdb48ca1a6a8765a738dae2e30545954424672854327645c8f6fd1ca"
     },
     {
       "bytes": 33745,
@@ -246,6 +246,11 @@
       "sha256": "7ff800082626b27c2f6b3a3e834736c071da6b1f0bdfd87b3efc6a71541a9317"
     },
     {
+      "bytes": 15965,
+      "path": "records/sites.ndjson",
+      "sha256": "8a024249f059d3b0cbe1afbd2012cbe33171eb2e424d115fb46126716c6ebf92"
+    },
+    {
       "bytes": 7454,
       "path": "records/treaties.ndjson",
       "sha256": "4e73b09b75809ce656c2145ddd14db330845b3bd73f2ffa4d361b3db0a6a2d50"
@@ -256,13 +261,13 @@
       "sha256": "e2fc0f29f589a15690a361111c6308b6b1afa71ca155ced956e80cf2c529a7ea"
     },
     {
-      "bytes": 30486,
+      "bytes": 33546,
       "path": "ruleset.json",
-      "sha256": "fb4de629a13163d92e128e9ec3ed2cd2708820796f4fd367d004b2e15ea5a8e7"
+      "sha256": "5d0175765ef0048c2ead236d65606d618ea3bca4e32eaee93afe8d15623f1d70"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.19.0",
+  "generatorVersion": "0.20.0",
   "grids": [
     {
       "columns": 64,
@@ -1079,5 +1084,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-0lmjo1y94jz"
+  "worldId": "world-y5lo0438kwt"
 }

@@ -12,6 +12,7 @@ import type {
   Realm,
   River,
   Settlement,
+  Site,
   TradeLeg,
   Grievance,
   Treaty,
@@ -35,6 +36,7 @@ const TREATIES = "records/treaties.ndjson";
 const GRIEVANCES = "legacy/grievances.ndjson";
 const WARS = "records/wars.ndjson";
 const ARTIFACTS = "records/artifacts.ndjson";
+const SITES = "records/sites.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -61,6 +63,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const wars = read<War>(WARS);
   const grievances = read<Grievance>(GRIEVANCES);
   const artifacts = read<Artifact>(ARTIFACTS);
+  const sites = read<Site>(SITES);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
@@ -81,6 +84,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && settlements && people && artifacts
       ? checkArtifacts(events, settlements, people, artifacts)
       : []),
+    ...(events && people && artifacts && sites ? checkSites(events, people, artifacts, sites) : []),
     ...(names && settlements
       ? checkNames(names, [
           ...settlements,
@@ -88,6 +92,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
           ...(people ?? []),
           ...(wars ?? []),
           ...(artifacts ?? []),
+          ...(sites ?? []),
         ])
       : []),
   ];
@@ -511,6 +516,62 @@ function checkArtifacts(
     const { burial, died } = persons.get(person ?? owners[owners.length - 1]!.person) ?? {};
     if (state === "owned" && died) report("belongs to someone who is dead");
     if (state === "buried" && burial?.event !== since) report("is in a grave that does not exist");
+  }
+  return problems;
+}
+
+/** Sites agree with the events that they come from, and with the people and artifacts in them. */
+function checkSites(
+  events: readonly HistoryEvent[],
+  people: readonly Person[],
+  artifacts: readonly Artifact[],
+  sites: readonly Site[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const persons = new Map(people.map((person) => [person.id, person]));
+  const known = new Set(sites.map(({ id }) => id));
+  const inside = new Set<string>();
+  for (const { id, place } of events) {
+    if (place.site !== undefined && !known.has(place.site)) {
+      problems.push({ path: EVENTS, message: `${id} has no record for ${place.site}` });
+    }
+  }
+  for (const { id, x, y, person, built, building, features, haunting } of sites) {
+    const report = (message: string) => problems.push({ path: SITES, message: `${id} ${message}` });
+    /** Whether an event of a type happened at the site on a date. */
+    const agrees = (event: string, type: string, date: HistoryDate) => {
+      const { type: own, date: other, place } = byId.get(event) ?? {};
+      return (
+        own === type && place?.site === id && other?.year === date.year && other.day === date.day
+      );
+    };
+    if (!agrees(building, "tomb-building", built)) report("does not agree with its building");
+    const { burial, manner } = persons.get(person) ?? {};
+    if (burial?.site !== id || burial.x !== x || burial.y !== y) {
+      report(`is the grave of ${person}, who is not buried there`);
+    }
+    const held = features.flatMap(({ holds }) => holds);
+    if (!held.includes(person)) report("has no place for its dead");
+    for (const other of held) if (other !== person) inside.add(`${other} ${id}`);
+    if (!haunting) continue;
+    const { person: ghost, since, event, weakness } = haunting;
+    if (!agrees(event, "haunting", since)) report("does not agree with its haunting");
+    if (!byId.get(event)?.causes.length) report("is haunted for no reason");
+    const { about, value, events: shown } = weakness.fact;
+    if (ghost !== person || about !== ghost || value !== manner?.fighting) {
+      report("is haunted by someone with another way of fighting");
+    }
+    if (!shown.every((other) => byId.has(other))) report("has a weakness that never showed");
+  }
+  for (const { id, whereabouts } of artifacts) {
+    const site = whereabouts.place?.site;
+    if (site !== undefined && !inside.delete(`${id} ${site}`)) {
+      problems.push({ path: ARTIFACTS, message: `${id} is not in ${site}` });
+    }
+  }
+  for (const other of inside) {
+    problems.push({ path: SITES, message: `holds ${other.replace(" ", ", which is not in ")}` });
   }
   return problems;
 }

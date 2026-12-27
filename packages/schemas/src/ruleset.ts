@@ -312,10 +312,66 @@ export const Manner = Type.Object(
     of: Type.Enum(["ruling", "fighting"]),
     trait: Type.Enum([...traitNames], { description: "The trait that leads to it." }),
     when: Type.Enum(["high", "low"], { description: "Whether they have much or little of it." }),
+    weakness: Type.Optional({
+      ...Name,
+      description:
+        "For a way of fighting: what defeats someone who fights like this, and still does so after their death.",
+    }),
   },
   { ...strict, description: "A way of ruling or fighting that someone can be known for." },
 );
 export type Manner = Type.Static<typeof Manner>;
+
+export const SiteKind = Type.Object(
+  {
+    id: Name,
+    material: Type.Optional({
+      ...Name,
+      description:
+        "The use that its material must have, such as `building`. Leave it out for something made of earth and loose stone.",
+    }),
+    features: Type.Array(
+      Type.Object(
+        {
+          id: Name,
+          chance: { ...Share, description: "How often it is there. At 1, it always is." },
+          holdsGrave: Type.Optional(
+            Type.Literal(true, { description: "Whether the dead and what they own lie there." }),
+          ),
+        },
+        strict,
+      ),
+      { minItems: 1, description: "What it can have, from the outside in. One must hold the grave." },
+    ),
+  },
+  { ...strict, description: "A kind of tomb. Content generators decide what it looks like." },
+);
+export type SiteKind = Type.Static<typeof SiteKind>;
+
+export const HauntingKind = Type.Object(
+  {
+    id: Name,
+    deaths: Type.Array(Name, {
+      minItems: 1,
+      description: "The ways to die that can lead to it, such as `battle` or `executed`.",
+    }),
+    chance: { ...Share, description: "How often someone who died like that comes back." },
+    after: Type.Object(
+      { least: Type.Integer({ minimum: 0 }), most: Type.Integer({ minimum: 0 }) },
+      { ...strict, description: "Years until they do." },
+    ),
+    apart: Type.Integer({
+      minimum: 0,
+      description: "Fewest years between two of this kind in one world, so that it stays special.",
+    }),
+  },
+  {
+    ...strict,
+    description:
+      "A way in which the dead haunt their tombs. They fight as they did in life, so whoever knows how they fought can work out their weakness.",
+  },
+);
+export type HauntingKind = Type.Static<typeof HauntingKind>;
 
 export const ArtifactKind = Type.Object(
   {
@@ -349,7 +405,7 @@ export const NameStyle = Type.Object(
       Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
       {
         description:
-          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. `other` is used for anything left out.",
+          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. `other` is used for anything left out.",
       },
     ),
     persons: Type.Object(
@@ -407,6 +463,10 @@ export const People = Type.Object(
       description:
         "How their realms find the next ruler. `eldest` is the eldest child of the last one, and `chosen` is any grown-up relative that the others agree on.",
     }),
+    graves: Type.Object(
+      { home: Name, battlefield: Name },
+      { ...strict, description: "The kinds of site that they build for their dead." },
+    ),
     makes: Type.Record(Name, Share, {
       description:
         "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
@@ -469,6 +529,8 @@ export const Ruleset = Type.Object(
     manners: Type.Array(Manner),
     buildings: Type.Array(Building),
     artifacts: Type.Array(ArtifactKind),
+    sites: Type.Array(SiteKind),
+    hauntings: Type.Array(HauntingKind),
   },
   {
     ...strict,

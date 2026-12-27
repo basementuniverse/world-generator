@@ -9,11 +9,14 @@ export const HistoryDate = Type.Object({
 export type HistoryDate = Type.Static<typeof HistoryDate>;
 
 /** Where something is, without its exact position in a settlement. */
-const Spot = Type.Object({
+export const Spot = Type.Object({
   x: Point.properties.x,
   y: Point.properties.y,
   region: Type.Optional(Type.String()),
   settlement: Type.Optional(Type.String({ description: "The settlement that was there then." })),
+  site: Type.Optional(
+    Type.String({ description: "The site that it is in. The position is then exact." }),
+  ),
 });
 
 /** Something that happened. Later parts of the generator are derived from these. */
@@ -22,7 +25,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss` or `burial`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building` or `haunting`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -33,6 +36,7 @@ export const HistoryEvent = Type.Object(
       y: Point.properties.y,
       region: Type.Optional(Type.String({ description: "The region that it happened in." })),
       settlement: Type.Optional(Type.String()),
+      site: Type.Optional(Type.String()),
     }),
     participants: Type.Array(
       Type.Object({

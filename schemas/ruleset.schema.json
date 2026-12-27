@@ -257,6 +257,66 @@
     "description": {
       "type": "string"
     },
+    "hauntings": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A way in which the dead haunt their tombs. They fight as they did in life, so whoever knows how they fought can work out their weakness.",
+        "properties": {
+          "after": {
+            "additionalProperties": false,
+            "description": "Years until they do.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "apart": {
+            "description": "Fewest years between two of this kind in one world, so that it stays special.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "How often someone who died like that comes back.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "deaths": {
+            "description": "The ways to die that can lead to it, such as `battle` or `executed`.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "deaths",
+          "chance",
+          "after",
+          "apart"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "knowledge": {
       "items": {
         "additionalProperties": false,
@@ -385,6 +445,11 @@
               "stewardship"
             ]
           },
+          "weakness": {
+            "description": "For a way of fighting: what defeats someone who fights like this, and still does so after their death.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
           "when": {
             "description": "Whether they have much or little of it.",
             "enum": [
@@ -420,6 +485,25 @@
             "description": "People that each square km of the best land can feed, with the simplest way of life.",
             "exclusiveMinimum": 0,
             "type": "number"
+          },
+          "graves": {
+            "additionalProperties": false,
+            "description": "The kinds of site that they build for their dead.",
+            "properties": {
+              "battlefield": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "home": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "home",
+              "battlefield"
+            ],
+            "type": "object"
           },
           "growth": {
             "description": "Share by which they increase each year when they have plenty of food.",
@@ -524,7 +608,7 @@
             "description": "How they name things.",
             "properties": {
               "forms": {
-                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. `other` is used for anything left out.",
+                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. `other` is used for anything left out.",
                 "patternProperties": {
                   "^[a-z0-9]+(-[a-z0-9]+)*$": {
                     "items": {
@@ -669,6 +753,7 @@
           "names",
           "life",
           "succession",
+          "graves",
           "makes",
           "temperament",
           "growth",
@@ -1019,6 +1104,59 @@
       "minItems": 1,
       "type": "array"
     },
+    "sites": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A kind of tomb. Content generators decide what it looks like.",
+        "properties": {
+          "features": {
+            "description": "What it can have, from the outside in. One must hold the grave.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "chance": {
+                  "description": "How often it is there. At 1, it always is.",
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "holdsGrave": {
+                  "const": true,
+                  "description": "Whether the dead and what they own lie there.",
+                  "type": "boolean"
+                },
+                "id": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "chance"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "material": {
+            "description": "The use that its material must have, such as `building`. Leave it out for something made of earth and loose stone.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "features"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "version": {
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "type": "string"
@@ -1034,7 +1172,9 @@
     "peoples",
     "manners",
     "buildings",
-    "artifacts"
+    "artifacts",
+    "sites",
+    "hauntings"
   ],
   "title": "World generator ruleset",
   "type": "object"

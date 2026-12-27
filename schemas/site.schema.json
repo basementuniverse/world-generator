@@ -1,0 +1,219 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A place other than a settlement that history left behind.",
+  "properties": {
+    "building": {
+      "description": "The event in which it was built.",
+      "type": "string"
+    },
+    "built": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "features": {
+      "description": "What it has, from the outside in. It is not a layout.",
+      "items": {
+        "properties": {
+          "holds": {
+            "description": "The person who lies there, and the artifacts that are with them.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "As named in the ruleset, such as `burial-chamber`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "holds"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "haunting": {
+      "description": "One of the dead who does not rest.",
+      "properties": {
+        "event": {
+          "description": "The event in which it began, whose causes say why.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "As named in the ruleset.",
+          "type": "string"
+        },
+        "person": {
+          "description": "Who it was in life.",
+          "type": "string"
+        },
+        "since": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        },
+        "weakness": {
+          "description": "The haunting itself gives no hint of this.",
+          "properties": {
+            "fact": {
+              "description": "What somebody has to know about the person to work it out.",
+              "properties": {
+                "about": {
+                  "description": "The person or other record that it is about.",
+                  "type": "string"
+                },
+                "events": {
+                  "description": "Where it showed.",
+                  "items": {
+                    "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "id": {
+                  "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "What it says about them, such as `fighting`.",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "For `fighting`, it is the way that they fought, as named in the ruleset.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "about",
+                "kind",
+                "value",
+                "events"
+              ],
+              "type": "object"
+            },
+            "kind": {
+              "description": "What defeats it, as named in the ruleset.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "fact"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "person",
+        "since",
+        "event",
+        "weakness"
+      ],
+      "type": "object"
+    },
+    "height": {
+      "description": "Metres above the sea.",
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "As named in the ruleset, such as `barrow`.",
+      "type": "string"
+    },
+    "material": {
+      "description": "What it is built of. If this is left out, it is only earth and loose stone.",
+      "properties": {
+        "from": {
+          "description": "The settlement that supplied it. If this is left out, it came from nearby.",
+          "type": "string"
+        },
+        "resource": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "resource"
+      ],
+      "type": "object"
+    },
+    "people": {
+      "description": "The people whose way of building it shows.",
+      "type": "string"
+    },
+    "person": {
+      "description": "Who is buried there.",
+      "type": "string"
+    },
+    "region": {
+      "description": "The region that it is in.",
+      "type": "string"
+    },
+    "settlement": {
+      "description": "The settlement that it was built near, if there was one.",
+      "type": "string"
+    },
+    "x": {
+      "description": "Metres east of the world's north-west corner.",
+      "type": "number"
+    },
+    "y": {
+      "description": "Metres south of the world's north-west corner.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "x",
+    "y",
+    "height",
+    "region",
+    "built",
+    "building",
+    "people",
+    "person",
+    "features"
+  ],
+  "title": "Site",
+  "type": "object"
+}

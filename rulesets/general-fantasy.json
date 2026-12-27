@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -521,7 +521,7 @@
       "knowledge": "masonry",
       "colour": "#b08a80",
       "kind": "cover",
-      "uses": ["building"],
+      "uses": ["building", "monuments"],
       "rocks": {
         "granite": 1
       },
@@ -533,7 +533,7 @@
       "knowledge": "masonry",
       "colour": "#d8cfa4",
       "kind": "cover",
-      "uses": ["building"],
+      "uses": ["building", "monuments"],
       "rocks": {
         "limestone": 1
       },
@@ -545,7 +545,7 @@
       "knowledge": "masonry",
       "colour": "#cf9d62",
       "kind": "cover",
-      "uses": ["building"],
+      "uses": ["building", "monuments"],
       "rocks": {
         "sandstone": 1
       },
@@ -557,7 +557,7 @@
       "knowledge": "masonry",
       "colour": "#cfc9c4",
       "kind": "cover",
-      "uses": ["building", "luxury"],
+      "uses": ["building", "luxury", "monuments"],
       "rocks": {
         "marble": 1
       },
@@ -784,6 +784,8 @@
           "river": ["River {}", "{} Water", "{}burn"],
           "lake": ["{} Lake", "{}mere"],
           "other": ["{}"],
+          "grave": ["Tomb of {}", "Resting Place of {}"],
+          "barrow": ["Barrow of {}", "Mound of {}"],
           "artifact": ["{}bane", "{}brand", "{}'s Oath", "{}light", "Old {}"],
           "sword": ["{}edge", "{}bite"],
           "spear": ["{}reach", "{}thorn"],
@@ -893,6 +895,7 @@
         "children": 3
       },
       "succession": "eldest",
+      "graves": { "home": "chamber-tomb", "battlefield": "barrow" },
       "makes": { "sword": 1, "spear": 0.5, "axe": 0.3 },
       "temperament": {
         "ambition": 0.55,
@@ -1023,6 +1026,8 @@
           "river": ["{}elv", "{}a"],
           "lake": ["{}vatn", "{}tarn"],
           "other": ["{}"],
+          "grave": ["Hall of {}", "Vault of {}"],
+          "cairn": ["Cairn of {}"],
           "artifact": ["{}bani", "{}naut", "{}'s Wrath", "Elder {}"],
           "sword": ["{}brand", "{}egg"],
           "axe": ["{}bitr", "{}oks"],
@@ -1116,6 +1121,7 @@
         "children": 2.4
       },
       "succession": "chosen",
+      "graves": { "home": "rock-hall", "battlefield": "cairn" },
       "makes": { "warhammer": 1, "axe": 1, "sword": 0.2 },
       "temperament": {
         "ambition": 0.4,
@@ -1209,6 +1215,58 @@
     { "id": "axe", "purpose": "weapon", "material": "weapons" },
     { "id": "warhammer", "purpose": "weapon", "material": "weapons" }
   ],
+  "sites": [
+    {
+      "id": "chamber-tomb",
+      "material": "monuments",
+      "features": [
+        { "id": "sealed-door", "chance": 1 },
+        { "id": "antechamber", "chance": 1 },
+        { "id": "offering-room", "chance": 0.5 },
+        { "id": "guard-statues", "chance": 0.5 },
+        { "id": "false-tomb", "chance": 0.25 },
+        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+      ]
+    },
+    {
+      "id": "barrow",
+      "features": [
+        { "id": "low-entrance", "chance": 1 },
+        { "id": "stone-passage", "chance": 1 },
+        { "id": "side-cell", "chance": 0.6 },
+        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+      ]
+    },
+    {
+      "id": "rock-hall",
+      "material": "monuments",
+      "features": [
+        { "id": "carved-gate", "chance": 1 },
+        { "id": "hall-of-deeds", "chance": 1 },
+        { "id": "forge-shrine", "chance": 0.5 },
+        { "id": "trapped-passage", "chance": 0.5 },
+        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+      ]
+    },
+    {
+      "id": "cairn",
+      "features": [
+        { "id": "blocked-entrance", "chance": 1 },
+        { "id": "narrow-shaft", "chance": 0.5 },
+        { "id": "ring-of-shields", "chance": 0.5 },
+        { "id": "burial-chamber", "chance": 1, "holdsGrave": true }
+      ]
+    }
+  ],
+  "hauntings": [
+    {
+      "id": "restless-warrior",
+      "deaths": ["battle", "executed"],
+      "chance": 0.75,
+      "after": { "least": 1, "most": 12 },
+      "apart": 15
+    }
+  ],
   "manners": [
     {
       "id": "great-builder",
@@ -1274,55 +1332,64 @@
       "id": "leads-the-charge",
       "of": "fighting",
       "trait": "boldness",
-      "when": "high"
+      "when": "high",
+      "weakness": "lure-it-forward"
     },
     {
       "id": "single-combat",
       "of": "fighting",
       "trait": "boldness",
-      "when": "high"
+      "when": "high",
+      "weakness": "challenge-it-alone"
     },
     {
       "id": "patient-siege",
       "of": "fighting",
       "trait": "boldness",
-      "when": "low"
+      "when": "low",
+      "weakness": "strike-first"
     },
     {
       "id": "strong-defence",
       "of": "fighting",
       "trait": "boldness",
-      "when": "low"
+      "when": "low",
+      "weakness": "strike-from-behind"
     },
     {
       "id": "clever-tricks",
       "of": "fighting",
       "trait": "warcraft",
-      "when": "high"
+      "when": "high",
+      "weakness": "stand-still"
     },
     {
       "id": "strict-drill",
       "of": "fighting",
       "trait": "warcraft",
-      "when": "high"
+      "when": "high",
+      "weakness": "break-its-rhythm"
     },
     {
       "id": "ambush-and-raid",
       "of": "fighting",
       "trait": "honour",
-      "when": "low"
+      "when": "low",
+      "weakness": "bring-light"
     },
     {
       "id": "burns-the-land",
       "of": "fighting",
       "trait": "honour",
-      "when": "low"
+      "when": "low",
+      "weakness": "bring-water"
     },
     {
       "id": "spares-the-defeated",
       "of": "fighting",
       "trait": "honour",
-      "when": "high"
+      "when": "high",
+      "weakness": "lay-down-arms"
     }
   ]
 }

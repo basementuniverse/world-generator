@@ -67,6 +67,19 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     ({ peoples }) => (peoples[0]!.makes = { lightsaber: 1 }),
     `needs a kind of artifact "lightsaber"`,
   ],
+  [
+    "a people with an unknown grave",
+    ({ peoples }) => (peoples[0]!.graves.home = "pyramid"),
+    `needs a kind of site "pyramid"`,
+  ],
+  ["a tomb without a grave", ({ sites }) => sites[0]!.features.pop(), "one feature for the grave"],
+  [
+    "someone who can haunt but not be defeated",
+    ({ manners }) => {
+      for (const manner of manners) delete manner.weakness;
+    },
+    "needs a weakness",
+  ],
   ["no way to fight", (ruleset) => (ruleset.manners = []), "needs one of fighting"],
   ["a resource called food", ({ resources }) => (resources[0]!.id = "food"), "can be called"],
   [

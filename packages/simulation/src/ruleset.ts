@@ -5,7 +5,18 @@ import { FOOD } from "./history/trade.ts";
 /** Checks a ruleset, including the rules that a schema cannot express. */
 export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   assertMatches(Ruleset, value, "The ruleset");
-  const { rocks, biomes, resources, peoples, buildings, knowledge, manners, artifacts } = value;
+  const {
+    rocks,
+    biomes,
+    resources,
+    peoples,
+    buildings,
+    knowledge,
+    manners,
+    artifacts,
+    sites,
+    hauntings,
+  } = value;
   const problems: string[] = [];
 
   /** Checks a list in which the first match is used, and returns the names in it. */
@@ -82,6 +93,26 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     if (!manners.some((manner) => manner.of === kind))
       problems.push(`manners needs one of ${kind}`);
   }
+  for (const { id, of, weakness } of manners) {
+    if (hauntings.length > 0 && of === "fighting" && weakness === undefined) {
+      problems.push(`the manner "${id}" needs a weakness, because there are hauntings`);
+    }
+  }
+  checkNames("hauntings", hauntings);
+  for (const { id, after } of hauntings) {
+    if (after.least > after.most) problems.push(`the haunting "${id}" begins before it can`);
+  }
+  checkNames("sites", sites);
+  for (const { id, material, features } of sites) {
+    checkNames(`the site "${id}"`, features);
+    if (material !== undefined && !resources.some(({ uses }) => uses.includes(material))) {
+      problems.push(`the site "${id}" needs a resource that is used for "${material}"`);
+    }
+    const graves = features.filter(({ holdsGrave }) => holdsGrave);
+    if (graves.length !== 1 || graves[0]!.chance < 1) {
+      problems.push(`the site "${id}" needs one feature for the grave that is always there`);
+    }
+  }
   checkNames("artifacts", artifacts);
   for (const { id, material } of artifacts) {
     if (!resources.some(({ uses }) => uses.includes(material))) {
@@ -89,7 +120,8 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
   }
   checkNames("peoples", peoples);
-  for (const { id, home, names, makes } of peoples) {
+  for (const { id, home, names, makes, graves } of peoples) {
+    for (const kind of Object.values(graves)) checkKnown(id, kind, sites, "kind of site");
     for (const kind of Object.keys(makes)) checkKnown(id, kind, artifacts, "kind of artifact");
     if (!Object.hasOwn(names.forms, "other")) {
       problems.push(`the people "${id}" needs names of the form "other", for anything left out`);

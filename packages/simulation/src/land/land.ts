@@ -30,6 +30,8 @@ export interface Land {
   height: { info: GridInfo; values: Float32Array<ArrayBuffer> };
   climate: Climate;
   lakes: Lake[];
+  /** 1 for every sample in a lake. */
+  isLake: Uint8Array;
   rivers: River[];
   surface: Surface;
   deposits: Deposit[];
@@ -97,6 +99,7 @@ export function createLand(settings: Settings, ruleset: Ruleset, streams: Random
     height: { info, values: height },
     climate: wet,
     lakes,
+    isLake,
     rivers,
     surface,
     deposits,

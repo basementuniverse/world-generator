@@ -1,4 +1,4 @@
-import type { NamedThing, NameStyle, Ruleset } from "@world-generator/schemas";
+import type { NamedThing, NameStyle, Ruleset, Site } from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
 import type { History } from "../history/history.ts";
 import type { Land } from "../land/land.ts";
@@ -9,13 +9,14 @@ const NAMED_RIVER = 20;
 const NAMED_LAKE = 2e7;
 
 /**
- * Names every settlement, realm, war, artifact and person with a record, and the land around them. A name depends only on the thing itself, unless
+ * Names every settlement, realm, war, artifact, site and person with a record, and the land around them. A name depends only on the thing itself, unless
  * something else already has it, so one more settlement does not rename the others.
  */
 export function createNames(
   { peoples }: Ruleset,
   { areas, rivers, lakes, places }: Land,
   { events, settlements, realms, persons, wars, artifacts }: History,
+  sites: readonly Site[],
   streams: RandomStreams,
 ): NamedThing[] {
   if (peoples.length === 0) return [];
@@ -123,6 +124,15 @@ export function createNames(
     );
   }
   for (const { id, kind, people } of artifacts) add(id, people, [kind, "artifact"]);
+  for (const { id, kind, people, person } of sites) {
+    const { forms } = styles.get(people)!;
+    const form = streams.open(`names/${id}`).pick(forms[kind] ?? forms["grave"] ?? ["Grave of {}"]);
+    give(
+      id,
+      people,
+      number((nth) => `${join(form, names.get(person)!)}${nth}`, taken),
+    );
+  }
   return result;
 }
 
