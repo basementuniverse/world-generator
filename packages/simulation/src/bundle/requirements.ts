@@ -1,4 +1,5 @@
 import type {
+  Artifact,
   War,
   Area,
   Deposit,
@@ -33,6 +34,7 @@ const PEOPLE = "records/people.ndjson";
 const TREATIES = "records/treaties.ndjson";
 const GRIEVANCES = "legacy/grievances.ndjson";
 const WARS = "records/wars.ndjson";
+const ARTIFACTS = "records/artifacts.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -58,6 +60,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const treaties = read<Treaty>(TREATIES);
   const wars = read<War>(WARS);
   const grievances = read<Grievance>(GRIEVANCES);
+  const artifacts = read<Artifact>(ARTIFACTS);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
@@ -73,10 +76,19 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       : []),
     ...(events && realms && wars ? checkWars(events, realms, wars) : []),
     ...(events && settlements && realms && people && treaties && wars
-      ? checkReplay(events, { settlements, realms, people, treaties, wars })
+      ? checkReplay(events, { settlements, realms, people, treaties, wars, artifacts })
+      : []),
+    ...(events && settlements && people && artifacts
+      ? checkArtifacts(events, settlements, people, artifacts)
       : []),
     ...(names && settlements
-      ? checkNames(names, [...settlements, ...(realms ?? []), ...(people ?? []), ...(wars ?? [])])
+      ? checkNames(names, [
+          ...settlements,
+          ...(realms ?? []),
+          ...(people ?? []),
+          ...(wars ?? []),
+          ...(artifacts ?? []),
+        ])
       : []),
   ];
 }
@@ -445,6 +457,60 @@ function checkWars(
       report("does not agree with how it ended");
     }
     if (battles.get(id) !== war.battles) report("does not agree with its battles");
+  }
+  return problems;
+}
+
+/** Part of H3: artifacts agree with the people, settlements and events that they are about. */
+function checkArtifacts(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+  people: readonly Person[],
+  artifacts: readonly Artifact[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const persons = new Map(people.map((person) => [person.id, person]));
+  const towns = new Set(settlements.map(({ id }) => id));
+  const known = new Set(artifacts.map(({ id }) => id));
+  for (const { id, participants } of events) {
+    for (const { id: other, role } of participants) {
+      if (role === "artifact" && !known.has(other)) {
+        problems.push({ path: EVENTS, message: `${id} has no record for ${other}` });
+      }
+    }
+  }
+  for (const artifact of artifacts) {
+    const { id, made, making, maker, settlement, materials, owners, whereabouts } = artifact;
+    const report = (message: string) =>
+      problems.push({ path: ARTIFACTS, message: `${id} ${message}` });
+    const event = byId.get(making);
+    const isThere = (role: string, other: string) =>
+      event?.participants.some((own) => own.role === role && own.id === other);
+    if (
+      event?.type !== "making" ||
+      event.date.year !== made.year ||
+      event.date.day !== made.day ||
+      event.place.settlement !== settlement ||
+      !isThere("maker", maker) ||
+      materials.some(({ from }) => from !== undefined && !isThere("supplier", from))
+    ) {
+      report("does not agree with its making");
+    }
+    if (!event?.causes.length) report("was made for no reason");
+    if (!towns.has(settlement)) report("was made in a settlement without a record");
+    owners.forEach(({ person, from }, i) => {
+      const { died } = persons.get(person) ?? {};
+      const next = owners[i + 1]?.from ?? whereabouts.since;
+      if (!persons.has(person)) report(`was owned by ${person}, who has no record`);
+      if (died && isBefore(died, from)) report(`was given to ${person}, who was dead`);
+      if (died && isBefore(died, next)) report(`belonged to ${person} after their death`);
+    });
+    const { state, person, place, event: since } = whereabouts;
+    if ((state === "owned") !== (place === undefined)) report("does not say where it is");
+    const { burial, died } = persons.get(person ?? owners[owners.length - 1]!.person) ?? {};
+    if (state === "owned" && died) report("belongs to someone who is dead");
+    if (state === "buried" && burial?.event !== since) report("is in a grave that does not exist");
   }
   return problems;
 }

@@ -57,6 +57,16 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     ({ peoples }) => (peoples[0]!.knows = ["flying"]),
     `needs a knowledge "flying"`,
   ],
+  [
+    "an artifact of something that nothing is used for",
+    ({ artifacts }) => (artifacts[0]!.material = "dreams"),
+    `used for "dreams"`,
+  ],
+  [
+    "a people who make something unknown",
+    ({ peoples }) => (peoples[0]!.makes = { lightsaber: 1 }),
+    `needs a kind of artifact "lightsaber"`,
+  ],
   ["no way to fight", (ruleset) => (ruleset.manners = []), "needs one of fighting"],
   ["a resource called food", ({ resources }) => (resources[0]!.id = "food"), "can be called"],
   [

@@ -1,4 +1,5 @@
 import type {
+  Artifact,
   HistoryEvent,
   Person,
   Realm,
@@ -286,8 +287,11 @@ export function createEventPage(event: HistoryEvent, history: History, actions: 
 }
 
 /** Whether something has a page of its own. */
-function hasPage({ settlementById, realmById, personById, warById }: History, id: string): boolean {
-  return [settlementById, realmById, personById, warById].some((records) => records.has(id));
+function hasPage(history: History, id: string): boolean {
+  const { settlementById, realmById, personById, warById, artifactById } = history;
+  return [settlementById, realmById, personById, warById, artifactById].some((records) =>
+    records.has(id),
+  );
 }
 
 /** Everything that is known about a person. */
@@ -347,11 +351,93 @@ export function createPersonPage(
     const born = children.map((child) => [linkTo(child.id), `, born ${child.born.year}`]);
     rows.push(["Children", list(born)]);
   }
+  const owned = history.artifacts.flatMap(({ id: artifact, owners }) =>
+    owners
+      .filter(({ person: owner }) => owner === id)
+      .map(({ from, how }) => [linkTo(artifact), `, ${gained[how]} in ${from.year}`]),
+  );
+  if (owned.length > 0) rows.push(["Owned", list(owned)]);
+  const made = history.artifacts.filter(({ maker }) => maker === id);
+  if (made.length > 0) {
+    rows.push(["Made", list(made.map((other) => [linkTo(other.id), `, year ${other.made.year}`]))]);
+  }
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
   return [
     create("h2", "", nameOf(id)),
     create("p", "note", state),
+    facts,
+    ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
+  ];
+}
+
+const gained: Record<Artifact["owners"][number]["how"], string> = {
+  made: "made for them",
+  inherited: "inherited",
+  returned: "returned to them",
+  captured: "captured",
+};
+
+/** Everything that is known about an artifact. */
+export function createArtifactPage(
+  artifact: Artifact,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, kind, people, made, maker, settlement, materials, owners, whereabouts } = artifact;
+  const linkTo = (other: string) =>
+    createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
+  const { state, since, person, place } = whereabouts;
+  const owner = owners.findLast(({ from }) => from.year <= year);
+  const now: Child[] =
+    owner === undefined
+      ? [`Not made until year ${made.year}`]
+      : state === "owned" || since.year > year
+        ? ["Owned by ", linkTo(owner.person), ` in year ${Math.floor(year)}`]
+        : state === "buried"
+          ? ["Buried with ", linkTo(person!), ` since year ${since.year}`]
+          : [`Lost since year ${since.year}`];
+  const rows: [string, Child][] = [
+    ["Kind", `${toSentence(kind)}, in the way of ${people.replaceAll("-", " ")}`],
+    ["Made", describeDate(made)],
+    ["Maker", linkTo(maker)],
+    ["Made in", linkTo(settlement)],
+    [
+      "Material",
+      create(
+        "ul",
+        "plain",
+        ...materials.map(({ resource, from }) =>
+          create(
+            "li",
+            "",
+            toSentence(resource),
+            ...(from === undefined ? [] : [" from ", linkTo(from)]),
+          ),
+        ),
+      ),
+    ],
+    [
+      "Owners",
+      create(
+        "ul",
+        "plain",
+        ...owners.map(({ person: other, from, how }) =>
+          create("li", "", linkTo(other), `, ${gained[how]} in ${from.year}`),
+        ),
+      ),
+    ],
+  ];
+  const region = history.names.get(place?.region ?? "");
+  if (region !== undefined && since.year <= year) {
+    rows.push([state === "buried" ? "Buried in" : "Lost in", region]);
+  }
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  return [
+    create("h2", "", history.names.get(id) ?? "Artifact"),
+    create("p", "note", ...now),
     facts,
     ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
   ];

@@ -1,4 +1,5 @@
 import type {
+  Artifact,
   HistoryDate,
   HistoryEvent,
   Person,
@@ -34,6 +35,9 @@ export interface Replay {
   treaties: Set<string>;
   /** For each war that goes on, its attackers and defenders. */
   wars: Map<string, { attackers: string[]; defenders: string[] }>;
+  artifacts: Map<string, { owners: Change<string>[]; state: string; grave?: string }>;
+  /** For each person who was buried, the event. */
+  burials: Map<string, string>;
 }
 
 /** Goes through the events in order, and follows what each of them changed. */
@@ -45,8 +49,10 @@ export function replay(events: Iterable<HistoryEvent>): Replay {
     marriages: new Map(),
     treaties: new Set(),
     wars: new Map(),
+    artifacts: new Map(),
+    burials: new Map(),
   };
-  const { settlements, realms, dead, marriages, treaties, wars } = state;
+  const { settlements, realms, dead, marriages, treaties, wars, artifacts, burials } = state;
   for (const event of events) follow(event);
   return state;
 
@@ -176,6 +182,27 @@ export function replay(events: Iterable<HistoryEvent>): Replay {
         treaties.add(`tribute ${isWon ? defender : attacker} ${isWon ? attacker : defender}`);
         break;
       }
+      case "making":
+        artifacts.set(one("artifact")!, { owners: [change(one("owner")!)], state: "owned" });
+        break;
+      case "inheritance":
+      case "capture":
+        artifacts.get(one("artifact")!)?.owners.push(change(one("owner")!));
+        break;
+      case "artifact-loss": {
+        const lost = artifacts.get(one("artifact")!);
+        if (lost) lost.state = "lost";
+        break;
+      }
+      case "burial": {
+        const person = one("person")!;
+        burials.set(person, id);
+        for (const artifact of all("artifact")) {
+          const buried = artifacts.get(artifact);
+          if (buried) Object.assign(buried, { state: "buried", grave: person });
+        }
+        break;
+      }
     }
   }
 }
@@ -189,6 +216,8 @@ export function checkReplay(
     people: readonly Person[];
     treaties: readonly Treaty[];
     wars: readonly War[];
+    /** Older worlds have none. */
+    artifacts?: readonly Artifact[] | undefined;
   },
 ): Problem[] {
   const problems: Problem[] = [];
@@ -252,6 +281,18 @@ export function checkReplay(
     if (!known || ended) continue;
     const sides = [attackers, defenders].map((side) => side.map(({ realm }) => realm));
     compare("wars", id, "who fights in it", [known.attackers, known.defenders], sides);
+  }
+  if (records.artifacts) {
+    for (const { id, owners, whereabouts } of records.artifacts) {
+      const known = state.artifacts.get(id);
+      const owned = owners.map(({ person, from, event }) => ({ to: person, from, event }));
+      compare("artifacts", id, "who owned it", flat(known?.owners), flat(owned));
+      const { state: now, person } = whereabouts;
+      compare("artifacts", id, "where it is", [known?.state, known?.grave], [now, person]);
+    }
+    for (const { id, burial } of records.people) {
+      compare("people", id, "their burial", state.burials.get(id), burial?.event);
+    }
   }
   const counts = { settlements: state.settlements.size, realms: state.realms.size } as const;
   for (const file of ["settlements", "realms"] as const) {

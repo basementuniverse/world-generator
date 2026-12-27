@@ -25,6 +25,35 @@
       ],
       "type": "object"
     },
+    "burial": {
+      "description": "Where they are buried. It is only known for rulers, generals, heroes and those who owned an artifact.",
+      "properties": {
+        "event": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "settlement": {
+          "description": "The settlement that was there then.",
+          "type": "string"
+        },
+        "x": {
+          "description": "Metres east of the world's north-west corner.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Metres south of the world's north-west corner.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "event"
+      ],
+      "type": "object"
+    },
     "death": {
       "description": "The event in which they died.",
       "type": "string"

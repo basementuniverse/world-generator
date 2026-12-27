@@ -163,6 +163,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Rocks | The kinds of rock, and where each occurs |
 | Biomes | Conditions in which each occurs, farming value, travel cost |
 | Resources and goods | Where each occurs, how it is extracted, its uses, whether it regrows |
+| Artifacts | Kinds of thing that are made for important people and remembered, and what they are made of. Each people says how often it makes each kind |
 | Knowledge | Areas such as farming, metalworking, seafaring, writing and warfare, and what each level makes possible |
 | Organisations | Guilds, orders, temples and similar: why they form, their ranks, what members gain access to |
 | Languages | Sounds, name stems, name structures and how languages change over time |

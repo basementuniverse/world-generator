@@ -1,4 +1,5 @@
 import type {
+  Artifact,
   GridInfo,
   HistoryEvent,
   Road,
@@ -15,6 +16,7 @@ import type {
 import type { RandomStreams } from "../basics/random.ts";
 import type { GridValues } from "../bundle/grid.ts";
 import { SEASONS, seasonsOf } from "./calendar.ts";
+import { artifactSystem } from "./artifacts.ts";
 import { settleHomelands } from "./arrival.ts";
 import { EventLog } from "./event-log.ts";
 import { famineSystem } from "./famine.ts";
@@ -49,6 +51,7 @@ export interface History {
   treaties: Treaty[];
   grievances: Grievance[];
   wars: War[];
+  artifacts: Artifact[];
   routes: TradeLeg[];
   roads: Road[];
 }
@@ -149,6 +152,18 @@ export function simulate(
     streams.open("history/founders"),
   );
   const rulerPart = rulerSystem(realms, relations, persons, log, streams.open("history/rulers"));
+  const artifacts = artifactSystem(
+    settings.seed,
+    map,
+    ruleset,
+    towns,
+    skills,
+    economy.found,
+    realms,
+    persons,
+    log,
+    streams.open("history/artifacts"),
+  );
   // In the order that they run in each season.
   const systems: System[] = [
     weatherSystem(map, weather, streams.open("history/weather")),
@@ -210,6 +225,8 @@ export function simulate(
       log,
       streams.open("history/wars"),
     ),
+    // This comes last, because it looks at everything else that happened in the season.
+    artifacts,
   ];
   const snapshots = new Snapshots({ ...settings, years: shownYear }, [
     ...peoples.map(({ id }, p) => ({
@@ -260,6 +277,7 @@ export function simulate(
     realms: finishRealms(realms),
     persons: persons.all.map(({ record }) => record),
     ...relations.finish(year),
+    artifacts: [...artifacts.records],
     routes: network.records(),
     roads: network.roads.records(settings.seed, settings.snapshotYears),
   });

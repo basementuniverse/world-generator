@@ -317,6 +317,23 @@ export const Manner = Type.Object(
 );
 export type Manner = Type.Static<typeof Manner>;
 
+export const ArtifactKind = Type.Object(
+  {
+    id: Name,
+    purpose: { ...Name, description: "What it is for, such as `weapon`." },
+    material: {
+      ...Name,
+      description:
+        "The use that its material must have, such as `weapons`. It can be any resource with this use that is found near the maker, or that their settlement buys.",
+    },
+  },
+  {
+    ...strict,
+    description: "A kind of thing that can be made for a ruler, general or hero, and be remembered.",
+  },
+);
+export type ArtifactKind = Type.Static<typeof ArtifactKind>;
+
 const ProperName = Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" });
 const GivenNames = Type.Array(ProperName, { minItems: 1, uniqueItems: true });
 
@@ -332,7 +349,7 @@ export const NameStyle = Type.Object(
       Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
       {
         description:
-          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. `other` is used for anything left out.",
+          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. `other` is used for anything left out.",
       },
     ),
     persons: Type.Object(
@@ -389,6 +406,10 @@ export const People = Type.Object(
     succession: Type.Enum(["eldest", "chosen"], {
       description:
         "How their realms find the next ruler. `eldest` is the eldest child of the last one, and `chosen` is any grown-up relative that the others agree on.",
+    }),
+    makes: Type.Record(Name, Share, {
+      description:
+        "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
     }),
     temperament: Type.Object(Traits.properties, {
       ...strict,
@@ -447,6 +468,7 @@ export const Ruleset = Type.Object(
     peoples: Type.Array(People),
     manners: Type.Array(Manner),
     buildings: Type.Array(Building),
+    artifacts: Type.Array(ArtifactKind),
   },
   {
     ...strict,
