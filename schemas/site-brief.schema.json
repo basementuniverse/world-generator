@@ -2,6 +2,67 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "What a generator of tombs, dungeons and other places has to build.",
   "properties": {
+    "hidden": {
+      "description": "What the game needs to know, but the content must not tell. It can show it in what happens.",
+      "properties": {
+        "occupants": {
+          "items": {
+            "properties": {
+              "clues": {
+                "description": "Every copy that can still be found. There may be none.",
+                "items": {
+                  "properties": {
+                    "account": {
+                      "description": "The book that tells how they fought.",
+                      "type": "string"
+                    },
+                    "organisation": {
+                      "description": "Who has a copy.",
+                      "type": "string"
+                    },
+                    "settlement": {
+                      "description": "Where that is.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "account",
+                    "organisation",
+                    "settlement"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "fighting": {
+                "description": "How they fight, as named in the ruleset.",
+                "type": "string"
+              },
+              "person": {
+                "description": "Who it was in life.",
+                "type": "string"
+              },
+              "weakness": {
+                "description": "What defeats them, as named in the ruleset.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "person",
+              "fighting",
+              "weakness",
+              "clues"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "occupants"
+      ],
+      "type": "object"
+    },
     "id": {
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
@@ -14,7 +75,7 @@
       "description": "Suggestions, which can be ignored.",
       "properties": {
         "depicts": {
-          "description": "Events that its builders would have wanted to show, such as on its walls.",
+          "description": "Events that its builders would have wanted to show, such as on its walls. If one of them is in a secret, only what happened can be shown, and not what the secret says.",
           "items": {
             "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
             "type": "string"
@@ -78,6 +139,10 @@
           ],
           "type": "object"
         },
+        "cause": {
+          "description": "What they died of, such as `battle` or `old-age`.",
+          "type": "string"
+        },
         "condition": {
           "description": "`avoided` is for a haunted place, and `forgotten` is for one with no living settlement near it.",
           "enum": [
@@ -85,6 +150,24 @@
             "avoided",
             "forgotten"
           ]
+        },
+        "died": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
         },
         "features": {
           "description": "What it has, from the outside in. It is not a layout.",
@@ -144,10 +227,6 @@
           "description": "Whoever or whatever is in it, apart from the dead who rest.",
           "items": {
             "properties": {
-              "fighting": {
-                "description": "How they fight, as named in the ruleset.",
-                "type": "string"
-              },
               "kind": {
                 "description": "As named in the ruleset.",
                 "type": "string"
@@ -173,18 +252,12 @@
                   "day"
                 ],
                 "type": "object"
-              },
-              "weakness": {
-                "description": "What defeats them, as named in the ruleset.",
-                "type": "string"
               }
             },
             "required": [
               "kind",
               "person",
-              "since",
-              "fighting",
-              "weakness"
+              "since"
             ],
             "type": "object"
           },
@@ -238,8 +311,19 @@
         "condition",
         "biome",
         "rock",
+        "died",
+        "cause",
         "occupants"
       ],
+      "type": "object"
+    },
+    "names": {
+      "description": "The name of everything that the brief refers to and that has one, by id. They are the same as in `names/names.ndjson`.",
+      "patternProperties": {
+        "^.*$": {
+          "type": "string"
+        }
+      },
       "type": "object"
     },
     "secret": {
@@ -303,7 +387,9 @@
     "subject",
     "must",
     "may",
+    "hidden",
     "secret",
+    "names",
     "sources"
   ],
   "title": "Site brief",

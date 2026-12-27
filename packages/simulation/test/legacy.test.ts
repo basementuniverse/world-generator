@@ -52,6 +52,12 @@ test("tombs stand on dry land, near where someone was buried", () => {
     spots.add(`${x} ${y}`);
   }
   expect(spots.size).toBe(sites.length);
+  // A game can bring places closer together, so tombs are never next to each other.
+  sites.forEach(({ x, y }, i) => {
+    for (const other of sites.slice(i + 1)) {
+      expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThanOrEqual(2000);
+    }
+  });
 });
 
 test("tombs hold their dead, and every artifact that was buried with them", () => {

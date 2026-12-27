@@ -4,11 +4,17 @@ import { Artifact, HistoryDate, Person } from "./history.ts";
 import { Account, Fact, Haunting, Site } from "./legacy.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
-function createBrief<K extends string, M extends TProperties, N extends TProperties>(
+function createBrief<
+  K extends string,
+  M extends TProperties,
+  N extends TProperties,
+  H extends TProperties,
+>(
   kind: K,
   description: string,
   must: M,
   may: N,
+  hidden: H,
 ) {
   return Type.Object(
     {
@@ -17,15 +23,27 @@ function createBrief<K extends string, M extends TProperties, N extends TPropert
       subject: Type.String({ description: "The record that it describes." }),
       must: Type.Object(must, { description: "What the content has to have, show or say." }),
       may: Type.Object(may, { description: "Suggestions, which can be ignored." }),
+      hidden: Type.Object(hidden, {
+        description:
+          "What the game needs to know, but the content must not tell. It can show it in what happens.",
+      }),
       secret: Type.Array(Fact, {
         description:
           "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
+      }),
+      names: Type.Record(Type.String(), Type.String(), {
+        description:
+          "The name of everything that the brief refers to and that has one, by id. They are the same as in `names/names.ndjson`.",
       }),
       sources: Type.Array(Id, { minItems: 1, description: "The events behind it, in order." }),
     },
     { title: `${kind[0]!.toUpperCase()}${kind.slice(1)} brief`, description },
   );
 }
+
+const Cause = Type.String({
+  description: "What they died of, such as `battle` or `old-age`.",
+});
 
 const { id: _site, building: _building, haunting: _haunting, ...sitePlan } = Site.properties;
 
@@ -42,13 +60,13 @@ export const SiteBrief = createBrief(
     }),
     biome: Type.String({ description: "What grows around it." }),
     rock: Type.String({ description: "The rock that lies below it." }),
+    died: HistoryDate,
+    cause: Cause,
     occupants: Type.Array(
       Type.Object({
         kind: Haunting.properties.kind,
         person: Haunting.properties.person,
         since: HistoryDate,
-        fighting: Type.String({ description: "How they fight, as named in the ruleset." }),
-        weakness: Type.String({ description: "What defeats them, as named in the ruleset." }),
       }),
       { description: "Whoever or whatever is in it, apart from the dead who rest." },
     ),
@@ -59,8 +77,26 @@ export const SiteBrief = createBrief(
       { description: "Where occupants can be found." },
     ),
     depicts: Type.Array(Id, {
-      description: "Events that its builders would have wanted to show, such as on its walls.",
+      description:
+        "Events that its builders would have wanted to show, such as on its walls. If one of them is in a secret, only what happened can be shown, and not what the secret says.",
     }),
+  },
+  {
+    occupants: Type.Array(
+      Type.Object({
+        person: Haunting.properties.person,
+        fighting: Type.String({ description: "How they fight, as named in the ruleset." }),
+        weakness: Type.String({ description: "What defeats them, as named in the ruleset." }),
+        clues: Type.Array(
+          Type.Object({
+            account: Type.String({ description: "The book that tells how they fought." }),
+            organisation: Type.String({ description: "Who has a copy." }),
+            settlement: Type.String({ description: "Where that is." }),
+          }),
+          { description: "Every copy that can still be found. There may be none." },
+        ),
+      }),
+    ),
   },
 );
 export type SiteBrief = Type.Static<typeof SiteBrief>;
@@ -76,6 +112,7 @@ export const AccountBrief = createBrief(
       description: "How its side would tell it, after a victory, a defeat, or a war nobody won.",
     }),
   },
+  {},
 );
 export type AccountBrief = Type.Static<typeof AccountBrief>;
 
@@ -91,6 +128,7 @@ export const ArtifactBrief = createBrief(
     }),
   },
   { depicts: Type.Array(Id, { description: "Events that its maker could have shown on it." }) },
+  {},
 );
 export type ArtifactBrief = Type.Static<typeof ArtifactBrief>;
 
@@ -101,6 +139,7 @@ export const PersonBrief = createBrief(
   "What a generator of characters has to know. There is one for everybody who led, fought, made or owned something that is remembered.",
   {
     ...personPlan,
+    cause: Type.Optional(Cause),
     age: Type.Integer({ minimum: 0, description: "In years, now or when they died." }),
     children: Type.Array(Type.String(), { description: "Those who have a record." }),
     deeds: Type.Array(Fact, { description: "What they are remembered for." }),
@@ -111,6 +150,14 @@ export const PersonBrief = createBrief(
     speaksOf: Type.Array(Id, {
       description: "The events that mattered most to them, or to those who remember them.",
     }),
+  },
+  {
+    fighting: Type.Optional(
+      Type.String({
+        description:
+          "How they fought, for someone whose way of fighting is a secret. For others, `manner` says it.",
+      }),
+    ),
   },
 );
 export type PersonBrief = Type.Static<typeof PersonBrief>;

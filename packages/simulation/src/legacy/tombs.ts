@@ -15,6 +15,8 @@ import { createLocalEvent } from "./local-event.ts";
 
 /** How far a tomb is from the settlement or battlefield that it belongs to, in metres. */
 const AWAY = { least: 700, most: 5000 };
+/** Fewest metres between two tombs, so that a game can bring them closer together. */
+const APART = 2000;
 /** Metres around a place that it is compared with, because a tomb should be seen from afar. */
 const VIEW = 1500;
 /** How much of that is chance, in metres of height. */
@@ -36,7 +38,7 @@ export function buildTombs(
   const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const styles = new Map(peoples.map(({ id, graves }) => [id, graves]));
   const heroes = new Set<string>();
-  const used = new Set<number>();
+  const used: { x: number; y: number }[] = [];
   const result: { sites: Site[]; events: HistoryEvent[] } = { sites: [], events: [] };
 
   const usedFor = (use: string) =>
@@ -51,8 +53,8 @@ export function buildTombs(
     const spot = findSpot(land, place, used, random);
     // There is nowhere left to build it.
     if (!spot) return;
-    used.add(spot.sample);
-    const { sample: _, ...position } = spot;
+    used.push(spot);
+    const position = spot;
     const town = towns.get(place.settlement ?? "");
     const material =
       kind.material === undefined
@@ -156,13 +158,19 @@ function findMaterial(
 function findSpot(
   { height, isLake, areaMaps, areas }: Land,
   { x, y }: { x: number; y: number },
-  used: ReadonlySet<number>,
+  used: readonly { x: number; y: number }[],
   random: Random,
 ) {
   const { columns, rows, spacing } = height.info;
   const { values } = height;
   const isDry = (sample: number) =>
     values[sample]! > 0 && areaMaps.region.values[sample]! > 0 && isLake[sample] === 0;
+  const isFree = (c: number, r: number) =>
+    used.every((other) => {
+      const across = (c + 0.5) * spacing - other.x;
+      const down = (r + 0.5) * spacing - other.y;
+      return across * across + down * down >= APART * APART;
+    });
   const column = Math.floor(x / spacing);
   const row = Math.floor(y / spacing);
   const view = Math.max(1, Math.round(VIEW / spacing));
@@ -193,7 +201,7 @@ function findSpot(
         const distance = Math.sqrt(across * across + down * down);
         const sample = r * columns + c;
         if (distance < AWAY.least || distance > most) continue;
-        if (used.has(sample) || !isDry(sample)) continue;
+        if (!isDry(sample) || !isFree(c, r)) continue;
         const value = riseOf(c, r) + random.float() * TASTE;
         if (value <= highest) continue;
         highest = value;
@@ -202,7 +210,6 @@ function findSpot(
     }
     if (best < 0) continue;
     return {
-      sample: best,
       x: ((best % columns) + 0.5) * spacing,
       y: (Math.floor(best / columns) + 0.5) * spacing,
       height: Math.round(values[best]! * 10) / 10,

@@ -2,6 +2,16 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "What a generator of characters has to know. There is one for everybody who led, fought, made or owned something that is remembered.",
   "properties": {
+    "hidden": {
+      "description": "What the game needs to know, but the content must not tell. It can show it in what happens.",
+      "properties": {
+        "fighting": {
+          "description": "How they fought, for someone whose way of fighting is a secret. For others, `manner` says it.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "id": {
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
@@ -86,6 +96,10 @@
             "event"
           ],
           "type": "object"
+        },
+        "cause": {
+          "description": "What they died of, such as `battle` or `old-age`.",
+          "type": "string"
         },
         "children": {
           "description": "Those who have a record.",
@@ -363,6 +377,15 @@
       ],
       "type": "object"
     },
+    "names": {
+      "description": "The name of everything that the brief refers to and that has one, by id. They are the same as in `names/names.ndjson`.",
+      "patternProperties": {
+        "^.*$": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "secret": {
       "description": "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
       "items": {
@@ -424,7 +447,9 @@
     "subject",
     "must",
     "may",
+    "hidden",
     "secret",
+    "names",
     "sources"
   ],
   "title": "Person brief",

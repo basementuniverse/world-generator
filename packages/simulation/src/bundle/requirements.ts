@@ -114,6 +114,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
           ),
           { site: sites, account: accounts, artifact: artifacts, person: people },
           [...events, ...names, ...sites.flatMap(({ features }) => features)].map(({ id }) => id),
+          names,
         )
       : []),
     ...(maps && areas && realms

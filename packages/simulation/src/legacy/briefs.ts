@@ -1,9 +1,11 @@
 import type {
   AccountBrief,
+  Brief,
   ArtifactBrief,
   Fact,
   HistoryDate,
   HistoryEvent,
+  NamedThing,
   Person,
   PersonBrief,
   SiteBrief,
@@ -33,6 +35,7 @@ export function writeBriefs(
   land: Land,
   { settlements, wars }: History,
   { events, artifacts, persons, sites, accounts }: Legacy,
+  names: readonly NamedThing[],
 ): Briefs {
   const byId = new Map(events.map((event) => [event.id, event]));
   const own = new Map<string, HistoryEvent[]>();
@@ -46,6 +49,33 @@ export function writeBriefs(
   const eventsOf = (id: string) => own.get(id) ?? [];
   const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const conflicts = new Map(wars.map((war) => [war.id, war]));
+  const nameOf = new Map(names.map(({ id, name }) => [id, name]));
+  const people = new Map(persons.map((person) => [person.id, person]));
+  const causeOf = ({ death }: Person) => String(byId.get(death!)!.outcome["reason"]);
+  /** What nobody should read outside the books, by the person whom it is about. */
+  const secrets = new Map(
+    sites.flatMap(({ haunting }) =>
+      haunting ? [[haunting.person, haunting.weakness.fact] as const] : [],
+    ),
+  );
+  /** Every copy that is left of a book that tells a fact. */
+  const cluesTo = (fact: string) =>
+    accounts
+      .filter(({ facts }) => facts.some(({ id }) => id === fact))
+      .flatMap(({ id: account, copies }) =>
+        copies
+          .filter(({ lost }) => !lost)
+          .map(({ organisation, settlement }) => ({ account, organisation, settlement })),
+      );
+  /** Adds the names of everything that a brief refers to. */
+  const withNames = <T extends Omit<Brief, "names">>(brief: T) => {
+    const own: Record<string, string> = {};
+    for (const text of findTexts([brief.subject, brief.must, brief.may, brief.hidden])) {
+      const name = nameOf.get(text);
+      if (name !== undefined) own[text] = name;
+    }
+    return { ...brief, names: own };
+  };
   const start = (subject: string) => ({ id: createId("brief", seed, { subject }), subject });
 
   /** What someone led or took part in that others would remember. */
@@ -66,12 +96,11 @@ export function writeBriefs(
             kind: haunting.kind,
             person: haunting.person,
             since: haunting.since,
-            fighting: haunting.weakness.fact.value,
-            weakness: haunting.weakness.kind,
           },
         ]
       : [];
-    return {
+    const dead = people.get(plan.person)!;
+    return withNames({
       ...start(id),
       kind: "site",
       must: {
@@ -81,6 +110,8 @@ export function writeBriefs(
         condition: haunting ? "avoided" : town && !town.abandoned ? "tended" : "forgotten",
         biome: nameAt(land.surface.biome, plan),
         rock: nameAt(land.surface.rock, plan),
+        died: dead.died!,
+        cause: causeOf(dead),
         occupants,
       },
       may: {
@@ -89,9 +120,21 @@ export function writeBriefs(
           (event) => !isBefore(plan.built, byId.get(event)!.date),
         ),
       },
+      hidden: {
+        occupants: haunting
+          ? [
+              {
+                person: haunting.person,
+                fighting: haunting.weakness.fact.value,
+                weakness: haunting.weakness.kind,
+                clues: cluesTo(haunting.weakness.fact.id),
+              },
+            ]
+          : [],
+      },
       secret: haunting ? [haunting.weakness.fact] : [],
       sources: eventsOf(id).map((event) => event.id),
-    } satisfies SiteBrief;
+    } as const) satisfies SiteBrief;
   };
 
   const describeAccount = ({ id, writing, ...plan }: Legacy["accounts"][number]) => {
@@ -99,14 +142,15 @@ export function writeBriefs(
     const side = attackers.some(({ realm }) => realm === plan.viewpoint)
       ? "attackers"
       : "defenders";
-    return {
+    return withNames({
       ...start(id),
       kind: "account",
       must: plan,
       may: { tone: winner === "nobody" ? "weary" : winner === side ? "proud" : "bitter" },
+      hidden: {},
       secret: [],
       sources: [...plan.events, writing],
-    } satisfies AccountBrief;
+    } as const) satisfies AccountBrief;
   };
 
   const describeArtifact = ({ id, making, ...plan }: Legacy["artifacts"][number]) => {
@@ -119,17 +163,21 @@ export function writeBriefs(
           (plan.whereabouts.state === "owned" ? !isBefore(date, from) : isOwned(date)),
       );
     });
-    return {
+    return withNames({
       ...start(id),
       kind: "artifact",
       must: { ...plan, fights: [...new Set(fights.map((event) => event.id))] },
       may: { depicts: byId.get(making)!.causes },
+      hidden: {},
       secret: [],
       sources: eventsOf(id).map((event) => event.id),
-    } satisfies ArtifactBrief;
+    } as const) satisfies ArtifactBrief;
   };
 
-  const describePerson = ({ id, birth: _birth, death: _death, ...plan }: Person) => {
+  const describePerson = (person: Person) => {
+    const { id, birth: _birth, death, ...plan } = person;
+    const secret = secrets.get(id);
+    const { fighting: _fighting, ...others } = plan.manner;
     const deeds = new Map<string, Fact>();
     for (const { id: event, type, participants, outcome } of eventsOf(id)) {
       const isHero = participants.some((other) => other.id === id && other.role === "hero");
@@ -141,11 +189,13 @@ export function writeBriefs(
     }
     const { born, died } = plan;
     const until = died ?? { year, day: 0 };
-    return {
+    return withNames({
       ...start(id),
       kind: "person",
       must: {
         ...plan,
+        manner: secret ? others : plan.manner,
+        ...(death !== undefined && { cause: causeOf(person) }),
         age: until.year - born.year - (until.day < born.day ? 1 : 0),
         children: persons.filter(({ parents }) => parents.includes(id)).map((child) => child.id),
         deeds: [...deeds.values()],
@@ -155,9 +205,10 @@ export function writeBriefs(
           .map((artifact) => artifact.id),
       },
       may: { speaksOf: greatest(id) },
-      secret: [],
+      hidden: secret ? { fighting: secret.value } : {},
+      secret: secret ? [secret] : [],
       sources: eventsOf(id).map((event) => event.id),
-    } satisfies PersonBrief;
+    }) as PersonBrief;
   };
 
   const crafters = new Set(
@@ -179,4 +230,12 @@ export function writeBriefs(
 function nameAt({ info, values }: LandMap, { x, y }: { x: number; y: number }): string {
   const { spacing, columns, names } = info;
   return names![values[Math.floor(y / spacing) * columns + Math.floor(x / spacing)]!]!;
+}
+
+/** Every text inside a value. */
+export function* findTexts(value: unknown): Generator<string, void, undefined> {
+  if (typeof value === "string") yield value;
+  else if (typeof value === "object" && value !== null) {
+    for (const inner of Object.values(value)) yield* findTexts(inner);
+  }
 }

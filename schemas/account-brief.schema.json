@@ -2,6 +2,11 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "What a generator of books and other texts has to write.",
   "properties": {
+    "hidden": {
+      "description": "What the game needs to know, but the content must not tell. It can show it in what happens.",
+      "properties": {},
+      "type": "object"
+    },
     "id": {
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
@@ -172,6 +177,15 @@
       ],
       "type": "object"
     },
+    "names": {
+      "description": "The name of everything that the brief refers to and that has one, by id. They are the same as in `names/names.ndjson`.",
+      "patternProperties": {
+        "^.*$": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "secret": {
       "description": "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
       "items": {
@@ -233,7 +247,9 @@
     "subject",
     "must",
     "may",
+    "hidden",
     "secret",
+    "names",
     "sources"
   ],
   "title": "Account brief",
