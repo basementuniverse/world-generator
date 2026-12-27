@@ -1,0 +1,119 @@
+import type {
+  AccountBrief,
+  ArtifactBrief,
+  HistoryEvent,
+  PersonBrief,
+  Site,
+  SiteBrief,
+} from "@world-generator/schemas";
+import { beforeAll, expect, test } from "vitest";
+import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
+import {
+  type Bundle,
+  formatNdjson,
+  generateWorld,
+  readLines,
+  resolveSettings,
+  validateBundle,
+} from "../src/index.ts";
+import { checkRequirements } from "../src/bundle/requirements.ts";
+
+const YEARS = 300;
+const settings = resolveSettings({
+  seed: "7",
+  size: { columns: 80, rows: 80 },
+  terrainSpacing: 2500,
+  years: YEARS,
+});
+const linesOf = <T>(path: string) => [...readLines(bundle.get(path)!)] as T[];
+let bundle: Bundle;
+let sites: SiteBrief[];
+let accounts: AccountBrief[];
+let artifacts: ArtifactBrief[];
+let people: PersonBrief[];
+beforeAll(() => {
+  bundle = generateWorld(settings, rulesetFile);
+  sites = linesOf("briefs/sites.ndjson");
+  accounts = linesOf("briefs/accounts.ndjson");
+  artifacts = linesOf("briefs/artifacts.ndjson");
+  people = linesOf("briefs/people.ndjson");
+});
+
+test("every site, account and artifact has a brief, and so does everyone in them", () => {
+  const subjects = (briefs: { subject: string }[]) => briefs.map(({ subject }) => subject);
+  const idsIn = (path: string) => linesOf<{ id: string }>(path).map(({ id }) => id);
+  expect(subjects(sites)).toEqual(idsIn("records/sites.ndjson"));
+  expect(subjects(accounts)).toEqual(idsIn("legacy/accounts.ndjson"));
+  expect(subjects(artifacts)).toEqual(idsIn("records/artifacts.ndjson"));
+  const known = new Set(subjects(people));
+  for (const { must } of sites) expect(known).toContain(must.person);
+  for (const { must } of artifacts) {
+    for (const person of [must.maker, ...must.owners.map((owner) => owner.person)]) {
+      expect(known).toContain(person);
+    }
+  }
+  for (const { must } of accounts) {
+    for (const { about, kind } of must.facts)
+      if (kind === "fighting") expect(known).toContain(about);
+  }
+});
+
+test("a haunted tomb says what is in it and how to beat it, but keeps the clue secret", () => {
+  const records = new Map(linesOf<Site>("records/sites.ndjson").map((site) => [site.id, site]));
+  const haunted = sites.filter(({ must }) => must.occupants.length > 0);
+  expect(haunted.length).toBeGreaterThan(0);
+  for (const { subject, must, may, secret } of haunted) {
+    const { weakness, since } = records.get(subject)!.haunting!;
+    const [ghost] = must.occupants;
+    expect(ghost).toMatchObject({ since, weakness: weakness.kind, fighting: weakness.fact.value });
+    expect(must.condition).toBe("avoided");
+    expect(secret).toEqual([weakness.fact]);
+    const [spot] = may.placement;
+    const feature = must.features.find(({ id }) => id === spot!.near)!;
+    expect(feature.holds).toContain(ghost!.person);
+  }
+  for (const { must, secret } of sites) {
+    expect(must.age).toBe(YEARS - must.built.year);
+    if (must.occupants.length === 0) expect(secret).toEqual([]);
+  }
+});
+
+test("the fights of an artifact are those of whoever owned it at the time", () => {
+  const events = new Map(
+    linesOf<HistoryEvent>("history/events.ndjson").map((event) => [event.id, event]),
+  );
+  expect(artifacts.some(({ must }) => must.fights.length > 0)).toBe(true);
+  for (const { must } of artifacts) {
+    for (const id of must.fights) {
+      const { date, participants } = events.get(id)!;
+      const holders = must.owners.filter(({ from }) => from.year <= date.year);
+      const fighters = participants.map((participant) => participant.id);
+      expect(holders.some(({ person }) => fighters.includes(person))).toBe(true);
+    }
+  }
+});
+
+test("briefs that disagree with the rest are reported", () => {
+  const { manifest } = validateBundle(bundle);
+  const problemsWith = <T>(path: string, briefs: T[], change: (brief: T) => void) => {
+    const changed = structuredClone(briefs);
+    change(changed[0]!);
+    const files = new Map(bundle).set(path, new TextEncoder().encode(formatNdjson(changed)));
+    return checkRequirements(files, manifest!)
+      .map(({ message }) => message)
+      .join("\n");
+  };
+  const haunted = [...sites].sort((a, b) => b.secret.length - a.secret.length);
+  const inSite = (change: (brief: SiteBrief) => void) =>
+    problemsWith("briefs/sites.ndjson", haunted, change);
+  expect(inSite(() => {})).toBe("");
+  expect(inSite(({ must }) => must.height++)).toContain("has another height");
+  expect(inSite((brief) => (brief.subject = "site-x"))).toContain("does not exist");
+  expect(inSite((brief) => (brief.subject = "site-x"))).toContain("has no brief for");
+  expect(inSite(({ must }) => (must.biome = "A dark wood."))).toContain("has text in it");
+  expect(inSite(({ sources }) => sources.push("event-00000000000"))).toContain("refers to");
+  expect(inSite(({ may, secret }) => (may.depicts[0] = secret[0]!.id))).toContain("tells fact-");
+  const inBook = (change: (brief: AccountBrief) => void) =>
+    problemsWith("briefs/accounts.ndjson", accounts, change);
+  expect(inBook(({ must }) => must.facts.pop())).toContain("has another facts");
+});

@@ -1,0 +1,182 @@
+import type {
+  AccountBrief,
+  ArtifactBrief,
+  Fact,
+  HistoryDate,
+  HistoryEvent,
+  Person,
+  PersonBrief,
+  SiteBrief,
+} from "@world-generator/schemas";
+import { createId } from "../basics/ids.ts";
+import { isBefore } from "../history/event-log.ts";
+import type { History } from "../history/history.ts";
+import type { LandMap } from "../land/climate.ts";
+import type { Land } from "../land/land.ts";
+import { createFact, FIGHTS } from "./facts.ts";
+import type { Legacy } from "./legacy.ts";
+
+/** Most events that a brief suggests to show or talk about. */
+const SUGGESTED = 5;
+
+export interface Briefs {
+  sites: SiteBrief[];
+  accounts: AccountBrief[];
+  artifacts: ArtifactBrief[];
+  people: PersonBrief[];
+}
+
+/** Says what content about each thing that history left behind must be like, from its records. */
+export function writeBriefs(
+  seed: string,
+  year: number,
+  land: Land,
+  { settlements, wars }: History,
+  { events, artifacts, persons, sites, accounts }: Legacy,
+): Briefs {
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const own = new Map<string, HistoryEvent[]>();
+  for (const event of events) {
+    for (const id of new Set(event.participants.map(({ id }) => id))) {
+      const known = own.get(id);
+      if (known) known.push(event);
+      else own.set(id, [event]);
+    }
+  }
+  const eventsOf = (id: string) => own.get(id) ?? [];
+  const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  const conflicts = new Map(wars.map((war) => [war.id, war]));
+  const start = (subject: string) => ({ id: createId("brief", seed, { subject }), subject });
+
+  /** What someone led or took part in that others would remember. */
+  const greatest = (person: string) =>
+    [...eventsOf(person)]
+      .filter(({ scope }) => scope === "world")
+      .sort((a, b) => b.significance - a.significance)
+      .slice(0, SUGGESTED)
+      .sort((a, b) => (isBefore(a.date, b.date) ? -1 : isBefore(b.date, a.date) ? 1 : 0))
+      .map(({ id }) => id);
+
+  const describeSite = ({ id, building: _, haunting, ...plan }: Legacy["sites"][number]) => {
+    const town = towns.get(plan.settlement ?? "");
+    const grave = plan.features.find(({ holds }) => holds.includes(plan.person))!;
+    const occupants = haunting
+      ? [
+          {
+            kind: haunting.kind,
+            person: haunting.person,
+            since: haunting.since,
+            fighting: haunting.weakness.fact.value,
+            weakness: haunting.weakness.kind,
+          },
+        ]
+      : [];
+    return {
+      ...start(id),
+      kind: "site",
+      must: {
+        ...plan,
+        purpose: "tomb",
+        age: year - plan.built.year,
+        condition: haunting ? "avoided" : town && !town.abandoned ? "tended" : "forgotten",
+        biome: nameAt(land.surface.biome, plan),
+        rock: nameAt(land.surface.rock, plan),
+        occupants,
+      },
+      may: {
+        placement: occupants.map(({ person }) => ({ person, near: grave.id })),
+        depicts: greatest(plan.person).filter(
+          (event) => !isBefore(plan.built, byId.get(event)!.date),
+        ),
+      },
+      secret: haunting ? [haunting.weakness.fact] : [],
+      sources: eventsOf(id).map((event) => event.id),
+    } satisfies SiteBrief;
+  };
+
+  const describeAccount = ({ id, writing, ...plan }: Legacy["accounts"][number]) => {
+    const { winner, attackers } = conflicts.get(plan.about)!;
+    const side = attackers.some(({ realm }) => realm === plan.viewpoint)
+      ? "attackers"
+      : "defenders";
+    return {
+      ...start(id),
+      kind: "account",
+      must: plan,
+      may: { tone: winner === "nobody" ? "weary" : winner === side ? "proud" : "bitter" },
+      secret: [],
+      sources: [...plan.events, writing],
+    } satisfies AccountBrief;
+  };
+
+  const describeArtifact = ({ id, making, ...plan }: Legacy["artifacts"][number]) => {
+    const fights = plan.owners.flatMap(({ person, from }, i) => {
+      const to = plan.owners[i + 1]?.from ?? plan.whereabouts.since;
+      const isOwned = (date: HistoryDate) => !isBefore(date, from) && !isBefore(to, date);
+      return eventsOf(person).filter(
+        ({ type, date }) =>
+          FIGHTS.has(type) &&
+          (plan.whereabouts.state === "owned" ? !isBefore(date, from) : isOwned(date)),
+      );
+    });
+    return {
+      ...start(id),
+      kind: "artifact",
+      must: { ...plan, fights: [...new Set(fights.map((event) => event.id))] },
+      may: { depicts: byId.get(making)!.causes },
+      secret: [],
+      sources: eventsOf(id).map((event) => event.id),
+    } satisfies ArtifactBrief;
+  };
+
+  const describePerson = ({ id, birth: _birth, death: _death, ...plan }: Person) => {
+    const deeds = new Map<string, Fact>();
+    for (const { id: event, type, participants, outcome } of eventsOf(id)) {
+      const isHero = participants.some((other) => other.id === id && other.role === "hero");
+      if (type !== "heroic-deed" || !isHero) continue;
+      const value = String(outcome["deed"]);
+      const known = deeds.get(value)?.events ?? [];
+      const fact = { about: id, kind: "deed", value, events: [...known, event] };
+      deeds.set(value, createFact(seed, fact));
+    }
+    const { born, died } = plan;
+    const until = died ?? { year, day: 0 };
+    return {
+      ...start(id),
+      kind: "person",
+      must: {
+        ...plan,
+        age: until.year - born.year - (until.day < born.day ? 1 : 0),
+        children: persons.filter(({ parents }) => parents.includes(id)).map((child) => child.id),
+        deeds: [...deeds.values()],
+        made: artifacts.filter(({ maker }) => maker === id).map((artifact) => artifact.id),
+        owned: artifacts
+          .filter(({ owners }) => owners.some(({ person }) => person === id))
+          .map((artifact) => artifact.id),
+      },
+      may: { speaksOf: greatest(id) },
+      secret: [],
+      sources: eventsOf(id).map((event) => event.id),
+    } satisfies PersonBrief;
+  };
+
+  const crafters = new Set(
+    artifacts.flatMap(({ maker, owners }) => [maker, ...owners.map(({ person }) => person)]),
+  );
+  return {
+    sites: sites.map(describeSite),
+    accounts: accounts.map(describeAccount),
+    artifacts: artifacts.map(describeArtifact),
+    people: persons
+      .filter(({ id, offices, manner, burial }) => {
+        return offices.length > 0 || Object.keys(manner).length > 0 || burial || crafters.has(id);
+      })
+      .map(describePerson),
+  };
+}
+
+/** The kind of land at a place, from a map of kinds. */
+function nameAt({ info, values }: LandMap, { x, y }: { x: number; y: number }): string {
+  const { spacing, columns, names } = info;
+  return names![values[Math.floor(y / spacing) * columns + Math.floor(x / spacing)]!]!;
+}

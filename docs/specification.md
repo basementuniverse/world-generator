@@ -337,6 +337,8 @@ A **brief** is a set of instructions for one piece of content. It is how the gen
 - **secret:** facts the content must not reveal
 - **sources:** the events behind it
 
+A brief repeats what its record says, so that a content generator does not have to join files. Where it uses an id, that thing has a record, and often a brief too. A secret is a fact that the content must not tell, because a player has to find it out elsewhere. The tomb of someone who haunts it says how to beat them, for the game to use, and keeps secret the fact that gives this away.
+
 Features have ids of their own, so events, accounts and other briefs can refer to a tavern before anybody has designed it.
 
 ```json

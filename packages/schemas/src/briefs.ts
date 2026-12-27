@@ -1,0 +1,118 @@
+import Type, { type TProperties } from "typebox";
+import { Id } from "./common.ts";
+import { Artifact, HistoryDate, Person } from "./history.ts";
+import { Account, Fact, Haunting, Site } from "./legacy.ts";
+
+/** What every brief has. What it must and may say depends on the kind of thing that it describes. */
+function createBrief<K extends string, M extends TProperties, N extends TProperties>(
+  kind: K,
+  description: string,
+  must: M,
+  may: N,
+) {
+  return Type.Object(
+    {
+      id: Id,
+      kind: Type.Literal(kind),
+      subject: Type.String({ description: "The record that it describes." }),
+      must: Type.Object(must, { description: "What the content has to have, show or say." }),
+      may: Type.Object(may, { description: "Suggestions, which can be ignored." }),
+      secret: Type.Array(Fact, {
+        description:
+          "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
+      }),
+      sources: Type.Array(Id, { minItems: 1, description: "The events behind it, in order." }),
+    },
+    { title: `${kind[0]!.toUpperCase()}${kind.slice(1)} brief`, description },
+  );
+}
+
+const { id: _site, building: _building, haunting: _haunting, ...sitePlan } = Site.properties;
+
+export const SiteBrief = createBrief(
+  "site",
+  "What a generator of tombs, dungeons and other places has to build.",
+  {
+    ...sitePlan,
+    purpose: Type.String({ description: "What it was built for. For now it is always `tomb`." }),
+    age: Type.Integer({ minimum: 0, description: "Years since it was built." }),
+    condition: Type.Enum(["tended", "avoided", "forgotten"], {
+      description:
+        "`avoided` is for a haunted place, and `forgotten` is for one with no living settlement near it.",
+    }),
+    biome: Type.String({ description: "What grows around it." }),
+    rock: Type.String({ description: "The rock that lies below it." }),
+    occupants: Type.Array(
+      Type.Object({
+        kind: Haunting.properties.kind,
+        person: Haunting.properties.person,
+        since: HistoryDate,
+        fighting: Type.String({ description: "How they fight, as named in the ruleset." }),
+        weakness: Type.String({ description: "What defeats them, as named in the ruleset." }),
+      }),
+      { description: "Whoever or whatever is in it, apart from the dead who rest." },
+    ),
+  },
+  {
+    placement: Type.Array(
+      Type.Object({ person: Type.String(), near: Type.String({ description: "A feature." }) }),
+      { description: "Where occupants can be found." },
+    ),
+    depicts: Type.Array(Id, {
+      description: "Events that its builders would have wanted to show, such as on its walls.",
+    }),
+  },
+);
+export type SiteBrief = Type.Static<typeof SiteBrief>;
+
+const { id: _account, writing: _writing, ...accountPlan } = Account.properties;
+
+export const AccountBrief = createBrief(
+  "account",
+  "What a generator of books and other texts has to write.",
+  accountPlan,
+  {
+    tone: Type.Enum(["proud", "bitter", "weary"], {
+      description: "How its side would tell it, after a victory, a defeat, or a war nobody won.",
+    }),
+  },
+);
+export type AccountBrief = Type.Static<typeof AccountBrief>;
+
+const { id: _artifact, making: _making, ...artifactPlan } = Artifact.properties;
+
+export const ArtifactBrief = createBrief(
+  "artifact",
+  "What a generator of items has to make.",
+  {
+    ...artifactPlan,
+    fights: Type.Array(Id, {
+      description: "Battles, sieges and heroic deeds of its owners while they had it.",
+    }),
+  },
+  { depicts: Type.Array(Id, { description: "Events that its maker could have shown on it." }) },
+);
+export type ArtifactBrief = Type.Static<typeof ArtifactBrief>;
+
+const { id: _person, birth: _birth, death: _death, ...personPlan } = Person.properties;
+
+export const PersonBrief = createBrief(
+  "person",
+  "What a generator of characters has to know. There is one for everybody who led, fought, made or owned something that is remembered.",
+  {
+    ...personPlan,
+    age: Type.Integer({ minimum: 0, description: "In years, now or when they died." }),
+    children: Type.Array(Type.String(), { description: "Those who have a record." }),
+    deeds: Type.Array(Fact, { description: "What they are remembered for." }),
+    made: Type.Array(Type.String(), { description: "Artifacts." }),
+    owned: Type.Array(Type.String(), { description: "Artifacts." }),
+  },
+  {
+    speaksOf: Type.Array(Id, {
+      description: "The events that mattered most to them, or to those who remember them.",
+    }),
+  },
+);
+export type PersonBrief = Type.Static<typeof PersonBrief>;
+
+export type Brief = SiteBrief | AccountBrief | ArtifactBrief | PersonBrief;

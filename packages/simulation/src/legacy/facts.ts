@@ -2,7 +2,7 @@ import type { Fact, HistoryEvent } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 
 /** Events that show how someone fought. */
-const FIGHTS = new Set(["battle", "siege", "heroic-deed"]);
+export const FIGHTS = new Set(["battle", "siege", "heroic-deed"]);
 
 /** States something that is true. The same fact has the same id, wherever it is known. */
 export function createFact(seed: string, fact: Omit<Fact, "id">): Fact {

@@ -3,6 +3,7 @@ import type {
   Artifact,
   War,
   Area,
+  Brief,
   Deposit,
   HistoryDate,
   HistoryEvent,
@@ -19,6 +20,7 @@ import type {
   Grievance,
   Treaty,
 } from "@world-generator/schemas";
+import { BRIEFS, checkBriefs } from "./check-briefs.ts";
 import { checkReplay } from "./replay.ts";
 import { readLines } from "../basics/json.ts";
 import type { Bundle } from "./bundle.ts";
@@ -96,6 +98,15 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       : []),
     ...(events && people && wars && organisations && accounts
       ? checkAccounts(events, people, wars, organisations, accounts)
+      : []),
+    ...(events && people && artifacts && sites && accounts && names && bundle.has(BRIEFS.site)
+      ? checkBriefs(
+          Object.fromEntries(
+            Object.entries(BRIEFS).map(([kind, path]) => [kind, read<Brief>(path) ?? []]),
+          ),
+          { site: sites, account: accounts, artifact: artifacts, person: people },
+          [...events, ...names, ...sites.flatMap(({ features }) => features)].map(({ id }) => id),
+        )
       : []),
     ...(names && settlements
       ? checkNames(names, [

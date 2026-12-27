@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a generator of characters has to know. There is one for everybody who led, fought, made or owned something that is remembered.",
+  "properties": {
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "const": "person",
+      "type": "string"
+    },
+    "may": {
+      "description": "Suggestions, which can be ignored.",
+      "properties": {
+        "speaksOf": {
+          "description": "The events that mattered most to them, or to those who remember them.",
+          "items": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "speaksOf"
+      ],
+      "type": "object"
+    },
+    "must": {
+      "description": "What the content has to have, show or say.",
+      "properties": {
+        "age": {
+          "description": "In years, now or when they died.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "born": {
+          "description": "It can be before year 0. There is no event for that.",
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        },
+        "burial": {
+          "description": "Where they are buried. It is only known for rulers, generals, heroes and those who owned an artifact.",
+          "properties": {
+            "event": {
+              "type": "string"
+            },
+            "region": {
+              "type": "string"
+            },
+            "settlement": {
+              "description": "The settlement that was there then.",
+              "type": "string"
+            },
+            "site": {
+              "description": "The site that it is in. The position is then exact.",
+              "type": "string"
+            },
+            "x": {
+              "description": "Metres east of the world's north-west corner.",
+              "type": "number"
+            },
+            "y": {
+              "description": "Metres south of the world's north-west corner.",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "event"
+          ],
+          "type": "object"
+        },
+        "children": {
+          "description": "Those who have a record.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "deeds": {
+          "description": "What they are remembered for.",
+          "items": {
+            "description": "Something that is true, and that others can know, write down or get wrong.",
+            "properties": {
+              "about": {
+                "description": "The person or other record that it is about.",
+                "type": "string"
+              },
+              "events": {
+                "description": "Where it showed, as far as this source knows.",
+                "items": {
+                  "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "id": {
+                "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                "type": "string"
+              },
+              "kind": {
+                "description": "What it says about them, such as `fighting`.",
+                "type": "string"
+              },
+              "value": {
+                "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "about",
+              "kind",
+              "value",
+              "events"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "died": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        },
+        "family": {
+          "description": "Shared by those who descend from the same founder. It has a name of its own.",
+          "type": "string"
+        },
+        "made": {
+          "description": "Artifacts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "manner": {
+          "description": "How they ruled and fought, as named in the ruleset, if they ever did.",
+          "properties": {
+            "fighting": {
+              "type": "string"
+            },
+            "ruling": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "offices": {
+          "items": {
+            "properties": {
+              "event": {
+                "description": "The event that brought them to it.",
+                "type": "string"
+              },
+              "from": {
+                "properties": {
+                  "day": {
+                    "description": "Day 0 is the spring equinox.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "Year 0 is the start of the simulation.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "day"
+                ],
+                "type": "object"
+              },
+              "office": {
+                "enum": [
+                  "ruler",
+                  "general"
+                ]
+              },
+              "realm": {
+                "type": "string"
+              },
+              "to": {
+                "properties": {
+                  "day": {
+                    "description": "Day 0 is the spring equinox.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "Year 0 is the start of the simulation.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "day"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "office",
+              "realm",
+              "from",
+              "event"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "owned": {
+          "description": "Artifacts.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "parents": {
+          "description": "Those who have a record. The one whose family they belong to comes first. For most people, nobody knows who they were.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "people": {
+          "description": "As named in the ruleset.",
+          "type": "string"
+        },
+        "sex": {
+          "enum": [
+            "female",
+            "male"
+          ]
+        },
+        "spouses": {
+          "description": "Those they married, in order. A marriage lasts until one of them dies.",
+          "items": {
+            "properties": {
+              "event": {
+                "description": "Left out if it was before year 0.",
+                "type": "string"
+              },
+              "from": {
+                "properties": {
+                  "day": {
+                    "description": "Day 0 is the spring equinox.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "Year 0 is the start of the simulation.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "day"
+                ],
+                "type": "object"
+              },
+              "person": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "person",
+              "from"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "traits": {
+          "description": "What they were like, from 0 to 1, where 0.5 is usual. It decided what they did.",
+          "properties": {
+            "ambition": {
+              "description": "How much they want more power and land.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "boldness": {
+              "description": "How readily they take risks.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "honour": {
+              "description": "How well they keep promises, and spare the weak.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "stewardship": {
+              "description": "How well they govern.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "warcraft": {
+              "description": "How well they lead in battle.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "ambition",
+            "boldness",
+            "honour",
+            "warcraft",
+            "stewardship"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "people",
+        "sex",
+        "family",
+        "parents",
+        "traits",
+        "manner",
+        "spouses",
+        "offices",
+        "born",
+        "age",
+        "children",
+        "deeds",
+        "made",
+        "owned"
+      ],
+      "type": "object"
+    },
+    "secret": {
+      "description": "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
+      "items": {
+        "description": "Something that is true, and that others can know, write down or get wrong.",
+        "properties": {
+          "about": {
+            "description": "The person or other record that it is about.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Where it showed, as far as this source knows.",
+            "items": {
+              "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it says about them, such as `fighting`.",
+            "type": "string"
+          },
+          "value": {
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "kind",
+          "value",
+          "events"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "description": "The events behind it, in order.",
+      "items": {
+        "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "subject": {
+      "description": "The record that it describes.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "subject",
+    "must",
+    "may",
+    "secret",
+    "sources"
+  ],
+  "title": "Person brief",
+  "type": "object"
+}

@@ -398,3 +398,12 @@ ul.plain {
   padding: 0;
   list-style: none;
 }
+
+.brief {
+  margin-top: 1.25rem;
+}
+
+.brief pre {
+  overflow-x: auto;
+  font-size: 0.75rem;
+}
