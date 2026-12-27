@@ -482,12 +482,13 @@ It builds short factual labels from the data, such as "Battle of Harrowford, yea
 
 ### 11.1 Speed targets
 
-These are goals, not measurements. We will revise them once there is something to measure.
+These were set at checkpoint A, from measurements on a cloud computer with four processors.
 
-| World | History | Target on a typical laptop |
-| --- | --- | --- |
-| Small, 64 x 64 cells | 300 years | under 30 seconds |
-| Standard, 128 x 128 cells | 1,000 years | under 10 minutes |
+| World | History | Measured in version 0.18.0 | Target |
+| --- | --- | --- | --- |
+| Small, 64 x 64 cells | 300 years | 13 seconds | under 20 seconds |
+| Standard, 128 x 128 cells | 300 years | 29 seconds | under 45 seconds |
+| Standard, 128 x 128 cells | 1,000 years | 5 minutes 43 seconds | under 7 minutes |
 
 ### 11.2 Is the history any good?
 
@@ -501,7 +502,20 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - how often nudges were needed
 - how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet
 
-We set acceptable ranges after watching some real runs. You remain the judge of whether the histories are worth reading.
+These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds. "Usual" leaves out the lowest and the highest tenth of the worlds.
+
+| Measure | Acceptable range | Seeds 1 to 100 in version 0.18.0 |
+| --- | --- | --- |
+| Realms at the end | usual within 4 to 20 | 8 to 17 |
+| Wars each century | usual within 2 to 20 | 6.3 to 16 |
+| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 |
+| Longest chain of causes, in events | usual at least 10 | 19 to 39 |
+| Share of all people in the largest realm | usual below 60% | 27 to 56% |
+| Wars won by the attackers | middle between 50 and 75% | 64% |
+| Years that a fallen realm lasted | middle at least 30 | 35 |
+| Worlds with only one realm after 200 years | below 5% of worlds | 2% |
+
+A change to the simulation that leaves these ranges says so, and either corrects it or proposes a new range. You remain the judge of whether the histories are worth reading.
 
 ## 12. Scope of the first version
 
