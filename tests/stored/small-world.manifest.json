@@ -1,6 +1,26 @@
 {
   "files": [
     {
+      "bytes": 64774,
+      "path": "briefs/accounts.ndjson",
+      "sha256": "a024f915bb9c32d19581de066fd78b00f584acee2c023012da8c9cc993ac5d21"
+    },
+    {
+      "bytes": 24039,
+      "path": "briefs/artifacts.ndjson",
+      "sha256": "921621c2667f5909ff162160515e81c683f1278c5edb60680efdb752df9b7ee4"
+    },
+    {
+      "bytes": 233968,
+      "path": "briefs/people.ndjson",
+      "sha256": "35b00bdcb6ddf800a34bdedce088415c3241a97089a7d07daee4a1c281efe3c1"
+    },
+    {
+      "bytes": 23881,
+      "path": "briefs/sites.ndjson",
+      "sha256": "5e45158a3010e794f42725d20d25defadffeaf9ca75495aaa31d78171fd4b0b3"
+    },
+    {
       "bytes": 1197797,
       "path": "history/events.ndjson",
       "sha256": "df5a1b1e3950a605c85839e5f1abdc7f7db5b55b90fc79404096f6b9fac6adc1"
@@ -277,7 +297,7 @@
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.21.0",
+  "generatorVersion": "0.22.0",
   "grids": [
     {
       "columns": 64,
@@ -1094,5 +1114,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-c51ikk8eg24"
+  "worldId": "world-tlqkw61u4h1"
 }

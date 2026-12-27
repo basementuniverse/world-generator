@@ -1,6 +1,7 @@
 import type {
   Account,
   Artifact,
+  Brief,
   Grievance,
   HistoryDate,
   HistoryEvent,
@@ -45,6 +46,8 @@ export interface History {
   organisationById: ReadonlyMap<string, Organisation>;
   accounts: readonly Account[];
   accountById: ReadonlyMap<string, Account>;
+  /** The brief for content about each thing that has one. */
+  briefOf: ReadonlyMap<string, Brief>;
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
@@ -71,6 +74,7 @@ export function readHistory(
   sites: readonly Site[] = [],
   organisations: readonly Organisation[] = [],
   accounts: readonly Account[] = [],
+  briefs: readonly Brief[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -113,6 +117,7 @@ export function readHistory(
     organisationById: byId(organisations),
     accounts,
     accountById: byId(accounts),
+    briefOf: new Map(briefs.map((brief) => [brief.subject, brief])),
     roads,
     routes,
     placeById: byId(places),

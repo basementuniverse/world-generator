@@ -1,4 +1,5 @@
 import type { TSchema } from "typebox";
+import { AccountBrief, ArtifactBrief, PersonBrief, SiteBrief } from "./briefs.ts";
 import { Artifact, Grievance, HistoryEvent, Person, Realm, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
 import { Account, Organisation, Site } from "./legacy.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
@@ -9,8 +10,10 @@ import { SettingsFile } from "./settings.ts";
 
 /** The schemas written to `schemas/`, by file name. */
 export const publishedSchemas: Record<string, TSchema> = {
+  "account-brief.schema.json": AccountBrief,
   "account.schema.json": Account,
   "area.schema.json": Area,
+  "artifact-brief.schema.json": ArtifactBrief,
   "artifact.schema.json": Artifact,
   "deposit.schema.json": Deposit,
   "event.schema.json": HistoryEvent,
@@ -19,6 +22,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "manifest.schema.json": Manifest,
   "name.schema.json": NamedThing,
   "organisation.schema.json": Organisation,
+  "person-brief.schema.json": PersonBrief,
   "person.schema.json": Person,
   "place.schema.json": Place,
   "realm.schema.json": Realm,
@@ -28,6 +32,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "ruleset.schema.json": Ruleset,
   "settings.schema.json": SettingsFile,
   "settlement.schema.json": Settlement,
+  "site-brief.schema.json": SiteBrief,
   "site.schema.json": Site,
   "treaty.schema.json": Treaty,
   "war.schema.json": War,
@@ -41,6 +46,10 @@ export const bundleFileSchemas: Record<string, TSchema> = {
 
 /** The schema that each line follows, for files in a bundle that hold one JSON value per line. */
 export const bundleLineSchemas: Record<string, TSchema> = {
+  "briefs/accounts.ndjson": AccountBrief,
+  "briefs/artifacts.ndjson": ArtifactBrief,
+  "briefs/people.ndjson": PersonBrief,
+  "briefs/sites.ndjson": SiteBrief,
   "history/events.ndjson": HistoryEvent,
   "land/areas.ndjson": Area,
   "land/deposits.ndjson": Deposit,

@@ -2,6 +2,7 @@ import {
   type Area,
   type Account,
   type Artifact,
+  type Brief,
   type Deposit,
   type Grievance,
   type HistoryEvent,
@@ -41,6 +42,7 @@ import {
   type Actions,
   createAccountPage,
   createArtifactPage,
+  createBriefView,
   createOrganisationPage,
   createEventItem,
   createEventPage,
@@ -349,6 +351,9 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("records/sites.ndjson") as Site[],
     lines("records/organisations.ndjson") as Organisation[],
     lines("legacy/accounts.ndjson") as Account[],
+    ["sites", "accounts", "artifacts", "people"].flatMap(
+      (kind) => lines(`briefs/${kind}.ndjson`) as Brief[],
+    ),
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
@@ -489,6 +494,13 @@ function showEvents(): void {
 }
 
 function showPage(): void {
+  showRecord();
+  const brief = past.briefOf.get(chosen ?? "");
+  if (brief) page.append(createBriefView(brief));
+}
+
+/** Shows whatever was chosen, without its brief. */
+function showRecord(): void {
   const event = past.eventById.get(chosen ?? "");
   if (event) {
     page.replaceChildren(...createEventPage(event, past, actions));

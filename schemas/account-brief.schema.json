@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a generator of books and other texts has to write.",
+  "properties": {
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "const": "account",
+      "type": "string"
+    },
+    "may": {
+      "description": "Suggestions, which can be ignored.",
+      "properties": {
+        "tone": {
+          "description": "How its side would tell it, after a victory, a defeat, or a war nobody won.",
+          "enum": [
+            "proud",
+            "bitter",
+            "weary"
+          ]
+        }
+      },
+      "required": [
+        "tone"
+      ],
+      "type": "object"
+    },
+    "must": {
+      "description": "What the content has to have, show or say.",
+      "properties": {
+        "about": {
+          "description": "The war that it is about.",
+          "type": "string"
+        },
+        "author": {
+          "description": "The organisation that wrote it.",
+          "type": "string"
+        },
+        "copies": {
+          "description": "Where it can be found.",
+          "items": {
+            "properties": {
+              "lost": {
+                "description": "When it was lost, together with the settlement.",
+                "properties": {
+                  "day": {
+                    "description": "Day 0 is the spring equinox.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "Year 0 is the start of the simulation.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "day"
+                ],
+                "type": "object"
+              },
+              "organisation": {
+                "description": "Whose library it is in.",
+                "type": "string"
+              },
+              "settlement": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "organisation",
+              "settlement"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "events": {
+          "description": "What it is based on, in the order that it happened.",
+          "items": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "facts": {
+          "description": "What it must say. All of it is true.",
+          "items": {
+            "description": "Something that is true, and that others can know, write down or get wrong.",
+            "properties": {
+              "about": {
+                "description": "The person or other record that it is about.",
+                "type": "string"
+              },
+              "events": {
+                "description": "Where it showed, as far as this source knows.",
+                "items": {
+                  "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "id": {
+                "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                "type": "string"
+              },
+              "kind": {
+                "description": "What it says about them, such as `fighting`.",
+                "type": "string"
+              },
+              "value": {
+                "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "about",
+              "kind",
+              "value",
+              "events"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "description": "`book`. More will be added.",
+          "type": "string"
+        },
+        "people": {
+          "description": "The people whose way of writing it shows.",
+          "type": "string"
+        },
+        "viewpoint": {
+          "description": "The realm on whose side it is.",
+          "type": "string"
+        },
+        "written": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "about",
+        "written",
+        "author",
+        "people",
+        "viewpoint",
+        "events",
+        "facts",
+        "copies"
+      ],
+      "type": "object"
+    },
+    "secret": {
+      "description": "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
+      "items": {
+        "description": "Something that is true, and that others can know, write down or get wrong.",
+        "properties": {
+          "about": {
+            "description": "The person or other record that it is about.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Where it showed, as far as this source knows.",
+            "items": {
+              "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it says about them, such as `fighting`.",
+            "type": "string"
+          },
+          "value": {
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "kind",
+          "value",
+          "events"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "description": "The events behind it, in order.",
+      "items": {
+        "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "subject": {
+      "description": "The record that it describes.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "subject",
+    "must",
+    "may",
+    "secret",
+    "sources"
+  ],
+  "title": "Account brief",
+  "type": "object"
+}

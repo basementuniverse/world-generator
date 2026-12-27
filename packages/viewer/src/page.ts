@@ -1,5 +1,6 @@
 import type {
   Account,
+  Brief,
   Fact,
   Organisation,
   Artifact,
@@ -565,6 +566,16 @@ export function createAccountPage(
       ...events.map((event) => createEventItem(history.eventById.get(event)!, history, actions)),
     ),
   ];
+}
+
+/** The brief for a content generator, just as it is in the bundle. */
+export function createBriefView(brief: Brief): HTMLElement {
+  return create(
+    "details",
+    "brief",
+    create("summary", "", "Brief for a content generator"),
+    create("pre", "", JSON.stringify(brief, undefined, 2)),
+  );
 }
 
 /** One thing that a book has to say. */
