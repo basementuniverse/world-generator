@@ -76,6 +76,7 @@ export function spouseOf({ spouses }: Figure): Figure | undefined {
 export class Persons {
   /** In the order that they were first recorded. */
   readonly all: Figure[] = [];
+  readonly byId = new Map<string, Figure>();
   living: Figure[] = [];
   readonly #seed: string;
   readonly #ruleset: Ruleset;
@@ -106,16 +107,16 @@ export class Persons {
   }
 
   /** Records someone who became important as an adult. */
-  introduce(newcomer: Newcomer): Figure {
+  introduce(newcomer: Newcomer, random = this.#random): Figure {
     const { people, home, date, why, hasFamily = false, known = [], sex } = newcomer;
     const { least, most } = newcomer.age ?? { least: 0.15, most: 0.5 };
     const { adult, old } = this.#ruleset.peoples[people]!.life;
     const age = Math.floor(
-      this.#random.range(adult + (old - adult) * least, adult + (old - adult) * most),
+      random.range(adult + (old - adult) * least, adult + (old - adult) * most),
     );
-    const born = this.#earlier(date, age);
+    const born = this.#earlier(date, age, random);
     const id = createId("person", this.#seed, { born, why });
-    const person = this.#record({ id, people, parents: [], born, home, now: date, sex });
+    const person = this.#record({ id, people, parents: [], born, home, now: date, sex }, random);
     for (const trait of known) {
       // They would not be known for it otherwise.
       person.traits[trait] = toShare(0.55 + 0.45 * person.traits[trait]);
@@ -229,9 +230,23 @@ export class Persons {
   /** Gives someone an office, and finds how they go about it. */
   appoint(person: Figure, office: "ruler" | "general", realm: Realm, event: HistoryEvent): void {
     const { offices, manner } = person.record;
+    const isFirst = !offices.some((held) => held.office === office);
     offices.push({ office, realm: realm.id, from: event.date, event: event.id });
     const kind = office === "ruler" ? "ruling" : "fighting";
-    manner[kind] ??= this.#findManner(person, kind);
+    if (!isFirst) return;
+    const found = this.#findManner(person, kind);
+    // A hero already fights in their own way.
+    manner[kind] ??= found;
+  }
+
+  /** Finds how someone fights who never led an army. */
+  learnToFight(person: Figure, random: Random): void {
+    person.record.manner.fighting ??= this.#findManner(person, "fighting", random);
+  }
+
+  /** Where someone lives, or lived. */
+  homeOf({ home }: Figure, date: HistoryDate): HistoryEvent["place"] {
+    return placeOf(home, date);
   }
 
   /** Takes an office from someone. */
@@ -241,9 +256,9 @@ export class Persons {
     }
   }
 
-  #findManner({ traits }: Figure, kind: Manner["of"]): string {
+  #findManner({ traits }: Figure, kind: Manner["of"], random = this.#random): string {
     const choices = this.#ruleset.manners.filter((manner) => manner.of === kind);
-    return this.#random.pickWeighted(choices, ({ trait, when }) => {
+    return random.pickWeighted(choices, ({ trait, when }) => {
       const strength = when === "high" ? traits[trait] : 1 - traits[trait];
       const cube = strength * strength * strength;
       // Nearly always something that stands out.
@@ -284,19 +299,22 @@ export class Persons {
     for (const other of parents) other.children.push(child);
   }
 
-  #record({
-    id,
-    people,
-    parents,
-    born,
-    home,
-    now,
-    sex,
-  }: Pick<Figure, "id" | "people" | "parents" | "home"> & {
-    born: HistoryDate;
-    now: HistoryDate;
-    sex?: Person["sex"] | undefined;
-  }): Figure {
+  #record(
+    {
+      id,
+      people,
+      parents,
+      born,
+      home,
+      now,
+      sex,
+    }: Pick<Figure, "id" | "people" | "parents" | "home"> & {
+      born: HistoryDate;
+      now: HistoryDate;
+      sex?: Person["sex"] | undefined;
+    },
+    random = this.#random,
+  ): Figure {
     const { id: name, life, temperament } = this.#ruleset.peoples[people]!;
     // Nothing is recorded from before the history began.
     const birth =
@@ -315,14 +333,14 @@ export class Persons {
         : undefined;
     // They must still be alive now.
     const years = Math.max(
-      life.old * this.#random.range(SPAN.least, SPAN.most),
-      now.year - born.year + this.#random.range(1, life.adult),
+      life.old * random.range(SPAN.least, SPAN.most),
+      now.year - born.year + random.range(1, life.adult),
     );
     const traits = { ...temperament };
     for (const trait of traitNames) {
       const others = parents.reduce((sum, parent) => sum + parent.traits[trait] - 0.5, 0);
       const inherited = parents.length > 0 ? (others / parents.length) * TRAITS.inherited : 0;
-      const own = (this.#random.float() + this.#random.float() - 1) * TRAITS.spread;
+      const own = (random.float() + random.float() - 1) * TRAITS.spread;
       traits[trait] = toShare(temperament[trait] + inherited + own);
     }
     const person: Figure = {
@@ -330,7 +348,7 @@ export class Persons {
       record: {
         id,
         people: name,
-        sex: sex ?? (this.#random.chance(0.5) ? "female" : "male"),
+        sex: sex ?? (random.chance(0.5) ? "female" : "male"),
         family: parents[0]?.record.family ?? createId("family", this.#seed, { founder: id }),
         parents: parents.map((parent) => parent.id),
         traits,
@@ -351,6 +369,7 @@ export class Persons {
       home,
     };
     this.all.push(person);
+    this.byId.set(id, person);
     this.living.push(person);
     return person;
   }
@@ -363,8 +382,8 @@ export class Persons {
     return since >= 0 && since < years ? (children / years) * 1.3 : 0;
   }
 
-  #earlier({ year }: HistoryDate, years: number): HistoryDate {
-    const number = this.#random.integer(0, SEASONS - 1);
+  #earlier({ year }: HistoryDate, years: number, random = this.#random): HistoryDate {
+    const number = random.integer(0, SEASONS - 1);
     return { year: year - years - 1, day: (number * this.#daysPerYear) / SEASONS };
   }
 }

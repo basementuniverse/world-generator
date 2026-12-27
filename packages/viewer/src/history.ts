@@ -1,4 +1,5 @@
 import type {
+  Artifact,
   Grievance,
   HistoryDate,
   HistoryEvent,
@@ -27,16 +28,18 @@ export interface History {
   personById: ReadonlyMap<string, Person>;
   /** The events that each event led to. */
   effectsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
-  /** The events that each settlement, realm and person took part in. */
+  /** The events that each settlement, realm, person and artifact took part in. */
   eventsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
   treaties: readonly Treaty[];
   grievances: readonly Grievance[];
   wars: readonly War[];
   warById: ReadonlyMap<string, War>;
+  artifacts: readonly Artifact[];
+  artifactById: ReadonlyMap<string, Artifact>;
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
-  /** The names of settlements, realms, people, areas, rivers and lakes. Older worlds have none. */
+  /** The names of settlements, realms, people, artifacts, areas, rivers and lakes. Older worlds have none. */
   names: ReadonlyMap<string, string>;
 }
 
@@ -55,6 +58,7 @@ export function readHistory(
   treaties: readonly Treaty[] = [],
   grievances: readonly Grievance[] = [],
   wars: readonly War[] = [],
+  artifacts: readonly Artifact[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -89,6 +93,8 @@ export function readHistory(
     grievances,
     wars,
     warById: byId(wars),
+    artifacts,
+    artifactById: byId(artifacts),
     roads,
     routes,
     placeById: byId(places),
@@ -261,6 +267,11 @@ export const eventColours: Record<string, string> = {
   death: "#7a6a74",
   marriage: "#d0608a",
   appointment: "#6a7f3a",
+  making: "#b8862b",
+  inheritance: "#9c8a5a",
+  capture: "#a35a2a",
+  "artifact-loss": "#5c6470",
+  burial: "#5a5148",
 };
 
 export interface EventFilter {
@@ -357,6 +368,19 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
     }
     case "appointment":
       return `${nameIn("general", "Someone")} leads the army of the ${nameIn("realm", "realm")}`;
+    case "making":
+      return `${nameIn("maker", "Someone")} makes ${nameIn("artifact", "something")} for ${nameIn("owner", "someone")}`;
+    case "inheritance":
+      return `${nameIn("owner", "Someone")} inherits ${nameIn("artifact", "something")}`;
+    case "capture":
+      return `${nameIn("owner", "Someone")} takes ${nameIn("artifact", "something")} from ${nameIn("former-owner", "someone")}`;
+    case "artifact-loss":
+      return `${nameIn("artifact", "Something")} is lost`;
+    case "burial": {
+      const [artifact] = participants.filter(({ role }) => role === "artifact");
+      const more = artifact ? ` with ${nameOf(artifact.id, "something")}` : "";
+      return `Burial of ${nameIn("person", "someone")}${more}`;
+    }
     case "birth":
       return `Birth of ${nameIn("child", "someone")}`;
     case "death":
@@ -494,6 +518,10 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
   }
   if (type === "war" && outcome["reason"] === "hunger") return "driven by hunger";
   if (type === "war" && outcome["reason"] === "rebellion") return "to win back those who rebelled";
+  if (type === "making")
+    return `${toWords(outcome["made"])}, mainly ${toWords(outcome["material"])}`;
+  if (type === "burial") return outcome["where"] === "battlefield" ? "where they fell" : "at home";
+  if (type === "inheritance") return outcome["by"] === "ruler" ? "there was no heir" : "";
   if (type === "construction") return `mainly ${toWords(outcome["material"])}`;
   return Object.entries(outcome)
     .map(([name, value]) => {

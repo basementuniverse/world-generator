@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -784,6 +784,10 @@
           "river": ["River {}", "{} Water", "{}burn"],
           "lake": ["{} Lake", "{}mere"],
           "other": ["{}"],
+          "artifact": ["{}bane", "{}brand", "{}'s Oath", "{}light", "Old {}"],
+          "sword": ["{}edge", "{}bite"],
+          "spear": ["{}reach", "{}thorn"],
+          "axe": ["{}cleaver", "{}fell"],
           "war": ["War of {}", "{} War"],
           "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
           "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"]
@@ -889,6 +893,7 @@
         "children": 3
       },
       "succession": "eldest",
+      "makes": { "sword": 1, "spear": 0.5, "axe": 0.3 },
       "temperament": {
         "ambition": 0.55,
         "boldness": 0.5,
@@ -1018,6 +1023,10 @@
           "river": ["{}elv", "{}a"],
           "lake": ["{}vatn", "{}tarn"],
           "other": ["{}"],
+          "artifact": ["{}bani", "{}naut", "{}'s Wrath", "Elder {}"],
+          "sword": ["{}brand", "{}egg"],
+          "axe": ["{}bitr", "{}oks"],
+          "warhammer": ["{}slag", "{}brjot", "{}hamar"],
           "war": ["War of {}", "{} War"],
           "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
           "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"]
@@ -1107,6 +1116,7 @@
         "children": 2.4
       },
       "succession": "chosen",
+      "makes": { "warhammer": 1, "axe": 1, "sword": 0.2 },
       "temperament": {
         "ambition": 0.4,
         "boldness": 0.45,
@@ -1192,6 +1202,12 @@
       },
       "material": "building"
     }
+  ],
+  "artifacts": [
+    { "id": "sword", "purpose": "weapon", "material": "weapons" },
+    { "id": "spear", "purpose": "weapon", "material": "weapons" },
+    { "id": "axe", "purpose": "weapon", "material": "weapons" },
+    { "id": "warhammer", "purpose": "weapon", "material": "weapons" }
   ],
   "manners": [
     {

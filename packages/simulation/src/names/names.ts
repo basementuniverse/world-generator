@@ -9,13 +9,13 @@ const NAMED_RIVER = 20;
 const NAMED_LAKE = 2e7;
 
 /**
- * Names every settlement, realm, war and person with a record, and the land around them. A name depends only on the thing itself, unless
+ * Names every settlement, realm, war, artifact and person with a record, and the land around them. A name depends only on the thing itself, unless
  * something else already has it, so one more settlement does not rename the others.
  */
 export function createNames(
   { peoples }: Ruleset,
   { areas, rivers, lakes, places }: Land,
-  { events, settlements, realms, persons, wars }: History,
+  { events, settlements, realms, persons, wars, artifacts }: History,
   streams: RandomStreams,
 ): NamedThing[] {
   if (peoples.length === 0) return [];
@@ -122,6 +122,7 @@ export function createNames(
       number((nth) => `${join(form, base)}${nth}`, taken),
     );
   }
+  for (const { id, kind, people } of artifacts) add(id, people, [kind, "artifact"]);
   return result;
 }
 

@@ -8,13 +8,21 @@ export const HistoryDate = Type.Object({
 });
 export type HistoryDate = Type.Static<typeof HistoryDate>;
 
+/** Where something is, without its exact position in a settlement. */
+const Spot = Type.Object({
+  x: Point.properties.x,
+  y: Point.properties.y,
+  region: Type.Optional(Type.String()),
+  settlement: Type.Optional(Type.String({ description: "The settlement that was there then." })),
+});
+
 /** Something that happened. Later parts of the generator are derived from these. */
 export const HistoryEvent = Type.Object(
   {
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder` or `peace`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss` or `burial`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -215,6 +223,12 @@ export const Person = Type.Object(
     birth: Type.Optional(Type.String({ description: "The event in which they were born." })),
     died: Type.Optional(HistoryDate),
     death: Type.Optional(Type.String({ description: "The event in which they died." })),
+    burial: Type.Optional(
+      Type.Object(
+        { ...Spot.properties, event: Type.String() },
+        { description: "Where they are buried. It is only known for rulers, generals, heroes and those who owned an artifact." },
+      ),
+    ),
   },
   {
     title: "Person",
@@ -222,6 +236,62 @@ export const Person = Type.Object(
   },
 );
 export type Person = Type.Static<typeof Person>;
+
+export const Artifact = Type.Object(
+  {
+    id: Id,
+    kind: Type.String({ description: "As named in the ruleset, such as `sword`." }),
+    purpose: Type.String({ description: "What it is for, as in the ruleset." }),
+    people: Type.String({ description: "The people whose way of making things it shows." }),
+    made: HistoryDate,
+    making: Type.String({ description: "The event in which it was made, whose cause is why." }),
+    maker: Type.String({ description: "The person who made it." }),
+    settlement: Type.String({ description: "Where it was made." }),
+    materials: Type.Array(
+      Type.Object({
+        resource: Type.String(),
+        from: Type.Optional(
+          Type.String({
+            description: "The settlement that supplied it. If this is left out, it came from nearby.",
+          }),
+        ),
+      }),
+      { minItems: 1 },
+    ),
+    owners: Type.Array(
+      Type.Object({
+        person: Type.String(),
+        from: HistoryDate,
+        how: Type.Enum(["made", "inherited", "returned", "captured"], {
+          description:
+            "`made` is for the one it was made for, and `returned` is a ruler who got it back from someone without an heir.",
+        }),
+        event: Type.String({ description: "The event in which they got it." }),
+      }),
+      { minItems: 1, description: "Everyone who owned it, in order." },
+    ),
+    whereabouts: Type.Object(
+      {
+        state: Type.Enum(["owned", "buried", "lost"], {
+          description: "`owned` is by the last of its owners.",
+        }),
+        since: HistoryDate,
+        event: Type.String({ description: "The event that brought it about." }),
+        person: Type.Optional(
+          Type.String({ description: "Whose grave it is in, if it is buried." }),
+        ),
+        place: Type.Optional(
+          Type.Object(Spot.properties, {
+            description: "Where it is buried, or where it was lost.",
+          }),
+        ),
+      },
+      { description: "Where it is at the end of the history." },
+    ),
+  },
+  { title: "Artifact", description: "Something made for someone important, which has a name." },
+);
+export type Artifact = Type.Static<typeof Artifact>;
 
 const grievanceReasons = [
   "border",

@@ -1,4 +1,11 @@
-import type { HistoryEvent, Manifest, Realm, Settlement, War } from "@world-generator/schemas";
+import type {
+  Artifact,
+  HistoryEvent,
+  Manifest,
+  Realm,
+  Settlement,
+  War,
+} from "@world-generator/schemas";
 import { readLines } from "./basics/json.ts";
 import type { Bundle } from "./bundle/bundle.ts";
 import { summariseHistory } from "./history/summary.ts";
@@ -28,6 +35,8 @@ export const measures = {
   conquests: "conquests, each century",
   alliances: "alliances, each century",
   heroes: "heroes",
+  artifacts: "artifacts made",
+  owners: "owners that an artifact had",
   famines: "famines, each century",
   events: "events",
   caused: "% of events with a cause",
@@ -39,6 +48,7 @@ export type Measure = keyof typeof measures;
 /** Situations that a good history produces by itself, from section 3.2 of the specification. */
 export const situations = {
   "fallen-hero": "a hero who died, and whose war is known",
+  "hero-grave": "a hero buried with an artifact",
   "parted-ports": "ports that trade, in realms that parted in peace",
   "foreign-material": "a building of material from far away",
   "lasting-grudge": "a war over something that happened 30 years before",
@@ -60,6 +70,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   const realms = read<Realm>("records/realms.ndjson");
   const settlements = read<Settlement>("records/settlements.ndjson");
   const wars = read<War>("records/wars.ndjson");
+  const artifacts = read<Artifact>("records/artifacts.ndjson");
   const { years, peoples, settlements: towns, events: counts } = summariseHistory(bundle, manifest);
   const people = peoples.reduce((sum, own) => sum + own.people, towns.people);
   const each = (type: string) => ((counts[type] ?? 0) / years) * 100;
@@ -145,6 +156,8 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       conquests: each("conquest"),
       alliances: each("alliance"),
       heroes: heroes.size,
+      artifacts: artifacts.length,
+      owners: average(artifacts.map(({ owners }) => owners.length)),
       famines: each("famine"),
       events: events.length,
       caused: percent(events.filter(({ causes }) => causes.length > 0).length, events.length),
@@ -153,6 +166,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
     },
     situations: {
       "fallen-hero": [...heroes].some((hero) => dead.has(hero)),
+      "hero-grave": artifacts.some(({ whereabouts }) => heroes.has(whereabouts.person ?? "")),
       "parted-ports": havePartedPorts(settlements, realms, byId),
       "foreign-material": settlements.some(({ buildings }) => buildings.some(({ from }) => from)),
       "lasting-grudge": wars.some(({ beginning, began }) =>

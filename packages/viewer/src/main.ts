@@ -1,5 +1,6 @@
 import {
   type Area,
+  type Artifact,
   type Deposit,
   type Grievance,
   type HistoryEvent,
@@ -34,6 +35,7 @@ import { type Grid, gridsAt, type Layer, layersOf, toWords, type World } from ".
 import { type Overlay, WorldMap } from "./map.ts";
 import {
   type Actions,
+  createArtifactPage,
   createEventItem,
   createEventPage,
   createPersonPage,
@@ -92,7 +94,7 @@ let year = 0;
 /** Years between the saved years. */
 let period = 1;
 let isPlaying = false;
-/** The settlement, realm or person whose page is open. */
+/** The settlement, realm, person or other thing whose page is open. */
 let chosen: string | undefined;
 /** The longest list of events to show at once. */
 const MOST_EVENTS = 200;
@@ -162,7 +164,7 @@ map.onChoose = (position, metresPerPixel) => {
 const actions: Actions = {
   open: (id) => {
     chosen = id;
-    if (past.personById.has(id) || past.warById.has(id)) {
+    if ([past.personById, past.warById, past.artifactById].some((records) => records.has(id))) {
       openTab("page");
       showOverlay();
       return;
@@ -319,6 +321,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("records/treaties.ndjson") as Treaty[],
     lines("legacy/grievances.ndjson") as Grievance[],
     lines("records/wars.ndjson") as War[],
+    lines("records/artifacts.ndjson") as Artifact[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
@@ -471,6 +474,11 @@ function showPage(): void {
   const war = past.warById.get(chosen ?? "");
   if (war) {
     page.replaceChildren(...createWarPage(war, past, actions));
+    return;
+  }
+  const artifact = past.artifactById.get(chosen ?? "");
+  if (artifact) {
+    page.replaceChildren(...createArtifactPage(artifact, past, year, actions));
     return;
   }
   const realm = past.realmById.get(chosen ?? "");

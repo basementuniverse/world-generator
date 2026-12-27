@@ -3,6 +3,35 @@
   "additionalProperties": false,
   "description": "Describes a kind of world. It can be shared between worlds.",
   "properties": {
+    "artifacts": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A kind of thing that can be made for a ruler, general or hero, and be remembered.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "material": {
+            "description": "The use that its material must have, such as `weapons`. It can be any resource with this use that is found near the maker, or that their settlement buys.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "What it is for, such as `weapon`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "material"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "biomes": {
       "description": "The first one whose conditions hold is used. Land, lake and sea must each have one without conditions, after the others.",
       "items": {
@@ -479,12 +508,23 @@
             ],
             "type": "object"
           },
+          "makes": {
+            "description": "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
           "names": {
             "additionalProperties": false,
             "description": "How they name things.",
             "properties": {
               "forms": {
-                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. `other` is used for anything left out.",
+                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. `other` is used for anything left out.",
                 "patternProperties": {
                   "^[a-z0-9]+(-[a-z0-9]+)*$": {
                     "items": {
@@ -629,6 +669,7 @@
           "names",
           "life",
           "succession",
+          "makes",
           "temperament",
           "growth",
           "density",
@@ -992,7 +1033,8 @@
     "knowledge",
     "peoples",
     "manners",
-    "buildings"
+    "buildings",
+    "artifacts"
   ],
   "title": "World generator ruleset",
   "type": "object"
