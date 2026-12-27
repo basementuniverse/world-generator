@@ -2,6 +2,7 @@ import Type, { type TProperties } from "typebox";
 import { Id } from "./common.ts";
 import { Artifact, HistoryDate, Person } from "./history.ts";
 import { Account, Fact, Haunting, Site } from "./legacy.ts";
+import { Weakness } from "./ruleset.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
 function createBrief<
@@ -47,6 +48,8 @@ const Cause = Type.String({
 
 const { id: _site, building: _building, haunting: _haunting, ...sitePlan } = Site.properties;
 
+const { id: _weakness, description: _description, ...weaknessRule } = Weakness.properties;
+
 export const SiteBrief = createBrief(
   "site",
   "What a generator of tombs, dungeons and other places has to build.",
@@ -67,6 +70,8 @@ export const SiteBrief = createBrief(
         kind: Haunting.properties.kind,
         person: Haunting.properties.person,
         since: HistoryDate,
+        strength: Haunting.properties.strength,
+        wields: Haunting.properties.wields,
       }),
       { description: "Whoever or whatever is in it, apart from the dead who rest." },
     ),
@@ -86,7 +91,13 @@ export const SiteBrief = createBrief(
       Type.Object({
         person: Haunting.properties.person,
         fighting: Type.String({ description: "How they fight, as named in the ruleset." }),
-        weakness: Type.String({ description: "What defeats them, as named in the ruleset." }),
+        weakness: Type.Object(
+          {
+            kind: Type.String({ description: "As named in the ruleset, which also explains it." }),
+            ...weaknessRule,
+          },
+          { description: "What defeats them: who has to do what, and how much weaker they are then." },
+        ),
         clues: Type.Array(
           Type.Object({
             account: Type.String({ description: "The book that tells how they fought." }),

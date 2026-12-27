@@ -5,6 +5,7 @@ import type {
   Ruleset,
   Settlement,
   Site,
+  SiteKind,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import type { Random, RandomStreams } from "../basics/random.ts";
@@ -76,13 +77,12 @@ export function buildTombs(
       outcome: { built: kind.id, ...(material && { material: material.resource }) },
       significance: 0.1,
     });
-    const features = kind.features
-      .filter(({ chance }) => random.chance(chance))
-      .map(({ id: feature, holdsGrave = false }) => ({
-        id: createId("feature", seed, { site: id, feature }),
-        kind: feature,
-        holds: holdsGrave ? [person.id, ...grave.map((artifact) => artifact.id)] : [],
-      }));
+    const features = planFeatures(
+      kind.features.filter(({ chance }) => random.chance(chance)),
+      (feature) => createId("feature", seed, { site: id, feature }),
+      [person.id, ...grave.map((artifact) => artifact.id)],
+      streams.open(`legacy/${id}/plan`),
+    );
     result.events.push(event);
     result.sites.push({
       id,
@@ -111,6 +111,41 @@ export function buildTombs(
     if (heroes.has(person.id) || grave.length > 0) build(person, event, grave);
   }
   return result;
+}
+
+/** Says how the features of a tomb belong together, and how those that do something work. */
+function planFeatures(
+  kinds: SiteKind["features"],
+  idOf: (feature: string) => string,
+  grave: readonly string[],
+  random: Random,
+): Site["features"] {
+  const choose = <T extends { weight: number; strength: { least: number; most: number } }>(
+    options: readonly T[],
+  ) => {
+    const { weight: _, strength, ...chosen } = random.pickWeighted(options, ({ weight }) => weight);
+    const { least, most } = strength;
+    return { ...chosen, strength: Math.round(random.range(least, most) * 100) / 100 };
+  };
+  /** The last feature on the way to the grave so far. */
+  let last: SiteKind["features"][number] | undefined;
+  return kinds.map((kind) => {
+    const { id, holdsGrave, place, size, count, trap } = kind;
+    const from = last;
+    const closed = (place === "way" ? from?.hides : undefined) ?? kind.closed;
+    if (place === "way") last = kind;
+    return {
+      id: idOf(id),
+      kind: id,
+      holds: holdsGrave ? [...grave] : [],
+      place,
+      ...(from && { from: idOf(from.id) }),
+      size,
+      count: count ? random.integer(count.least, count.most) : 1,
+      ...(closed && { closed: choose(closed) }),
+      ...(trap && { trap: choose(trap) }),
+    };
+  });
 }
 
 /**

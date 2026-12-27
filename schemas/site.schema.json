@@ -28,6 +28,45 @@
       "description": "What it has, from the outside in. It is not a layout.",
       "items": {
         "properties": {
+          "closed": {
+            "description": "What closes the way into it. Nobody has opened it since. If this is left out, the way is open.",
+            "properties": {
+              "opens": {
+                "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                "enum": [
+                  "force",
+                  "mechanism",
+                  "search"
+                ]
+              },
+              "strength": {
+                "description": "Compared with others in the same world, where 1 is the strongest.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "with": {
+                "description": "What closes the way, such as `stone-slab`.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "with",
+              "opens",
+              "strength"
+            ],
+            "type": "object"
+          },
+          "count": {
+            "description": "How many of it there are.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "from": {
+            "description": "The feature that it is reached from, or that it stands in. If this is left out, it is reached from outside.",
+            "type": "string"
+          },
           "holds": {
             "description": "The person who lies there, and the artifacts that are with them.",
             "items": {
@@ -42,12 +81,58 @@
           "kind": {
             "description": "As named in the ruleset, such as `burial-chamber`.",
             "type": "string"
+          },
+          "place": {
+            "description": "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room.",
+            "enum": [
+              "way",
+              "side",
+              "inside"
+            ]
+          },
+          "size": {
+            "description": "For a room or passage, `small` is up to about 4 metres across, `medium` about 8, and `large` 12 or more. For a thing, it is compared with others of its kind.",
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          },
+          "trap": {
+            "description": "What is waiting in it. It still works.",
+            "properties": {
+              "does": {
+                "description": "What happens then, such as `arrows`.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "strength": {
+                "description": "Compared with others in the same world, where 1 is the strongest.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "trigger": {
+                "description": "What sets it off, such as `tripwire`.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "trigger",
+              "does",
+              "strength"
+            ],
+            "type": "object"
           }
         },
         "required": [
           "id",
           "kind",
-          "holds"
+          "holds",
+          "place",
+          "size",
+          "count"
         ],
         "type": "object"
       },
@@ -86,6 +171,12 @@
             "day"
           ],
           "type": "object"
+        },
+        "strength": {
+          "description": "How dangerous it is, from what the person was like in life. 1 is the most.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
         },
         "weakness": {
           "description": "The haunting itself gives no hint of this.",
@@ -137,6 +228,10 @@
             "fact"
           ],
           "type": "object"
+        },
+        "wields": {
+          "description": "The artifact that it fights with, out of those in the grave. If this is left out, it has nothing special.",
+          "type": "string"
         }
       },
       "required": [
@@ -144,6 +239,7 @@
         "person",
         "since",
         "event",
+        "strength",
         "weakness"
       ],
       "type": "object"

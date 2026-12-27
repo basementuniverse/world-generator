@@ -9,6 +9,7 @@ import type {
   Person,
   PersonBrief,
   SiteBrief,
+  Weakness,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import { isBefore } from "../history/event-log.ts";
@@ -36,6 +37,7 @@ export function writeBriefs(
   { settlements, wars }: History,
   { events, artifacts, persons, sites, accounts }: Legacy,
   names: readonly NamedThing[],
+  weaknesses: readonly Weakness[],
 ): Briefs {
   const byId = new Map(events.map((event) => [event.id, event]));
   const own = new Map<string, HistoryEvent[]>();
@@ -58,6 +60,10 @@ export function writeBriefs(
       haunting ? [[haunting.person, haunting.weakness.fact] as const] : [],
     ),
   );
+  const ruleFor = (weakness: string) => {
+    const { id, description: _, ...rule } = weaknesses.find(({ id }) => id === weakness)!;
+    return { kind: id, ...rule };
+  };
   /** Every copy that is left of a book that tells a fact. */
   const cluesTo = (fact: string) =>
     accounts
@@ -96,6 +102,8 @@ export function writeBriefs(
             kind: haunting.kind,
             person: haunting.person,
             since: haunting.since,
+            strength: haunting.strength,
+            ...(haunting.wields !== undefined && { wields: haunting.wields }),
           },
         ]
       : [];
@@ -126,7 +134,7 @@ export function writeBriefs(
               {
                 person: haunting.person,
                 fighting: haunting.weakness.fact.value,
-                weakness: haunting.weakness.kind,
+                weakness: ruleFor(haunting.weakness.kind),
                 clues: cluesTo(haunting.weakness.fact.id),
               },
             ]

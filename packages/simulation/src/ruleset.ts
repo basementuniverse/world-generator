@@ -13,6 +13,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     buildings,
     knowledge,
     manners,
+    weaknesses,
     artifacts,
     sites,
     hauntings,
@@ -99,6 +100,10 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
       problems.push(`the manner "${id}" needs a weakness, because there are hauntings`);
     }
   }
+  checkNames("weaknesses", weaknesses);
+  for (const { id, weakness } of manners) {
+    if (weakness !== undefined) checkKnown(id, weakness, weaknesses, "weakness");
+  }
   checkNames("hauntings", hauntings);
   for (const { id, after } of hauntings) {
     if (after.least > after.most) problems.push(`the haunting "${id}" begins before it can`);
@@ -114,6 +119,15 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     const graves = features.filter(({ holdsGrave }) => holdsGrave);
     if (graves.length !== 1 || graves[0]!.chance < 1) {
       problems.push(`the site "${id}" needs one feature for the grave that is always there`);
+    }
+    if (graves.some(({ place }) => place !== "way") || features[0]!.place !== "way") {
+      problems.push(`the site "${id}" needs a way from its first feature to the grave`);
+    }
+    for (const { id: feature, count, closed = [], hides = [], trap = [] } of features) {
+      const ranges = [count, ...[...closed, ...hides, ...trap].map(({ strength }) => strength)];
+      if (ranges.some((range) => range && range.least > range.most)) {
+        problems.push(`the site "${id}" has a "${feature}" with more at least than at most`);
+      }
     }
   }
   checkNames("artifacts", artifacts);

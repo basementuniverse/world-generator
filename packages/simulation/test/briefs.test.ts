@@ -69,9 +69,22 @@ test("a haunted tomb says what is in it and how to beat it, but keeps the clue s
     const [told] = hidden.occupants;
     expect(told).toMatchObject({
       person: ghost!.person,
-      weakness: weakness.kind,
+      weakness: { kind: weakness.kind },
       fighting: weakness.fact.value,
     });
+    const {
+      id: _,
+      description,
+      ...rule
+    } = rulesetFile.weaknesses.find(({ id }) => id === weakness.kind)!;
+    expect(told!.weakness).toEqual({ kind: weakness.kind, ...rule });
+    // Prose stays in the ruleset.
+    expect(JSON.stringify(told)).not.toContain(description);
+    const armed = artifacts.filter(
+      ({ must: { whereabouts } }) => whereabouts.person === ghost!.person,
+    );
+    expect(ghost!.wields !== undefined).toBe(armed.length > 0);
+    if (ghost!.wields) expect(armed.map((brief) => brief.subject)).toContain(ghost!.wields);
     // Their own brief keeps the same secret.
     const own = people.find((brief) => brief.subject === ghost!.person)!;
     expect(own.secret).toEqual(secret);

@@ -16,9 +16,9 @@
       "sha256": "d5606861fd9f0af55a35361ec9399e27a208921df064f5849a6c241a2fbc16b8"
     },
     {
-      "bytes": 32665,
+      "bytes": 41427,
       "path": "briefs/sites.ndjson",
-      "sha256": "0cf4738533a317ec0ff2a0d1b0ab066e64a7acf9d4b0b50c9ead6dd100d7bc6e"
+      "sha256": "59210f85d7219608fccac094b820b522176a9ebbf79c922effdda2c66e0694b5"
     },
     {
       "bytes": 1197797,
@@ -281,9 +281,9 @@
       "sha256": "7ff800082626b27c2f6b3a3e834736c071da6b1f0bdfd87b3efc6a71541a9317"
     },
     {
-      "bytes": 16080,
+      "bytes": 24568,
       "path": "records/sites.ndjson",
-      "sha256": "8a92ecde99a13c9b439a30d9acf6810e68704c48b7c63a11c59aa88ea71b48d1"
+      "sha256": "1fdb8ee1791a0fffed3f671183bc9c6045ed58f886f2b2e22f1276053b29a111"
     },
     {
       "bytes": 7454,
@@ -296,9 +296,9 @@
       "sha256": "e2fc0f29f589a15690a361111c6308b6b1afa71ca155ced956e80cf2c529a7ea"
     },
     {
-      "bytes": 34127,
+      "bytes": 40593,
       "path": "ruleset.json",
-      "sha256": "1b2ec286be49e4773d7ef86a6b024e3ff281b0e2300610060695bc1f73e3e647"
+      "sha256": "d39c6543a028641f2394cf0928f2bb0763a6b60d2d85586789d6622efe6cae90"
     }
   ],
   "formatVersion": 0,
@@ -1119,5 +1119,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-gh2zffu3mkc"
+  "worldId": "world-s42cljaww6h"
 }

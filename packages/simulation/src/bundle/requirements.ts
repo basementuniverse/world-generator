@@ -596,8 +596,16 @@ function checkSites(
     const held = features.flatMap(({ holds }) => holds);
     if (!held.includes(person)) report("has no place for its dead");
     for (const other of held) if (other !== person) inside.add(`${other} ${id}`);
+    const before = new Set<string>();
+    for (const { id: feature, place, from } of features) {
+      if (from !== undefined ? !before.has(from) : before.size > 0) {
+        report(`has no way to ${feature}`);
+      }
+      if (place === "way") before.add(feature);
+    }
     if (!haunting) continue;
-    const { person: ghost, since, event, weakness } = haunting;
+    const { person: ghost, since, event, weakness, wields } = haunting;
+    if (wields !== undefined && !held.includes(wields)) report(`does not hold ${wields}`);
     if (!isFrom(event, "haunting", since)) report("does not agree with its haunting");
     if (!byId.get(event)?.causes.length) report("is haunted for no reason");
     const { about, value, events: shown } = weakness.fact;

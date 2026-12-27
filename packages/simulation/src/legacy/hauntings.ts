@@ -5,6 +5,9 @@ import type { History } from "../history/history.ts";
 import { createFightingFact } from "./facts.ts";
 import { createLocalEvent } from "./local-event.ts";
 
+/** How much of the strength of the dead comes from their boldness. The rest is their warcraft. */
+const DARING = 0.3;
+
 /**
  * Lets some of the dead haunt their tombs, before the end of the history. It adds what it finds to the
  * sites, and returns the events in which it began.
@@ -13,11 +16,12 @@ export function findHauntings(
   seed: string,
   years: number,
   { hauntings: kinds, manners }: Ruleset,
-  { events, persons }: History,
+  { events, persons, artifacts }: History,
   sites: readonly Site[],
   streams: RandomStreams,
 ): HistoryEvent[] {
   const people = new Map(persons.map((person) => [person.id, person]));
+  const purposes = new Map(artifacts.map(({ id, purpose }) => [id, purpose]));
   const byId = new Map(events.map((event) => [event.id, event]));
   const weaknesses = new Map(manners.map(({ id, weakness }) => [id, weakness]));
 
@@ -40,7 +44,11 @@ export function findHauntings(
   for (const { site, kind, weakness, since } of candidates) {
     if (since.year - (last.get(kind.id) ?? -Infinity) < kind.apart) continue;
     last.set(kind.id, since.year);
-    const { id, manner, death } = people.get(site.person)!;
+    const { id, manner, death, traits } = people.get(site.person)!;
+    // The last that they got is the one that they died with.
+    const wields = site.features
+      .flatMap(({ holds }) => holds)
+      .findLast((held) => kind.wields !== undefined && purposes.get(held) === kind.wields);
     const { x, y, region } = site;
     const event = createLocalEvent(seed, {
       type: "haunting",
@@ -61,6 +69,8 @@ export function findHauntings(
       person: id,
       since,
       event: event.id,
+      strength: Math.round((traits.warcraft * (1 - DARING) + traits.boldness * DARING) * 100) / 100,
+      ...(wields !== undefined && { wields }),
       weakness: {
         kind: weakness,
         fact: createFightingFact(seed, id, manner.fighting!, events),

@@ -1,6 +1,7 @@
 import Type from "typebox";
 import { Id, Point } from "./common.ts";
 import { HistoryDate } from "./history.ts";
+import { Closure, featurePlaces, featureSizes, TrapKind } from "./ruleset.ts";
 
 /** Something that is true in the world, which content can be required to say. */
 export const Fact = Type.Object(
@@ -17,12 +18,28 @@ export const Fact = Type.Object(
 );
 export type Fact = Type.Static<typeof Fact>;
 
+const Strength = Type.Number({
+  minimum: 0,
+  maximum: 1,
+  description: "Compared with others in the same world, where 1 is the strongest.",
+});
+
 export const Haunting = Type.Object(
   {
     kind: Type.String({ description: "As named in the ruleset." }),
     person: Type.String({ description: "Who it was in life." }),
     since: HistoryDate,
     event: Type.String({ description: "The event in which it began, whose causes say why." }),
+    strength: {
+      ...Strength,
+      description: "How dangerous it is, from what the person was like in life. 1 is the most.",
+    },
+    wields: Type.Optional(
+      Type.String({
+        description:
+          "The artifact that it fights with, out of those in the grave. If this is left out, it has nothing special.",
+      }),
+    ),
     weakness: Type.Object(
       {
         kind: Type.String({ description: "What defeats it, as named in the ruleset." }),
@@ -73,6 +90,44 @@ export const Site = Type.Object(
         holds: Type.Array(Type.String(), {
           description: "The person who lies there, and the artifacts that are with them.",
         }),
+        place: Type.Enum([...featurePlaces], {
+          description:
+            "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room.",
+        }),
+        from: Type.Optional(
+          Type.String({
+            description:
+              "The feature that it is reached from, or that it stands in. If this is left out, it is reached from outside.",
+          }),
+        ),
+        size: Type.Enum([...featureSizes], {
+          description:
+            "For a room or passage, `small` is up to about 4 metres across, `medium` about 8, and `large` 12 or more. For a thing, it is compared with others of its kind.",
+        }),
+        count: Type.Integer({ minimum: 1, description: "How many of it there are." }),
+        closed: Type.Optional(
+          Type.Object(
+            {
+              with: Closure.properties.with,
+              opens: Closure.properties.opens,
+              strength: Strength,
+            },
+            {
+              description:
+                "What closes the way into it. Nobody has opened it since. If this is left out, the way is open.",
+            },
+          ),
+        ),
+        trap: Type.Optional(
+          Type.Object(
+            {
+              trigger: TrapKind.properties.trigger,
+              does: TrapKind.properties.does,
+              strength: Strength,
+            },
+            { description: "What is waiting in it. It still works." },
+          ),
+        ),
       }),
       { minItems: 1, description: "What it has, from the outside in. It is not a layout." },
     ),

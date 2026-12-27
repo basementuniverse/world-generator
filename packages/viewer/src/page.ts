@@ -441,8 +441,10 @@ export function createSitePage(
   rows.push([
     "Has",
     list(
-      features.map(({ kind, holds }) => [
-        toSentence(kind),
+      features.map(({ kind, count, closed, trap, holds }) => [
+        count > 1 ? `${toSentence(kind)} (${count})` : toSentence(kind),
+        ...(closed ? [`, closed by: ${closed.with.replaceAll("-", " ")}`] : []),
+        ...(trap ? [`, with a trap: ${trap.does.replaceAll("-", " ")}`] : []),
         ...holds.flatMap((other, i) => [i === 0 ? ", with " : " and ", linkTo(other)]),
       ]),
     ),

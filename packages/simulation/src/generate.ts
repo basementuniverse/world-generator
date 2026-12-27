@@ -55,7 +55,15 @@ export function generateWorld(
   const names = createNames(ruleset, land, whole, wholeLegacy, streams).filter(
     ({ id }) => !later.has(id),
   );
-  const briefs = writeBriefs(settings.seed, shownYear, land, history, legacy, names);
+  const briefs = writeBriefs(
+    settings.seed,
+    shownYear,
+    land,
+    history,
+    legacy,
+    names,
+    ruleset.weaknesses,
+  );
   writer.addLines("briefs/accounts.ndjson", briefs.accounts);
   writer.addLines("briefs/artifacts.ndjson", briefs.artifacts);
   writer.addLines("briefs/people.ndjson", briefs.people);
