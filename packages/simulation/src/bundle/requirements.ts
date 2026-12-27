@@ -1,4 +1,5 @@
 import type {
+  Account,
   Artifact,
   War,
   Area,
@@ -8,6 +9,7 @@ import type {
   Lake,
   Manifest,
   NamedThing,
+  Organisation,
   Person,
   Realm,
   River,
@@ -37,6 +39,8 @@ const GRIEVANCES = "legacy/grievances.ndjson";
 const WARS = "records/wars.ndjson";
 const ARTIFACTS = "records/artifacts.ndjson";
 const SITES = "records/sites.ndjson";
+const ORGANISATIONS = "records/organisations.ndjson";
+const ACCOUNTS = "legacy/accounts.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -64,6 +68,8 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const grievances = read<Grievance>(GRIEVANCES);
   const artifacts = read<Artifact>(ARTIFACTS);
   const sites = read<Site>(SITES);
+  const organisations = read<Organisation>(ORGANISATIONS);
+  const accounts = read<Account>(ACCOUNTS);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
@@ -85,6 +91,12 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       ? checkArtifacts(events, settlements, people, artifacts)
       : []),
     ...(events && people && artifacts && sites ? checkSites(events, people, artifacts, sites) : []),
+    ...(events && settlements && organisations
+      ? checkOrganisations(events, settlements, organisations)
+      : []),
+    ...(events && people && wars && organisations && accounts
+      ? checkAccounts(events, people, wars, organisations, accounts)
+      : []),
     ...(names && settlements
       ? checkNames(names, [
           ...settlements,
@@ -93,6 +105,8 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
           ...(wars ?? []),
           ...(artifacts ?? []),
           ...(sites ?? []),
+          ...(organisations ?? []),
+          ...(accounts ?? []),
         ])
       : []),
   ];
@@ -540,13 +554,11 @@ function checkSites(
   for (const { id, x, y, person, built, building, features, haunting } of sites) {
     const report = (message: string) => problems.push({ path: SITES, message: `${id} ${message}` });
     /** Whether an event of a type happened at the site on a date. */
-    const agrees = (event: string, type: string, date: HistoryDate) => {
+    const isFrom = (event: string, type: string, date: HistoryDate) => {
       const { type: own, date: other, place } = byId.get(event) ?? {};
-      return (
-        own === type && place?.site === id && other?.year === date.year && other.day === date.day
-      );
+      return own === type && place?.site === id && isSameDate(other, date);
     };
-    if (!agrees(building, "tomb-building", built)) report("does not agree with its building");
+    if (!isFrom(building, "tomb-building", built)) report("does not agree with its building");
     const { burial, manner } = persons.get(person) ?? {};
     if (burial?.site !== id || burial.x !== x || burial.y !== y) {
       report(`is the grave of ${person}, who is not buried there`);
@@ -556,7 +568,7 @@ function checkSites(
     for (const other of held) if (other !== person) inside.add(`${other} ${id}`);
     if (!haunting) continue;
     const { person: ghost, since, event, weakness } = haunting;
-    if (!agrees(event, "haunting", since)) report("does not agree with its haunting");
+    if (!isFrom(event, "haunting", since)) report("does not agree with its haunting");
     if (!byId.get(event)?.causes.length) report("is haunted for no reason");
     const { about, value, events: shown } = weakness.fact;
     if (ghost !== person || about !== ghost || value !== manner?.fighting) {
@@ -576,6 +588,102 @@ function checkSites(
   return problems;
 }
 
+/** Organisations use a building that is there, and last no longer than their settlement. */
+function checkOrganisations(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+  organisations: readonly Organisation[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  for (const { id, seat, building, founded, founding, ended, ending } of organisations) {
+    const report = (message: string) =>
+      problems.push({ path: ORGANISATIONS, message: `${id} ${message}` });
+    const town = towns.get(seat);
+    if (!agrees(byId.get(founding), "organisation-founding", id, founded)) {
+      report("does not agree with its founding");
+    }
+    const house = town?.buildings.find(({ kind }) => kind === building);
+    if (!house || isBefore(founded, house.built)) report(`has no ${building} in ${seat}`);
+    if (ending !== town?.abandonment || !isSameDate(ended, town?.abandoned)) {
+      report("does not end with its settlement");
+    }
+  }
+  return problems;
+}
+
+/** Accounts are written by those who could know, and everything that they must say is true. */
+function checkAccounts(
+  events: readonly HistoryEvent[],
+  people: readonly Person[],
+  wars: readonly War[],
+  organisations: readonly Organisation[],
+  accounts: readonly Account[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const persons = new Map(people.map((person) => [person.id, person]));
+  const subjects = new Map(wars.map((war) => [war.id, war]));
+  const writers = new Map(organisations.map((organisation) => [organisation.id, organisation]));
+  for (const account of accounts) {
+    const { id, about, written, writing, author, viewpoint, facts, copies } = account;
+    const report = (message: string) =>
+      problems.push({ path: ACCOUNTS, message: `${id} ${message}` });
+    if (!agrees(byId.get(writing), "writing", id, written))
+      report("does not agree with its writing");
+    const war = subjects.get(about);
+    if (!war) report(`is about ${about}, which does not exist`);
+    else if (![...war.attackers, ...war.defenders].some(({ realm }) => realm === viewpoint)) {
+      report(`takes the side of ${viewpoint}, which was not in ${about}`);
+    }
+    for (const organisation of [author, ...copies.map((copy) => copy.organisation)]) {
+      const { founded, ended } = writers.get(organisation) ?? {};
+      if (!founded || isBefore(written, founded) || (ended && !isBefore(written, ended))) {
+        report(`belongs to ${organisation}, which was not there`);
+      }
+    }
+    for (const { organisation, settlement, lost } of copies) {
+      const { seat, ended } = writers.get(organisation) ?? {};
+      if (seat !== settlement || !isSameDate(lost, ended)) {
+        report(`has a copy that is not with ${organisation}`);
+      }
+    }
+    const known = new Set(account.events);
+    for (const event of known) {
+      const { date } = byId.get(event) ?? {};
+      if (!date || !isBefore(date, written)) report(`tells of ${event} before it happened`);
+    }
+    for (const { about: subject, kind, value, events: shown } of facts) {
+      if (shown.length === 0 || !shown.every((event) => known.has(event))) {
+        report(`does not say how it knows the ${kind} of ${subject}`);
+      }
+      const truths: Record<string, unknown[]> = {
+        reason: subject === about ? [war?.reason] : [],
+        winner: subject === about ? [war?.winner] : [],
+        fighting: [persons.get(subject)?.manner.fighting],
+        deed: shown.map((event) => byId.get(event)?.outcome["deed"]),
+      };
+      if (!truths[kind]?.includes(value)) report(`is wrong about the ${kind} of ${subject}`);
+    }
+  }
+  return problems;
+}
+
+/** Whether an event is of a type, happened on a date, and something took part in it. */
+function agrees(
+  event: HistoryEvent | undefined,
+  type: string,
+  participant: string,
+  date: HistoryDate,
+): boolean {
+  return (
+    event?.type === type &&
+    isSameDate(event.date, date) &&
+    event.participants.some(({ id }) => id === participant)
+  );
+}
+
 /** Everything with a record has one name, and no two things share one. */
 function checkNames(names: readonly NamedThing[], records: readonly { id: string }[]): Problem[] {
   const problems: Problem[] = [];
@@ -590,6 +698,11 @@ function checkNames(names: readonly NamedThing[], records: readonly { id: string
   }
   for (const { id } of records) if (!named.has(id)) report(`has no name for ${id}`);
   return problems;
+}
+
+/** Whether two dates are the same, or both missing. */
+function isSameDate(a: HistoryDate | undefined, b: HistoryDate | undefined): boolean {
+  return a?.year === b?.year && a?.day === b?.day;
 }
 
 function isBefore(a: HistoryDate, b: HistoryDate): boolean {

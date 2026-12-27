@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -784,6 +784,8 @@
           "river": ["River {}", "{} Water", "{}burn"],
           "lake": ["{} Lake", "{}mere"],
           "other": ["{}"],
+          "chroniclers": ["Chroniclers of {}", "Scribes of {}"],
+          "book": ["Chronicle of the {}", "Annals of the {}", "True History of the {}"],
           "grave": ["Tomb of {}", "Resting Place of {}"],
           "barrow": ["Barrow of {}", "Mound of {}"],
           "artifact": ["{}bane", "{}brand", "{}'s Oath", "{}light", "Old {}"],
@@ -1026,6 +1028,8 @@
           "river": ["{}elv", "{}a"],
           "lake": ["{}vatn", "{}tarn"],
           "other": ["{}"],
+          "chroniclers": ["Keepers of {}", "Rune-Carvers of {}"],
+          "book": ["Reckoning of the {}", "Record of the {}"],
           "grave": ["Hall of {}", "Vault of {}"],
           "cairn": ["Cairn of {}"],
           "artifact": ["{}bani", "{}naut", "{}'s Wrath", "Elder {}"],
@@ -1266,6 +1270,9 @@
       "after": { "least": 1, "most": 12 },
       "apart": 15
     }
+  ],
+  "organisations": [
+    { "id": "chroniclers", "building": "temple", "writes": true, "library": "members" }
   ],
   "manners": [
     {

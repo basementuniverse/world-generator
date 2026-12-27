@@ -1,4 +1,5 @@
 import type {
+  Account,
   Artifact,
   HistoryEvent,
   Manifest,
@@ -40,6 +41,7 @@ export const measures = {
   owners: "owners that an artifact had",
   tombs: "tombs",
   hauntings: "haunted tombs",
+  accounts: "books about wars",
   famines: "famines, each century",
   events: "events",
   caused: "% of events with a cause",
@@ -53,6 +55,7 @@ export const situations = {
   "fallen-hero": "a hero who died, and whose war is known",
   "hero-grave": "a hero buried with an artifact",
   "haunted-hero": "a haunted tomb of someone who fought in a war, with an artifact",
+  "heros-tomb": "such a tomb, and a book that tells how to beat the haunting",
   "parted-ports": "ports that trade, in realms that parted in peace",
   "foreign-material": "a building of material from far away",
   "lasting-grudge": "a war over something that happened 30 years before",
@@ -76,6 +79,18 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   const wars = read<War>("records/wars.ndjson");
   const artifacts = read<Artifact>("records/artifacts.ndjson");
   const sites = read<Site>("records/sites.ndjson");
+  const accounts = read<Account>("legacy/accounts.ndjson");
+  /** Haunted tombs of those who fought in a war, with something in them that is worth finding. */
+  const haunted = sites.filter(
+    ({ haunting, features }) =>
+      haunting?.weakness.fact.events.length && features.some(({ holds }) => holds.length > 1),
+  );
+  /** What can be read somewhere. */
+  const readable = new Set(
+    accounts
+      .filter(({ copies }) => copies.some(({ lost }) => !lost))
+      .flatMap(({ facts }) => facts.map(({ id }) => id)),
+  );
   const { years, peoples, settlements: towns, events: counts } = summariseHistory(bundle, manifest);
   const people = peoples.reduce((sum, own) => sum + own.people, towns.people);
   const each = (type: string) => ((counts[type] ?? 0) / years) * 100;
@@ -165,6 +180,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       owners: average(artifacts.map(({ owners }) => owners.length)),
       tombs: sites.length,
       hauntings: sites.filter(({ haunting }) => haunting).length,
+      accounts: accounts.length,
       famines: each("famine"),
       events: events.length,
       caused: percent(events.filter(({ causes }) => causes.length > 0).length, events.length),
@@ -174,10 +190,8 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
     situations: {
       "fallen-hero": [...heroes].some((hero) => dead.has(hero)),
       "hero-grave": artifacts.some(({ whereabouts }) => heroes.has(whereabouts.person ?? "")),
-      "haunted-hero": sites.some(
-        ({ haunting, features }) =>
-          haunting?.weakness.fact.events.length && features.some(({ holds }) => holds.length > 1),
-      ),
+      "haunted-hero": haunted.length > 0,
+      "heros-tomb": haunted.some(({ haunting }) => readable.has(haunting!.weakness.fact.id)),
       "parted-ports": havePartedPorts(settlements, realms, byId),
       "foreign-material": settlements.some(({ buildings }) => buildings.some(({ from }) => from)),
       "lasting-grudge": wars.some(({ beginning, began }) =>

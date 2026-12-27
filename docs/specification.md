@@ -165,7 +165,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Resources and goods | Where each occurs, how it is extracted, its uses, whether it regrows |
 | Artifacts | Kinds of thing that are made for important people and remembered, and what they are made of. Each people says how often it makes each kind |
 | Knowledge | Areas such as farming, metalworking, seafaring, writing and warfare, and what each level makes possible |
-| Organisations | Guilds, orders, temples and similar: why they form, their ranks, what members gain access to |
+| Organisations | Guilds, orders, temples and similar: why they form, which building they need, whether they write books, their ranks, what members gain access to |
 | Languages | Sounds, name stems, name structures and how languages change over time |
 | Places and features | Kinds of site and building, and what each can contain |
 | Tombs | Kinds of tomb, what each can contain, and which of them each people builds |
@@ -316,6 +316,8 @@ This stage turns the history into things a player might find, and describes them
 | Hooks | Unresolved tensions, missing artifacts, disputed land |
 
 **The dead who do not rest.** Someone who died by violence can haunt their tomb. They still fight as they did in life, so anybody who learns how they fought can work out their weakness. The site records the weakness, and also the one fact that leads to it. That fact is what an account has to include.
+
+**Books about wars.** Within a few years after a war, chroniclers in one of its realms can write a book about it, more often on the winning side. The book says which events it is based on, whose side it takes, who has a copy, and which facts it must include: why the war began, who won, the heroic deeds, and how those who led it fought. A fact has the same id wherever it appears, so a game can find every book that gives away the weakness of a haunting. A copy is lost when its settlement is.
 
 **Truth and accounts are kept apart.** The event log is always true. An account may be wrong, and the bundle records exactly how. A game can therefore let a player discover that two books disagree, and know which is right.
 

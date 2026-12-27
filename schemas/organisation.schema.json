@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "People with a common purpose, whom others can join.",
+  "properties": {
+    "building": {
+      "description": "The kind of building there that it uses.",
+      "type": "string"
+    },
+    "ended": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "ending": {
+      "description": "The event that ended it.",
+      "type": "string"
+    },
+    "founded": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "founding": {
+      "description": "The event in which it was founded.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "As named in the ruleset, such as `chroniclers`.",
+      "type": "string"
+    },
+    "library": {
+      "description": "Who can read its books: everybody, or only those who join it.",
+      "enum": [
+        "open",
+        "members"
+      ]
+    },
+    "people": {
+      "description": "The people whose ways it keeps.",
+      "type": "string"
+    },
+    "seat": {
+      "description": "The settlement that it is in.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "people",
+    "seat",
+    "building",
+    "library",
+    "founded",
+    "founding"
+  ],
+  "title": "Organisation",
+  "type": "object"
+}
