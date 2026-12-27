@@ -1,20 +1,32 @@
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { presets, type SettingsFile } from "@world-generator/schemas";
+import {
+  type NamedThing,
+  presets,
+  type Ruleset,
+  type SettingsFile,
+} from "@world-generator/schemas";
 import {
   assertUsableRuleset,
   GENERATOR_VERSION,
   generateLand,
   generateWorld,
   type HistorySummary,
+  indexMaps,
   type LandSummary,
+  readLines,
+  readMapSource,
+  readSavedMap,
+  RULESET_PATH,
   resolveSettings,
   summariseHistory,
   summariseLand,
+  decodeText,
   validateBundle,
 } from "@world-generator/simulation";
+import { drawMap } from "./draw-map.ts";
 import { readBundle, readJson, writeBundle } from "./files.ts";
 import { describeSurvey, runSurvey } from "./survey.ts";
 
@@ -38,6 +50,12 @@ export const usage = `Usage:
 
   worldgen validate <folder>     Check a world bundle
 
+  worldgen map <folder> [options]  Draw a map of the world in a folder, as an SVG image
+    --of <name>                  A continent, region or realm (default: the whole world)
+    --all                        Draw every map
+    --year <year>                Show an earlier time. Borders are those of the last saved year
+    --out <folder>               Where to write the images (default: beside the world)
+
   worldgen survey [options]      Create many worlds, and compare their histories
     --worlds <number>            How many (default: 20)
     --from <number>              The first seed, which the next ones count up from (default: 1)
@@ -58,6 +76,8 @@ export async function run(args: string[], print: (line: string) => void): Promis
       return generate(rest, print, true);
     case "validate":
       return validate(rest, print);
+    case "map":
+      return map(rest, print);
     case "survey":
       return survey(rest, print);
     case "help":
@@ -249,6 +269,66 @@ async function validate(args: string[], print: (line: string) => void): Promise<
     return 1;
   }
   print(`${manifest?.worldId} in ${folder} is valid`);
+  return 0;
+}
+
+async function map(args: string[], print: (line: string) => void): Promise<number> {
+  const { positionals, values: options } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      of: { type: "string" },
+      all: { type: "boolean", default: false },
+      year: { type: "string" },
+      out: { type: "string" },
+    },
+  });
+  const [folder] = positionals;
+  if (folder === undefined || positionals.length > 1) {
+    throw new Error("Give one folder with a world, such as: worldgen map worlds/1");
+  }
+  const bundle = await readBundle(folder);
+  const { manifest, problems } = validateBundle(bundle);
+  if (!manifest || problems.length > 0) {
+    throw new Error(`${folder} does not hold a valid world. Use worldgen validate to see why.`);
+  }
+  if (!bundle.has("maps/index.ndjson"))
+    throw new Error(`${folder} holds only land, or an old world.`);
+  const last = manifest.year ?? manifest.settings.years;
+  const year = options.year === undefined ? last : readCount("year", options.year, 0);
+  if (year > last) throw new Error(`The history in ${folder} ends in year ${last}.`);
+
+  const names = new Map(
+    ([...readLines(bundle.get("names/names.ndjson")!)] as NamedThing[]).map(({ id, name }) => [
+      id,
+      name,
+    ]),
+  );
+  const source = readMapSource(bundle, manifest.grids);
+  const atlas = {
+    source,
+    height: readSavedMap(bundle, manifest.grids, "height"),
+    biome: readSavedMap(bundle, manifest.grids, "biome"),
+    ruleset: JSON.parse(decodeText(bundle.get(RULESET_PATH)!)) as Ruleset,
+    names,
+  };
+  const maps = indexMaps(manifest.settings.seed, source, year);
+  const nameOf = (of: string | undefined) => (of === undefined ? "world" : (names.get(of) ?? of));
+  const wanted = options.of?.toLowerCase() ?? "world";
+  const chosen = options.all ? maps : maps.filter(({ of }) => nameOf(of).toLowerCase() === wanted);
+  if (chosen.length === 0) {
+    const known = maps.map(({ of }) => nameOf(of)).join(", ");
+    throw new Error(`There is no map of "${options.of}" in year ${year}. There are: ${known}`);
+  }
+  const out = options.out ?? `${normalize(join(folder, "."))}-maps`;
+  await mkdir(out, { recursive: true });
+  for (const entry of chosen) {
+    const kind = entry.of === undefined ? "" : `${entry.kind}-`;
+    const time = year === last ? "" : `-in-${year}`;
+    const file = join(out, `${kind}${folderName(nameOf(entry.of))}${time}.svg`);
+    await writeFile(file, drawMap(atlas, entry, year));
+    print(`Drew ${file}`);
+  }
   return 0;
 }
 

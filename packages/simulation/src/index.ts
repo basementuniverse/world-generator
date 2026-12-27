@@ -10,6 +10,8 @@ export * from "./bundle/validate.ts";
 export * from "./generate.ts";
 export * from "./history/summary.ts";
 export * from "./land/summary.ts";
+export * from "./maps/index-maps.ts";
+export * from "./maps/map-source.ts";
 export * from "./ruleset.ts";
 export * from "./settings.ts";
 export * from "./survey.ts";

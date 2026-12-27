@@ -4,6 +4,8 @@ import type {
   War,
   Area,
   Brief,
+  MapEntry,
+  Road,
   Deposit,
   HistoryDate,
   HistoryEvent,
@@ -21,6 +23,7 @@ import type {
   Treaty,
 } from "@world-generator/schemas";
 import { BRIEFS, checkBriefs } from "./check-briefs.ts";
+import { checkMaps, MAPS } from "./check-maps.ts";
 import { checkReplay } from "./replay.ts";
 import { readLines } from "../basics/json.ts";
 import type { Bundle } from "./bundle.ts";
@@ -43,6 +46,8 @@ const ARTIFACTS = "records/artifacts.ndjson";
 const SITES = "records/sites.ndjson";
 const ORGANISATIONS = "records/organisations.ndjson";
 const ACCOUNTS = "legacy/accounts.ndjson";
+const ROADS = "records/roads.ndjson";
+const PLACES = "land/places.ndjson";
 const NAMES = "names/names.ndjson";
 
 /**
@@ -72,6 +77,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const sites = read<Site>(SITES);
   const organisations = read<Organisation>(ORGANISATIONS);
   const accounts = read<Account>(ACCOUNTS);
+  const maps = read<MapEntry>(MAPS);
+  const roads = read<Road>(ROADS);
+  const places = read<{ id: string }>(PLACES);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
@@ -106,6 +114,16 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
           ),
           { site: sites, account: accounts, artifact: artifacts, person: people },
           [...events, ...names, ...sites.flatMap(({ features }) => features)].map(({ id }) => id),
+        )
+      : []),
+    ...(maps && areas && realms
+      ? checkMaps(
+          maps,
+          areas,
+          realms,
+          [areas, rivers, lakes, places, settlements, sites, realms, roads, routes].flatMap(
+            (records) => (records ?? []).map(({ id }) => id),
+          ),
         )
       : []),
     ...(names && settlements

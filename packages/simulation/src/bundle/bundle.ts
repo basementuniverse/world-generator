@@ -53,6 +53,11 @@ export class BundleWriter {
     this.#grids.push(info);
   }
 
+  /** What has been added so far. */
+  get added(): { files: Bundle; grids: readonly GridInfo[] } {
+    return { files: this.#files, grids: this.#grids };
+  }
+
   finish(settings: Settings, ruleset: Ruleset, generatorVersion: string, year?: number): Bundle {
     this.addJson(RULESET_PATH, ruleset);
     const files: BundleFile[] = Array.from(this.#files, ([path, bytes]) => ({

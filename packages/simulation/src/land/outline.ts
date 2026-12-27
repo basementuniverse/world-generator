@@ -15,13 +15,14 @@ export function traceOutline(samples: readonly number[], columns: number, spacin
 
 /**
  * Follows the edges of many groups at once. `groups` has the group of each sample, from 0 to
- * `count` - 1, or -1 for samples in none. Small steps in the edges are left out.
+ * `count` - 1, or -1 for samples in none. Small steps in the edges are left out, unless it is exact.
  */
 export function traceOutlines(
   groups: Int32Array,
   count: number,
   columns: number,
   spacing: number,
+  isExact = false,
 ): Ring[][] {
   const rows = groups.length / columns;
   const edges = Array.from({ length: count }, () => new Edges(columns));
@@ -36,7 +37,8 @@ export function traceOutlines(
       if (column === 0 || groups[i - 1] !== own) edges[own]!.addWest(i);
     }
   }
-  return edges.map((own) => own.join(spacing).map((ring) => simplify(ring, spacing)));
+  const rings = edges.map((own) => own.join(spacing));
+  return isExact ? rings : rings.map((own) => own.map((ring) => simplify(ring, spacing)));
 }
 
 /** The edges of a group of samples, by where they start. */

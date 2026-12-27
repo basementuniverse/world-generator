@@ -413,7 +413,6 @@ my-world/
   languages/             naming and dialect data
   names/                 names of records, kept separate from the records
   maps/                  an index of continent, region and realm maps
-  preview/               map images for people to look at
 ```
 
 **Requirements**
@@ -445,6 +444,8 @@ The bundle can produce a map of the whole world, or of any continent, region or 
 - neighbouring areas
 - which parts of the terrain, climate, biome and resource maps cover it
 
+Importance goes from 0 to 1, compared with the most important thing of its kind in the world, so a map can leave out the small ones. Realms that have ended have no map in the index, but a bundle for an earlier year has one if they existed then.
+
 Roads and trade routes are separate. A road is something built on the ground. A trade route is a regular flow of goods, which may follow several roads, a river or a sea crossing. Both record when they were in use.
 
 A map can also be produced for an earlier year, showing the settlements, routes and borders of that time. This gives a content generator what it needs for an old map found in a library.
@@ -453,7 +454,7 @@ A map can also be produced for an earlier year, showing the settlements, routes 
 
 - **M1.** Every continent, region and realm has a map entry with the contents above.
 - **M2.** The place where a road or river leaves one map is exactly where it enters the next.
-- **M3.** A preview image is available for each map.
+- **M3.** A preview image is available for each map. `worldgen map` draws it from the bundle, for any year, so the bundle itself does not hold images.
 
 ## 10. Tools
 

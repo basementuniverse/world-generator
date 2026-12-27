@@ -120,6 +120,28 @@ test("a world is replaced only when asked, and never together with other files",
   expect(checked.output).toContain("notes.txt is not listed");
 });
 
+test("maps of a world are drawn as images", async () => {
+  const world = join(folder, "world");
+  const made = await worldgen("generate", "--preset", "small", "--years", "60", "--out", world);
+  expect(made.code).toBe(0);
+  const drawn = await worldgen("map", world);
+  expect(drawn.code).toBe(0);
+  const image = await readFile(join(folder, "world-maps", "world.svg"), "utf8");
+  expect(image).toMatch(/^<svg .*<\/svg>\n$/s);
+  expect(image).toContain("The world, year 60");
+  expect(image).toContain("data:image/png;base64,iVBORw0KGgo");
+
+  const out = join(folder, "all");
+  expect((await worldgen("map", world, "--all", "--year", "40", "--out", out)).code).toBe(0);
+  const files = await readdir(out);
+  expect(files).toContain("world-in-40.svg");
+  expect(files.some((file) => file.startsWith("region-"))).toBe(true);
+  expect((await worldgen("map", world, "--of", "Nowhere")).output).toContain("There are: world");
+  expect((await worldgen("map", world, "--year", "61")).output).toContain("ends in year 60");
+  // The world itself is left as it was.
+  expect((await worldgen("validate", world)).code).toBe(0);
+});
+
 test("mistakes are explained", async () => {
   expect((await worldgen("generate", "--preset", "tiny")).output).toContain(
     "small, standard, large",
