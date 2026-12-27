@@ -116,11 +116,12 @@ We list what the test generator was missing, had to guess or did not use. The bu
 1. **Speed.** Measure and improve until Standard worlds are practical to run repeatedly.
 2. **Cultures.** Values, customs, building styles, mixing and splitting.
 3. **Languages.** Sounds, stems, dialect notes, names that change over time and place names from earlier inhabitants.
-4. **Religions and organisations.** Founding, spread, splits, ranks and libraries.
+4. **Religions and organisations.** Founding, spread, splits, ranks and libraries. *Proposed:* gods have a place on an [alignment chart](ideas.md#alignment), religions shape the alignment of peoples, and alignment affects diplomacy.
 5. **Deep history file.** Powers, ancient sites, arrivals and secret facts, with one general fantasy example.
 6. **Changes to the land.** Disasters, disease, cleared forests and exhausted mines.
 7. **Long-term balance.** Collapse, recovery, eras and nudges. Minor events are trimmed from the bundle. *(H5)*
-8. **More peoples.** Orcs, elves, goblins and halflings, as data only. If this needs new code, the ruleset design has failed and is corrected here.
+8. **Special events.** *Proposed:* the [library of special events](ideas.md#special-events-library) in the ruleset, including the few in which a god takes part. This would change decision Q5 and section 6.2 of the specification, where gods do not act.
+9. **More peoples.** Orcs, elves, goblins and halflings, as data only. If this needs new code, the ruleset design has failed and is corrected here.
 
 **Done when** 1,000 years on a Standard world stays interesting to the end, and the survey ranges hold.
 
@@ -152,7 +153,7 @@ These are in no fixed order:
 - **Setup from a prompt.** An LLM turns a description and optional background into the starting files, which you check before pressing play.
 - **Climate profiles.** A setting that chooses how temperature is arranged: cold north and hot south (the default), cold poles and a hot equator, an ice world or a hot world.
 - **Steering.** Scenario files that shape a history while it runs.
-- **Active gods and magic**, or a simulated history of the gods.
+- **Gods and magic that act freely**, beyond special events, or a simulated history of the gods.
 - **A full tabletop guide** made from a bundle.
 - **More rulesets.**
 
