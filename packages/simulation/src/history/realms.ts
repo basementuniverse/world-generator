@@ -25,7 +25,7 @@ const INFLUENCE = {
   most: 2.5,
   reach: 75,
   /** Distance from the capital at which a settlement passes on only half of its influence. */
-  authority: 180,
+  authority: 150,
   /** Influence over people who are all of another kind, compared with the realm's own. */
   strangers: 0.45,
   /** Influence over a cell that the realm already holds, compared with one that it does not. */
@@ -36,9 +36,9 @@ const INFLUENCE = {
   ruler: { worst: 0.82, best: 1.18 },
 };
 /** What an independent settlement needs to begin a realm, and its chance of doing so each year. */
-const FOUNDING = { people: 170, served: 1800, chance: 0.12 };
+const FOUNDING = { people: 120, served: 1200, chance: 0.2 };
 /** Influence at which an independent settlement may join a realm, and its chance each year. */
-const JOINING = { influence: 0.4, chance: 0.12 };
+const JOINING = { influence: 0.5, chance: 0.1 };
 
 /** Beyond this, places have nothing to do with each other, in km of easy travel. */
 const FARTHEST = 1500;
@@ -262,7 +262,8 @@ export function realmSystem(
         people,
         home: capital,
         date,
-        why: `rules from ${capital.id}`,
+        // A settlement can break away more than once.
+        why: `rules from ${capital.id} from ${date.year}`,
         hasFamily: true,
         known: ["ambition"],
       });
@@ -318,7 +319,10 @@ export function realmSystem(
     realms.living.push(realm);
     realms.moveCapital(realm, capital, event);
     realms.crown(realm, founder, event);
-    if (parent?.general === founder) realms.entrust(parent, undefined, event);
+    // Nobody leads the army of one realm and rules another.
+    for (const other of realms.living) {
+      if (other.general === founder) realms.entrust(other, undefined, event);
+    }
     for (const town of members) realms.give(town, realm, event);
     realm.strength = realm.towns.reduce((sum, town) => sum + sizeOf(town) + town.served, 0);
     return realm;

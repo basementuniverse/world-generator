@@ -23,6 +23,8 @@ export const measures = {
   "war-years": "years that a war lasted",
   battles: "battles in a war",
   "won-by-attackers": "% of wars won by attackers",
+  "won-by-smaller": "% of wars won by the smaller realm",
+  upsets: "battles won against the odds, each century",
   conquests: "conquests, each century",
   alliances: "alliances, each century",
   heroes: "heroes",
@@ -82,6 +84,18 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   }
   const ended = realms.filter((realm) => realm.ended);
   const over = wars.filter((war) => war.ended);
+  /** Wars that someone won, and how many people both realms had when they were last counted before. */
+  const compared = over.flatMap(({ winner, began, attackers, defenders }) => {
+    if (winner === "nobody") return [];
+    const sizes = [attackers[0]!, defenders[0]!].map(
+      ({ realm }) =>
+        realms.find(({ id }) => id === realm)!.sizes.findLast(({ year }) => year <= began.year)
+          ?.people,
+    );
+    const [attacker, defender] = sizes;
+    if (attacker === undefined || defender === undefined) return [];
+    return [{ winner, sizes: [attacker, defender] as const }];
+  });
   const percent = (count: number, of: number) => (of === 0 ? 0 : (count / of) * 100);
   const reasons: WorldMeasures["reasons"] = {};
   for (const { reason } of wars) reasons[reason] = (reasons[reason] ?? 0) + 1;
@@ -121,6 +135,13 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
         over.filter(({ winner }) => winner === "attackers").length,
         over.length,
       ),
+      "won-by-smaller": percent(
+        compared.filter(({ winner, sizes: [attacker, defender] }) =>
+          winner === "attackers" ? attacker < defender : defender < attacker,
+        ).length,
+        compared.length,
+      ),
+      upsets: (events.filter(({ outcome }) => outcome["odds"]).length / years) * 100,
       conquests: each("conquest"),
       alliances: each("alliance"),
       heroes: heroes.size,

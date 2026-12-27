@@ -141,6 +141,23 @@ test("a realm that joins another brings its settlements and its grievances", () 
   expect(relations.finish(season.year).treaties.at(-1)).toMatchObject({ ending: event.id });
 });
 
+test("a general who begins a realm no longer leads the army of another", () => {
+  const { persons, realms, founder, a, b, year, wrong } = makeNeighbours();
+  const date = { year, day: 0 };
+  const general = persons.introduce({ people: a.people, home: a.capital, date, why: "test" });
+  realms.entrust(a, general, wrong);
+  const [town] = b.towns.slice(-1);
+  const season = { year: year + 1, number: 0, day: 0 };
+  const next = founder.found(town!, [town!], season, {
+    causes: [wrong.id],
+    parent: b,
+    leader: general,
+  });
+  expect(next.ruler).toBe(general);
+  expect(a.general).toBeUndefined();
+  expect(general.record.offices.map(({ to }) => to?.year)).toEqual([year + 1, undefined]);
+});
+
 const makePerson = (id: string, born: number, parent?: Figure): Figure => {
   const person = {
     id,

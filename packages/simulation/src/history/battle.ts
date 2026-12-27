@@ -16,7 +16,7 @@ import { sizeOf, type Town } from "./towns.ts";
  * Share of a realm's people who can fight, and how much of what is missing returns each year. A realm
  * with this many settlements needs half of them to keep order at home.
  */
-const LEVY = { share: 0.045, returns: 0.35, guards: 24 };
+const LEVY = { share: 0.045, returns: 0.35, guards: 14 };
 /** How much a leader is worth, from no skill to the most. Without one, it is as if there was no skill. */
 const LEADER = { least: 0.75, most: 1.3 };
 /** How much better an army fights with animals or anything else that is of use in war. */
@@ -34,9 +34,13 @@ const LOST = { winner: [0.04, 0.14], loser: [0.12, 0.35] } as const;
 /** Chance that the leader of the losing and the winning army dies. */
 const FALLS = { loser: 0.18, winner: 0.04 };
 /** People of a settlement who defend it, how much a settlement helps them, and who comes to its aid. */
-export const SIEGE = { militia: 0.15, shelter: 1.7, aid: 0.6 };
+export const SIEGE = { militia: 0.15, shelter: 2, aid: 0.6 };
 /** Chance that someone stands out in a battle, and that it costs them their life. */
-const HEROES = { chance: 0.12, dies: 0.2 };
+const HEROES = { chance: 0.12, upset: 0.3, dies: 0.2 };
+/** Below this share of the enemy's power, only luck, courage or a good plan can save an army. */
+const OUTMATCHED = 0.7;
+/** Chance that the weaker side makes the most of something, and how many times stronger that makes it. */
+const FORTUNE = { chance: 0.24, helps: 2.6 };
 
 /** A part of a side that has come to a battle. */
 interface Force {
@@ -212,10 +216,20 @@ export class Battles {
     militia = 0,
   ): Outcome {
     const random = this.#random;
-    const ratio = pow(attack.power / Math.max(1, power), CERTAINTY);
-    const isWon = random.chance(ratio / (1 + ratio));
+    const odds = attack.power / Math.max(1, power);
+    const isAttackWeaker = odds < 1;
+    const [weak, strong] = isAttackWeaker ? [attack, defence] : [defence, attack];
+    const hope = isAttackWeaker ? odds : 1 / odds;
+    const isOutmatched = hope < OUTMATCHED;
+    const luck = isOutmatched ? FORTUNE.chance * spiritOf(weak) : 0;
+    const chance = (1 - luck) * chanceAt(hope) + luck * chanceAt(hope * FORTUNE.helps);
+    const isWon = random.chance(chance) === isAttackWeaker;
     const [winner, loser] = isWon ? [attack, defence] : [defence, attack];
-    winner.side.wins++;
+    const isUpset = isOutmatched && winner === weak;
+    const turn = isUpset ? this.#explain(type, war, weak, strong, place, season) : undefined;
+    // A victory that nobody expected lifts one side, and makes the other doubt.
+    winner.side.wins += isUpset ? 2 : 1;
+    if (isUpset) loser.side.idle++;
     war.battles++;
     const [won, lost] = [random.range(...LOST.winner), random.range(...LOST.loser)];
     const attackersLost = this.#armies.lose(attack, isWon ? won : lost);
@@ -234,15 +248,16 @@ export class Battles {
         ...(defence.commander ? [{ id: defence.commander.id, role: "defending-commander" }] : []),
       ],
       peoples: peoplesOf(attack.side.leader, defence.side.leader),
-      causes: [war.last.id],
+      causes: [war.last.id, ...(turn ? [turn.id] : [])],
       outcome: {
         winner: isWon ? "attackers" : "defenders",
         attackers: soldiers[0],
         defenders: soldiers[1],
         "attackers-lost": attackersLost,
         "defenders-lost": defendersLost,
+        ...(isUpset && { odds: "against" }),
       },
-      significance: 0.25 + (soldiers[0] + soldiers[1]) / 15000,
+      significance: (isUpset ? 0.4 : 0.25) + (soldiers[0] + soldiers[1]) / 15000,
     });
     war.last = event;
     const fallen: Outcome["fallen"] = [];
@@ -253,12 +268,58 @@ export class Battles {
       const death = this.#persons.die(commander, dateOf(season), "battle", [event.id], place);
       fallen.push({ person: commander, death });
     }
-    if (random.chance(HEROES.chance)) {
+    if (random.chance(isUpset ? HEROES.upset : HEROES.chance)) {
       const enemy = fallen.find(({ person }) => person === loser.commander);
       const deaths = this.#makeHero(winner, type, enemy?.person, event, season);
       fallen.push(...deaths);
     }
     return { event, isWon, fallen };
+  }
+
+  /** Finds what let the weaker side win a battle that it should have lost. */
+  #explain(
+    type: "battle" | "siege",
+    war: War,
+    weak: Army,
+    strong: Army,
+    place: HistoryEvent["place"],
+    season: Season,
+  ): HistoryEvent {
+    const random = this.#random;
+    const { warcraft = 0, boldness = 0 } = weak.commander?.traits ?? {};
+    const isBesieged = type === "siege" && weak.side !== war.onAttack;
+    // Allies who came late to a war are the first to doubt it.
+    const ally = strong.side.members.find((realm) => realm !== strong.side.leader);
+    const joined = [...war.record.attackers, ...war.record.defenders].find(
+      ({ realm }) => realm === ally?.id,
+    );
+    const ways: [string, number][] = [
+      ["surprise", 0.3 + warcraft],
+      ["storm", 0.4],
+      ["sickness", isBesieged ? 0.9 : 0.2],
+      ["last-stand", isBesieged ? 0.3 + boldness : 0],
+      ["overconfidence", 0.8 * (1 - (strong.commander?.traits.warcraft ?? 0))],
+      ["quarrel", joined ? 0.7 : 0],
+    ];
+    let left = random.float() * ways.reduce((sum, [, weight]) => sum + weight, 0);
+    const [how] = ways.find(([, weight]) => (left -= weight) < 0) ?? ways[0]!;
+    return this.#log.add({
+      type: "turn-of-fortune",
+      date: dateOf(season),
+      place,
+      participants: [
+        { id: weak.side.leader.id, role: "favoured" },
+        { id: strong.side.leader.id, role: "unlucky" },
+        { id: war.record.id, role: "war" },
+        ...(weak.commander ? [{ id: weak.commander.id, role: "commander" }] : []),
+      ],
+      peoples: peoplesOf(weak.side.leader, strong.side.leader),
+      causes: [war.last.id, ...(how === "quarrel" ? [joined!.event] : [])].filter(
+        (id, i, all) => all.indexOf(id) === i,
+      ),
+      outcome: { how },
+      significance: 0.3,
+    });
   }
 
   /** Someone who fought for the winning side stands out: a hero already, a relative of the ruler, or anyone. */
@@ -324,6 +385,18 @@ export interface Outcome {
   /** Whether those on the attack won. */
   isWon: boolean;
   fallen: { person: Figure; death: HistoryEvent }[];
+}
+
+/** Chance that an army wins, for how strong it is compared with its enemy. */
+function chanceAt(odds: number): number {
+  const ratio = pow(odds, CERTAINTY);
+  return ratio / (1 + ratio);
+}
+
+/** How well an army uses its luck, from its commander. */
+function spiritOf({ commander }: Army): number {
+  const { warcraft = 0, boldness = 0 } = commander?.traits ?? {};
+  return 0.6 + 0.5 * warcraft + 0.3 * boldness;
 }
 
 export function peoplesOf(...realms: Realm[]): string[] {
