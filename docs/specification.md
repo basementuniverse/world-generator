@@ -500,13 +500,13 @@ It builds short factual labels from the data, such as "Battle of Harrowford, yea
 
 ### 11.1 Speed targets
 
-These were set at checkpoint A, from measurements on a cloud computer with four processors.
+The targets were set at checkpoint A and lowered at the start of milestone 5. All times are for one world on a cloud computer with four processors.
 
-| World | History | Measured in version 0.18.0 | Target |
-| --- | --- | --- | --- |
-| Small, 64 x 64 cells | 300 years | 13 seconds | under 20 seconds |
-| Standard, 128 x 128 cells | 300 years | 29 seconds | under 45 seconds |
-| Standard, 128 x 128 cells | 1,000 years | 5 minutes 43 seconds | under 7 minutes |
+| World | History | Version 0.18.0 | Start of milestone 5 | Target |
+| --- | --- | --- | --- | --- |
+| Small, 64 x 64 cells | 300 years | 13 seconds | 8 seconds | under 15 seconds |
+| Standard, 128 x 128 cells | 300 years | 29 seconds | 20 seconds | under 30 seconds |
+| Standard, 128 x 128 cells | 1,000 years | 5 minutes 43 seconds | 3 minutes 6 seconds | under 5 minutes |
 
 ### 11.2 Is the history any good?
 

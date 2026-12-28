@@ -296,9 +296,7 @@ export function warSystem(
   /** The settlement that a side attacks next. Near ones, large ones and those it is all about come first. */
   const findTarget = (war: War, side: Side): Town | undefined => {
     const disputed = new Set(
-      log.events
-        .filter(({ id }) => war.causes.has(id))
-        .flatMap(({ participants }) => participants.map(({ id }) => id)),
+      [...war.causes].flatMap((cause) => log.find(cause)!.participants.map(({ id }) => id)),
     );
     let best: Town | undefined;
     let most = 0;

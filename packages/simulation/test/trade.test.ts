@@ -119,6 +119,28 @@ test("miners settle beside a deposit that was found, and sell what they dig", ()
   expect(small.network.roads.records("test", 10).length).toBeGreaterThan(0);
 });
 
+test("the settlements within reach are the same as those that a search visits", () => {
+  const small = runSmall(country, kinds, { resources: [ore], deposits: [deposit(7, 2)] });
+  small.population.people[0]!.forEach((_, cell, people) => {
+    people[cell] = small.map.homes[0]![cell]! * 350;
+  });
+  small.run(120);
+  const start = small.towns.living[0]!;
+  // A longer search comes first, so that the shorter ones are answered from it.
+  for (const reach of [1000, 100, 50, 0]) {
+    const visited: [Town, number][] = [];
+    small.network.visit(start, reach, (town, cost) => {
+      visited.push([town, cost]);
+    });
+    const reached = small.network.reachable(start, reach);
+    expect(reached.map(({ town, cost }) => [town, cost])).toEqual(visited);
+    for (const { cost, before } of reached) {
+      expect(cost).toBeCloseTo(before ? before.from.cost + before.link.cost : 0);
+    }
+    if (reach === 1000) expect(reached.length).toBeGreaterThan(2);
+  }
+});
+
 test("a building says who supplied its material", () => {
   const hall: Building = { id: "hall", when: { people: 40 }, material: "building" };
   const small = runSmall(country, kinds, {

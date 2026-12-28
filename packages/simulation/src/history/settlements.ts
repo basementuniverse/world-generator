@@ -102,7 +102,7 @@ export function settlementSystem(
     effort.fill(Infinity);
     for (const town of towns.living) {
       const pull = Math.max(0.4, 1 + 0.25 * ln(Math.max(1, sizeOf(town)) / 1000));
-      travel.visit(town.cell, MARKET_REACH * pull, (cell, distance) => {
+      travel.visitAgain(town.cell, MARKET_REACH * pull, (cell, distance) => {
         const felt = distance / pull;
         if (map.land[cell] === 0 || felt >= effort[cell]!) return;
         effort[cell] = felt;
@@ -269,7 +269,7 @@ export function settlementSystem(
       const ruin = ruins.get(cell);
       if (ruin && season.year - ruin.record.abandoned!.year < FOUNDING.avoided) continue;
       let gathered = 0;
-      travel.visit(cell, FOUNDING.gather, (other, distance) => {
+      travel.visitAgain(cell, FOUNDING.gather, (other, distance) => {
         // Those who already have a settlement nearer to them stay with it.
         if (distance < effort[other]!) gathered += landPeople(other);
       });
@@ -285,7 +285,7 @@ export function settlementSystem(
     for (const { cell } of candidates) {
       const around: number[] = [];
       let isFar = true;
-      travel.visit(cell, FOUNDING.apart, (other, distance) => {
+      travel.visitAgain(cell, FOUNDING.apart, (other, distance) => {
         if (taken.has(other)) isFar = false;
         if (distance <= FOUNDING.gather) around.push(other);
       });
@@ -304,7 +304,7 @@ export function settlementSystem(
       const around: number[] = [];
       let isFar = true;
       let near = 0;
-      travel.visit(cell, MINERS.gather, (other, distance) => {
+      travel.visitAgain(cell, MINERS.gather, (other, distance) => {
         if (distance <= MINERS.apart && taken.has(other)) isFar = false;
         around.push(other);
         near += landPeople(other);

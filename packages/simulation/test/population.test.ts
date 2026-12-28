@@ -157,3 +157,20 @@ test("two peoples who like the same land do not begin in the same place", () => 
     expect(one).not.toBe(other);
   }
 });
+
+test("asking again for the cells around one gives the same as looking for them", () => {
+  const map = drawMap(["ggggg", "g~~gg", "ggggg", "ggg~g"], {
+    g: good,
+    "~": { land: 0, homes: [0] },
+  });
+  const travel = new Travel(map);
+  const look = (method: "visit" | "visitAgain", reach: number) => {
+    const found: [number, number][] = [];
+    travel[method](6, reach, (cell, effort) => found.push([cell, effort]));
+    return found;
+  };
+  // A longer search replaces a shorter one, and also answers later short ones.
+  for (const reach of [15, 40, 25, 1000, 0]) {
+    expect(look("visitAgain", reach)).toEqual(look("visit", reach));
+  }
+});

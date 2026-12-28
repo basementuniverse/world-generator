@@ -121,6 +121,11 @@ export class LowestFirst {
     this.#levels = new Float32Array(room);
   }
 
+  /** Empties the queue, so that it can be used again. */
+  clear(): void {
+    this.#count = 0;
+  }
+
   add(item: number, level: number): void {
     if (this.#count === this.#items.length) this.#grow();
     const items = this.#items;

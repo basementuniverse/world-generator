@@ -4,7 +4,7 @@ import { SEASONS, type Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Skills } from "./knowledge.ts";
-import type { Link, Network } from "./network.ts";
+import type { Link, Network, Reached } from "./network.ts";
 import type { Population } from "./population.ts";
 import { noTrade, sizeOf, type Town, type Towns } from "./towns.ts";
 
@@ -151,16 +151,12 @@ export function createEconomy(
     done: (from: Town, to: Town, amount: number) => void,
     loadsFor = 1,
   ) => {
-    const offers: { from: Town; to: Town; cost: number; way: Link[]; via: Town[] }[] = [];
+    const offers: { from: Town; to: Town; cost: number; reached: Reached }[] = [];
     for (const from of supply.keys()) {
-      const ways = new Map<Town, { way: Link[]; via: Town[] }>();
-      network.visit(from, good.carry, (to, cost, before) => {
-        const earlier = before && ways.get(before.town)!;
-        const way = earlier ? [...earlier.way, before.link] : [];
-        const via = earlier ? [...earlier.via, to] : [to];
-        ways.set(to, { way, via });
-        if ((demand.get(to) ?? 0) > 0) offers.push({ from, to, cost, way, via });
-      });
+      for (const reached of network.reachable(from, good.carry)) {
+        const { town: to, cost } = reached;
+        if ((demand.get(to) ?? 0) > 0) offers.push({ from, to, cost, reached });
+      }
     }
     const order = new Map(towns.living.map((town, i) => [town, i]));
     offers.sort(
@@ -169,7 +165,7 @@ export function createEconomy(
         order.get(a.from)! - order.get(b.from)! ||
         order.get(a.to)! - order.get(b.to)!,
     );
-    for (const { from, to, way, via } of offers) {
+    for (const { from, to, reached } of offers) {
       const amount = Math.min(supply.get(from)!, demand.get(to)!);
       if (amount <= 1e-6) continue;
       supply.set(from, supply.get(from)! - amount);
@@ -177,7 +173,13 @@ export function createEconomy(
       done(from, to, amount);
       const loads = amount * loadsFor;
       // Nothing is carried anywhere if it is used where it was made.
-      if (way.length === 0) continue;
+      if (!reached.before) continue;
+      const way: Link[] = [];
+      const via = [to];
+      for (let at: Reached = reached; at.before; at = at.before.from) {
+        way.unshift(at.before.link);
+        via.unshift(at.before.from.town);
+      }
       for (const town of via) town.trade.loads += loads;
       way.forEach((link, i) => {
         network.carry(link, good.id, loads);

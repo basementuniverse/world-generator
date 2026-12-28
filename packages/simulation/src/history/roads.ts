@@ -19,6 +19,9 @@ const LOST = 0.25;
 /** How much of last year's average traffic counts, so that one year changes little. */
 const MEMORY = 0.92;
 
+/** Kinds of step from a point to one beside it. */
+const STEP = { none: 0, land: 1, shore: 2, coast: 3, open: 4 } as const;
+
 interface Edge {
   /** Its two points, with the lower number first. */
   from: number;
@@ -44,6 +47,14 @@ export class Roads {
   readonly #done: Uint32Array;
   /** Whether any track or road touches a point, so that most edges need no lookup. */
   readonly #hasRoad: Uint8Array;
+  /**
+   * Effort of the step from each point to each of the eight around it, where there is no road. For
+   * steps over water, it does not count how good the ships are.
+   */
+  readonly #steps: Float64Array;
+  /** What kind of step each of those is. */
+  readonly #kinds: Uint8Array;
+  readonly #queue = new LowestFirst();
   #run = 0;
 
   constructor(map: RouteMap) {
@@ -54,6 +65,34 @@ export class Roads {
     this.#seen = new Uint32Array(count);
     this.#done = new Uint32Array(count);
     this.#hasRoad = new Uint8Array(count);
+    this.#steps = new Float64Array(count * 8);
+    this.#kinds = new Uint8Array(count * 8);
+    this.#measureSteps();
+  }
+
+  /** Works out every step once, because the land never changes. */
+  #measureSteps(): void {
+    const { columns, rows, spacing, isWater, isOpen, effort } = this.map;
+    for (let from = 0; from < columns * rows; from++) {
+      const column = from % columns;
+      const row = Math.floor(from / columns);
+      for (let n = 0; n < 8; n++) {
+        const { across, down } = NEIGHBOURS[n]!;
+        const c = column + across;
+        const r = row + down;
+        if (c < 0 || r < 0 || c >= columns || r >= rows) continue;
+        const to = r * columns + c;
+        const distance = n < 4 ? spacing / 1000 : (spacing / 1000) * Math.SQRT2;
+        const step = from * 8 + n;
+        if (isWater[from] && isWater[to]) {
+          this.#kinds[step] = isOpen[from] || isOpen[to] ? STEP.open : STEP.coast;
+          this.#steps[step] = (distance * (effort[from]! + effort[to]!)) / 2;
+        } else {
+          this.#kinds[step] = isWater[from] || isWater[to] ? STEP.shore : STEP.land;
+          this.#steps[step] = this.cost(from, to, distance);
+        }
+      }
+    }
   }
 
   pointAt(x: number, y: number): number {
@@ -94,35 +133,47 @@ export class Roads {
     found: (point: number, effort: number) => boolean | void,
     seaEffort = 1,
   ): void {
-    const { columns, rows, spacing } = this.map;
+    const { columns, spacing } = this.map;
+    const offsets = NEIGHBOURS.map(({ across, down }) => down * columns + across);
+    const kinds = this.#kinds;
+    const steps = this.#steps;
+    const hasRoad = this.#hasRoad;
+    const efforts = this.#effort;
+    const before = this.#before;
+    const seen = this.#seen;
+    const done = this.#done;
+    const coast = BOAT.coast;
+    const open = BOAT.open;
     const run = ++this.#run;
-    const queue = new LowestFirst();
+    const queue = this.#queue;
+    queue.clear();
     const straight = spacing / 1000;
-    this.#effort[from] = 0;
-    this.#before[from] = -1;
-    this.#seen[from] = run;
+    efforts[from] = 0;
+    before[from] = -1;
+    seen[from] = run;
     queue.add(from, 0);
     while (!queue.isEmpty) {
       const point = queue.take();
-      if (this.#done[point] === run) continue;
-      this.#done[point] = run;
-      const effort = this.#effort[point]!;
+      if (done[point] === run) continue;
+      done[point] = run;
+      const effort = efforts[point]!;
       if (found(point, effort) === false) return;
-      const column = point % columns;
-      const row = Math.floor(point / columns);
       for (let n = 0; n < 8; n++) {
-        const { across, down } = NEIGHBOURS[n]!;
-        const c = column + across;
-        const r = row + down;
-        if (c < 0 || r < 0 || c >= columns || r >= rows) continue;
-        const next = r * columns + c;
-        if (this.#done[next] === run) continue;
-        const total =
-          effort + this.cost(point, next, n < 4 ? straight : straight * Math.SQRT2, seaEffort);
-        if (total > reach || (this.#seen[next] === run && total >= this.#effort[next]!)) continue;
-        this.#seen[next] = run;
-        this.#effort[next] = total;
-        this.#before[next] = point;
+        const kind = kinds[point * 8 + n]!;
+        if (kind === STEP.none) continue;
+        const next = point + offsets[n]!;
+        if (done[next] === run) continue;
+        let step = steps[point * 8 + n]!;
+        if (kind === STEP.coast) step = step * seaEffort * coast;
+        else if (kind === STEP.open) step = step * seaEffort * open;
+        else if (kind === STEP.land && hasRoad[point] && hasRoad[next]) {
+          step = this.cost(point, next, n < 4 ? straight : straight * Math.SQRT2);
+        }
+        const total = effort + step;
+        if (total > reach || (seen[next] === run && total >= efforts[next]!)) continue;
+        seen[next] = run;
+        efforts[next] = total;
+        before[next] = point;
         queue.add(next, total);
       }
     }
