@@ -11,6 +11,7 @@ import type {
   HistoryDate,
   HistoryEvent,
   Lake,
+  Language,
   Manifest,
   NamedThing,
   Organisation,
@@ -51,6 +52,7 @@ const ACCOUNTS = "legacy/accounts.ndjson";
 const ROADS = "records/roads.ndjson";
 const PLACES = "land/places.ndjson";
 const NAMES = "names/names.ndjson";
+const LANGUAGES = "languages/languages.ndjson";
 
 /**
  * Checks the requirements in the specification that need more than one file, or more than a schema.
@@ -68,6 +70,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const events = read<HistoryEvent>(EVENTS);
   const settlements = read<Settlement>(SETTLEMENTS);
   const names = read<NamedThing>(NAMES);
+  const languages = read<Language>(LANGUAGES);
   const routes = read<TradeLeg>(ROUTES);
   const deposits = read<Deposit>(DEPOSITS);
   const cultures = read<Culture>(CULTURES);
@@ -146,6 +149,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             (records) => (records ?? []).map(({ id }) => id),
           ),
         )
+      : []),
+    ...(names && languages && cultures && events
+      ? checkLanguages(languages, names, cultures, events)
       : []),
     ...(names && settlements
       ? checkNames(names, [
@@ -787,6 +793,48 @@ function checkNames(names: readonly NamedThing[], records: readonly { id: string
     used.add(name);
   }
   for (const { id } of records) if (!named.has(id)) report(`has no name for ${id}`);
+  return problems;
+}
+
+/**
+ * Every culture has one language, which grew out of those of its parents. Every name is in one of them,
+ * and changed for a reason.
+ */
+function checkLanguages(
+  languages: readonly Language[],
+  names: readonly NamedThing[],
+  cultures: readonly Culture[],
+  events: readonly HistoryEvent[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const known = new Map(languages.map((language) => [language.id, language]));
+  for (const { id, parents, began } of cultures) {
+    const own = languages.filter(({ culture }) => culture === id);
+    const report = (message: string) =>
+      problems.push({ path: LANGUAGES, message: `${id} ${message}` });
+    if (own.length !== 1) {
+      report(`has ${own.length} languages instead of one`);
+      continue;
+    }
+    const spoken = own[0]!.parents.map((parent) => known.get(parent)?.culture);
+    if (spoken.join() !== parents.join() || !isSameDate(own[0]!.began, began)) {
+      report("has a language that does not agree with how it began");
+    }
+  }
+  const byId = new Map(events.map((event) => [event.id, event]));
+  for (const { id, language, earlier = [] } of names) {
+    const report = (message: string) => problems.push({ path: NAMES, message: `${id} ${message}` });
+    for (const used of [language, ...earlier.map((name) => name.language)]) {
+      if (!known.has(used)) report(`has a name in the unknown language ${used}`);
+    }
+    earlier.forEach(({ until, event }, i) => {
+      const cause = byId.get(event);
+      if (!isSameDate(cause?.date, until) || !cause!.participants.some((own) => own.id === id)) {
+        report("changed its name without an event that agrees");
+      }
+      if (i > 0 && isBefore(until, earlier[i - 1]!.until)) report("has names in the wrong order");
+    });
+  }
   return problems;
 }
 

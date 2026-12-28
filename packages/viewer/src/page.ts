@@ -16,7 +16,8 @@ import type {
 } from "@world-generator/schemas";
 import {
   describeDate,
-  describeEvent,
+  describeThen,
+  nameIn,
   describeOutcome,
   describeTraits,
   describeValues,
@@ -73,7 +74,7 @@ function createLink(text: string, action: () => void): HTMLButtonElement {
 /** One event, as an item in a list. */
 export function createEventItem(
   event: HistoryEvent,
-  { names }: History,
+  history: History,
   { openEvent }: Actions,
 ): HTMLLIElement {
   const outcome = describeOutcome(event);
@@ -81,7 +82,7 @@ export function createEventItem(
     "button",
     "event",
     create("small", "", describeDate(event.date)),
-    create("span", "", describeEvent(event, names)),
+    create("span", "", describeThen(event, history)),
     ...(outcome ? [create("small", "", outcome)] : []),
   );
   button.type = "button";
@@ -134,6 +135,7 @@ export function createSettlementPage(
     const link = createLink(nameOf(ways, "unnamed"), () => actions.open(ways));
     rows.push(["Culture", create("span", "", link, `, who build this way: ${toWords(style)}`)]);
   }
+  rows.push(...createNameRows(settlement, history, year, actions));
   const natural = place === undefined ? undefined : history.placeById.get(place);
   if (natural) rows.push(["Built at", `a ${natural.kind.replaceAll("-", " ")}`]);
   const lived = Object.entries(peoples).filter(([, count]) => count > 0);
@@ -220,7 +222,7 @@ export function createSettlementPage(
     (a, b) => a.date.year - b.date.year || a.date.day - b.date.day,
   );
   return [
-    create("h2", "", nameOf(id, "Settlement")),
+    create("h2", "", nameIn(history, id, year) ?? "Settlement"),
     create("p", "note", state),
     createChart(
       settlement.populations.map((saved) => [saved.year, saved.population]),
@@ -295,7 +297,7 @@ export function createEventPage(event: HistoryEvent, history: History, actions: 
   const effects = history.effectsOf.get(id) ?? [];
   const outcome = describeOutcome(event);
   return [
-    create("h2", "", describeEvent(event, history.names)),
+    create("h2", "", describeThen(event, history)),
     ...(outcome ? [create("p", "note", toSentence(outcome))] : []),
     facts,
     create("h3", "", "Why?"),
@@ -702,7 +704,7 @@ function createCultureRow(
 /** Everything that is known about a culture. */
 export function createCulturePage(
   culture: Culture,
-  { styles, customs: allCustoms }: Ruleset,
+  { styles, customs: allCustoms, soundChanges = [] }: Ruleset,
   history: History,
   year: number,
   actions: Actions,
@@ -750,6 +752,7 @@ export function createCulturePage(
     const signs = [...look.shapes, ...look.ornaments].map(toWords).join(", ");
     rows.push(["Build", `${look.description} Signs of it: ${signs}.`]);
   }
+  rows.push(...createLanguageRows(culture, soundChanges, history, linkTo));
   rows.push([
     "Customs",
     list(customs.map((own) => [allCustoms.find((custom) => custom.id === own)!.description])),
@@ -800,6 +803,84 @@ export function createCulturePage(
     facts,
     ...createEventList(events, history, actions),
   ];
+}
+
+/** What a settlement was called, and by whom. Older worlds do not say. */
+function createNameRows(
+  { id, cultures = [], founded }: Settlement,
+  history: History,
+  year: number,
+  actions: Actions,
+): [string, Child][] {
+  const rows: [string, Child][] = [];
+  const named = history.namedById.get(id);
+  if (!named?.language || founded.year > year) return rows;
+  const all = [...(named.earlier ?? []), { name: named.name, language: named.language }];
+  const index = all.findIndex((own) => !("until" in own) || own.until.year > year);
+  const speakers = history.languageById.get(all[index]!.language)?.culture;
+  const now = cultures.findLast(({ from }) => from.year <= year)?.culture;
+  const linkTo = (culture: string) =>
+    createLink(history.names.get(culture) ?? "unnamed", () => actions.open(culture));
+  if (speakers !== undefined && speakers !== now) {
+    rows.push(["Name", create("span", "", "in the language of ", linkTo(speakers))]);
+  }
+  const before = (named.earlier ?? []).slice(0, index);
+  if (before.length > 0) {
+    const items = before.map(({ name, until }) =>
+      create("li", "", `${name}, until year ${until.year}`),
+    );
+    rows.push(["Earlier names", create("ul", "plain", ...items)]);
+  }
+  return rows;
+}
+
+/** How the people of a culture speak. Older worlds do not say. */
+function createLanguageRows(
+  { id }: Culture,
+  soundChanges: Ruleset["soundChanges"],
+  history: History,
+  linkTo: (culture: string) => Node,
+): [string, Child][] {
+  const language = history.languageOf.get(id);
+  if (!language) return [];
+  const { parents, changes, stems, persons, samples, address, sayings } = language;
+  const rows: [string, Child][] = [];
+  const [first, second] = parents.map((parent) => history.languageById.get(parent)!.culture);
+  if (first !== undefined) {
+    const sounds = changes.map((change) => {
+      const { from, to, where } = soundChanges.find((own) => own.id === change)!;
+      const place = where === "anywhere" ? "" : ` at the ${where} of a word`;
+      return to === "" ? `no longer say ${from}${place}` : `say ${to} for ${from}${place}`;
+    });
+    const loans = stems.filter(({ from }) => from !== undefined).length;
+    rows.push([
+      "Speak",
+      create(
+        "span",
+        "",
+        "as ",
+        linkTo(first),
+        " did",
+        sounds.length > 0 ? `, but they ${sounds.join(", ")}` : "",
+        ...(second !== undefined ? [`, with ${loans} words from `, linkTo(second)] : []),
+      ),
+    ]);
+  }
+  const some = (names: readonly string[]) => names.slice(0, 5).join(", ");
+  rows.push(["Place names", some(samples.settlement)]);
+  rows.push(["Given names", [some(persons.female), some(persons.male)].join(", ")]);
+  const words = stems.slice(0, 5).map(({ form, meaning }) => `${form} (${meaning})`);
+  rows.push(["Words", words.join(", ")]);
+  const { stranger, friend, elder, ruler } = address;
+  rows.push([
+    "Say",
+    `“${stranger}” to a stranger, “${friend}” to a friend, “${elder}” to someone old and “${ruler}” to a ruler`,
+  ]);
+  if (sayings.length > 0) {
+    const items = sayings.map((text) => create("li", "", `“${text}”`));
+    rows.push(["Sayings", create("ul", "plain", ...items)]);
+  }
+  return rows;
 }
 
 /** Everything that is known about a realm. */
