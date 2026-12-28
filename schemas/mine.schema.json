@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A deposit that people dug, and sold.",
+  "properties": {
+    "deposit": {
+      "type": "string"
+    },
+    "discovery": {
+      "description": "The event in which the deposit was found.",
+      "type": "string"
+    },
+    "exhausted": {
+      "description": "When there was nothing left to dig.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event in which it ran out.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "reopening": {
+            "description": "The event in which people found more of it.",
+            "type": "string"
+          },
+          "to": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "left": {
+      "description": "How much is left of what people know how to reach, in percent.",
+      "maximum": 100,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "opened": {
+      "description": "The first year in which people sold what they dug.",
+      "type": "integer"
+    },
+    "region": {
+      "type": "string"
+    },
+    "resource": {
+      "description": "The name of the resource in the ruleset.",
+      "type": "string"
+    },
+    "settlements": {
+      "description": "The settlements whose people worked it, in order.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "x": {
+      "description": "Metres east of the world's north-west corner.",
+      "type": "number"
+    },
+    "y": {
+      "description": "Metres south of the world's north-west corner.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "deposit",
+    "resource",
+    "x",
+    "y",
+    "discovery",
+    "opened",
+    "settlements",
+    "left",
+    "exhausted"
+  ],
+  "title": "Mine",
+  "type": "object"
+}

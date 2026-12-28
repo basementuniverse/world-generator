@@ -18,6 +18,8 @@ const REMEMBERED = 10;
 export interface Troubles {
   /** The famine in a cell's region, if there is or was one within the last few years. */
   famineAt: (cell: number, year: number) => HistoryEvent | undefined;
+  /** Notes that a disaster ruined a part of this year's harvest. */
+  spoiled: (cell: number, disaster: HistoryEvent) => void;
   /** Notes that people moved, so that refugees are remembered where they arrive. */
   moved: (from: number, to: number, count: number) => void;
   /** People who fled from a famine to a cell within the last few years, and the famine. */
@@ -35,6 +37,8 @@ export function famineSystem(
   /** The last failed harvest and famine in each region. */
   const failures = new Map<number, HistoryEvent>();
   const famines = new Map<number, { event: HistoryEvent; lastYear: number }>();
+  /** The last disaster that ruined harvests in each region. */
+  const disasters = new Map<number, HistoryEvent>();
   const refugees = new Map<number, { famine: HistoryEvent; count: number }>();
   const counts = regions.map(() => new Float64Array(peoples.length));
   const harvests = new Float64Array(regions.length);
@@ -84,6 +88,7 @@ export function famineSystem(
             date: dateOf(season),
             place: placeOf(r),
             peoples: peoplesIn(r),
+            causes: disasters.get(r)?.date.year === year ? [disasters.get(r)!.id] : [],
             outcome: { harvest: Math.round(harvest * 100) / 100 },
             significance: 0.1 + (FAILED - harvest) * 0.6,
           });
@@ -100,12 +105,14 @@ export function famineSystem(
         } else if (share >= FAMINE.begins) {
           const failure = failures.get(r);
           const isRecent = failure !== undefined && failure.date.year >= year - 1;
+          const disaster = disasters.get(r);
+          const isRuined = disaster !== undefined && disaster.date.year >= year - 1;
           const event = log.add({
             type: "famine",
             date: dateOf(season),
             place: placeOf(r),
             peoples: peoplesIn(r),
-            causes: isRecent ? [failure.id] : [],
+            causes: isRecent ? [failure.id] : isRuined ? [disaster.id] : [],
             outcome: { deaths: Math.round(deaths[r]!), years: 1 },
             significance: 0.3 + share * 4,
           });
@@ -116,6 +123,9 @@ export function famineSystem(
     famineAt: (cell, year) => {
       const famine = famines.get(region[cell]!);
       return famine && famine.lastYear >= year - REMEMBERED ? famine.event : undefined;
+    },
+    spoiled: (cell, disaster) => {
+      disasters.set(region[cell]!, disaster);
     },
     moved: (from, to, count) => {
       if (population.hunger[from] === 0) return;

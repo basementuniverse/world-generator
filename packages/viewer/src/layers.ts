@@ -345,6 +345,13 @@ function count(values: GridValues): string {
   return Math.round(sum).toLocaleString("en-GB");
 }
 
+const forests: Stops = [
+  [0, [243, 238, 222]],
+  [30, [184, 204, 150]],
+  [65, [102, 150, 94]],
+  [100, [30, 84, 52]],
+];
+
 const harvests: Stops = [
   [40, [140, 81, 10]],
   [75, [223, 194, 125]],
@@ -580,6 +587,21 @@ const fixedLayers: readonly Layer[] = [
     paint: ({ grids }) => {
       const { info, values } = grids.get("harvest")!;
       return paintCells(grids, info, (cell) => blend(harvests, values[cell]!));
+    },
+  },
+  {
+    id: "forest",
+    group: "History",
+    label: "Forests",
+    changes: true,
+    needs: ["height", "forest"],
+    legend: [0, 30, 65, 100].map((percent) => ({
+      colour: css(blend(forests, percent)),
+      label: percent === 0 ? "No trees" : `${percent}% under trees`,
+    })),
+    paint: ({ grids }) => {
+      const { info, values } = grids.get("forest")!;
+      return paintCells(grids, info, (cell) => blend(forests, values[cell]!));
     },
   },
   {

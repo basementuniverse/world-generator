@@ -13,6 +13,7 @@ import { cultureSystem } from "../src/history/culture-change.ts";
 import { Cultures } from "../src/history/cultures.ts";
 import { EventLog } from "../src/history/event-log.ts";
 import { famineSystem } from "../src/history/famine.ts";
+import { forestSystem } from "../src/history/forests.ts";
 import { knowledgeSystem, Skills } from "../src/history/knowledge.ts";
 import { Network } from "../src/history/network.ts";
 import {
@@ -81,13 +82,16 @@ export function runSmall(
   const living = new Living(map, peoples, population, skills);
   const famines = famineSystem(map, peoples, weather, population, log);
   const network = new Network("test", new Roads(map.routes), skills);
+  const forests = forestSystem(map, living, towns, log);
   const economy = createEconomy(
+    "test",
     map,
     ruleset,
     population,
     towns,
     network,
     skills,
+    forests,
     log,
     streams.open("discoveries"),
   );
@@ -149,7 +153,8 @@ export function runSmall(
       streams.open("unrest"),
     ),
     diplomacySystem(map, realms, relations, persons, log, streams.open("diplomacy")),
-    buildingSystem(map, ruleset, towns, skills, network, log, streams.open("buildings")),
+    buildingSystem(map, ruleset, towns, skills, forests, network, log, streams.open("buildings")),
+    forests,
     cultureSystem(map, cultures, population, towns, realms, log, streams),
     religionSystem(
       map,
@@ -226,6 +231,7 @@ export function runSmall(
     persons,
     network,
     economy,
+    forests,
     log,
     run,
   };

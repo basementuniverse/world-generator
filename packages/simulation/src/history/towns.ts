@@ -71,6 +71,10 @@ export interface Town {
   hunger: number;
   /** People who died of hunger or left because of it, and who left for lack of work. */
   losses: { hunger: number; work: number };
+  /** The last disaster or disease that killed many of its people, and the share who died. */
+  blow?: { event: HistoryEvent; share: number };
+  /** When the last mine that its people worked ran out. */
+  emptied?: HistoryEvent;
   trade: TownTrade;
 }
 

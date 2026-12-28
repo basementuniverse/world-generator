@@ -5,6 +5,7 @@ import type {
   GridInfo,
   HistoryDate,
   Magic,
+  Mine,
   Tale,
   HistoryEvent,
   Road,
@@ -27,6 +28,10 @@ import { SEASONS, seasonsOf } from "./calendar.ts";
 import { artifactSystem } from "./artifacts.ts";
 import { ancientSiteSystem } from "./ancient-sites.ts";
 import { createSettler } from "./arrival.ts";
+import { Blows } from "./blows.ts";
+import { disasterSystem } from "./disasters.ts";
+import { diseaseSystem } from "./disease.ts";
+import { forestSystem } from "./forests.ts";
 import { cultureSystem } from "./culture-change.ts";
 import { renamingSystem } from "./renaming.ts";
 import { Cultures } from "./cultures.ts";
@@ -72,6 +77,7 @@ export interface History {
   grievances: Grievance[];
   wars: War[];
   artifacts: Artifact[];
+  mines: Mine[];
   routes: TradeLeg[];
   roads: Road[];
 }
@@ -153,13 +159,16 @@ export function simulate(
 
   const famines = famineSystem(map, peoples, weather, population, log);
   const network = new Network(settings.seed, new Roads(map.routes), skills);
+  const forests = forestSystem(map, living, towns, log);
   const economy = createEconomy(
+    settings.seed,
     map,
     ruleset,
     population,
     towns,
     network,
     skills,
+    forests,
     log,
     streams.open("history/discoveries"),
   );
@@ -205,6 +214,7 @@ export function simulate(
     streams.open("history/founders"),
   );
   const rulerPart = rulerSystem(realms, relations, persons, log, streams.open("history/rulers"));
+  const blows = new Blows(population, persons, realms, rulerPart);
   const artifacts = artifactSystem(
     settings.seed,
     map,
@@ -257,6 +267,18 @@ export function simulate(
   const systems: System[] = [
     arrivalSystem,
     weatherSystem(map, weather, streams.open("history/weather")),
+    disasterSystem(
+      map,
+      ruleset,
+      weather,
+      forests,
+      population,
+      towns,
+      famines,
+      blows,
+      log,
+      streams.open("history/disasters"),
+    ),
     populationSystem(map, peoples, weather, living, market, population),
     settlementPart,
     realmPart,
@@ -272,7 +294,16 @@ export function simulate(
       streams.open("history/unrest"),
     ),
     diplomacySystem(map, realms, relations, persons, log, streams.open("history/diplomacy")),
-    buildingSystem(map, ruleset, towns, skills, network, log, streams.open("history/buildings")),
+    buildingSystem(
+      map,
+      ruleset,
+      towns,
+      skills,
+      forests,
+      network,
+      log,
+      streams.open("history/buildings"),
+    ),
     migrationSystem(
       map,
       peoples,
@@ -288,6 +319,8 @@ export function simulate(
         skills.bring(from, to, count);
       },
     ),
+    diseaseSystem(ruleset, towns, famines, blows, log, streams.open("history/diseases")),
+    forests,
     knowledge,
     ancientSites,
     cultureSystem(map, cultures, population, towns, realms, log, streams),
@@ -365,6 +398,13 @@ export function simulate(
       read: (cell) => realms.all.indexOf(realms.holder[cell]!) + 1,
     },
     {
+      layer: "forest",
+      meaning: "Share of the history cell that is under trees.",
+      unit: "%",
+      numberType: "uint8",
+      read: (cell) => map.forest[cell]! * forests.left[cell]! * 100,
+    },
+    {
       layer: "hunger",
       meaning: "Share of the food needed in the year before that people did not have.",
       unit: "%",
@@ -402,6 +442,7 @@ export function simulate(
     persons: persons.all.map(({ record }) => record),
     ...relations.finish(year),
     artifacts: [...artifacts.records],
+    mines: economy.mines.records(),
     routes: network.records(),
     roads: network.roads.records(settings.seed, settings.snapshotYears),
   });

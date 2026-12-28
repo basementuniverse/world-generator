@@ -11,6 +11,7 @@ import {
   type Language,
   type Magic,
   type Manifest,
+  type Mine,
   type NamedThing,
   type Person,
   type Place,
@@ -418,6 +419,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("records/ancient-sites.ndjson") as AncientSite[],
     lines("records/magic.ndjson") as Magic[],
     lines("legacy/tales.ndjson") as Tale[],
+    lines("records/mines.ndjson") as Mine[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");

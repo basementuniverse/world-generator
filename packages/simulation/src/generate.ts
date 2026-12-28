@@ -85,6 +85,7 @@ export function generateWorld(
   writer.addLines("records/artifacts.ndjson", legacy.artifacts);
   writer.addLines("records/cultures.ndjson", history.cultures);
   writer.addLines("records/magic.ndjson", history.magic);
+  writer.addLines("records/mines.ndjson", history.mines);
   writer.addLines("records/organisations.ndjson", legacy.organisations);
   writer.addLines("records/people.ndjson", legacy.persons);
   writer.addLines("records/powers.ndjson", history.powers);

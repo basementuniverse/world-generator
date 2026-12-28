@@ -10,6 +10,7 @@ import type {
   HistoryEvent,
   Language,
   Magic,
+  Mine,
   NamedThing,
   Organisation,
   Person,
@@ -50,6 +51,7 @@ export interface History {
   ancientSites: readonly AncientSite[];
   ancientSiteById: ReadonlyMap<string, AncientSite>;
   magic: readonly Magic[];
+  mines: readonly Mine[];
   /** The truth about something, and what people say, by what it is about. */
   taleOf: ReadonlyMap<string, Tale>;
   personById: ReadonlyMap<string, Person>;
@@ -162,6 +164,7 @@ export function readHistory(
   ancientSites: readonly AncientSite[] = [],
   magic: readonly Magic[] = [],
   tales: readonly Tale[] = [],
+  mines: readonly Mine[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -197,6 +200,7 @@ export function readHistory(
     ancientSites,
     ancientSiteById: byId(ancientSites),
     magic,
+    mines,
     taleOf: new Map(tales.map((tale) => [tale.about, tale])),
     personById: byId(persons),
     eventsOf,
@@ -471,6 +475,12 @@ export const eventColours: Record<string, string> = {
   persecution: "#8c2f39",
   "religion-end": "#4d4a5c",
   renaming: "#c08a2e",
+  disaster: "#d2521c",
+  epidemic: "#7a8b1f",
+  "mine-exhausted": "#6b5a52",
+  "new-vein": "#a8752a",
+  "forest-cleared": "#9a8a4a",
+  "forest-return": "#3f7d4e",
   ancient: "#8a6d1f",
   "ancient-site-found": "#c8860d",
 };
@@ -612,6 +622,22 @@ export function describeEvent(event: HistoryEvent, names: Names): string {
       return `${nameIn("ruler", "Someone")} persecutes the ${nameIn("former-religion", "religion")} in ${settlement}`;
     case "religion-end":
       return `Nobody follows the ${nameIn("religion", "religion")} any more`;
+    case "disaster":
+      return `${toSentence(String(outcome["kind"]))}${place.settlement ? ` in ${settlement}` : where}`;
+    case "epidemic": {
+      const name = toSentence(String(outcome["kind"]));
+      return Number(outcome["settlements"]) > 1
+        ? `${name} spreads from ${settlement}`
+        : `${name} in ${settlement}`;
+    }
+    case "mine-exhausted":
+      return `The ${toWords(outcome["empty"])} mine of ${nameIn("settlement", "a settlement")} is empty`;
+    case "new-vein":
+      return `People find more ${toWords(outcome["found"])} in an old mine${where}`;
+    case "forest-cleared":
+      return `Most of the forest${where} is gone`;
+    case "forest-return":
+      return `The forest${where} has grown back`;
     case "ancient":
       return "Something that nobody remembers";
     case "ancient-site-found":
@@ -675,6 +701,9 @@ function describeTurn(how: string, favoured: string, unlucky: string): string {
 const reasons: Record<string, string> = {
   "no-work": "too little work",
   hunger: "too little food",
+  "no-ore": "the mine was empty",
+  disease: "a disease killed too many",
+  disaster: "a disaster killed too many",
   "no-use": "nobody had a use for it",
   "too-few-people": "too few people were left",
   "old-age": "old age",
@@ -758,6 +787,23 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
     const isWon = outcome["winner"] === "attackers";
     return `${isWon ? "the attackers win" : "the defenders win"}${outcome["odds"] === "against" ? " against the odds" : ""}, ${count("attackers")} against ${count("defenders")}, ${count("attackers-lost")} and ${count("defenders-lost")} die`;
   }
+  if (type === "disaster" || type === "epidemic") {
+    const parts = [outcome["deaths"] ? `${count("deaths")} died` : "nobody died"];
+    if (outcome["damaged"]) parts.push(`${describeCount(outcome["damaged"], "building")} damaged`);
+    if (type === "epidemic")
+      parts.push(`in ${describeCount(outcome["settlements"], "settlement")}`);
+    return parts.join(", ");
+  }
+  if (type === "death") {
+    const how = String(outcome["reason"]);
+    const age = `at the age of ${count("age")}`;
+    return `${how === "disease" ? "of a disease" : how === "disaster" ? "in a disaster" : (reasons[how] ?? toWords(how))}, ${age}`;
+  }
+  if (type === "mine-exhausted") return `after ${describeYears(outcome["years"])}`;
+  if (type === "new-vein") return "";
+  if (type === "forest-cleared" || type === "forest-return") {
+    return `${count("left")}% of its trees stand`;
+  }
   if (type === "peace") {
     const { winner, terms } = outcome;
     const result = winner === "nobody" ? "nobody won" : `won by the ${winner}`;
@@ -793,6 +839,10 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
       return `${amount} ${name.replaceAll("-", " ")}`;
     })
     .join(", ");
+}
+
+function describeCount(count: unknown, name: string): string {
+  return `${Number(count).toLocaleString("en-GB")} ${name}${count === 1 ? "" : "s"}`;
 }
 
 function describeYears(years: unknown): string {

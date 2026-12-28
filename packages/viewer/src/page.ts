@@ -170,9 +170,29 @@ export function createSettlementPage(
   if (built.length > 0) {
     rows.push([
       "Buildings",
-      list(built, ({ kind, built, material, from }) => [
+      list(built, ({ kind, built, material, from, damaged = [] }) => [
         `${kind.replaceAll("-", " ")} of ${material}, year ${built.year}`,
         ...(from === undefined ? [] : [", from ", linkTo(from)]),
+        ...damaged
+          .filter(({ date }) => date.year <= year)
+          .map(({ date }) => `, damaged in ${date.year}`),
+      ]),
+    ]);
+  }
+  const mines = history.mines.filter(
+    ({ settlements, opened }) => settlements.includes(id) && opened <= year,
+  );
+  if (mines.length > 0) {
+    rows.push([
+      "Mines",
+      list(mines, ({ resource, opened, exhausted }) => [
+        `${resource.replaceAll("-", " ")}, year ${opened}`,
+        ...exhausted
+          .filter(({ from }) => from.year <= year)
+          .map(
+            ({ from, to }) =>
+              `, empty in ${from.year}${to && to.year <= year ? `, open again in ${to.year}` : ""}`,
+          ),
       ]),
     ]);
   }

@@ -1,4 +1,5 @@
-import type { Deposit, Ruleset, Settings } from "@world-generator/schemas";
+import { createRater } from "../deep-history/spots.ts";
+import type { Deposit, Disaster, Ruleset, Settings } from "@world-generator/schemas";
 import { evaporationLimit } from "../land/climate.ts";
 import { measureLand, smoothStep } from "../land/height.ts";
 import type { Land } from "../land/land.ts";
@@ -35,6 +36,10 @@ export interface HistoryMap {
   deposits: readonly Deposit[];
   /** How much each resource that is spread over the land covers of each cell, from 0 to 100. */
   covers: ReadonlyMap<string, ArrayLike<number>>;
+  /** Share of each cell that trees cover by nature, from 0 to 1. */
+  forest: Float64Array;
+  /** The cells where each kind of disaster can strike. */
+  dangers: ReadonlyMap<string, readonly number[]>;
   /** A finer map, for finding ways. */
   routes: RouteMap;
 }
@@ -84,6 +89,7 @@ export function createHistoryMap(settings: Settings, ruleset: Ruleset, land: Lan
   const risk = new Float64Array(columns * rows);
   const ground = new Float64Array(columns * rows);
   const water = new Float64Array(columns * rows);
+  const forest = new Float64Array(columns * rows);
   land.surface.biome.values.forEach((biome, i) => {
     const cell = cellOf(i);
     const effort = biomes[biome]!.travel;
@@ -96,6 +102,7 @@ export function createHistoryMap(settings: Settings, ruleset: Ruleset, land: Lan
     const warmest = degrees + temperatureRange.values[i]! / 20;
     const wetness = rainfall.values[i]! / evaporationLimit(degrees);
     share[cell]!++;
+    forest[cell]! += (biomes[biome]!.trees ?? 0) / each;
     risk[cell]! += Math.max(1 - smoothStep(0.3, 1.1, wetness), 1 - smoothStep(9, 18, warmest));
   });
   const travel = new Float64Array(columns * rows);
@@ -107,6 +114,11 @@ export function createHistoryMap(settings: Settings, ruleset: Ruleset, land: Lan
   }
   const sites = findSites(settings, land, isDry);
   const { size } = measureLand(settings);
+  const rate = createRater(settings, land, sites);
+  const findDanger = ({ where }: Disaster) => {
+    const fits = rate(where);
+    return sites.flatMap((_, cell) => (fits(cell) === 1 ? [cell] : []));
+  };
   const spots = [...sites.filter((site) => site !== undefined), ...land.deposits];
   return {
     columns,
@@ -125,6 +137,8 @@ export function createHistoryMap(settings: Settings, ruleset: Ruleset, land: Lan
     covers: new Map(
       land.covers.map(({ info, values }) => [info.layer.replace(/^resource-/, ""), values]),
     ),
+    forest,
+    dangers: new Map(ruleset.disasters.map((disaster) => [disaster.id, findDanger(disaster)])),
     routes: createRouteMap(settings, ruleset, land, size, spots),
   };
 }

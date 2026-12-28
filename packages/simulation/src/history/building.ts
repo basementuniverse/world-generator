@@ -1,6 +1,7 @@
 import type { Building, Ruleset } from "@world-generator/schemas";
 import type { Random } from "../basics/random.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
+import type { Forests } from "./forests.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Skills } from "./knowledge.ts";
 import type { Network } from "./network.ts";
@@ -27,10 +28,12 @@ export function buildingSystem(
   { buildings, resources, styles }: Ruleset,
   towns: Towns,
   skills: Skills,
+  forests: Pick<Forests, "coverOf">,
   network: Network,
   log: EventLog,
   random: Random,
 ): System {
+  const covers = resources.filter(({ id }) => map.covers.has(id));
   const isReady = ({ when }: Building, town: Town) => {
     const { trade, record } = town;
     const { people = 0, loads = 0, shipped = 0, mining = 0, roads = 0 } = when;
@@ -61,8 +64,9 @@ export function buildingSystem(
     towns.market.forEach((town, cell) => {
       const own = town && local.get(town);
       if (!own || towns.effort[cell]! > LOCAL) return;
-      for (const [id, values] of map.covers) {
-        own.set(id, Math.max(own.get(id) ?? 0, values[cell]! / 100));
+      for (const resource of covers) {
+        const { id } = resource;
+        own.set(id, Math.max(own.get(id) ?? 0, forests.coverOf(resource, cell)));
       }
     });
     return local;
