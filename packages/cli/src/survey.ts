@@ -13,7 +13,7 @@ import type { SurveyResult, SurveyTask } from "./survey-worker.ts";
 /** Makes a world for each of these settings, several at a time, and gives the results in the same order. */
 export async function runSurvey(
   worlds: readonly Settings[],
-  ruleset: unknown,
+  shared: Omit<SurveyTask, "settings">,
   jobs = availableParallelism(),
   onResult: (result: SurveyResult, done: number) => void = () => {},
 ): Promise<SurveyResult[]> {
@@ -27,7 +27,7 @@ export async function runSurvey(
       const give = () => {
         current = next++;
         if (current < worlds.length) {
-          const task: SurveyTask = { settings: worlds[current]!, ruleset };
+          const task: SurveyTask = { settings: worlds[current]!, ...shared };
           worker.postMessage(task);
         } else {
           void worker.terminate();

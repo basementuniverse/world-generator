@@ -246,9 +246,9 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 35251,
+      "bytes": 35532,
       "path": "languages/languages.ndjson",
-      "sha256": "43fb966de261e5c225c1116f85273cbac35c091681bcea18dec03989d68e5549"
+      "sha256": "73bf33bc7cb9e00cb66983b185c8aee4966f7ea3ada3119525784f1cc5c2df04"
     },
     {
       "bytes": 32261,
@@ -261,6 +261,11 @@
       "sha256": "416bbb6ac539a723ebdb9c113dc9febb99deedda0dcc64cc3048eea27fc6c386"
     },
     {
+      "bytes": 0,
+      "path": "legacy/tales.ndjson",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
       "bytes": 385364,
       "path": "maps/index.ndjson",
       "sha256": "44cd83fcb2a1499cad97f415388cc1acb3951fdd420ffbc2cd328dcbe826c8e2"
@@ -271,6 +276,11 @@
       "sha256": "1d5136447aabceeec9c1a317304b79fc757ab1f082b3f61a1ffcbcda4040f58e"
     },
     {
+      "bytes": 0,
+      "path": "records/ancient-sites.ndjson",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
       "bytes": 16219,
       "path": "records/artifacts.ndjson",
       "sha256": "c0eefb9b2d3e33d7bad0a66b06819e1dd3446a15e88be4fef5d854bfab3b2da2"
@@ -279,6 +289,11 @@
       "bytes": 7448,
       "path": "records/cultures.ndjson",
       "sha256": "11a92590042c26efb2fe69eda178c5de229f817a28c04768929ecf5bb0f756dd"
+    },
+    {
+      "bytes": 0,
+      "path": "records/magic.ndjson",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "bytes": 16948,
@@ -336,13 +351,13 @@
       "sha256": "adbcee49cf5ddc66a1f5f504099a21f3d95e85bafd09335bbbcf3a46b172d209"
     },
     {
-      "bytes": 79487,
+      "bytes": 79702,
       "path": "ruleset.json",
-      "sha256": "072b0544ef96c5c5a041e52406d85fba6b97b6643a2424f13ac9fc3e4915de78"
+      "sha256": "ee02f599f4b420856210f22d445a1031ead33488937d6011540f8633123303a3"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.28.0",
+  "generatorVersion": "0.29.0",
   "grids": [
     {
       "columns": 64,
@@ -1343,5 +1358,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-fxhrcleimit"
+  "worldId": "world-xkeg5770i9f"
 }

@@ -1,4 +1,12 @@
-import type { HistoryEvent, Realm, Settlement } from "@world-generator/schemas";
+import type {
+  HistoryEvent,
+  NamedThing,
+  Power,
+  Realm,
+  Ruleset,
+  Settlement,
+  Tale,
+} from "@world-generator/schemas";
 import { expect, test } from "vitest";
 import {
   cultureIn,
@@ -7,6 +15,7 @@ import {
   describeThen,
   describeTraits,
   describeValues,
+  fillTale,
   filterEvents,
   findTown,
   isInUse,
@@ -321,4 +330,28 @@ test("the culture of a settlement is known for every year, and values are put in
   expect(describeValues({ ...usual, glory: 0.7, openness: 0.1 })).toBe(
     "keeping to themselves, glory in battle",
   );
+});
+
+test("tales use the names that people know, and describe what has none", () => {
+  const ruleset = { gods: [{ id: "lord-of-mud", title: "the Lord of Mud" }] } as unknown as Ruleset;
+  const powers = ["power-a", "power-b"].map((id) => ({ id, kind: "lord-of-mud" }) as Power);
+  const names = [{ id: "power-b", name: "Grum" } as NamedThing];
+  const event = makeEvent("event-a", -900, { type: "ancient" });
+  const tale = { about: "event-a", title: "The Great Splash" } as Tale;
+  const history = readHistory(
+    0,
+    [event],
+    [],
+    [],
+    names,
+    ...([[], [], [], [], [], [], [], [], [], [], [], [], [], [], []] as const),
+    powers,
+    [],
+    [],
+    [tale],
+  );
+  expect(fillTale("{power-a} fell. {power-b} saw {power-a}.", history, ruleset)).toBe(
+    "The Lord of Mud fell. Grum saw the Lord of Mud.",
+  );
+  expect(describeThen(event, history)).toBe("The Great Splash");
 });

@@ -1,0 +1,270 @@
+{
+  "name": "general-fantasy",
+  "version": "0.1.0",
+  "description": "An example for the general fantasy ruleset: a god that was locked in the earth, the people who did it, and how the peoples of today came to a land full of their ruins.",
+  "powers": [
+    {
+      "god": "old-one-below",
+      "interests": ["to be dug free", "to be remembered"],
+      "relations": [
+        { "to": "maker", "kind": "jailer" },
+        { "to": "father-of-light", "kind": "enemy" },
+        { "to": "hungry-king", "kind": "child" }
+      ],
+      "truth": "{old-one-below} is older than the mountains. It is not cruel, but it does not notice small lives, and it is awake.",
+      "secret": true,
+      "myths": [
+        { "people": "dwarves", "text": "{old-one-below} sleeps, and pays for quiet with gold." },
+        {
+          "people": "humans",
+          "text": "There is nothing under the hills but dwarves and their stories."
+        }
+      ]
+    },
+    {
+      "god": "maker",
+      "interests": ["to keep the door shut", "to see good work done"],
+      "relations": [
+        { "to": "old-one-below", "kind": "prisoner" },
+        { "to": "father-of-light", "kind": "ally" }
+      ],
+      "truth": "{maker} made the door that holds {old-one-below}, and put so much of its strength into it that little is left.",
+      "secret": true,
+      "myths": [
+        { "people": "dwarves", "text": "{maker} rests, because its work is finished and good." }
+      ]
+    },
+    {
+      "god": "father-of-light",
+      "interests": ["that nothing stays hidden", "that nobody asks about the door"],
+      "relations": [
+        { "to": "old-one-below", "kind": "enemy" },
+        { "to": "maker", "kind": "ally" }
+      ],
+      "truth": "{father-of-light} let the Lamp People die to shut the door, and has never told anybody.",
+      "secret": true,
+      "myths": [
+        {
+          "people": "humans",
+          "text": "{father-of-light} wept when the Lamp People left, and that was the first rain."
+        }
+      ]
+    },
+    {
+      "god": "hungry-king",
+      "interests": ["to be worshipped by every realm", "to find the door"],
+      "relations": [{ "to": "old-one-below", "kind": "parent" }],
+      "truth": "{hungry-king} was a ruler of the Lamp People who drank from the deep, and did not die with them.",
+      "secret": true
+    }
+  ],
+  "events": [
+    {
+      "id": "lighting-of-the-lamps",
+      "title": "The Lighting of the Lamps",
+      "year": -4200,
+      "gods": ["father-of-light"],
+      "truth": "A people came over the sea, and {father-of-light} taught them to keep light in stone. They called themselves the Lamp People, and set up stones wherever they went.",
+      "myths": [
+        {
+          "people": "humans",
+          "text": "Giants set up the stones, to find their way home at night."
+        },
+        {
+          "people": "dwarves",
+          "text": "The stones grew there. Nobody would carve so badly on purpose."
+        }
+      ]
+    },
+    {
+      "id": "digging-of-the-deep",
+      "title": "The Digging of the Deep",
+      "year": -2900,
+      "gods": ["old-one-below"],
+      "causes": ["lighting-of-the-lamps"],
+      "truth": "The Lamp People dug for brighter stone, and broke into the place where {old-one-below} lay. It spoke to them, and some of them listened.",
+      "secret": true,
+      "myths": [
+        {
+          "people": "dwarves",
+          "text": "The old ones dug without asking the mountain. That is why there are no old ones."
+        }
+      ]
+    },
+    {
+      "id": "shutting-of-the-door",
+      "title": "The Shutting of the Door",
+      "year": -2650,
+      "gods": ["old-one-below", "maker", "father-of-light"],
+      "causes": ["digging-of-the-deep"],
+      "truth": "{maker} made a door for the deep, and {father-of-light} asked the Lamp People to hold it from the inside until it was shut. Nobody told them that it would not open again.",
+      "secret": true,
+      "myths": [
+        {
+          "people": "humans",
+          "text": "The Lamp People were so good that {father-of-light} took them all to live in the sun."
+        },
+        {
+          "people": "dwarves",
+          "text": "{maker} shut a door once. It is not polite to ask which one."
+        }
+      ]
+    },
+    {
+      "id": "drowning",
+      "title": "The Drowning",
+      "year": -2648,
+      "gods": ["storm-bringer"],
+      "causes": ["shutting-of-the-door"],
+      "truth": "When the door shut, the ground sank along the coast, and the last cities of the Lamp People went under the waves.",
+      "myths": [
+        {
+          "people": "humans",
+          "text": "They sold the sea a city, and then would not pay {storm-bringer} for the boat."
+        }
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "id": "door-below",
+      "kind": "sealed-deep",
+      "where": { "height": { "min": 700 }, "fromSea": { "min": 60 } },
+      "built": "digging-of-the-deep",
+      "ruined": "shutting-of-the-door",
+      "god": "old-one-below",
+      "features": ["great-stair", "sealed-door", "lamps-that-still-burn", "bones-by-the-door"],
+      "objects": [
+        {
+          "id": "key-without-teeth",
+          "kind": "key",
+          "material": "iron",
+          "truth": "It opens the door from the outside, but only for somebody who means to stay inside.",
+          "secret": true,
+          "myths": [{ "people": "dwarves", "text": "It is a spoon, and a poor one." }]
+        }
+      ],
+      "truth": "Behind this door is {old-one-below}. The bones on the stair are those of the Lamp People who came too late to go in.",
+      "secret": true,
+      "myths": [
+        {
+          "people": "dwarves",
+          "text": "A hall of the first dwarves, who locked it when they lost the key."
+        },
+        { "people": "humans", "text": "A dragon has its bed there. It snores." }
+      ]
+    },
+    {
+      "id": "drowned-city",
+      "kind": "sunken-city",
+      "where": { "side": "south", "height": { "max": 60 }, "fromSea": { "max": 15 } },
+      "built": "lighting-of-the-lamps",
+      "ruined": "drowning",
+      "features": ["flooded-streets", "towers-above-the-water", "lamp-hall"],
+      "objects": [
+        {
+          "id": "last-lamp",
+          "kind": "lamp",
+          "material": "silver",
+          "truth": "It goes out when somebody near it lies.",
+          "myths": [
+            { "people": "humans", "text": "It goes out when somebody near it is about to die." }
+          ]
+        }
+      ],
+      "truth": "This was the harbour where the Lamp People first landed, and the last place where any of them lived.",
+      "myths": [
+        { "people": "humans", "text": "On a still night, the bells call the fish to market." }
+      ]
+    },
+    {
+      "id": "lamp-stones",
+      "kind": "standing-stones",
+      "count": { "least": 3, "most": 5 },
+      "where": {
+        "height": { "max": 500 },
+        "biomes": ["grassland", "steppe", "scrubland", "mixed-forest", "broadleaf-forest"]
+      },
+      "built": "lighting-of-the-lamps",
+      "god": "father-of-light",
+      "features": ["stone-circle", "stones-warm-at-night", "carved-map"],
+      "truth": "The stones mark the way to {door-below}, for those who can read them.",
+      "secret": true,
+      "myths": [
+        {
+          "people": "humans",
+          "text": "Walk around them three times, and {father-of-light} will hear one question."
+        },
+        { "people": "dwarves", "text": "A calendar, for people who cannot count." }
+      ]
+    },
+    {
+      "id": "cold-throne",
+      "kind": "ruined-palace",
+      "where": { "side": "north", "temperature": { "max": 4 } },
+      "built": "digging-of-the-deep",
+      "ruined": "shutting-of-the-door",
+      "god": "hungry-king",
+      "features": ["throne-room", "empty-larders", "servants-turned-to-stone"],
+      "truth": "Here {hungry-king} ruled as a mortal, and here it drank what came up from {door-below}.",
+      "secret": true,
+      "myths": [
+        {
+          "people": "humans",
+          "text": "A king ate his whole kingdom in one winter, and was still thin."
+        }
+      ]
+    }
+  ],
+  "arrivals": [
+    {
+      "people": "dwarves",
+      "year": -640,
+      "where": { "height": { "min": 400 } },
+      "truth": "The dwarves came through tunnels from another land, away from something that they do not talk about.",
+      "myths": [
+        {
+          "people": "dwarves",
+          "text": "{maker} cut the first dwarves from the mountain, and has not needed to do better since."
+        },
+        { "people": "humans", "text": "Dwarves are what is left when a mountain is worn down." }
+      ]
+    },
+    {
+      "people": "humans",
+      "year": -30,
+      "where": { "fromSea": { "max": 80 } },
+      "truth": "The humans came in ships, after a famine in the land that they left.",
+      "myths": [
+        {
+          "people": "humans",
+          "text": "{harvest-mother} pointed over the water, and those who looked at her hand were left behind."
+        }
+      ]
+    }
+  ],
+  "magic": [
+    {
+      "id": "lamp-light",
+      "gods": ["father-of-light"],
+      "sites": ["lamp-stones", "drowned-city"],
+      "resources": ["silver"],
+      "truth": "Light can be kept in stone and silver, and it remembers what it shone on. Anybody patient can learn it.",
+      "myths": [{ "people": "humans", "text": "Only those who never lied can hold it." }]
+    },
+    {
+      "id": "deep-speech",
+      "gods": ["old-one-below"],
+      "sites": ["door-below", "cold-throne"],
+      "resources": ["gold", "gems"],
+      "truth": "Those who listen under the ground can ask it for things. Each time, {old-one-below} learns a little about them.",
+      "secret": true,
+      "myths": [
+        {
+          "people": "dwarves",
+          "text": "A good miner talks to the stone. A wise one stops when it answers."
+        }
+      ]
+    }
+  ]
+}

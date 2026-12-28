@@ -51,7 +51,18 @@ export interface Names {
 export function createNames(
   ruleset: Ruleset,
   { areas, rivers, lakes, places }: Land,
-  { events, settlements, cultures, religions, powers, realms, persons, wars, artifacts }: History,
+  {
+    events,
+    settlements,
+    cultures,
+    religions,
+    powers,
+    ancientSites,
+    realms,
+    persons,
+    wars,
+    artifacts,
+  }: History,
   { sites, organisations, accounts }: Legacy,
   seed: string,
   streams: RandomStreams,
@@ -161,6 +172,7 @@ export function createNames(
 
   // Those who first came near a place named it, before they lived there. That was long ago, so the name is
   // in the language that their people spoke when they came to the land.
+  const cultureById = new Map(cultures.map((culture) => [culture.id, culture]));
   const rootOf = new Map<string, string>();
   for (const { id, parents } of cultures) rootOf.set(id, rootOf.get(parents[0] ?? "") ?? id);
   const known = events
@@ -169,7 +181,9 @@ export function createNames(
       x,
       y,
       culture: rootOf.get(participants.find(({ role }) => role === "culture")!.id)!,
-    }));
+    }))
+    // Peoples who came later found that everything had a name.
+    .filter(({ culture }) => cultureById.get(culture)!.began.year <= 0);
   const nearest = (x: number, y: number) => {
     let best = known[0]!;
     let least = Infinity;
@@ -255,7 +269,16 @@ export function createNames(
     return ways ?? cultureAt(byId.get(religion.holy!)!, religion.began);
   };
   const faiths = new Map(religions.map((religion) => [religion.id, religion]));
-  for (const { id, religion } of powers) add(id, languageOf(faiths.get(religion)!), ["god"]);
+  for (const { id, religion } of powers) {
+    if (religion !== undefined) add(id, languageOf(faiths.get(religion)!), ["god"]);
+  }
+  // Those who find an ancient place name it. Nobody knows what its builders called it.
+  for (const { id, kind, finding } of ancientSites) {
+    if (finding === undefined) continue;
+    const { participants } = eventById.get(finding)!;
+    const { id: finders } = participants.find(({ role }) => role === "culture")!;
+    add(id, finders, [kind, "ancient-site"]);
+  }
   for (const religion of religions) {
     const { id, god, region, holy, founder, began } = religion;
     const culture = languageOf(religion);

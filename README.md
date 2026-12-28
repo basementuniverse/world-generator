@@ -19,6 +19,7 @@ npm install
 npm run viewer                                          # open the viewer
 npm run worldgen -- generate --seed hello               # create a world in worlds/hello, and describe it
 npm run worldgen -- generate --seed hello --at 180 --out worlds/then  # the same world as it stood in year 180
+npm run worldgen -- generate --seed hello --deep-history deep-histories/general-fantasy.json  # with facts from before year 0
 npm run worldgen -- land --seed hello --out worlds/land  # create only the land, and describe it
 npm run worldgen -- validate worlds/hello               # check it
 npm run worldgen -- map worlds/hello --all              # draw maps of the world, and of every continent, region and realm
@@ -37,6 +38,7 @@ The viewer can generate a world itself, or open a folder that `generate` created
 | `packages/cli`        | The `worldgen` command                                        |
 | `packages/viewer`     | The viewer                                                    |
 | `rulesets`            | The general fantasy ruleset                                   |
+| `deep-histories`      | An example of what happened before year 0                     |
 | `schemas`             | JSON Schemas for other programs, written by `npm run schemas` |
 | `tests/stored`        | Results that generated worlds are compared with               |
 

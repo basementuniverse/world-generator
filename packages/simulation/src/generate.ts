@@ -2,6 +2,8 @@ import type { Settings } from "@world-generator/schemas";
 import { RandomStreams } from "./basics/random.ts";
 import { type Bundle, BundleWriter } from "./bundle/bundle.ts";
 import { assertEnoughLand } from "./land/homes.ts";
+import { assertUsableDeepHistory } from "./deep-history/check.ts";
+import { createPast } from "./deep-history/deep-history.ts";
 import { createHistoryMap } from "./history/history-map.ts";
 import { type History, type OnYear, simulate } from "./history/history.ts";
 import { writeBriefs } from "./legacy/briefs.ts";
@@ -24,10 +26,20 @@ import { GENERATOR_VERSION } from "./version.ts";
 export function generateWorld(
   settings: Settings,
   ruleset: unknown,
-  { year, onYear }: { year?: number | undefined; onYear?: OnYear } = {},
+  {
+    year,
+    onYear,
+    deepHistory,
+  }: {
+    year?: number | undefined;
+    onYear?: OnYear;
+    /** Facts that are older than the simulation, from a file. */
+    deepHistory?: unknown;
+  } = {},
 ): Bundle {
   assertUsable(settings);
   assertUsableRuleset(ruleset);
+  if (deepHistory !== undefined) assertUsableDeepHistory(deepHistory, ruleset);
   const { years } = settings;
   if (year !== undefined && !(Number.isInteger(year) && year >= 1 && year <= years)) {
     throw new Error(`The year must be a whole number from 1 to ${years}, but it is ${year}`);
@@ -40,6 +52,10 @@ export function generateWorld(
   const { shown: history, whole } = simulate(settings, ruleset, map, streams, {
     shownYear,
     onYear,
+    ...(deepHistory !== undefined && {
+      createPast: (log, findPower) =>
+        createPast(settings, deepHistory, land, map, log, findPower, streams),
+    }),
   });
   const writer = writeLand(land);
   for (const { info, values } of history.snapshots) writer.addGrid(info, values);
@@ -63,9 +79,12 @@ export function generateWorld(
   writer.addLines("languages/languages.ndjson", languages);
   writer.addLines("legacy/accounts.ndjson", legacy.accounts);
   writer.addLines("legacy/grievances.ndjson", history.grievances);
+  writer.addLines("legacy/tales.ndjson", history.tales);
   writer.addLines("names/names.ndjson", names);
+  writer.addLines("records/ancient-sites.ndjson", history.ancientSites);
   writer.addLines("records/artifacts.ndjson", legacy.artifacts);
   writer.addLines("records/cultures.ndjson", history.cultures);
+  writer.addLines("records/magic.ndjson", history.magic);
   writer.addLines("records/organisations.ndjson", legacy.organisations);
   writer.addLines("records/people.ndjson", legacy.persons);
   writer.addLines("records/powers.ndjson", history.powers);
@@ -85,6 +104,7 @@ export function generateWorld(
     ruleset,
     GENERATOR_VERSION,
     shownYear < years ? shownYear : undefined,
+    deepHistory,
   );
 }
 
@@ -94,6 +114,7 @@ function findRecorded({
   cultures,
   religions,
   powers,
+  ancientSites,
   realms,
   persons,
   wars,
@@ -104,7 +125,8 @@ function findRecorded({
       ...settlements,
       ...cultures,
       ...religions,
-      ...powers,
+      ...powers.filter(({ religion }) => religion),
+      ...ancientSites.filter(({ found }) => found),
       ...realms,
       ...persons,
       ...wars,

@@ -3,6 +3,7 @@ import { AccountBrief, ArtifactBrief, PersonBrief, SiteBrief } from "./briefs.ts
 import { Artifact, Culture, Grievance, HistoryEvent, Person, Power, Realm, Religion, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
 import { Account, Organisation, Site } from "./legacy.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
+import { AncientSite, DeepHistory, Magic, Tale } from "./deep-history.ts";
 import { Language } from "./languages.ts";
 import { Manifest } from "./manifest.ts";
 import { MapEntry } from "./maps.ts";
@@ -18,11 +19,14 @@ export const publishedSchemas: Record<string, TSchema> = {
   "artifact-brief.schema.json": ArtifactBrief,
   "artifact.schema.json": Artifact,
   "culture.schema.json": Culture,
+  "ancient-site.schema.json": AncientSite,
+  "deep-history.schema.json": DeepHistory,
   "deposit.schema.json": Deposit,
   "event.schema.json": HistoryEvent,
   "grievance.schema.json": Grievance,
   "lake.schema.json": Lake,
   "language.schema.json": Language,
+  "magic.schema.json": Magic,
   "manifest.schema.json": Manifest,
   "map.schema.json": MapEntry,
   "name.schema.json": NamedThing,
@@ -41,12 +45,14 @@ export const publishedSchemas: Record<string, TSchema> = {
   "settlement.schema.json": Settlement,
   "site-brief.schema.json": SiteBrief,
   "site.schema.json": Site,
+  "tale.schema.json": Tale,
   "treaty.schema.json": Treaty,
   "war.schema.json": War,
 };
 
 /** The schema that each JSON file in a bundle follows, by path. */
 export const bundleFileSchemas: Record<string, TSchema> = {
+  "deep-history.json": DeepHistory,
   "manifest.json": Manifest,
   "ruleset.json": Ruleset,
 };
@@ -65,11 +71,14 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "land/rivers.ndjson": River,
   "legacy/accounts.ndjson": Account,
   "legacy/grievances.ndjson": Grievance,
+  "legacy/tales.ndjson": Tale,
   "maps/index.ndjson": MapEntry,
   "languages/languages.ndjson": Language,
   "names/names.ndjson": NamedThing,
+  "records/ancient-sites.ndjson": AncientSite,
   "records/artifacts.ndjson": Artifact,
   "records/cultures.ndjson": Culture,
+  "records/magic.ndjson": Magic,
   "records/organisations.ndjson": Organisation,
   "records/people.ndjson": Person,
   "records/powers.ndjson": Power,

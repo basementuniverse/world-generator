@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -1203,6 +1203,7 @@
         "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
         "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"],
         "culture": ["{} Folk", "People of {}", "{}ers"],
+        "ancient-site": ["Old {}", "Lost {}", "{} of the Ancients"],
         "god": ["{}iel", "{}wen", "{}ora", "{}amar", "{}une"],
         "religion": ["Faith of {}", "Way of {}", "Church of {}"],
         "priesthood": ["Priests of {} at []", "Servants of {} at []"],
@@ -1673,6 +1674,7 @@
         "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
         "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"],
         "culture": ["{} Clans", "{} Kin", "Children of {}"],
+        "ancient-site": ["Elder {}", "First {}", "{} That Was"],
         "god": ["{}nir", "{}din", "{}run", "{}mod", "{}a"],
         "religion": ["Law of {}", "Oath of {}", "Hearth of {}"],
         "priesthood": ["Hallowers of {} at []", "Voices of {} at []"],

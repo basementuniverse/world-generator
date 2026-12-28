@@ -32,6 +32,11 @@
           required
           autocomplete="off"
         />
+        <label for="deep-history">Before year 0</label>
+        <select id="deep-history" name="deep-history" autocomplete="off">
+          <option value="">Nothing is known</option>
+          <option value="general-fantasy">Example deep history</option>
+        </select>
         <button type="submit">Generate</button>
         <button type="button" id="random">Random seed</button>
       </form>
@@ -98,7 +103,8 @@
             ruins</label
           >
           <label class="option"
-            ><input id="sites" type="checkbox" checked autocomplete="off" /> Tombs</label
+            ><input id="sites" type="checkbox" checked autocomplete="off" /> Tombs and ancient
+            sites</label
           >
           <label class="option"
             ><input id="roads" type="checkbox" checked autocomplete="off" /> Roads and tracks</label

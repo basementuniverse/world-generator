@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "A god that somebody worships. Whether it exists is not known to anybody.",
+  "description": "A god that somebody worships, or that the deep history tells of. Without a deep history, whether it exists is not known to anybody.",
   "properties": {
     "alignment": {
       "description": "The place on each axis of the ruleset, from -1 to 1.",
@@ -17,20 +17,45 @@
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
     },
+    "interests": {
+      "description": "What it wants, from the deep history.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
     "kind": {
       "description": "The god in the ruleset that it is.",
       "type": "string"
     },
+    "relations": {
+      "items": {
+        "properties": {
+          "kind": {
+            "description": "What the other is to it, such as `enemy`.",
+            "type": "string"
+          },
+          "power": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "power",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "religion": {
-      "description": "The religion that worshipped it first.",
+      "description": "The religion that worshipped it first. It is left out if nobody has.",
       "type": "string"
     }
   },
   "required": [
     "id",
     "kind",
-    "alignment",
-    "religion"
+    "alignment"
   ],
   "title": "Power",
   "type": "object"

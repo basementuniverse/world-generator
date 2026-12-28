@@ -12,6 +12,8 @@ import {
 export interface SurveyTask {
   settings: Settings;
   ruleset: unknown;
+  /** Facts from before year 0, if there are any. */
+  deepHistory?: unknown;
 }
 
 export type SurveyResult = { seed: string; seconds: number } & (
@@ -21,16 +23,16 @@ export type SurveyResult = { seed: string; seconds: number } & (
   | { error: string }
 );
 
-parentPort!.on("message", ({ settings, ruleset }: SurveyTask) => {
-  parentPort!.postMessage(survey(settings, ruleset));
+parentPort!.on("message", (task: SurveyTask) => {
+  parentPort!.postMessage(survey(task));
 });
 
-function survey(settings: Settings, ruleset: unknown): SurveyResult {
+function survey({ settings, ruleset, deepHistory }: SurveyTask): SurveyResult {
   const { seed } = settings;
   const start = performance.now();
   const secondsSince = () => Math.round((performance.now() - start) / 100) / 10;
   try {
-    const bundle = generateWorld(settings, ruleset);
+    const bundle = generateWorld(settings, ruleset, { deepHistory });
     const seconds = secondsSince();
     const { manifest, problems } = validateBundle(bundle);
     if (!manifest || problems.length > 0) {

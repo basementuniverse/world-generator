@@ -63,7 +63,8 @@ export interface Culture {
 
 /** Every culture, and who has which. */
 export class Cultures extends Followers<Culture> {
-  readonly #starting: readonly Culture[];
+  /** The first culture of each people that has come so far. */
+  readonly #starting: Culture[] = [];
   readonly #nearness = new Map<number, number>();
   readonly #seed: string;
   readonly #ruleset: Ruleset;
@@ -72,29 +73,30 @@ export class Cultures extends Followers<Culture> {
     super(map, population);
     this.#seed = seed;
     this.#ruleset = ruleset;
-    this.#starting = ruleset.peoples.map(({ id: people }) => {
-      const { id: root, ...start } = ruleset.cultures.find((own) => own.people === people)!;
-      const { values, customs, style, fights, makes, graves } = start;
-      return this.#add(
-        {
-          id: createId("culture", seed, { start: root }),
-          people,
-          root,
-          parents: [],
-          began: { year: 0, day: 0 },
-          beginning: "",
-          region: "",
-          changes: [],
-        },
-        { values, customs: this.#sortCustoms(customs), style, fights, makes, graves },
-        new Map([[root, 1]]),
-      );
-    });
   }
 
-  /** The first culture of a people, as a position in the ruleset. */
+  /** The first culture of a people, as a position in the ruleset. It begins when they come. */
   startOf(people: number): Culture {
-    return this.#starting[people]!;
+    return (this.#starting[people] ??= this.#begin(this.#ruleset.peoples[people]!.id));
+  }
+
+  #begin(people: string): Culture {
+    const { id: root, ...start } = this.#ruleset.cultures.find((own) => own.people === people)!;
+    const { values, customs, style, fights, makes, graves } = start;
+    return this.#add(
+      {
+        id: createId("culture", this.#seed, { start: root }),
+        people,
+        root,
+        parents: [],
+        began: { year: 0, day: 0 },
+        beginning: "",
+        region: "",
+        changes: [],
+      },
+      { values, customs: this.#sortCustoms(customs), style, fights, makes, graves },
+      new Map([[root, 1]]),
+    );
   }
 
   /** Records how the first culture of a people came to the land. */

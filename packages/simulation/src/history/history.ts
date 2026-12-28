@@ -1,7 +1,11 @@
 import type {
   Artifact,
   Culture,
+  AncientSite,
   GridInfo,
+  HistoryDate,
+  Magic,
+  Tale,
   HistoryEvent,
   Road,
   TradeLeg,
@@ -17,14 +21,16 @@ import type {
   Settlement,
 } from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
+import { noPast, type Past } from "../deep-history/deep-history.ts";
 import type { GridValues } from "../bundle/grid.ts";
 import { SEASONS, seasonsOf } from "./calendar.ts";
 import { artifactSystem } from "./artifacts.ts";
-import { settleHomelands } from "./arrival.ts";
+import { ancientSiteSystem } from "./ancient-sites.ts";
+import { createSettler } from "./arrival.ts";
 import { cultureSystem } from "./culture-change.ts";
 import { renamingSystem } from "./renaming.ts";
 import { Cultures } from "./cultures.ts";
-import { EventLog } from "./event-log.ts";
+import { dateOf, EventLog, type NewEvent } from "./event-log.ts";
 import { famineSystem } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { migrationSystem } from "./migration.ts";
@@ -57,6 +63,9 @@ export interface History {
   cultures: Culture[];
   religions: Religion[];
   powers: Power[];
+  ancientSites: AncientSite[];
+  magic: Magic[];
+  tales: Tale[];
   realms: Realm[];
   persons: Person[];
   treaties: Treaty[];
@@ -79,7 +88,16 @@ export function simulate(
   ruleset: Ruleset,
   map: HistoryMap,
   streams: RandomStreams,
-  { shownYear = settings.years, onYear }: { shownYear?: number; onYear?: OnYear | undefined } = {},
+  {
+    shownYear = settings.years,
+    onYear,
+    createPast = () => noPast,
+  }: {
+    shownYear?: number;
+    onYear?: OnYear | undefined;
+    /** Writes down what happened before the simulation, if anything is known about it. */
+    createPast?: (log: EventLog, findPower: (god: string) => Power) => Past;
+  } = {},
 ): { shown: History; whole: History } {
   const { peoples } = ruleset;
   const weather = createWeather(map);
@@ -90,23 +108,20 @@ export function simulate(
   const market = createMarket(map);
   const towns = createTowns(map);
   const log = new EventLog(settings.seed);
-  const homelands = settleHomelands(
-    map,
-    peoples,
-    living,
-    travel,
-    population,
-    streams.open("history/homelands"),
-  );
+  const settle = createSettler(map, peoples, living, travel, population);
   const cultures = new Cultures(settings.seed, map, ruleset, population);
   const religions = new Religions(settings.seed, map, ruleset, population, streams);
-  const arrivals = peoples.map(({ id }, p) => {
-    const { x, y } = map.sites[homelands[p]!]!;
-    const region = map.regions[map.region[homelands[p]!]!]!.id;
+  const past = createPast(log, (god) => religions.findPower(god));
+  const tales = [...past.tales];
+  /** Records that a people came, once it has a homeland. */
+  const welcome = (p: number, homeland: number, date: HistoryDate): HistoryEvent => {
+    const { id } = peoples[p]!;
+    const { x, y } = map.sites[homeland]!;
+    const region = map.regions[map.region[homeland]!]!.id;
     const people = population.people[p]!.reduce((sum, count) => sum + count, 0);
-    const event = log.add({
+    const arrival: NewEvent = {
       type: "arrival",
-      date: { year: 0, day: 0 },
+      date,
       place: { x, y, region },
       participants: [
         { id: cultures.startOf(p).id, role: "culture" },
@@ -115,11 +130,26 @@ export function simulate(
       peoples: [id],
       outcome: { people: Math.round(people) },
       significance: 1,
-    });
+    };
+    const event = date.year < 0 ? log.recall(arrival) : log.add(arrival);
     cultures.arrive(p, event);
     religions.arrive(p, event);
+    const tale = past.tellOf(id, event);
+    if (tale) tales.push(tale);
     return event;
+  };
+  const comingOf = (p: number) => past.arrivals.get(peoples[p]!.id);
+  const homelandRandom = streams.open("history/homelands");
+  // Everyone finds a homeland before anyone is counted. Those who come later do not have one yet.
+  const homelands = peoples.map((_, p) => {
+    const { year = 0, rate } = comingOf(p) ?? {};
+    return year > 0 ? undefined : settle(p, homelandRandom, { rate });
   });
+  const arrivals = homelands.map((homeland, p) =>
+    homeland === undefined
+      ? undefined
+      : welcome(p, homeland, { year: comingOf(p)?.year ?? 0, day: 0 }),
+  );
 
   const famines = famineSystem(map, peoples, weather, population, log);
   const network = new Network(settings.seed, new Roads(map.routes), skills);
@@ -187,8 +217,45 @@ export function simulate(
     log,
     streams.open("history/artifacts"),
   );
+  const knowledge = knowledgeSystem(
+    map,
+    ruleset,
+    skills,
+    population,
+    towns,
+    economy.found,
+    famines,
+    arrivals,
+    log,
+    streams.open("history/knowledge"),
+  );
+  const ancientSites = ancientSiteSystem(
+    map,
+    past.sites,
+    religions.powers,
+    population,
+    towns,
+    cultures,
+    log,
+    streams.open("history/ancient-sites"),
+  );
+  const arrivalSystem: System = {
+    name: "arrivals",
+    run: (season) => {
+      if (season.number !== 0) return;
+      peoples.forEach(({ id }, p) => {
+        const { year = 0, rate } = comingOf(p) ?? {};
+        if (year <= 0 || year !== season.year) return;
+        // Most of the good land may be taken, so they live closer to others.
+        const random = streams.open(`history/homelands/${id}`);
+        const homeland = settle(p, random, { rate, fullness: 1 });
+        knowledge.arrive(p, welcome(p, homeland, dateOf(season)));
+      });
+    },
+  };
   // In the order that they run in each season.
   const systems: System[] = [
+    arrivalSystem,
     weatherSystem(map, weather, streams.open("history/weather")),
     populationSystem(map, peoples, weather, living, market, population),
     settlementPart,
@@ -221,18 +288,8 @@ export function simulate(
         skills.bring(from, to, count);
       },
     ),
-    knowledgeSystem(
-      map,
-      ruleset,
-      skills,
-      population,
-      towns,
-      economy.found,
-      famines,
-      arrivals,
-      log,
-      streams.open("history/knowledge"),
-    ),
+    knowledge,
+    ancientSites,
     cultureSystem(map, cultures, population, towns, realms, log, streams),
     renamingSystem(cultures, towns, log, streams.open("history/renaming")),
     religionSystem(
@@ -246,6 +303,7 @@ export function simulate(
       relations,
       persons,
       famines,
+      ancientSites,
       log,
       streams,
     ),
@@ -337,6 +395,9 @@ export function simulate(
     cultures: cultures.all.map(({ record }) => record),
     religions: religions.all.map(({ record }) => record),
     powers: [...religions.powers],
+    ancientSites: past.sites.map(({ record }) => record),
+    magic: past.magic,
+    tales,
     realms: finishRealms(realms),
     persons: persons.all.map(({ record }) => record),
     ...relations.finish(year),

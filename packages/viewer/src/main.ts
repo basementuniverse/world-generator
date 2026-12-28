@@ -1,4 +1,5 @@
 import {
+  type AncientSite,
   type Area,
   type Account,
   type Artifact,
@@ -8,6 +9,7 @@ import {
   type HistoryEvent,
   type Lake,
   type Language,
+  type Magic,
   type Manifest,
   type NamedThing,
   type Person,
@@ -24,6 +26,7 @@ import {
   type Settlement,
   type Organisation,
   type Site,
+  type Tale,
   type TradeLeg,
   type Treaty,
   type War,
@@ -53,6 +56,8 @@ import { type Overlay, WorldMap } from "./map.ts";
 import {
   type Actions,
   createAccountPage,
+  createAncientSitePage,
+  createPowerPage,
   createArtifactPage,
   createBriefView,
   createOrganisationPage,
@@ -67,7 +72,7 @@ import {
   createWarPage,
 } from "./page.ts";
 import { drawRoads, drawRoutes, ROAD, ROUTE } from "./roads.ts";
-import { drawSites, HAUNTED, TOMB } from "./sites.ts";
+import { ANCIENT, drawSites, HAUNTED, TOMB, UNKNOWN } from "./sites.ts";
 import { drawTowns, RUIN, TOWN } from "./towns.ts";
 import { drawWater } from "./water.ts";
 import type { Reply, Request } from "./worker.ts";
@@ -77,6 +82,7 @@ const form = element<HTMLFormElement>("generate");
 const seed = element<HTMLInputElement>("seed");
 const size = element<HTMLSelectElement>("size");
 const years = element<HTMLInputElement>("years");
+const deepHistory = element<HTMLSelectElement>("deep-history");
 const folder = element<HTMLInputElement>("folder");
 const layerChoice = element<HTMLSelectElement>("layer");
 const waterChoice = element<HTMLInputElement>("water");
@@ -211,8 +217,16 @@ const actions: Actions = {
       past.accountById,
       past.cultureById,
       past.religionById,
+      past.powerById,
     ];
     if (placeless.some((records) => records.has(id))) {
+      openTab("page");
+      showOverlay();
+      return;
+    }
+    const ancient = past.ancientSiteById.get(id);
+    if (ancient) {
+      map.reveal(ancient.x, ancient.y);
       openTab("page");
       showOverlay();
       return;
@@ -245,7 +259,8 @@ const actions: Actions = {
   },
   openEvent: ({ id, date, place }) => {
     stopPlaying();
-    showYear(date.year);
+    // What happened before the history is shown in its first year.
+    showYear(Math.max(0, date.year));
     chosen = id;
     map.reveal(place.x, place.y);
     openTab("page");
@@ -267,6 +282,10 @@ function readAddress(): void {
   seed.value = address.get("seed") || seed.value;
   const wanted = address.get("size");
   if (wanted !== null && Object.hasOwn(presets, wanted)) size.value = wanted;
+  const wantedPast = address.get("deep-history") ?? "";
+  if ([...deepHistory.options].some(({ value }) => value === wantedPast)) {
+    deepHistory.value = wantedPast;
+  }
   const wantedYears = Number(address.get("years"));
   if (Number.isInteger(wantedYears) && wantedYears >= 1) years.value = String(wantedYears);
 }
@@ -277,6 +296,7 @@ function generate(): void {
     seed: seed.value,
     size: size.value,
     years: years.value,
+    ...(deepHistory.value && { "deep-history": deepHistory.value }),
   });
   history.replaceState(null, "", `#${address}`);
   const request = begin("Generating…");
@@ -285,7 +305,7 @@ function generate(): void {
     size: presets[size.value as Preset],
     years: Number(years.value),
   };
-  run(request, { settings }, "Generated in this browser");
+  run(request, { settings, deepHistory: deepHistory.value }, "Generated in this browser");
 }
 
 async function openFolder(files: File[]): Promise<void> {
@@ -395,6 +415,9 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("languages/languages.ndjson") as Language[],
     religions,
     lines("records/powers.ndjson") as Power[],
+    lines("records/ancient-sites.ndjson") as AncientSite[],
+    lines("records/magic.ndjson") as Magic[],
+    lines("legacy/tales.ndjson") as Tale[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");
@@ -546,7 +569,7 @@ function showPage(): void {
 function showRecord(): void {
   const event = past.eventById.get(chosen ?? "");
   if (event) {
-    page.replaceChildren(...createEventPage(event, past, actions));
+    page.replaceChildren(...createEventPage(event, world.ruleset, past, actions));
     return;
   }
   const person = past.personById.get(chosen ?? "");
@@ -577,6 +600,16 @@ function showRecord(): void {
   const site = past.siteById.get(chosen ?? "");
   if (site) {
     page.replaceChildren(...createSitePage(site, past, year, actions));
+    return;
+  }
+  const ancient = past.ancientSiteById.get(chosen ?? "");
+  if (ancient) {
+    page.replaceChildren(...createAncientSitePage(ancient, world.ruleset!, past, year, actions));
+    return;
+  }
+  const power = past.powerById.get(chosen ?? "");
+  if (power) {
+    page.replaceChildren(...createPowerPage(power, world.ruleset!, past, year, actions));
     return;
   }
   const culture = past.cultureById.get(chosen ?? "");
@@ -631,6 +664,14 @@ function showLegend(): void {
     const haunted = tombs.filter(({ haunting }) => haunting && haunting.since.year <= year).length;
     rows.push({ colour: TOMB, label: `Tombs: ${tombs.length - haunted}` });
     rows.push({ colour: HAUNTED, label: `Haunted tombs: ${haunted}` });
+  }
+  if (sitesChoice.checked && past.ancientSites.length > 0) {
+    const known = past.ancientSites.filter(({ found }) => found && found.year <= year).length;
+    rows.push({ colour: ANCIENT, label: `Ancient sites that were found: ${known}` });
+    rows.push({
+      colour: UNKNOWN,
+      label: `Ancient sites that nobody knows of: ${past.ancientSites.length - known}`,
+    });
   }
   if (roadsChoice.checked && past.roads.length > 0) {
     rows.push({ colour: ROAD, label: "Roads, and thinner tracks" });

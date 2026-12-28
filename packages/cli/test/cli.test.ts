@@ -62,6 +62,22 @@ test("a world can be made as it stood in an earlier year", async () => {
   expect((await make("31")).output).toContain("from 1 to 30");
 });
 
+test("a world can have a deep history", async () => {
+  const settings = join(folder, "settings.json");
+  await writeFile(
+    settings,
+    JSON.stringify({ size: { columns: 64, rows: 64 }, terrainSpacing: 5000, years: 5 }),
+  );
+  const make = (file: string) =>
+    worldgen("generate", "--settings", settings, "--out", "made", "--deep-history", file);
+  const example = new URL("../../../deep-histories/general-fantasy.json", import.meta.url);
+  const { code, output } = await make(fileURLToPath(example));
+  expect(code, output).toBe(0);
+  expect(output).toMatch(/ancient +4/);
+  expect((await worldgen("validate", "made")).code).toBe(0);
+  expect((await make(settings)).output).toContain("The deep history");
+});
+
 test("a survey compares several worlds", async () => {
   const settings = join(folder, "settings.json");
   await writeFile(

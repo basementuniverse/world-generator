@@ -1,5 +1,6 @@
 export * from "./briefs.ts";
 export * from "./common.ts";
+export * from "./deep-history.ts";
 export * from "./history.ts";
 export * from "./land.ts";
 export * from "./languages.ts";

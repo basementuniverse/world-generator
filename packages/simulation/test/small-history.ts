@@ -162,6 +162,7 @@ export function runSmall(
       relations,
       persons,
       famines,
+      { godsNear: () => new Map() },
       log,
       streams,
     ),
