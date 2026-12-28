@@ -8,9 +8,10 @@ import {
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import type { Random } from "../basics/random.ts";
+import { Followers } from "./followers.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Population } from "./population.ts";
-import { sizeOf, type Town, type Towns } from "./towns.ts";
+import type { Town } from "./towns.ts";
 
 /** How strangers seem to each other, although they come from the same people. */
 const STRANGE = {
@@ -61,27 +62,16 @@ export interface Culture {
 }
 
 /** Every culture, and who has which. */
-export class Cultures {
-  /** In the order that they began. */
-  readonly all: Culture[] = [];
-  living: Culture[] = [];
-  /** For each people, the culture of those in each cell, as a position in `all`, or -1. */
-  readonly #of: readonly Int16Array[];
+export class Cultures extends Followers<Culture> {
   readonly #starting: readonly Culture[];
   readonly #nearness = new Map<number, number>();
-  /** The last settlement that was founded in each cell. */
-  readonly #towns = new Map<number, Town>();
   readonly #seed: string;
-  readonly #map: HistoryMap;
   readonly #ruleset: Ruleset;
-  readonly #population: Population;
 
   constructor(seed: string, map: HistoryMap, ruleset: Ruleset, population: Population) {
+    super(map, population);
     this.#seed = seed;
-    this.#map = map;
     this.#ruleset = ruleset;
-    this.#population = population;
-    this.#of = population.people.map(({ length }) => new Int16Array(length).fill(-1));
     this.#starting = ruleset.peoples.map(({ id: people }) => {
       const { id: root, ...start } = ruleset.cultures.find((own) => own.people === people)!;
       const { values, customs, style, fights, makes, graves } = start;
@@ -116,56 +106,15 @@ export class Cultures {
     });
   }
 
-  /** The culture of one of the peoples in a cell. */
-  at(people: number, cell: number): Culture {
-    const known = this.#of[people]![cell]!;
-    if (known >= 0) return this.all[known]!;
-    // They only just moved out of the settlement there, or it is the beginning.
-    const culture = this.#towns.get(cell)?.culture ?? this.startOf(people);
-    this.#of[people]![cell] = culture.index;
+  ofTown({ culture }: Town): Culture {
     return culture;
-  }
-
-  set(people: number, cell: number, culture: Culture): void {
-    this.#of[people]![cell] = culture.index;
-  }
-
-  /** Forgets who had which culture where nobody is left. */
-  tidy(): void {
-    this.#population.people.forEach((count, p) => {
-      const own = this.#of[p]!;
-      for (let cell = 0; cell < own.length; cell++) {
-        if (count[cell] === 0) own[cell] = -1;
-        else this.at(p, cell);
-      }
-    });
-  }
-
-  /** Lets a group bring its ways to another cell. Those who are outnumbered take up the others' ways. */
-  move(people: number, from: number, to: number, count: number): void {
-    const culture = this.at(people, from);
-    if (count > this.#population.people[people]![to]!) this.set(people, to, culture);
-  }
-
-  /** The culture that most people in some cells have. */
-  among(cells: readonly number[]): Culture | undefined {
-    const counts = new Map<Culture, number>();
-    for (const cell of cells) this.countAt(cell, counts);
-    return mostIn(counts);
-  }
-
-  /** Adds how many people in a cell have each culture. */
-  countAt(cell: number, counts: Map<Culture, number>): void {
-    this.#population.people.forEach((values, p) => {
-      if (values[cell]! > 0) addTo(counts, this.at(p, cell), values[cell]!);
-    });
   }
 
   /** Gives a settlement the culture that it has from an event on. */
   give(town: Town, culture: Culture, { id, date }: HistoryEvent): void {
     town.culture = culture;
     town.record.cultures.push({ culture: culture.id, from: date, event: id });
-    this.#towns.set(town.cell, town);
+    this.settle(town);
   }
 
   /** How alike two cultures are: 1 for the same one, and 0 for those with nothing in common. */
@@ -183,7 +132,7 @@ export class Cultures {
   nearnessAt(cell: number, culture: Culture): number {
     let total = 0;
     let near = 0;
-    this.#population.people.forEach((values, p) => {
+    this.population.people.forEach((values, p) => {
       const count = values[cell]!;
       if (count === 0) return;
       total += count;
@@ -278,39 +227,9 @@ export class Cultures {
     );
   }
 
-  /** Ends a culture that nobody has any more. */
-  end(culture: Culture, { id, date }: HistoryEvent): void {
-    culture.record.ended = date;
-    culture.record.ending = id;
-    this.living = this.living.filter((other) => other !== culture);
-  }
-
   /** An id for a culture that begins now. */
   createId(why: object): string {
     return createId("culture", this.#seed, { ...why });
-  }
-
-  /** The line of the culture that a people in a cell has in the records, counted from 1. */
-  lineAt(people: number, cell: number): number {
-    return this.#population.people[people]![cell]! < 0.5 ? 0 : this.at(people, cell).index + 1;
-  }
-
-  /** Saves how many people have each culture at the start of a year. */
-  saveSizes({ living: towns }: Towns, year: number): void {
-    const counts = new Map<Culture, number>();
-    for (let cell = 0; cell < this.#map.land.length; cell++) this.countAt(cell, counts);
-    const settlements = new Map<Culture, number>();
-    for (const town of towns) {
-      addTo(counts, town.culture, sizeOf(town));
-      addTo(settlements, town.culture, 1);
-    }
-    for (const culture of this.living) {
-      culture.record.sizes.push({
-        year,
-        people: Math.round(counts.get(culture) ?? 0),
-        settlements: settlements.get(culture) ?? 0,
-      });
-    }
   }
 
   #add(
@@ -383,22 +302,6 @@ export class Cultures {
       (kind) => customs.find((custom) => custom.kind === kind && own.includes(custom.id))!.id,
     );
   }
-}
-
-export function addTo<K>(counts: Map<K, number>, key: K, count: number): void {
-  counts.set(key, (counts.get(key) ?? 0) + count);
-}
-
-/** The one that counts most. Of two that are the same, it is the one that was counted first. */
-export function mostIn<K>(counts: ReadonlyMap<K, number>): K | undefined {
-  let best: K | undefined;
-  let most = 0;
-  for (const [key, count] of counts) {
-    if (count <= most) continue;
-    most = count;
-    best = key;
-  }
-  return best;
 }
 
 function toShare(value: number): number {

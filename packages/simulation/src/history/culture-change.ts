@@ -1,14 +1,15 @@
 import type { HistoryDate, HistoryEvent, Values } from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
-import { NEIGHBOURS } from "../land/drainage.ts";
+import { createAdoption } from "./adoption.ts";
 import type { Season } from "./calendar.ts";
-import { addTo, type Culture, type Cultures, mostIn } from "./cultures.ts";
+import type { Culture, Cultures } from "./cultures.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
+import { addTo, type Group, mostIn } from "./followers.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Population } from "./population.ts";
 import type { Realm, Realms } from "./realms.ts";
 import type { System } from "./system.ts";
-import { sizeOf, type Town, type Towns } from "./towns.ts";
+import { sizeOf, type Towns } from "./towns.ts";
 
 /** What makes people take up the ways of others. */
 const ADOPTION = {
@@ -19,11 +20,15 @@ const ADOPTION = {
   town: 1.5,
   /** The ways of the ruler, compared with everyone in the cell. */
   ruler: 1.2,
+  inTown: { own: 4, ruler: 3 },
   /** How much stronger the others have to be than their own ways. */
   stronger: 1.15,
   /** Chance each year in a cell and in a settlement. */
   chance: 0.04,
   townChance: 0.05,
+  /** Those who keep to tradition change late, and those who are open change soon. */
+  willing: ({ record }: Culture) =>
+    (1.5 - record.values.tradition) * (0.5 + record.values.openness),
 };
 /** Years between two looks at who drifts apart, and who grows together. */
 const LOOK = 10;
@@ -53,13 +58,6 @@ const MIXING = {
   chance: 0.3,
 };
 
-interface Group {
-  people: number;
-  cells: { people: number; cell: number }[];
-  towns: Town[];
-  realms: Map<Realm | undefined, number>;
-}
-
 /** Lets cultures spread, part from each other, mix and come to an end. */
 export function cultureSystem(
   map: HistoryMap,
@@ -71,133 +69,36 @@ export function cultureSystem(
   streams: RandomStreams,
 ): System {
   const random = streams.open("history/cultures");
-  const { columns, rows } = map;
-  const { people } = population;
+  const adoption = createAdoption(map, cultures, population, towns, realms, ADOPTION, random);
   /** For two cultures in a region, for how many years they have lived together there. */
   const together = new Map<string, number>();
 
-  /** Finds whose ways people would take up, if they are strong enough. */
-  const findPull = (own: Culture, pulls: ReadonlyMap<Culture, number>) => {
-    const [strongest, second] = [...pulls].sort(([, a], [, b]) => b - a);
-    const best = strongest?.[0] === own ? second : strongest;
-    if (!best || best[1] < (pulls.get(own) ?? 0) * ADOPTION.stronger) return undefined;
-    const { tradition } = own.record.values;
-    const { openness } = own.record.values;
-    return { culture: best[0], willing: (1.5 - tradition) * (0.5 + openness) };
-  };
-
-  const adopt = () => {
-    const changes: { p: number; cell: number; culture: Culture }[] = [];
-    const pulls = new Map<Culture, number>();
-    for (let cell = 0; cell < map.land.length; cell++) {
-      const town = towns.market[cell];
-      const realm = realms.holder[cell];
-      for (let p = 0; p < people.length; p++) {
-        const count = people[p]![cell]!;
-        if (count === 0) continue;
-        const own = cultures.at(p, cell);
-        pulls.clear();
-        const add = (other: number, weight: number) => {
-          for (let q = 0; q < people.length; q++) {
-            const near = people[q]![other]!;
-            if (near === 0) continue;
-            const kind = q === p ? 1 : ADOPTION.strangers;
-            addTo(pulls, cultures.at(q, other), near * weight * kind);
-          }
-        };
-        add(cell, 1);
-        const column = cell % columns;
-        const row = Math.floor(cell / columns);
-        for (const { across, down } of NEIGHBOURS) {
-          const c = column + across;
-          const r = row + down;
-          if (c < 0 || r < 0 || c >= columns || r >= rows) continue;
-          add(r * columns + c, ADOPTION.near);
-        }
-        if (town && town.cell === cell) addTo(pulls, town.culture, sizeOf(town) * ADOPTION.town);
-        if (realm) addTo(pulls, realm.capital.culture, count * ADOPTION.ruler);
-        // Where all are alike, nothing changes.
-        if (pulls.size < 2) continue;
-        const pull = findPull(own, pulls);
-        if (pull && random.chance(ADOPTION.chance * pull.willing)) {
-          changes.push({ p, cell, culture: pull.culture });
-        }
-      }
-    }
-    for (const { p, cell, culture } of changes) cultures.set(p, cell, culture);
-  };
-
   /** Lets settlements take up the ways of the people around them, or of their ruler. */
-  const adoptInTowns = (date: HistoryDate) => {
-    const around = new Map<Town, Map<Culture, number>>(
-      towns.living.map((town) => [town, new Map()]),
-    );
-    towns.market.forEach((town, cell) => {
-      const counts = town && around.get(town);
-      if (counts) cultures.countAt(cell, counts);
-    });
-    for (const town of towns.living) {
-      const pulls = around.get(town)!;
+  const adoptInTowns = (date: HistoryDate) =>
+    adoption.inTowns(date.year, (town, culture) => {
       const size = sizeOf(town);
-      addTo(pulls, town.culture, size * 4);
-      if (town.realm) addTo(pulls, town.realm.capital.culture, size * 3);
-      const pull = findPull(town.culture, pulls);
-      if (!pull || !random.chance(ADOPTION.townChance * pull.willing)) continue;
       const { x, y, region, owners } = town.record;
       const { realm } = town;
-      const isRuled = realm !== undefined && realm.capital.culture === pull.culture;
+      const isRuled = realm !== undefined && realm.capital.culture === culture;
       const event = log.add({
         type: "culture-change",
         date,
         place: { x, y, region, settlement: town.id },
         participants: [
           { id: town.id, role: "settlement" },
-          { id: pull.culture.id, role: "culture" },
+          { id: culture.id, role: "culture" },
           { id: town.culture.id, role: "former-culture" },
           ...(isRuled ? [{ id: realm.id, role: "realm" }] : []),
         ],
-        peoples: [pull.culture.record.people],
-        causes: [isRuled ? owners[owners.length - 1]!.event : pull.culture.record.beginning],
+        peoples: [culture.record.people],
+        causes: [isRuled ? owners[owners.length - 1]!.event : culture.record.beginning],
         outcome: { reason: isRuled ? "rulers" : "neighbours", people: Math.round(size) },
         significance: 0.15 + size / 5000,
       });
-      cultures.give(town, pull.culture, event);
-    }
-  };
+      cultures.give(town, culture, event);
+    });
 
-  /** Finds how many people of each culture live in each region, and where. */
-  const findGroups = () => {
-    const groups = new Map<Culture, Map<number, Group>>(
-      cultures.living.map((culture) => [culture, new Map()]),
-    );
-    const groupOf = (culture: Culture, region: number) => {
-      const own = groups.get(culture)!;
-      let group = own.get(region);
-      if (!group) own.set(region, (group = { people: 0, cells: [], towns: [], realms: new Map() }));
-      return group;
-    };
-    const counts = new Map<Culture, number>();
-    for (let cell = 0; cell < map.land.length; cell++) {
-      if (map.region[cell]! < 0) continue;
-      counts.clear();
-      cultures.countAt(cell, counts);
-      for (const [culture, count] of counts) {
-        const group = groupOf(culture, map.region[cell]!);
-        group.people += count;
-        group.cells.push({ people: count, cell });
-        addTo(group.realms, realms.holder[cell], count);
-      }
-    }
-    for (const town of towns.living) {
-      const group = groupOf(town.culture, map.region[town.cell]!);
-      group.people += sizeOf(town);
-      group.towns.push(town);
-      addTo(group.realms, town.realm, sizeOf(town));
-    }
-    return groups;
-  };
-
-  const countAll = (groups: ReturnType<typeof findGroups>) => {
+  const countAll = (groups: ReturnType<typeof cultures.findGroups>) => {
     let sum = 0;
     for (const own of groups.values()) for (const { people } of own.values()) sum += people;
     return sum;
@@ -210,15 +111,8 @@ export function cultureSystem(
     to: Culture,
     event: HistoryEvent,
   ) => {
-    for (const { cells, towns } of groups) {
-      for (const { cell } of cells) {
-        for (let p = 0; p < people.length; p++) {
-          if (people[p]![cell]! > 0 && from.includes(cultures.at(p, cell)))
-            cultures.set(p, cell, to);
-        }
-      }
-      for (const town of towns) cultures.give(town, to, event);
-    }
+    cultures.turn(groups, from, to);
+    for (const { towns } of groups) for (const town of towns) cultures.give(town, to, event);
   };
 
   /** What there is to build with where a new culture begins. */
@@ -392,9 +286,7 @@ export function cultureSystem(
   };
 
   const endForgotten = (date: HistoryDate) => {
-    const counts = new Map<Culture, number>();
-    for (let cell = 0; cell < map.land.length; cell++) cultures.countAt(cell, counts);
-    for (const town of towns.living) addTo(counts, town.culture, sizeOf(town));
+    const counts = cultures.countAll(towns);
     for (const culture of cultures.living) {
       if (counts.has(culture)) continue;
       const region = map.regions.find(({ id }) => id === culture.record.region)!;
@@ -418,14 +310,14 @@ export function cultureSystem(
       if (season.number !== 3) return;
       const date = dateOf(season);
       cultures.tidy();
-      adopt();
+      adoption.onLand(season.year);
       adoptInTowns(date);
       if (season.year % LOOK === LOOK - 1) {
-        const groups = findGroups();
+        const groups = cultures.findGroups(towns, realms);
         mix(groups, date);
         for (const culture of [...cultures.living]) {
           // Earlier changes in this season can have moved some of the others.
-          const groups = findGroups();
+          const groups = cultures.findGroups(towns, realms);
           split(culture, groups.get(culture)!, countAll(groups), date);
         }
       }
