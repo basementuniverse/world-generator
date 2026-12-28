@@ -420,7 +420,7 @@ Languages change with their cultures. The ruleset has a language for each starti
 
 Names of settlements change in three ways, and each change gives the event that brought it about:
 
-- **Worn down.** People who speak a later form of the same language say the name in their own way, so Hatherhythe becomes Hatherhyde.
+- **Worn down.** People who speak a later form of the same language say the name in their own way, so Thornton becomes Dornton.
 - **Renamed.** When strangers come to rule a settlement, or its people take up the ways of strangers, it sometimes gets a new name. This is a `renaming` event, and it never changes anything else in the history.
 - **Restored.** Those who win a settlement back and rename it use the name that they knew.
 
