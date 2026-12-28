@@ -68,7 +68,9 @@ export function generateWorld(
   writer.addLines("records/cultures.ndjson", history.cultures);
   writer.addLines("records/organisations.ndjson", legacy.organisations);
   writer.addLines("records/people.ndjson", legacy.persons);
+  writer.addLines("records/powers.ndjson", history.powers);
   writer.addLines("records/realms.ndjson", history.realms);
+  writer.addLines("records/religions.ndjson", history.religions);
   writer.addLines("records/roads.ndjson", history.roads);
   writer.addLines("records/routes.ndjson", history.routes);
   writer.addLines("records/settlements.ndjson", history.settlements);
@@ -90,15 +92,24 @@ export function generateWorld(
 function findRecorded({
   settlements,
   cultures,
+  religions,
+  powers,
   realms,
   persons,
   wars,
   artifacts,
 }: History): Set<string> {
   return new Set([
-    ...[...settlements, ...cultures, ...realms, ...persons, ...wars, ...artifacts].map(
-      ({ id }) => id,
-    ),
+    ...[
+      ...settlements,
+      ...cultures,
+      ...religions,
+      ...powers,
+      ...realms,
+      ...persons,
+      ...wars,
+      ...artifacts,
+    ].map(({ id }) => id),
     ...persons.map(({ family }) => family),
   ]);
 }

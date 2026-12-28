@@ -26,6 +26,7 @@ export interface World {
   realms: readonly string[];
   /** The same for the cultures. */
   cultures: readonly string[];
+  religions: readonly string[];
 }
 
 export type Legend = readonly { colour: string; label: string }[];
@@ -246,50 +247,57 @@ const realmLayer: Layer = {
   },
 };
 
-/** The culture that most people in each cell have, as a number that counts from 1. */
-export function findCultures(grids: Grids, peoples: readonly string[]): Uint16Array {
-  const cultures = peoples.map((id) => grids.get(`culture-${id}`)!.values);
+/** What people can follow, as the maps call it. */
+type Followed = "culture" | "religion";
+
+/** The culture or religion that most people in each cell follow, as a number that counts from 1. */
+export function findFollowed(
+  grids: Grids,
+  kind: Followed,
+  peoples: readonly string[],
+): Uint16Array {
+  const all = peoples.map((id) => grids.get(`${kind}-${id}`)!.values);
   const counts = peoples.map((id) => grids.get(`population-${id}`)!.values);
-  return Uint16Array.from(cultures[0] ?? [], (_, cell) => {
+  return Uint16Array.from(all[0] ?? [], (_, cell) => {
     const own = new Map<number, number>();
-    cultures.forEach((values, p) => {
-      const culture = values[cell]!;
-      if (culture > 0) own.set(culture, (own.get(culture) ?? 0) + counts[p]![cell]!);
+    all.forEach((values, p) => {
+      const line = values[cell]!;
+      if (line > 0) own.set(line, (own.get(line) ?? 0) + counts[p]![cell]!);
     });
     return [...own].reduce((best, other) => (other[1] > best[1] ? other : best), [0, 0])[0]!;
   });
 }
 
-/** Whose ways people follow. */
-function cultureLayer({ peoples = [] }: Partial<Ruleset>): Layer {
+/** Whose ways people follow, or what they believe. */
+function followedLayer(kind: Followed, { peoples = [] }: Partial<Ruleset>): Layer {
   const ids = peoples.map(({ id }) => id);
   return {
-    id: "cultures",
-    label: "Cultures",
+    id: `${kind}s`,
+    label: kind === "culture" ? "Cultures" : "Religions",
     group: "History",
     changes: true,
-    needs: ["height", ...ids.flatMap((id) => [`culture-${id}`, `population-${id}`])],
-    legend: ({ grids, cultures }) => {
+    needs: ["height", ...ids.flatMap((id) => [`${kind}-${id}`, `population-${id}`])],
+    legend: ({ grids, ...world }) => {
       const people = new Map<number, number>();
       for (const id of ids) {
         const counts = grids.get(`population-${id}`)!.values;
-        grids.get(`culture-${id}`)!.values.forEach((culture, cell) => {
-          if (culture > 0) people.set(culture, (people.get(culture) ?? 0) + counts[cell]!);
+        grids.get(`${kind}-${id}`)!.values.forEach((line, cell) => {
+          if (line > 0) people.set(line, (people.get(line) ?? 0) + counts[cell]!);
         });
       }
       return [
         ...[...people]
           .sort(([, a], [, b]) => b - a)
-          .map(([culture, count]) => ({
-            colour: css(realmColour(culture)),
-            label: `${cultures[culture - 1] ?? "Unnamed"}: ${Math.round(count).toLocaleString("en-GB")} outside settlements`,
+          .map(([line, count]) => ({
+            colour: css(realmColour(line)),
+            label: `${world[`${kind}s`][line - 1] ?? "Unnamed"}: ${Math.round(count).toLocaleString("en-GB")} outside settlements`,
           })),
         { colour: css(EMPTY), label: "Nobody lives here" },
       ];
     },
     paint: ({ grids }) => {
-      const found = findCultures(grids, ids);
-      const { info } = grids.get(`culture-${ids[0]!}`)!;
+      const found = findFollowed(grids, kind, ids);
+      const { info } = grids.get(`${kind}-${ids[0]!}`)!;
       return paintCells(grids, info, (cell) =>
         found[cell] === 0 ? EMPTY : realmColour(found[cell]!),
       );
@@ -377,7 +385,8 @@ export function layersOf(world: World): Layer[] {
   const all = ruleset
     ? [
         realmLayer,
-        ...((ruleset.peoples ?? []).length > 0 ? [cultureLayer(ruleset)] : []),
+        ...((ruleset.peoples ?? []).length > 0 ? [followedLayer("culture", ruleset)] : []),
+        ...((ruleset.religions ?? []).length > 0 ? [followedLayer("religion", ruleset)] : []),
         ...populationLayers(ruleset),
         ...knowledgeLayers(ruleset),
         ...fixedLayers,

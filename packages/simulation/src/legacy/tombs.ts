@@ -94,6 +94,7 @@ export function buildTombs(
       building: event.id,
       people: person.people,
       culture: person.culture,
+      religion: person.religion,
       style,
       person: person.id,
       ...(material && { material }),

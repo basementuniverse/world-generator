@@ -364,6 +364,10 @@
           "minItems": 1,
           "type": "array"
         },
+        "god": {
+          "description": "The kind of god that the dead believed in, as in the ruleset.",
+          "type": "string"
+        },
         "height": {
           "description": "Metres above the sea.",
           "type": "number"
@@ -478,6 +482,10 @@
           "description": "The region that it is in.",
           "type": "string"
         },
+        "religion": {
+          "description": "The religion of the one who is buried there.",
+          "type": "string"
+        },
         "rock": {
           "description": "The rock that lies below it.",
           "type": "string"
@@ -508,11 +516,13 @@
         "built",
         "people",
         "culture",
+        "religion",
         "style",
         "person",
         "features",
         "purpose",
         "look",
+        "god",
         "age",
         "condition",
         "biome",

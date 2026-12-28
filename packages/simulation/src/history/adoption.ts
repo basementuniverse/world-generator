@@ -17,6 +17,8 @@ export interface Pulls<T> {
   ruler: number;
   /** In a settlement, what its own people follow, and what the ruler does, for each of its people. */
   inTown: { own: number; ruler: number };
+  /** What those follow who supply a settlement, for each load that it buys. It is usually 0. */
+  trade?: number;
   /** How much stronger the others have to be than what people follow already. */
   stronger: number;
   /** Chance each year in a cell and in a settlement. */
@@ -25,7 +27,7 @@ export interface Pulls<T> {
   /** How much more each one attracts others than its number says. It is usually 1. */
   appeal?: (followed: T, year: number) => number;
   /** How ready people are to give up what they follow. It is usually about 1. */
-  willing: (own: T, place: { people: number; cell: number } | Town) => number;
+  willing: (own: T, place: { people: number; cell: number } | { town: Town }) => number;
 }
 
 /** Lets people take up what most of those around them follow, or what their ruler does. */
@@ -39,7 +41,7 @@ export function createAdoption<T extends Followed>(
   random: Random,
 ) {
   const { columns, rows } = map;
-  const { appeal = () => 1 } = rules;
+  const { appeal = () => 1, trade = 0 } = rules;
 
   /** Finds what people would take up, if it is strong enough. */
   const findPull = (own: T, pulls: ReadonlyMap<T, number>, year: number) => {
@@ -107,8 +109,16 @@ export function createAdoption<T extends Followed>(
         if (town.realm) {
           addTo(pulls, followers.ofTown(town.realm.capital), size * rules.inTown.ruler);
         }
+        if (trade > 0) {
+          for (const partners of town.trade.bought.values()) {
+            for (const [other, loads] of partners) {
+              if (!other.record.abandoned) addTo(pulls, followers.ofTown(other), loads * trade);
+            }
+          }
+        }
         const to = findPull(own, pulls, year);
-        if (to && random.chance(rules.townChance * rules.willing(own, town))) onChange(town, to);
+        if (to && random.chance(rules.townChance * rules.willing(own, { town })))
+          onChange(town, to);
       }
     },
   };

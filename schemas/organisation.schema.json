@@ -59,14 +59,51 @@
       "type": "string"
     },
     "library": {
-      "description": "Who can read its books: everybody, or only those who join it.",
+      "description": "Who can read its books: everybody, or only those who join it. If this is left out, it has none.",
       "enum": [
         "open",
         "members"
       ]
     },
+    "mother": {
+      "description": "The older organisation of its kind that sent its first members. Those of one religion all lead back to the first.",
+      "type": "string"
+    },
+    "parted": {
+      "description": "The organisation in the same place that it grew out of, when its religion split or gave way to another.",
+      "type": "string"
+    },
     "people": {
       "description": "The people whose ways it keeps.",
+      "type": "string"
+    },
+    "purpose": {
+      "description": "What its members do, as in the ruleset.",
+      "type": "string"
+    },
+    "ranks": {
+      "description": "How many held each rank at the end, from the highest to the lowest.",
+      "items": {
+        "properties": {
+          "people": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "rank": {
+            "description": "As named in the ruleset.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "people"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "religion": {
+      "description": "The religion that it serves, if it is religious.",
       "type": "string"
     },
     "seat": {
@@ -78,9 +115,10 @@
     "id",
     "kind",
     "people",
+    "purpose",
+    "ranks",
     "seat",
     "building",
-    "library",
     "founded",
     "founding"
   ],

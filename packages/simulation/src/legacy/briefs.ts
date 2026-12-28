@@ -35,7 +35,7 @@ export function writeBriefs(
   seed: string,
   year: number,
   land: Land,
-  { settlements, wars }: History,
+  { settlements, wars, religions, powers }: History,
   { events, artifacts, persons, sites, accounts }: Legacy,
   names: readonly NamedThing[],
   { weaknesses, styles }: Pick<Ruleset, "weaknesses" | "styles">,
@@ -54,6 +54,8 @@ export function writeBriefs(
   const conflicts = new Map(wars.map((war) => [war.id, war]));
   const nameOf = new Map(names.map(({ id, name }) => [id, name]));
   const people = new Map(persons.map((person) => [person.id, person]));
+  const kindOfGod = new Map(powers.map(({ id, kind }) => [id, kind]));
+  const godOf = new Map(religions.map(({ id, god }) => [id, kindOfGod.get(god)!]));
   const causeOf = ({ death }: Person) => String(byId.get(death!)!.outcome["reason"]);
   /** What nobody should read outside the books, by the person whom it is about. */
   const secrets = new Map(
@@ -117,6 +119,7 @@ export function writeBriefs(
         ...plan,
         purpose: "tomb",
         look: { stonework, ornaments },
+        god: godOf.get(plan.religion)!,
         age: year - plan.built.year,
         condition: haunting ? "avoided" : town && !town.abandoned ? "tended" : "forgotten",
         biome: nameAt(land.surface.biome, plan),

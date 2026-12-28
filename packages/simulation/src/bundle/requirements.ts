@@ -16,7 +16,9 @@ import type {
   NamedThing,
   Organisation,
   Person,
+  Power,
   Realm,
+  Religion,
   River,
   Settlement,
   Site,
@@ -40,6 +42,8 @@ const SETTLEMENTS = "records/settlements.ndjson";
 const ROUTES = "records/routes.ndjson";
 const DEPOSITS = "land/deposits.ndjson";
 const CULTURES = "records/cultures.ndjson";
+const RELIGIONS = "records/religions.ndjson";
+const POWERS = "records/powers.ndjson";
 const REALMS = "records/realms.ndjson";
 const PEOPLE = "records/people.ndjson";
 const TREATIES = "records/treaties.ndjson";
@@ -74,6 +78,8 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const routes = read<TradeLeg>(ROUTES);
   const deposits = read<Deposit>(DEPOSITS);
   const cultures = read<Culture>(CULTURES);
+  const religions = read<Religion>(RELIGIONS);
+  const powers = read<Power>(POWERS);
   const realms = read<Realm>(REALMS);
   const people = read<Person>(PEOPLE);
   const treaties = read<Treaty>(TREATIES);
@@ -97,13 +103,40 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       ? checkRealms(events, settlements, realms, people)
       : []),
     ...(events && settlements && realms && people && cultures
-      ? checkCultures(events, cultures, [
-          ...settlements.flatMap(({ cultures }) => cultures),
-          ...realms,
-          ...people,
-          ...(artifacts ?? []),
-          ...(sites ?? []),
-        ])
+      ? checkBeginnings(
+          CULTURES,
+          events,
+          cultures,
+          { role: "culture", beginnings: ["arrival", "culture-split", "culture-mixing"] },
+          [
+            ...settlements.flatMap(({ cultures }) => cultures),
+            ...realms,
+            ...people,
+            ...(artifacts ?? []),
+            ...(sites ?? []),
+          ].map(({ culture }) => culture),
+        )
+      : []),
+    ...(events && settlements && people && religions && powers
+      ? [
+          ...checkBeginnings(
+            RELIGIONS,
+            events,
+            religions,
+            { role: "religion", beginnings: ["arrival", "schism"], others: ["prophecy"] },
+            [
+              ...settlements.flatMap(({ religions, buildings }) => [
+                ...religions.map(({ religion }) => religion),
+                ...buildings.flatMap(({ religion }) => religion ?? []),
+              ]),
+              ...people.map(({ religion }) => religion),
+              ...(sites ?? []).map(({ religion }) => religion),
+              ...(organisations ?? []).flatMap(({ religion }) => religion ?? []),
+              ...powers.map(({ religion }) => religion),
+            ],
+          ),
+          ...checkGods(religions, powers, people),
+        ]
       : []),
     ...(events && realms && treaties && grievances
       ? checkRelations(events, realms, treaties, grievances)
@@ -113,6 +146,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       ? checkReplay(events, {
           settlements,
           cultures,
+          religions,
           realms,
           people,
           treaties,
@@ -157,6 +191,8 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       ? checkNames(names, [
           ...settlements,
           ...(cultures ?? []),
+          ...(religions ?? []),
+          ...(powers ?? []),
           ...(realms ?? []),
           ...(people ?? []),
           ...(wars ?? []),
@@ -455,24 +491,33 @@ function checkRealms(
   return problems;
 }
 
-/** Part of H3: cultures agree with the events in which they began and ended, and with each other. */
-function checkCultures(
+/**
+ * Part of H3: everything that people follow began and ended with an event that agrees, grew out of
+ * something older, and has a record if anybody follows it. The place in `beginnings` is the number of
+ * parents.
+ */
+function checkBeginnings(
+  path: string,
   events: readonly HistoryEvent[],
-  cultures: readonly Culture[],
-  users: readonly { culture: string }[],
+  records: readonly Pick<Culture, "id" | "parents" | "began" | "beginning" | "ended" | "ending">[],
+  {
+    role,
+    beginnings,
+    others = [],
+  }: { role: string; beginnings: readonly string[]; others?: readonly string[] },
+  users: readonly string[],
 ): Problem[] {
   const problems: Problem[] = [];
   const byId = new Map(events.map((event) => [event.id, event]));
-  const known = new Map(cultures.map((culture) => [culture.id, culture]));
-  const beginnings = ["arrival", "culture-split", "culture-mixing"];
-  for (const { id, parents, began, beginning, ended, ending } of cultures) {
-    const report = (message: string) =>
-      problems.push({ path: CULTURES, message: `${id} ${message}` });
-    const type = beginnings[parents.length];
-    if (type === undefined || !agrees(byId.get(beginning), type, id, began)) {
+  const known = new Map(records.map((record) => [record.id, record]));
+  for (const { id, parents, began, beginning, ended, ending } of records) {
+    const report = (message: string) => problems.push({ path, message: `${id} ${message}` });
+    const types = [beginnings[parents.length], ...(parents.length === 0 ? others : [])];
+    if (!types.some((type) => type && agrees(byId.get(beginning), type, id, began))) {
       report("does not agree with its beginning");
     }
-    if ((ended ?? ending) && !(ended && agrees(byId.get(ending ?? ""), "culture-end", id, ended))) {
+    const isOver = (ended ?? ending) !== undefined;
+    if (isOver && !(ended && agrees(byId.get(ending ?? ""), `${role}-end`, id, ended))) {
       report("does not agree with its end");
     }
     for (const parent of parents) {
@@ -481,9 +526,25 @@ function checkCultures(
         report(`grew out of ${parent}, which is not older`);
     }
   }
-  const missing = new Set(users.map(({ culture }) => culture).filter((id) => !known.has(id)));
-  for (const id of missing) problems.push({ path: CULTURES, message: `has no record for ${id}` });
+  const missing = new Set(users.filter((id) => !known.has(id)));
+  for (const id of missing) problems.push({ path, message: `has no record for ${id}` });
   return problems;
+}
+
+/** Every religion has a god and, unless it is one of the oldest, a founder. */
+function checkGods(
+  religions: readonly Religion[],
+  powers: readonly Power[],
+  people: readonly Person[],
+): Problem[] {
+  const gods = new Set(powers.map(({ id }) => id));
+  const persons = new Set(people.map(({ id }) => id));
+  return religions.flatMap(({ id, god, founder }) => [
+    ...(gods.has(god) ? [] : [{ path: RELIGIONS, message: `${id} has a god without a record` }]),
+    ...(founder === undefined || persons.has(founder)
+      ? []
+      : [{ path: RELIGIONS, message: `${id} has a founder without a record` }]),
+  ]);
 }
 
 /** Part of H3: treaties and grievances agree with the realms and events that they are about. */
@@ -693,7 +754,9 @@ function checkOrganisations(
   const problems: Problem[] = [];
   const byId = new Map(events.map((event) => [event.id, event]));
   const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
-  for (const { id, seat, building, founded, founding, ended, ending } of organisations) {
+  const known = new Set(organisations.map(({ id }) => id));
+  for (const organisation of organisations) {
+    const { id, seat, building, founded, founding, ended, ending, religion } = organisation;
     const report = (message: string) =>
       problems.push({ path: ORGANISATIONS, message: `${id} ${message}` });
     const town = towns.get(seat);
@@ -702,8 +765,16 @@ function checkOrganisations(
     }
     const house = town?.buildings.find(({ kind }) => kind === building);
     if (!house || isBefore(founded, house.built)) report(`has no ${building} in ${seat}`);
-    if (ending !== town?.abandonment || !isSameDate(ended, town?.abandoned)) {
-      report("does not end with its settlement");
+    // One that serves a religion also closes when its settlement takes up another one.
+    const turned = town?.religions.find(({ event }) => event === ending);
+    const end =
+      religion !== undefined && turned && turned.religion !== religion
+        ? turned.from
+        : ending === town?.abandonment && town?.abandoned;
+    if (end === false || !isSameDate(ended, end)) report("does not end with its settlement");
+    for (const other of [organisation.mother, organisation.parted]) {
+      if (other !== undefined && !known.has(other))
+        report(`grew out of ${other}, which is unknown`);
     }
   }
   return problems;

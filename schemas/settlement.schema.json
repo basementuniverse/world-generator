@@ -61,6 +61,10 @@
             "description": "The resource that it is mainly made of.",
             "type": "string"
           },
+          "religion": {
+            "description": "The religion that it was built for, if it is sacred.",
+            "type": "string"
+          },
           "style": {
             "description": "The way in which it was built, as in the ruleset.",
             "type": "string"
@@ -258,6 +262,46 @@
       "description": "The region that it is in.",
       "type": "string"
     },
+    "religions": {
+      "description": "What most people there believed, in order.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event that brought it about.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "religion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "religion",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "trade": {
       "description": "What it bought and sold in the last year. It is empty for a ruin.",
       "items": {
@@ -311,6 +355,7 @@
     "founding",
     "owners",
     "cultures",
+    "religions",
     "peoples",
     "character",
     "buildings",

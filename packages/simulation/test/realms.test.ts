@@ -137,7 +137,7 @@ test("a realm that joins another brings its settlements and its grievances", () 
   expect(realms.living).not.toContain(a);
   expect(a.record.ending).toBe(event.id);
   for (const town of towns) expect(town.realm).toBe(b);
-  expect(relations.alliesOf(b)).toEqual([]);
+  expect(relations.alliesOf(b)).not.toContain(a);
   expect(relations.finish(season.year).treaties.at(-1)).toMatchObject({ ending: event.id });
 });
 

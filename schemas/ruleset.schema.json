@@ -3,6 +3,74 @@
   "additionalProperties": false,
   "description": "Describes a kind of world. It can be shared between worlds.",
   "properties": {
+    "alignment": {
+      "items": {
+        "additionalProperties": false,
+        "description": "One direction in which gods, religions and realms can differ. A ruleset can have any number of them, or none.",
+        "properties": {
+          "high": {
+            "description": "What it is called at 1, such as `good`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "low": {
+            "description": "What it is called at -1, such as `evil`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "middle": {
+            "description": "What it is called around 0.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "traits": {
+            "additionalProperties": false,
+            "description": "How much the character of a ruler pulls their realm along it.",
+            "properties": {
+              "ambition": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "boldness": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "honour": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "stewardship": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "warcraft": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "low",
+          "middle",
+          "high",
+          "traits"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "artifacts": {
       "items": {
         "additionalProperties": false,
@@ -211,6 +279,11 @@
           "material": {
             "description": "The use that its main material must have, such as `building`. It can be any resource with this use that is found nearby, or that the settlement buys.",
             "type": "string"
+          },
+          "sacred": {
+            "const": true,
+            "description": "Whether it belongs to the religion that the settlement follows.",
+            "type": "boolean"
           },
           "when": {
             "additionalProperties": false,
@@ -443,6 +516,82 @@
     "description": {
       "type": "string"
     },
+    "gods": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A kind of god that a world can have. Each world gives them names. They never act by themselves.",
+        "properties": {
+          "alignment": {
+            "description": "The range on each axis in which they are. Each world picks a place in it.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "additionalProperties": false,
+                "properties": {
+                  "least": {
+                    "maximum": 1,
+                    "minimum": -1,
+                    "type": "number"
+                  },
+                  "most": {
+                    "maximum": 1,
+                    "minimum": -1,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "least",
+                  "most"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "domains": {
+            "description": "What people ask them for.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "suits": {
+            "description": "Those who care for these values turn to them more often.",
+            "items": {
+              "enum": [
+                "honour",
+                "glory",
+                "wealth",
+                "tradition",
+                "openness",
+                "freedom"
+              ]
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "title": {
+            "description": "Such as `the Harvest Mother`.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "domains",
+          "alignment",
+          "suits"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "hauntings": {
       "items": {
         "additionalProperties": false,
@@ -646,7 +795,7 @@
             "type": "object"
           },
           "forms": {
-            "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
+            "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. An organisation that serves a religion takes the name of its god, and `[]` in its form is the name of its settlement. `god` is for gods, and `religion` takes the name of the god, or of the region where the religion began. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
             "patternProperties": {
               "^[a-z0-9]+(-[a-z0-9]+)*$": {
                 "items": {
@@ -831,11 +980,50 @@
             "type": "string"
           },
           "library": {
-            "description": "Who can read its books.",
+            "description": "Who can read its books. Leave it out if it has none.",
             "enum": [
               "open",
               "members"
             ]
+          },
+          "members": {
+            "description": "Share of the people in the settlement who belong to it.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "purpose": {
+            "description": "What its members do, in a few words.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "ranks": {
+            "description": "From the highest to the lowest.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "each": {
+                  "description": "Members for each one of this rank. If this is left out, there is only one. The last rank has everyone else.",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "id": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "religious": {
+            "const": true,
+            "description": "Whether it serves the religion of the settlement. It closes when the settlement takes up another one, and parts from the others when its religion splits.",
+            "type": "boolean"
           },
           "writes": {
             "const": true,
@@ -846,7 +1034,9 @@
         "required": [
           "id",
           "building",
-          "library"
+          "purpose",
+          "members",
+          "ranks"
         ],
         "type": "object"
       },
@@ -1042,6 +1232,44 @@
           "density",
           "restlessness",
           "start"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "religions": {
+      "items": {
+        "additionalProperties": false,
+        "description": "Each people begins with one. Later ones are founded by prophets, or part from another.",
+        "properties": {
+          "god": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "people": {
+            "description": "The people who have it when the history begins.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "tenets": {
+            "description": "One of each kind.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "people",
+          "god",
+          "tenets"
         ],
         "type": "object"
       },
@@ -1741,6 +1969,51 @@
       },
       "type": "array"
     },
+    "tenets": {
+      "items": {
+        "additionalProperties": false,
+        "description": "Something that a religion teaches.",
+        "properties": {
+          "alignment": {
+            "description": "How far it moves a religion away from its god on some axes.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "description": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "A religion has one of each kind.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "tolerance": {
+            "description": "How well those who believe it bear other religions, from 0 to 1. It is 0.5 for a religion that says nothing about it.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "version": {
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "type": "string"
@@ -1855,7 +2128,11 @@
     "sites",
     "weaknesses",
     "hauntings",
-    "organisations"
+    "organisations",
+    "alignment",
+    "gods",
+    "tenets",
+    "religions"
   ],
   "title": "World generator ruleset",
   "type": "object"

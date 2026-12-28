@@ -190,10 +190,14 @@ test("an earlier year has the same books and organisations, but nothing that cam
   expect(linesOf(earlier, ACCOUNTS)).toEqual(books);
   const founded = organisations
     .filter(({ founded }) => founded.year < YEAR)
-    .map(({ ended, ending, ...own }) =>
-      ended && ended.year < YEAR ? { ...own, ended, ending } : own,
+    .map(({ ended, ending, ranks, ...own }) =>
+      ended && ended.year < YEAR ? { ...own, ranks, ended, ending } : own,
     );
-  expect(linesOf(earlier, ORGANISATIONS)).toEqual(founded);
+  // How many belong to one that still exists is counted in the year that is shown.
+  const known = linesOf<Organisation>(earlier, ORGANISATIONS).map(({ ranks, ...own }) =>
+    own.ended ? { ...own, ranks } : own,
+  );
+  expect(known).toEqual(founded);
 });
 
 test("a ruleset without writers has no books", () => {

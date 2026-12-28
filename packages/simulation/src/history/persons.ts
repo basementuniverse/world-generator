@@ -360,6 +360,7 @@ export class Persons {
         id,
         people: name,
         culture: home.culture.id,
+        religion: home.religion.id,
         sex: sex ?? (random.chance(0.5) ? "female" : "male"),
         family: parents[0]?.record.family ?? createId("family", this.#seed, { founder: id }),
         parents: parents.map((parent) => parent.id),

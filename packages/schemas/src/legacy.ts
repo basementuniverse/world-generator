@@ -69,6 +69,7 @@ export const Site = Type.Object(
     building: Type.String({ description: "The event in which it was built." }),
     people: Type.String({ description: "The people of the one who is buried there." }),
     culture: Type.String({ description: "The culture whose way of building it shows." }),
+    religion: Type.String({ description: "The religion of the one who is buried there." }),
     style: Type.String({ description: "The way in which it was built, as in the ruleset." }),
     person: Type.String({ description: "Who is buried there." }),
     material: Type.Optional(
@@ -144,11 +145,37 @@ export const Organisation = Type.Object(
     id: Id,
     kind: Type.String({ description: "As named in the ruleset, such as `chroniclers`." }),
     people: Type.String({ description: "The people whose ways it keeps." }),
+    purpose: Type.String({ description: "What its members do, as in the ruleset." }),
+    religion: Type.Optional(
+      Type.String({ description: "The religion that it serves, if it is religious." }),
+    ),
+    mother: Type.Optional(
+      Type.String({
+        description:
+          "The older organisation of its kind that sent its first members. Those of one religion all lead back to the first.",
+      }),
+    ),
+    parted: Type.Optional(
+      Type.String({
+        description:
+          "The organisation in the same place that it grew out of, when its religion split or gave way to another.",
+      }),
+    ),
+    ranks: Type.Array(
+      Type.Object({
+        rank: Type.String({ description: "As named in the ruleset." }),
+        people: Type.Integer({ minimum: 0 }),
+      }),
+      { description: "How many held each rank at the end, from the highest to the lowest." },
+    ),
     seat: Type.String({ description: "The settlement that it is in." }),
     building: Type.String({ description: "The kind of building there that it uses." }),
-    library: Type.Enum(["open", "members"], {
-      description: "Who can read its books: everybody, or only those who join it.",
-    }),
+    library: Type.Optional(
+      Type.Enum(["open", "members"], {
+        description:
+          "Who can read its books: everybody, or only those who join it. If this is left out, it has none.",
+      }),
+    ),
     founded: HistoryDate,
     founding: Type.String({ description: "The event in which it was founded." }),
     ended: Type.Optional(HistoryDate),

@@ -25,7 +25,7 @@ interface Shown {
   outline: Ring[];
 }
 
-/** Lists what is on the maps of the world and of every continent, region and realm in a year. */
+/** Lists what is on the maps of the world and of every continent, region and realm at the start of a year. */
 export function indexMaps(seed: string, source: MapSource, year: number): MapEntry[] {
   const { areas, rivers, lakes, places, settlements, sites, realms, grids } = source;
   const roads = source.roads.filter((road) => isUsed(road, year));
@@ -38,7 +38,7 @@ export function indexMaps(seed: string, source: MapSource, year: number): MapEnt
   } satisfies Record<Shown["kind"], Division>;
 
   const living = settlements.filter((town) => isLiving(town, year));
-  const ruins = settlements.filter(({ abandoned }) => abandoned && abandoned.year <= year);
+  const ruins = settlements.filter(({ abandoned }) => abandoned && abandoned.year < year);
   const largest = Math.max(1, ...living.map((town) => peopleIn(town, year)));
   const greatest = Math.max(1, ...ruins.map(peakOf));
   const widest = new Map<string, number>();
@@ -47,7 +47,7 @@ export function indexMaps(seed: string, source: MapSource, year: number): MapEnt
   const content = {
     settlements: living.map((town) => mark(town, peopleIn(town, year) / largest)),
     sites: sites
-      .filter(({ built }) => built.year <= year)
+      .filter(({ built }) => built.year < year)
       .map((site) => mark(site, weigh(site, year))),
     features: [
       ...areas.map(({ id, kind, centre, area }) => ({
@@ -153,7 +153,7 @@ export function indexMaps(seed: string, source: MapSource, year: number): MapEnt
 const ORDER = ["continent", "region", "realm"] as const;
 
 export function isUsed({ built, abandoned }: Road, year: number): boolean {
-  return built <= year && (abandoned === undefined || abandoned > year);
+  return built < year && (abandoned === undefined || abandoned >= year);
 }
 
 /** Whether a trade route carried anything in the time before a saved year. */
@@ -162,7 +162,7 @@ export function isActive({ traffic }: TradeLeg, savedYear: number): boolean {
 }
 
 export function isLiving({ founded, abandoned }: Settlement, year: number): boolean {
-  return founded.year <= year && !(abandoned && abandoned.year <= year);
+  return founded.year < year && !(abandoned && abandoned.year < year);
 }
 
 /** People in a settlement in the last saved year before a year, or in it. */
@@ -175,7 +175,7 @@ function peakOf({ populations }: Settlement): number {
 }
 
 function weigh({ haunting, features }: Site, year: number): number {
-  if (haunting && haunting.since.year <= year) return SITES.haunted;
+  if (haunting && haunting.since.year < year) return SITES.haunted;
   // The dead are one of those that it holds.
   const held = features.reduce((sum, { holds }) => sum + holds.length, 0);
   return held > 1 ? SITES.withArtifact : SITES.other;

@@ -62,6 +62,9 @@ export const SiteBrief = createBrief(
       { stonework, ornaments },
       { description: "What is typical of the way in which it was built." },
     ),
+    god: Type.String({
+      description: "The kind of god that the dead believed in, as in the ruleset.",
+    }),
     age: Type.Integer({ minimum: 0, description: "Years since it was built." }),
     condition: Type.Enum(["tended", "avoided", "forgotten"], {
       description:

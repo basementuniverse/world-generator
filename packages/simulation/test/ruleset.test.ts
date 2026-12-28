@@ -102,6 +102,26 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     ({ customs }) => delete customs[1]!.when,
     "needs both a value and when it leads to it",
   ],
+  [
+    "a god on an unknown axis",
+    ({ gods }) => (gods[0]!.alignment["hot-and-cold"] = { least: 0, most: 1 }),
+    `needs an axis "hot-and-cold"`,
+  ],
+  [
+    "a god that is more at least than at most",
+    ({ gods }) => (gods[0]!.alignment["law-and-chaos"] = { least: 1, most: 0 }),
+    "more at least than at most",
+  ],
+  [
+    "a religion without a tenet of some kind",
+    ({ religions }) => religions[0]!.tenets.pop(),
+    "needs one tenet of each kind",
+  ],
+  [
+    "a people without a religion",
+    ({ religions }) => religions.pop(),
+    "needs one religion to begin with",
+  ],
   ["a tomb without a grave", ({ sites }) => sites[0]!.features.pop(), "one feature for the grave"],
   [
     "someone who can haunt but not be defeated",

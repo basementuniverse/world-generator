@@ -43,9 +43,8 @@ test("the log alone gives the same result as the records", () => {
 
 test("an event that is missing from the log is noticed", () => {
   const events = lines<HistoryEvent>(whole, EVENTS);
-  const isNeeded = new Set(events.flatMap(({ causes }) => causes));
   const without = (type: string) => {
-    const gone = events.find((event) => event.type === type && !isNeeded.has(event.id))!;
+    const gone = events.find((event) => event.type === type)!;
     const left = events.filter((event) => event !== gone);
     const changed = new Map(whole).set(EVENTS, new TextEncoder().encode(formatNdjson(left)));
     return checkRequirements(changed, validateBundle(whole).manifest!)

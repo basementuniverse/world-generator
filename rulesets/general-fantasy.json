@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -1202,7 +1202,12 @@
         "war": ["War of {}", "{} War"],
         "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
         "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"],
-        "culture": ["{} Folk", "People of {}", "{}ers"]
+        "culture": ["{} Folk", "People of {}", "{}ers"],
+        "god": ["{}iel", "{}wen", "{}ora", "{}amar", "{}une"],
+        "religion": ["Faith of {}", "Way of {}", "Church of {}"],
+        "priesthood": ["Priests of {} at []", "Servants of {} at []"],
+        "wardens": ["Wardens of {}", "Watch of {}"],
+        "merchants": ["Merchants of {}", "Guild of {}"]
       },
       "persons": {
         "female": [
@@ -1667,7 +1672,12 @@
         "war": ["War of {}", "{} War"],
         "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
         "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"],
-        "culture": ["{} Clans", "{} Kin", "Children of {}"]
+        "culture": ["{} Clans", "{} Kin", "Children of {}"],
+        "god": ["{}nir", "{}din", "{}run", "{}mod", "{}a"],
+        "religion": ["Law of {}", "Oath of {}", "Hearth of {}"],
+        "priesthood": ["Hallowers of {} at []", "Voices of {} at []"],
+        "wardens": ["Shields of {}", "Gatekeepers of {}"],
+        "merchants": ["Weighers of {}", "Counting House of {}"]
       },
       "persons": {
         "female": [
@@ -2379,7 +2389,8 @@
       "when": {
         "people": 450
       },
-      "material": "building"
+      "material": "building",
+      "sacred": true
     },
     {
       "id": "granary",
@@ -2799,8 +2810,77 @@
     {
       "id": "chroniclers",
       "building": "temple",
+      "purpose": "They write down what happened, and copy the books of others.",
       "writes": true,
-      "library": "members"
+      "library": "members",
+      "members": 0.004,
+      "ranks": [
+        {
+          "id": "archivist"
+        },
+        {
+          "id": "scribe",
+          "each": 3
+        },
+        {
+          "id": "copyist"
+        }
+      ]
+    },
+    {
+      "id": "priesthood",
+      "building": "temple",
+      "purpose": "They lead the prayers, look after the temple and bury the dead.",
+      "religious": true,
+      "members": 0.01,
+      "ranks": [
+        {
+          "id": "high-priest"
+        },
+        {
+          "id": "priest",
+          "each": 4
+        },
+        {
+          "id": "acolyte"
+        }
+      ]
+    },
+    {
+      "id": "wardens",
+      "building": "walls",
+      "purpose": "They guard the walls and the gates, and train whoever may have to fight.",
+      "members": 0.02,
+      "ranks": [
+        {
+          "id": "captain"
+        },
+        {
+          "id": "sergeant",
+          "each": 10
+        },
+        {
+          "id": "guard"
+        }
+      ]
+    },
+    {
+      "id": "merchants",
+      "building": "guildhall",
+      "purpose": "They agree on prices and weights, and speak for traders before the ruler.",
+      "members": 0.03,
+      "ranks": [
+        {
+          "id": "guild-master"
+        },
+        {
+          "id": "master",
+          "each": 5
+        },
+        {
+          "id": "journeyman"
+        }
+      ]
     }
   ],
   "manners": [
@@ -2926,6 +3006,402 @@
       "trait": "honour",
       "when": "high",
       "weakness": "lay-down-arms"
+    }
+  ],
+  "alignment": [
+    {
+      "id": "law-and-chaos",
+      "low": "chaotic",
+      "middle": "neutral",
+      "high": "lawful",
+      "traits": {
+        "honour": 0.6,
+        "stewardship": 0.6,
+        "boldness": -0.5
+      }
+    },
+    {
+      "id": "good-and-evil",
+      "low": "evil",
+      "middle": "neutral",
+      "high": "good",
+      "traits": {
+        "honour": 0.8,
+        "ambition": -0.8
+      }
+    }
+  ],
+  "gods": [
+    {
+      "id": "harvest-mother",
+      "title": "the Harvest Mother",
+      "domains": ["harvest", "hearth", "birth"],
+      "alignment": {
+        "good-and-evil": {
+          "least": 0.4,
+          "most": 0.9
+        },
+        "law-and-chaos": {
+          "least": 0,
+          "most": 0.5
+        }
+      },
+      "suits": ["wealth", "tradition"]
+    },
+    {
+      "id": "oath-keeper",
+      "title": "the Keeper of Oaths",
+      "domains": ["law", "promises", "justice"],
+      "alignment": {
+        "good-and-evil": {
+          "least": 0,
+          "most": 0.6
+        },
+        "law-and-chaos": {
+          "least": 0.6,
+          "most": 1
+        }
+      },
+      "suits": ["honour"]
+    },
+    {
+      "id": "battle-lord",
+      "title": "the Lord of Battle",
+      "domains": ["war", "victory", "courage"],
+      "alignment": {
+        "good-and-evil": {
+          "least": -0.5,
+          "most": 0.2
+        },
+        "law-and-chaos": {
+          "least": -0.3,
+          "most": 0.5
+        }
+      },
+      "suits": ["glory"]
+    },
+    {
+      "id": "wanderer",
+      "title": "the Wanderer",
+      "domains": ["roads", "luck", "strangers"],
+      "alignment": {
+        "good-and-evil": {
+          "least": 0.1,
+          "most": 0.7
+        },
+        "law-and-chaos": {
+          "least": -1,
+          "most": -0.4
+        }
+      },
+      "suits": ["openness", "freedom"]
+    },
+    {
+      "id": "maker",
+      "title": "the Maker",
+      "domains": ["craft", "fire", "metal"],
+      "alignment": {
+        "good-and-evil": {
+          "least": 0,
+          "most": 0.5
+        },
+        "law-and-chaos": {
+          "least": 0.3,
+          "most": 0.8
+        }
+      },
+      "suits": ["wealth", "tradition"]
+    },
+    {
+      "id": "old-one-below",
+      "title": "the Old One Below",
+      "domains": ["stone", "darkness", "treasure"],
+      "alignment": {
+        "good-and-evil": {
+          "least": -0.5,
+          "most": 0.1
+        },
+        "law-and-chaos": {
+          "least": 0,
+          "most": 0.6
+        }
+      },
+      "suits": ["tradition", "wealth"]
+    },
+    {
+      "id": "judge-of-the-dead",
+      "title": "the Judge of the Dead",
+      "domains": ["death", "fate", "memory"],
+      "alignment": {
+        "good-and-evil": {
+          "least": -0.3,
+          "most": 0.3
+        },
+        "law-and-chaos": {
+          "least": 0.5,
+          "most": 1
+        }
+      },
+      "suits": ["tradition", "honour"]
+    },
+    {
+      "id": "storm-bringer",
+      "title": "the Bringer of Storms",
+      "domains": ["sea", "weather", "change"],
+      "alignment": {
+        "good-and-evil": {
+          "least": -0.5,
+          "most": 0.2
+        },
+        "law-and-chaos": {
+          "least": -1,
+          "most": -0.4
+        }
+      },
+      "suits": ["freedom", "glory"]
+    },
+    {
+      "id": "lady-of-the-moon",
+      "title": "the Lady of the Moon",
+      "domains": ["night", "dreams", "healing"],
+      "alignment": {
+        "good-and-evil": {
+          "least": 0.3,
+          "most": 1
+        },
+        "law-and-chaos": {
+          "least": -0.6,
+          "most": 0.2
+        }
+      },
+      "suits": ["openness", "freedom"]
+    },
+    {
+      "id": "father-of-light",
+      "title": "the Father of Light",
+      "domains": ["sun", "truth", "healing"],
+      "alignment": {
+        "good-and-evil": {
+          "least": 0.5,
+          "most": 1
+        },
+        "law-and-chaos": {
+          "least": 0.3,
+          "most": 1
+        }
+      },
+      "suits": ["honour"]
+    },
+    {
+      "id": "hungry-king",
+      "title": "the Hungry King",
+      "domains": ["power", "sacrifice", "conquest"],
+      "alignment": {
+        "good-and-evil": {
+          "least": -1,
+          "most": -0.6
+        },
+        "law-and-chaos": {
+          "least": 0.2,
+          "most": 0.9
+        }
+      },
+      "suits": ["glory", "wealth"]
+    },
+    {
+      "id": "whisperer",
+      "title": "the Whisperer",
+      "domains": ["secrets", "lies", "sickness"],
+      "alignment": {
+        "good-and-evil": {
+          "least": -1,
+          "most": -0.5
+        },
+        "law-and-chaos": {
+          "least": -1,
+          "most": -0.3
+        }
+      },
+      "suits": ["freedom"]
+    }
+  ],
+  "tenets": [
+    {
+      "id": "open-sky",
+      "kind": "worship",
+      "description": "They worship under the open sky, on hills and in clearings.",
+      "alignment": {
+        "law-and-chaos": -0.1
+      }
+    },
+    {
+      "id": "great-temples",
+      "kind": "worship",
+      "description": "They believe that a god deserves the largest building in the settlement.",
+      "alignment": {
+        "law-and-chaos": 0.1
+      }
+    },
+    {
+      "id": "household-shrines",
+      "kind": "worship",
+      "description": "Every home has a small shrine, and a lamp that must not go out."
+    },
+    {
+      "id": "gifts-in-the-ground",
+      "kind": "worship",
+      "description": "They bury or sink gifts for their god, and nobody may dig them up."
+    },
+    {
+      "id": "feed-the-hungry",
+      "kind": "duty",
+      "description": "Whoever has food must share it with whoever has none.",
+      "alignment": {
+        "good-and-evil": 0.25
+      }
+    },
+    {
+      "id": "obey-the-ruler",
+      "kind": "duty",
+      "description": "Rulers are chosen by the god, so to disobey one is a sin.",
+      "alignment": {
+        "law-and-chaos": 0.25
+      }
+    },
+    {
+      "id": "trust-yourself",
+      "kind": "duty",
+      "description": "The god speaks to each person, so nobody can tell another what is right.",
+      "alignment": {
+        "law-and-chaos": -0.25
+      }
+    },
+    {
+      "id": "strength-is-right",
+      "kind": "duty",
+      "description": "The god shows who is right by letting them win.",
+      "alignment": {
+        "good-and-evil": -0.3
+      }
+    },
+    {
+      "id": "keep-the-feasts",
+      "kind": "duty",
+      "description": "What matters is to keep the feasts and do what has always been done.",
+      "alignment": {
+        "law-and-chaos": 0.1
+      }
+    },
+    {
+      "id": "all-gods-are-honoured",
+      "kind": "others",
+      "description": "Other gods are real too, and it does no harm to honour them.",
+      "alignment": {
+        "good-and-evil": 0.1
+      },
+      "tolerance": 0.9
+    },
+    {
+      "id": "one-true-god",
+      "kind": "others",
+      "description": "All other gods are inventions, and their followers have to be shown the truth.",
+      "alignment": {
+        "law-and-chaos": 0.1
+      },
+      "tolerance": 0.15
+    },
+    {
+      "id": "others-are-lost",
+      "kind": "others",
+      "description": "Those who believe something else are lost already, so they are left alone.",
+      "tolerance": 0.6
+    },
+    {
+      "id": "others-are-enemies",
+      "kind": "others",
+      "description": "Those who serve other gods serve the enemy.",
+      "alignment": {
+        "good-and-evil": -0.25
+      },
+      "tolerance": 0
+    },
+    {
+      "id": "the-dead-watch",
+      "kind": "death",
+      "description": "The dead watch over their families, who leave a place for them at the table."
+    },
+    {
+      "id": "the-soul-travels",
+      "kind": "death",
+      "description": "The soul has a long way to go, so the dead are given what they need for it."
+    },
+    {
+      "id": "the-dead-are-judged",
+      "kind": "death",
+      "description": "After death, everyone answers for what they did.",
+      "alignment": {
+        "law-and-chaos": 0.1
+      }
+    },
+    {
+      "id": "nothing-remains",
+      "kind": "death",
+      "description": "Nothing remains but the memory, so a name must not be forgotten."
+    },
+    {
+      "id": "anyone-may-lead",
+      "kind": "clergy",
+      "description": "Anyone who feels called may lead the prayers.",
+      "alignment": {
+        "law-and-chaos": -0.15
+      }
+    },
+    {
+      "id": "chosen-by-elders",
+      "kind": "clergy",
+      "description": "The oldest members choose who becomes a priest."
+    },
+    {
+      "id": "born-to-it",
+      "kind": "clergy",
+      "description": "Priests are born to it, and pass on what they know only to their children.",
+      "alignment": {
+        "law-and-chaos": 0.1
+      }
+    },
+    {
+      "id": "tested-by-ordeal",
+      "kind": "clergy",
+      "description": "Whoever wants to be a priest has to survive an ordeal.",
+      "alignment": {
+        "good-and-evil": -0.1
+      }
+    }
+  ],
+  "religions": [
+    {
+      "id": "hearth-faith",
+      "people": "humans",
+      "god": "harvest-mother",
+      "tenets": [
+        "household-shrines",
+        "keep-the-feasts",
+        "all-gods-are-honoured",
+        "the-dead-watch",
+        "chosen-by-elders"
+      ]
+    },
+    {
+      "id": "law-of-the-maker",
+      "people": "dwarves",
+      "god": "maker",
+      "tenets": [
+        "great-temples",
+        "keep-the-feasts",
+        "others-are-lost",
+        "nothing-remains",
+        "born-to-it"
+      ]
     }
   ]
 }

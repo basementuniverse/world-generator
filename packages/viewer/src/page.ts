@@ -8,6 +8,7 @@ import type {
   HistoryEvent,
   Person,
   Realm,
+  Religion,
   Ruleset,
   Settlement,
   Site,
@@ -22,7 +23,9 @@ import {
   describeTraits,
   describeValues,
   cultureIn,
-  isCulture,
+  describeAlignment,
+  isFollowed,
+  religionIn,
   describeWrong,
   describeReason,
   generalIn,
@@ -134,6 +137,10 @@ export function createSettlementPage(
     const { id: ways, style } = culture;
     const link = createLink(nameOf(ways, "unnamed"), () => actions.open(ways));
     rows.push(["Culture", create("span", "", link, `, who build this way: ${toWords(style)}`)]);
+  }
+  const religion = religionIn(settlement, year);
+  if (religion !== undefined) {
+    rows.push(["Religion", createLink(nameOf(religion, "unnamed"), () => actions.open(religion))]);
   }
   rows.push(...createNameRows(settlement, history, year, actions));
   const natural = place === undefined ? undefined : history.placeById.get(place);
@@ -323,6 +330,7 @@ function hasPage(history: History, id: string): boolean {
     history.settlementById,
     history.realmById,
     history.cultureById,
+    history.religionById,
     history.personById,
     history.warById,
     history.artifactById,
@@ -358,6 +366,7 @@ export function createPersonPage(
     ["Born", describeDate(born)],
     ["People", `${kind}, ${sex}`],
     ...createCultureRow(person, history, actions),
+    ...createReligionRow(person, history, actions),
   ];
   if (died) rows.push(["Died", describeDate(died)]);
   const tomb = person.burial?.site;
@@ -436,6 +445,7 @@ export function createSitePage(
     ["Built", describeDate(built)],
     ["Grave of", linkTo(person)],
     ...createCultureRow(site, history, actions),
+    ...createReligionRow(site, history, actions),
   ];
   // Worlds from before there were cultures do not have it.
   if (site.style !== undefined) rows.push(["Style", toSentence(site.style)]);
@@ -506,21 +516,36 @@ export function createOrganisationPage(
   year: number,
   actions: Actions,
 ): Node[] {
-  const { id, kind, people, seat, building, library, founded, ended } = organisation;
+  const { id, kind, people, seat, building, library, founded, ended, religion } = organisation;
+  // Worlds from before there were religions do not have these.
+  const { purpose, mother, parted, ranks = [] } = organisation as Partial<Organisation>;
   const linkTo = (other: string) =>
     createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
   const state =
     founded.year > year
       ? `Not founded until year ${founded.year}`
       : ended && ended.year <= year
-        ? `Ended in year ${ended.year}, with the settlement`
+        ? `Ended in year ${ended.year}${history.settlementById.get(seat)?.abandonment === organisation.ending ? ", with the settlement" : ""}`
         : `Has been here for ${Math.floor(year) - founded.year} years`;
   const rows: [string, Child][] = [
     ["Kind", `${toSentence(kind)}, in the way of ${people.replaceAll("-", " ")}`],
     ["Founded", describeDate(founded)],
     ["Seat", create("span", "", `The ${building.replaceAll("-", " ")} in `, linkTo(seat))],
-    ["Library", library === "open" ? "Open to everybody" : "Only for members"],
   ];
+  if (purpose !== undefined) rows.splice(1, 0, ["Purpose", purpose]);
+  if (religion !== undefined) rows.push(...createReligionRow({ religion }, history, actions));
+  if (mother !== undefined) rows.push(["Began from", linkTo(mother)]);
+  if (parted !== undefined) rows.push(["Parted from", linkTo(parted)]);
+  const held = ranks.filter(({ people }) => people > 0);
+  if (held.length > 0) {
+    const items = held.map(({ rank, people }) =>
+      create("li", "", `${toSentence(rank)}: ${people.toLocaleString("en-GB")}`),
+    );
+    rows.push(["Ranks", create("ul", "plain", ...items)]);
+  }
+  if (library) {
+    rows.push(["Library", library === "open" ? "Open to everybody" : "Only for members"]);
+  }
   const books = history.accounts.filter(
     ({ written, copies }) =>
       written.year <= year && copies.some((copy) => copy.organisation === id),
@@ -701,6 +726,109 @@ function createCultureRow(
   return [["Culture", createLink(names.get(culture) ?? "unnamed", () => actions.open(culture))]];
 }
 
+/** The same for what someone believed. */
+function createReligionRow(
+  { religion }: { religion: string },
+  { names, religionById }: History,
+  actions: Actions,
+): [string, Child][] {
+  if (!religionById.has(religion)) return [];
+  return [["Religion", createLink(names.get(religion) ?? "unnamed", () => actions.open(religion))]];
+}
+
+/** Everything that is known about a religion. */
+export function createReligionPage(
+  religion: Religion,
+  { alignment: axes, gods, tenets: allTenets }: Ruleset,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, god, parents, founder, began, ended, holy, tenets, changes, alignment } = religion;
+  const nameOf = (other: string) => history.names.get(other) ?? "unnamed";
+  const linkTo = (other: string) => createLink(nameOf(other), () => actions.open(other));
+  const list = (items: readonly Child[][]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
+  const now = religion.sizes.findLast((size) => size.year <= year);
+  const state = !isFollowed(religion, year)
+    ? ended && ended.year <= year
+      ? `Nobody has believed this since year ${ended.year}`
+      : `Not known before year ${began.year}`
+    : now
+      ? `${now.people.toLocaleString("en-GB")} people believed this in year ${now.year}`
+      : `Began in year ${began.year}`;
+  const power = history.powerById.get(god)!;
+  const kind = gods.find((own) => own.id === power.kind)!;
+  const rows: [string, Child][] = [
+    ["God", `${nameOf(god)}, ${kind.title}`],
+    ["Stands for", kind.domains.map(toWords).join(", ")],
+    ["The god is", describeAlignment(power.alignment, axes)],
+    ["Followers are", describeAlignment(alignment, axes)],
+    ["Began", describeDate(began)],
+  ];
+  if (founder !== undefined) rows.push(["Founded by", linkTo(founder)]);
+  if (holy !== undefined) rows.push(["Holy place", linkTo(holy)]);
+  if (parents.length > 0) rows.push(["Parted from", list(parents.map((own) => [linkTo(own)]))]);
+  if (changes.length > 0) rows.push(["What changed", changes.map(toWords).join(", ")]);
+  if (ended) rows.push(["Ended", describeDate(ended)]);
+  const later = history.religions.filter(
+    (other) => other.parents.includes(id) && other.began.year <= year,
+  );
+  if (later.length > 0) {
+    rows.push([
+      "Parted from it",
+      list(later.map((other) => [linkTo(other.id), `, year ${other.began.year}`])),
+    ]);
+  }
+  rows.push([
+    "Beliefs",
+    list(tenets.map((own) => [allTenets.find((tenet) => tenet.id === own)!.description])),
+  ]);
+  const towns = history.settlements
+    .filter((town) => populationIn(town, year) > 0 && religionIn(town, year) === id)
+    .sort((a, b) => populationIn(b, year) - populationIn(a, year));
+  if (towns.length > 0) rows.push(createTownsRow(towns, linkTo));
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  const most = religion.sizes.reduce((best, size) => (size.people > best.people ? size : best), {
+    year: began.year,
+    people: 0,
+  });
+  // The pages of settlements say what they were founded with and what is built in them.
+  const events = (history.eventsOf.get(id) ?? []).filter(
+    ({ type }) => !["founding", "construction", "organisation-founding"].includes(type),
+  );
+  return [
+    create("h2", "", nameOf(id)),
+    create("p", "note", state),
+    createChart(
+      religion.sizes.map((size) => [size.year, size.people]),
+      Math.max(1, most.people),
+      history.years,
+      year,
+      `Followers over time. The most was ${most.people} in year ${most.year}.`,
+      ended?.year,
+    ),
+    facts,
+    ...createEventList(events, history, actions),
+  ];
+}
+
+/** The largest settlements of a list, and how many more there are. */
+function createTownsRow(
+  towns: readonly Settlement[],
+  linkTo: (id: string) => Node,
+): [string, Child] {
+  const shown = towns
+    .slice(0, 12)
+    .flatMap((town, i) => [...(i > 0 ? [", "] : []), linkTo(town.id)]);
+  const more = towns.length > 12 ? ` and ${towns.length - 12} more` : "";
+  return [
+    towns.length === 1 ? "Settlement" : `${towns.length} settlements`,
+    create("span", "", ...shown, more),
+  ];
+}
+
 /** Everything that is known about a culture. */
 export function createCulturePage(
   culture: Culture,
@@ -715,7 +843,7 @@ export function createCulturePage(
   const list = (items: readonly Child[][]) =>
     create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
   const now = culture.sizes.findLast((size) => size.year <= year);
-  const state = !isCulture(culture, year)
+  const state = !isFollowed(culture, year)
     ? ended && ended.year <= year
       ? `Nobody has followed these ways since year ${ended.year}`
       : `Not known before year ${began.year}`
@@ -771,16 +899,7 @@ export function createCulturePage(
   const towns = history.settlements
     .filter((town) => populationIn(town, year) > 0 && cultureIn(town, year) === id)
     .sort((a, b) => populationIn(b, year) - populationIn(a, year));
-  if (towns.length > 0) {
-    const shown = towns
-      .slice(0, 12)
-      .flatMap((town, i) => [...(i > 0 ? [", "] : []), linkTo(town.id)]);
-    const more = towns.length > 12 ? ` and ${towns.length - 12} more` : "";
-    rows.push([
-      towns.length === 1 ? "Settlement" : `${towns.length} settlements`,
-      create("span", "", ...shown, more),
-    ]);
-  }
+  if (towns.length > 0) rows.push(createTownsRow(towns, linkTo));
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
   const most = culture.sizes.reduce((best, size) => (size.people > best.people ? size : best), {
@@ -886,6 +1005,7 @@ function createLanguageRows(
 /** Everything that is known about a realm. */
 export function createRealmPage(
   realm: Realm,
+  { alignment: axes }: Ruleset,
   history: History,
   year: number,
   actions: Actions,
@@ -904,6 +1024,11 @@ export function createRealmPage(
     ["Founded by", people.replaceAll("-", " ")],
     ...createCultureRow(realm, history, actions),
   ];
+  const seat = history.settlementById.get(capitalIn(realm, year) ?? "");
+  const religion = seat && religionIn(seat, year);
+  if (religion !== undefined) rows.push(...createReligionRow({ religion }, history, actions));
+  // Worlds from before there were religions do not have it.
+  if (realm.alignment) rows.push(["Known as", describeAlignment(realm.alignment, axes)]);
   if (parent !== undefined) rows.push(["Broke away from", linkTo(parent)]);
   if (ended) rows.push(["Ended", describeDate(ended)]);
   const capital = capitalIn(realm, year);
@@ -916,16 +1041,7 @@ export function createRealmPage(
   const towns = history.settlements
     .filter((town) => ownerIn(town, year) === id)
     .sort((a, b) => populationIn(b, year) - populationIn(a, year));
-  if (towns.length > 0) {
-    const shown = towns
-      .slice(0, 12)
-      .flatMap((town, i) => [...(i > 0 ? [", "] : []), linkTo(town.id)]);
-    const more = towns.length > 12 ? ` and ${towns.length - 12} more` : "";
-    rows.push([
-      towns.length === 1 ? "Settlement" : `${towns.length} settlements`,
-      create("span", "", ...shown, more),
-    ]);
-  }
+  if (towns.length > 0) rows.push(createTownsRow(towns, linkTo));
   const reigns = rulers.map(({ person, from, to }) =>
     create("li", "", linkTo(person), `, ${from.year} to ${to?.year ?? history.years}`),
   );

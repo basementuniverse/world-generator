@@ -3,6 +3,7 @@ import type {
   HistoryEvent,
   Language,
   NamedThing,
+  Religion,
   Ruleset,
   Settlement,
   SoundChange,
@@ -50,7 +51,7 @@ export interface Names {
 export function createNames(
   ruleset: Ruleset,
   { areas, rivers, lakes, places }: Land,
-  { events, settlements, cultures, realms, persons, wars, artifacts }: History,
+  { events, settlements, cultures, religions, powers, realms, persons, wars, artifacts }: History,
   { sites, organisations, accounts }: Legacy,
   seed: string,
   streams: RandomStreams,
@@ -247,6 +248,29 @@ export function createNames(
     const free = choices.find((name) => !taken.has(name));
     give(id, id, free ?? number((nth) => `${choices[0]!}${nth}`, taken));
   }
+  // A god has the name that the first who worshipped it gave it.
+  const languageOf = (religion: Religion) => {
+    const event = eventById.get(religion.beginning)!;
+    const ways = event.participants.find(({ role }) => role === "culture")?.id;
+    return ways ?? cultureAt(byId.get(religion.holy!)!, religion.began);
+  };
+  const faiths = new Map(religions.map((religion) => [religion.id, religion]));
+  for (const { id, religion } of powers) add(id, languageOf(faiths.get(religion)!), ["god"]);
+  for (const religion of religions) {
+    const { id, god, region, holy, founder, began } = religion;
+    const culture = languageOf(religion);
+    const { forms } = styles.get(culture)!;
+    const shuffled = streams
+      .open(`names/${id}`)
+      .shuffle([...(forms["religion"] ?? forms["other"]!)]);
+    // The first of a god is named after it. Those that part from it are known by where they began.
+    const bases = [god, region, holy, founder].filter((base) => base !== undefined);
+    const choices = (religion.parents.length > 0 ? bases.slice(1) : bases).flatMap((base) =>
+      shuffled.map((form) => join(form, nameOf(base, began))),
+    );
+    const free = choices.find((name) => !taken.has(name));
+    give(id, culture, free ?? number((nth) => `${choices[0]!}${nth}`, taken));
+  }
   // A war is known by the first settlement that was fought over, or by where the two realms met.
   const about = new Map<string, string>();
   for (const { type, place, participants } of events) {
@@ -272,11 +296,24 @@ export function createNames(
   for (const { id, kind, culture, person, built } of sites) {
     nameAfter(id, culture, [kind, "grave"], person, built);
   }
-  /** The ways of a settlement on a date. */
-  const waysOf = (settlement: string, date: HistoryDate) =>
-    byId.get(settlement)!.cultures.findLast(({ from }) => !isBefore(date, from))!.culture;
+  const waysOf = (settlement: string, date: HistoryDate) => cultureAt(byId.get(settlement)!, date);
+  for (const { id, kind, seat, founded, religion } of organisations) {
+    if (religion === undefined) continue;
+    const culture = waysOf(seat, founded);
+    const { forms } = styles.get(culture)!;
+    const own = [kind, "organisation", "other"].find((kind) => Object.hasOwn(forms, kind))!;
+    const form = streams.open(`names/${id}`).pick(forms[own]!);
+    const god = nameOf(faiths.get(religion)!.god);
+    const name = join(form.replace("[]", nameOf(seat, founded)), god);
+    give(
+      id,
+      culture,
+      number((nth) => `${name}${nth}`, taken),
+    );
+  }
   const seats = new Map(organisations.map(({ id, seat }) => [id, seat]));
-  for (const { id, kind, seat, founded } of organisations) {
+  for (const { id, kind, seat, founded, religion } of organisations) {
+    if (religion !== undefined) continue;
     nameAfter(id, waysOf(seat, founded), [kind, "organisation"], seat, founded);
   }
   for (const { id, kind, about, author, written } of accounts) {
@@ -309,6 +346,11 @@ export function createNames(
         return { id, name, language, people, ...(earlier.length > 0 && { earlier }) };
       }),
   };
+}
+
+/** The ways of a settlement on a date. */
+function cultureAt({ cultures }: Settlement, date: HistoryDate): string {
+  return cultures.findLast(({ from }) => !isBefore(date, from))!.culture;
 }
 
 /** Changes the sounds of a name, except in words that a form adds, such as `New`. */

@@ -23,6 +23,10 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     sites,
     hauntings,
     organisations,
+    alignment,
+    gods,
+    tenets,
+    religions,
   } = value;
   const problems: string[] = [];
 
@@ -192,6 +196,37 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     const kinds = customs.filter((custom) => own.includes(custom.id)).map(({ kind }) => kind);
     if (kinds.length !== customKinds.size || new Set(kinds).size !== customKinds.size) {
       problems.push(`the culture "${id}" needs one custom of each kind`);
+    }
+  }
+  const axes = checkNames("alignment", alignment);
+  const checkAxes = (user: string, places: object) => {
+    for (const axis of Object.keys(places)) {
+      if (!axes.has(axis)) problems.push(`${user} needs an axis "${axis}" in alignment`);
+    }
+  };
+  checkNames("gods", gods);
+  for (const { id, alignment: places } of gods) {
+    checkAxes(id, places);
+    if (Object.values(places).some(({ least, most }) => least > most)) {
+      problems.push(`the god "${id}" has more at least than at most`);
+    }
+  }
+  checkNames("tenets", tenets);
+  for (const { id, alignment: places = {} } of tenets) checkAxes(id, places);
+  const tenetKinds = new Set(tenets.map(({ kind }) => kind));
+  checkNames("religions", religions);
+  for (const { id, people, god, tenets: own } of religions) {
+    checkKnown(id, people, peoples, "people");
+    checkKnown(id, god, gods, "god");
+    for (const tenet of own) checkKnown(id, tenet, tenets, "tenet");
+    const kinds = tenets.filter((tenet) => own.includes(tenet.id)).map(({ kind }) => kind);
+    if (kinds.length !== tenetKinds.size || new Set(kinds).size !== tenetKinds.size) {
+      problems.push(`the religion "${id}" needs one tenet of each kind`);
+    }
+  }
+  for (const { id } of peoples) {
+    if (religions.filter(({ people }) => people === id).length !== 1) {
+      problems.push(`the people "${id}" needs one religion to begin with`);
     }
   }
   if (biomes.length > 255 || rocks.length > 255) {

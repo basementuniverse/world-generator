@@ -21,6 +21,10 @@ const PRESSURE = {
   far: 300,
   /** For those who have nothing in common with the capital. */
   strangers: 0.3,
+  /** For those who believe something else, and more so for some years if they suffered for it. */
+  belief: 0.1,
+  persecuted: 0.4,
+  forgiven: 20,
   /** How much a love of freedom adds, or a lack of it takes away. */
   freedom: 0.2,
   poorRuler: 0.35,
@@ -73,6 +77,13 @@ export function unrestSystem(
     );
     const nearness = cultures.nearness(town.culture, realm.capital.culture);
     add(PRESSURE.strangers * (1 - nearness), "strangers", joined.event);
+    if (town.religion !== realm.capital.religion) {
+      add(PRESSURE.belief, "belief", town.record.religions.at(-1)!.event);
+    }
+    if (town.persecution) {
+      const old = Math.max(0, 1 - (year - town.persecution.date.year) / PRESSURE.forgiven);
+      add(PRESSURE.persecuted * old, "persecution", town.persecution.id);
+    }
     if (!persons.isAdult(ruler, dateOf(season)))
       add(PRESSURE.childRuler, "child-ruler", crowned.event);
     add(PRESSURE.poorRuler * (0.6 - ruler.traits.stewardship), "poor-ruler", crowned.event);
