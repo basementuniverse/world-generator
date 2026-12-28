@@ -8,6 +8,7 @@ import { createId } from "../basics/ids.ts";
 import type { Random } from "../basics/random.ts";
 import type { Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
+import type { Cultures } from "./cultures.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { type Figure, type Persons, spouseOf } from "./persons.ts";
 import type { Population } from "./population.ts";
@@ -26,7 +27,7 @@ const INFLUENCE = {
   reach: 75,
   /** Distance from the capital at which a settlement passes on only half of its influence. */
   authority: 150,
-  /** Influence over people who are all of another kind, compared with the realm's own. */
+  /** Influence over people who have nothing in common with the realm, compared with its own. */
   strangers: 0.45,
   /** Influence over a cell that the realm already holds, compared with one that it does not. */
   held: 1.25,
@@ -176,6 +177,7 @@ export function realmSystem(
   peoples: readonly People[],
   travel: Travel,
   population: Population,
+  cultures: Cultures,
   towns: Towns,
   realms: Realms,
   relations: Relations,
@@ -187,13 +189,6 @@ export function realmSystem(
   const best = new Float64Array(cells);
   const own = new Float64Array(cells);
   const next = new Array<Realm | undefined>(cells).fill(undefined);
-
-  /** Share of the people in a cell who are of one kind. Where nobody lives, it counts as half. */
-  const shareOf = (p: number, cell: number) => {
-    let total = 0;
-    for (const values of population.people) total += values[cell]!;
-    return total === 0 ? 0.5 : population.people[p]![cell]! / total;
-  };
 
   /** Finds the influence of a realm on every cell. The result is only valid until the next call. */
   const findInfluence = (realm: Realm, date: HistoryDate) => {
@@ -219,7 +214,7 @@ export function realmSystem(
     const { strangers } = INFLUENCE;
     for (let cell = 0; cell < cells; cell++) {
       if (own[cell]! === 0) continue;
-      own[cell]! *= strangers + (1 - strangers) * shareOf(realm.people, cell);
+      own[cell]! *= strangers + (1 - strangers) * cultures.nearnessAt(cell, realm.capital.culture);
     }
     return own;
   };
@@ -296,6 +291,7 @@ export function realmSystem(
       record: {
         id,
         people: peoples[people]!.id,
+        culture: capital.culture.id,
         founded: date,
         founding: event.id,
         ...(parent && { parent: parent.id }),

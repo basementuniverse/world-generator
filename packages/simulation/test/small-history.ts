@@ -9,6 +9,8 @@ import type {
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import { RandomStreams } from "../src/basics/random.ts";
 import { buildingSystem } from "../src/history/building.ts";
+import { cultureSystem } from "../src/history/culture-change.ts";
+import { Cultures } from "../src/history/cultures.ts";
 import { EventLog } from "../src/history/event-log.ts";
 import { famineSystem } from "../src/history/famine.ts";
 import { knowledgeSystem, Skills } from "../src/history/knowledge.ts";
@@ -52,8 +54,17 @@ export function runSmall(
 ) {
   const map = drawMap(lines, kinds, deposits);
   const peoples = [{ ...rulesetFile.peoples[0], density: 14, knows } as unknown as People];
-  const { manners } = rulesetFile;
-  const ruleset = { peoples, resources, buildings, knowledge, manners } as unknown as Ruleset;
+  const { manners, cultures: ways, customs, styles } = rulesetFile;
+  const ruleset = {
+    peoples,
+    cultures: ways,
+    customs,
+    styles,
+    resources,
+    buildings,
+    knowledge,
+    manners,
+  } as unknown as Ruleset;
   const streams = new RandomStreams("test");
   const weather = createWeather(map);
   const population = createPopulation(map);
@@ -77,13 +88,17 @@ export function runSmall(
   const travel = new Travel(map);
   const persons = new Persons("test", ruleset, 360, log, streams.open("persons"));
   const realms = new Realms(map, persons, travel);
-  const relations = new Relations("test");
+  const cultures = new Cultures("test", map, ruleset, population);
+  const landing = { x: 0, y: 0, region: map.regions[0]!.id };
+  cultures.arrive(0, { id: "event-test", date: { year: 0, day: 0 }, place: landing });
+  const relations = new Relations("test", cultures);
   const realmPart = realmSystem(
     "test",
     map,
     peoples,
     travel,
     population,
+    cultures,
     towns,
     realms,
     relations,
@@ -98,6 +113,7 @@ export function runSmall(
     travel,
     market,
     population,
+    cultures,
     famines,
     economy,
     towns,
@@ -112,9 +128,19 @@ export function runSmall(
     settlementPart,
     realmPart,
     rulerPart,
-    unrestSystem(realms, relations, persons, famines, realmPart, log, streams.open("unrest")),
+    unrestSystem(
+      realms,
+      relations,
+      cultures,
+      persons,
+      famines,
+      realmPart,
+      log,
+      streams.open("unrest"),
+    ),
     diplomacySystem(map, realms, relations, persons, log, streams.open("diplomacy")),
     buildingSystem(map, ruleset, towns, skills, network, log, streams.open("buildings")),
+    cultureSystem(map, cultures, population, towns, realms, log, streams),
     famines,
     warSystem(
       "test",
@@ -126,6 +152,7 @@ export function runSmall(
       famines,
       realms,
       relations,
+      cultures,
       persons,
       realmPart,
       rulerPart,
@@ -165,6 +192,7 @@ export function runSmall(
     living,
     weather,
     population,
+    cultures,
     towns,
     realms,
     founder: realmPart,

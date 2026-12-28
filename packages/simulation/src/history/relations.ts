@@ -6,6 +6,7 @@ import type {
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import { exp } from "../basics/math.ts";
+import type { Cultures } from "./cultures.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { spouseOf } from "./persons.ts";
 import type { Realm, Realms } from "./realms.ts";
@@ -20,6 +21,7 @@ const OPINION = {
   /** Trade counts fully at this many loads a year. */
   trade: 0.25,
   loads: 1500,
+  /** For having the same culture. */
   kin: 0.1,
   marriage: 0.25,
   alliance: 0.2,
@@ -92,9 +94,11 @@ export class Relations {
   /** The year in which each truce ends. */
   readonly #truces = new Map<string, number>();
   readonly #seed: string;
+  readonly #cultures: Cultures;
 
-  constructor(seed: string) {
+  constructor(seed: string, cultures: Cultures) {
     this.#seed = seed;
+    this.#cultures = cultures;
   }
 
   /** Finds which realms meet or trade. */
@@ -260,7 +264,7 @@ export class Relations {
   opinion(of: Realm, about: Realm, year: number): number {
     const { loads = 0, border = 0 } = this.contactOf(of, about) ?? {};
     let result = OPINION.trade * Math.min(1, loads / OPINION.loads);
-    if (of.people === about.people) result += OPINION.kin;
+    result += OPINION.kin * this.#cultures.nearness(of.capital.culture, about.capital.culture);
     if (this.areMarried(of, about)) result += OPINION.marriage;
     if (this.treatyOf("alliance", of, about)) result += OPINION.alliance;
     result -= OPINION.border * Math.min(1, border / OPINION.length) * 2 * of.ruler.traits.ambition;

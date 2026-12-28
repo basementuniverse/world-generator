@@ -63,14 +63,44 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     `used for "dreams"`,
   ],
   [
-    "a people who make something unknown",
-    ({ peoples }) => (peoples[0]!.makes = { lightsaber: 1 }),
+    "a culture that makes something unknown",
+    ({ cultures }) => (cultures[0]!.makes = { lightsaber: 1 }),
     `needs a kind of artifact "lightsaber"`,
   ],
   [
-    "a people with an unknown grave",
-    ({ peoples }) => (peoples[0]!.graves.home = "pyramid"),
+    "a culture with an unknown grave",
+    ({ cultures }) => (cultures[0]!.graves.home = "pyramid"),
     `needs a kind of site "pyramid"`,
+  ],
+  [
+    "a people without a culture",
+    ({ cultures }) => cultures.pop(),
+    "needs one culture to begin with",
+  ],
+  [
+    "a culture without a custom of some kind",
+    ({ cultures }) => cultures[0]!.customs.pop(),
+    "needs one custom of each kind",
+  ],
+  [
+    "a culture with an unknown way of building",
+    ({ cultures }) => (cultures[0]!.style = "clouds"),
+    `needs a building style "clouds"`,
+  ],
+  [
+    "a way of building with something unknown",
+    ({ styles }) => (styles[0]!.materials = { dreams: 1 }),
+    `needs a resource "dreams"`,
+  ],
+  [
+    "a culture that fights in an unknown way",
+    ({ cultures }) => (cultures[0]!.fights = { scheming: 1 }),
+    `needs a manner of fighting "scheming"`,
+  ],
+  [
+    "a custom that is only half explained",
+    ({ customs }) => delete customs[1]!.when,
+    "needs both a value and when it leads to it",
   ],
   ["a tomb without a grave", ({ sites }) => sites[0]!.features.pop(), "one feature for the grave"],
   [

@@ -70,7 +70,7 @@ export interface Artifacts extends System {
 export function artifactSystem(
   seed: string,
   map: HistoryMap,
-  { artifacts: kinds, peoples, resources }: Ruleset,
+  { artifacts: kinds, resources }: Ruleset,
   towns: Towns,
   skills: Skills,
   found: ReadonlyMap<Deposit, HistoryEvent>,
@@ -117,7 +117,12 @@ export function artifactSystem(
     const last = makers.get(town);
     if (last && !last.death) return last;
     const maker = persons.introduce(
-      { people: mainPeople(town), home: town, date, why: `makes things in ${town.id}` },
+      {
+        people: mainPeople(town),
+        home: town,
+        date,
+        why: `makes things in ${town.id} from ${date.year}.${date.day}`,
+      },
       random,
     );
     makers.set(town, maker);
@@ -138,7 +143,7 @@ export function artifactSystem(
   ): Relic | undefined => {
     const town = realm.capital;
     if (realm.record.ended || town.record.abandoned) return undefined;
-    const makes = peoples[mainPeople(town)]!.makes;
+    const makes = town.culture.record.makes;
     const possible = kinds
       .map((kind) => ({ kind, materials: findMaterials(kind.material, town) }))
       .filter(({ kind, materials }) => materials.length > 0 && (makes[kind.id] ?? 0) > 0);
@@ -183,6 +188,7 @@ export function artifactSystem(
     kind,
     purpose,
     people: maker.record.people,
+    culture: town.culture.id,
     made: event.date,
     making: event.id,
     maker: maker.id,

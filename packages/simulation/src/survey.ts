@@ -1,8 +1,10 @@
 import type {
   Account,
   Artifact,
+  Culture,
   HistoryEvent,
   Manifest,
+  Person,
   Realm,
   Settlement,
   Site,
@@ -16,6 +18,8 @@ import { summariseHistory } from "./history/summary.ts";
 export const measures = {
   people: "people at the end",
   peoples: "peoples that survive",
+  cultures: "cultures at the end",
+  "cultures-ended": "cultures that nobody has any more",
   settlements: "settlements at the end",
   ruins: "ruins at the end",
   destroyed: "settlements destroyed by war",
@@ -37,6 +41,7 @@ export const measures = {
   conquests: "conquests, each century",
   alliances: "alliances, each century",
   heroes: "heroes",
+  fighting: "% of leaders and heroes with the commonest way of fighting",
   artifacts: "artifacts made",
   owners: "owners that an artifact had",
   tombs: "tombs",
@@ -75,6 +80,8 @@ export interface WorldMeasures {
 export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures {
   const read = <T>(path: string) => [...readLines(bundle.get(path)!)] as T[];
   const events = read<HistoryEvent>("history/events.ndjson");
+  const cultures = read<Culture>("records/cultures.ndjson");
+  const people = read<Person>("records/people.ndjson");
   const realms = read<Realm>("records/realms.ndjson");
   const settlements = read<Settlement>("records/settlements.ndjson");
   const wars = read<War>("records/wars.ndjson");
@@ -93,7 +100,12 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       .flatMap(({ facts }) => facts.map(({ id }) => id)),
   );
   const { years, peoples, settlements: towns, events: counts } = summariseHistory(bundle, manifest);
-  const people = peoples.reduce((sum, own) => sum + own.people, towns.people);
+  const everyone = peoples.reduce((sum, own) => sum + own.people, towns.people);
+  const fighters = new Map<string, number>();
+  for (const { manner } of people) {
+    const { fighting } = manner;
+    if (fighting !== undefined) fighters.set(fighting, (fighters.get(fighting) ?? 0) + 1);
+  }
   const each = (type: string) => ((counts[type] ?? 0) / years) * 100;
   const byId = new Map(events.map((event) => [event.id, event]));
 
@@ -144,8 +156,10 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   );
   return {
     values: {
-      people,
+      people: everyone,
       peoples: peoples.filter((own) => own.people > 0).length,
+      cultures: cultures.filter(({ ended }) => !ended).length,
+      "cultures-ended": cultures.filter(({ ended }) => ended).length,
       settlements: towns.living,
       ruins: towns.ruined,
       destroyed: events.filter(({ type, outcome }) => {
@@ -155,7 +169,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       "realms-late": realmsAfter(2 / 3),
       realms: realms.length - ended.length,
       "realm-years": average(ended.map((realm) => realm.ended!.year - realm.founded.year)),
-      "largest-share": percent(largest(years), people),
+      "largest-share": percent(largest(years), everyone),
       "largest-share-peak": Math.max(0, ...shares) * 100,
       "realms-founded": each("realm-founding") + each("split"),
       "realms-ended": each("realm-end") + each("union"),
@@ -177,6 +191,10 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       conquests: each("conquest"),
       alliances: each("alliance"),
       heroes: heroes.size,
+      fighting: percent(
+        Math.max(0, ...fighters.values()),
+        [...fighters.values()].reduce((sum, count) => sum + count, 0),
+      ),
       artifacts: artifacts.length,
       owners: average(artifacts.map(({ owners }) => owners.length)),
       tombs: sites.length,

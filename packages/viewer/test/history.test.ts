@@ -1,9 +1,11 @@
 import type { HistoryEvent, Realm, Settlement } from "@world-generator/schemas";
 import { expect, test } from "vitest";
 import {
+  cultureIn,
   describeEvent,
   describeOutcome,
   describeTraits,
+  describeValues,
   filterEvents,
   findTown,
   isInUse,
@@ -41,6 +43,7 @@ const makeSettlement = (id: string, x: number, more: Partial<Settlement> = {}): 
   founded: { year: 14, day: 0 },
   founding: "event-a",
   owners: [{ from: { year: 14, day: 0 }, event: "event-a" }],
+  cultures: [{ culture: "culture-a", from: { year: 14, day: 0 }, event: "event-a" }],
   peoples: {},
   character: [],
   buildings: [],
@@ -172,6 +175,7 @@ test("a realm, its ruler and its settlements are known for every year", () => {
   const realm: Realm = {
     id: "realm-a",
     people: "hill-giants",
+    culture: "culture-a",
     founded: at(10),
     founding: "event-a",
     ended: at(40),
@@ -250,5 +254,32 @@ test("battles say who won and what it cost", () => {
   };
   expect(describeOutcome(makeEvent("a", 1, { type: "siege", outcome }))).toBe(
     "the defenders win, 1,200 against 300, 210 and 15 die",
+  );
+});
+
+test("the culture of a settlement is known for every year, and values are put in words", () => {
+  const town = makeSettlement("town", 0, {
+    cultures: [
+      { culture: "old", from: { year: 14, day: 0 }, event: "event-a" },
+      { culture: "new", from: { year: 90, day: 0 }, event: "event-b" },
+    ],
+  });
+  expect([10, 14, 89, 90].map((year) => cultureIn(town, year))).toEqual([
+    undefined,
+    "old",
+    "old",
+    "new",
+  ]);
+  const usual = {
+    honour: 0.5,
+    glory: 0.5,
+    wealth: 0.5,
+    tradition: 0.5,
+    openness: 0.5,
+    freedom: 0.5,
+  };
+  expect(describeValues(usual)).toBe("");
+  expect(describeValues({ ...usual, glory: 0.7, openness: 0.1 })).toBe(
+    "keeping to themselves, glory in battle",
   );
 });

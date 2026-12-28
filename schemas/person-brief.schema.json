@@ -108,6 +108,10 @@
           },
           "type": "array"
         },
+        "culture": {
+          "description": "The culture that they grew up in.",
+          "type": "string"
+        },
         "deeds": {
           "description": "What they are remembered for.",
           "items": {
@@ -361,6 +365,7 @@
       },
       "required": [
         "people",
+        "culture",
         "sex",
         "family",
         "parents",

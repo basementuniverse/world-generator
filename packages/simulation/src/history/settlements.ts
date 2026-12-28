@@ -5,6 +5,7 @@ import { log as ln } from "../basics/math.ts";
 import { SEASONS, type Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
+import type { Cultures } from "./cultures.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Figure, Persons } from "./persons.ts";
 import type { Market, Population } from "./population.ts";
@@ -77,6 +78,7 @@ export function settlementSystem(
   travel: Travel,
   market: Market,
   population: Population,
+  cultures: Cultures,
   troubles: Troubles,
   economy: Economy,
   towns: Towns,
@@ -361,6 +363,7 @@ export function settlementSystem(
       record: undefined as unknown as Settlement,
       realm: undefined,
       founder: undefined,
+      culture: cultures.among(around)!,
       people: new Float64Array(peoples.length),
       food: 0,
       served: 0,
@@ -370,6 +373,7 @@ export function settlementSystem(
       trade: noTrade(),
     };
     attract(town, count, around);
+    const { culture } = town;
     town.food = sizeOf(town) * STORE.wanted;
     const settlers = Math.round(sizeOf(town));
     const isFirst = towns.all.length === 0;
@@ -380,6 +384,7 @@ export function settlementSystem(
       place: { x, y, region },
       participants: [
         ...(realm ? [{ id: realm.id, role: "realm" }] : []),
+        { id: culture.id, role: "culture" },
         ...(previous ? [{ id: previous.id, role: "ruin" }] : []),
       ],
       peoples: mainPeoples(town),
@@ -404,6 +409,7 @@ export function settlementSystem(
       founded: date,
       founding: event.id,
       owners: [],
+      cultures: [],
       ...(previous && { previous: previous.id }),
       peoples: {},
       character: [],
@@ -413,6 +419,7 @@ export function settlementSystem(
       populations: [{ year: date.year, population: settlers }],
     };
     realms.give(town, realm, event);
+    cultures.give(town, culture, event);
     const founder =
       relative ??
       persons.introduce({ people: mainPeople(town), home: town, date, why: `founds ${town.id}` });

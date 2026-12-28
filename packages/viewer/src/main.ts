@@ -14,6 +14,7 @@ import {
   type Preset,
   presets,
   type River,
+  type Culture,
   type Realm,
   type Road,
   type Ruleset,
@@ -36,7 +37,15 @@ import {
   populationIn,
   readHistory,
 } from "./history.ts";
-import { type Grid, gridsAt, type Layer, layersOf, toWords, type World } from "./layers.ts";
+import {
+  findCultures,
+  type Grid,
+  gridsAt,
+  type Layer,
+  layersOf,
+  toWords,
+  type World,
+} from "./layers.ts";
 import { type Overlay, WorldMap } from "./map.ts";
 import {
   type Actions,
@@ -47,6 +56,7 @@ import {
   createEventItem,
   createEventPage,
   createPersonPage,
+  createCulturePage,
   createRealmPage,
   createSettlementPage,
   createSitePage,
@@ -96,6 +106,7 @@ const nothing: World = {
   areas: [],
   places: [],
   realms: [],
+  cultures: [],
 };
 let world = nothing;
 const noHistory = readHistory(0, [], [], [], []);
@@ -167,6 +178,15 @@ map.onChoose = (position, metresPerPixel) => {
   if (!townsChoice.checked) return;
   const town = findTown(past, year, position, metresPerPixel);
   if (town) return actions.open(town.id);
+  if (layerChoice.value === "cultures") {
+    const grids = gridsAt(world.grids, year);
+    const peoples = world.ruleset!.peoples.map(({ id }) => id);
+    const { columns, spacing } = grids.get(`culture-${peoples[0]!}`)!.info;
+    const cell = Math.floor(position.y / spacing) * columns + Math.floor(position.x / spacing);
+    const culture = past.cultures[(findCultures(grids, peoples)[cell] ?? 0) - 1];
+    if (culture) actions.open(culture.id);
+    return;
+  }
   const control = layerChoice.value === "realms" && gridsAt(world.grids, year).get("control");
   if (!control) return;
   const { columns, spacing } = control.info;
@@ -177,8 +197,15 @@ map.onChoose = (position, metresPerPixel) => {
 const actions: Actions = {
   open: (id) => {
     chosen = id;
-    const { personById, warById, artifactById, organisationById, accountById } = past;
-    const placeless = [personById, warById, artifactById, organisationById, accountById];
+    const { personById, warById, artifactById, organisationById, accountById, cultureById } = past;
+    const placeless = [
+      personById,
+      warById,
+      artifactById,
+      organisationById,
+      accountById,
+      cultureById,
+    ];
     if (placeless.some((records) => records.has(id))) {
       openTab("page");
       showOverlay();
@@ -324,6 +351,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     areas: lines("land/areas.ndjson") as Area[],
     places: lines("land/places.ndjson") as Place[],
     realms: [],
+    cultures: [],
   };
   const events = lines("history/events.ndjson") as HistoryEvent[];
   const settlements = lines("records/settlements.ndjson") as Settlement[];
@@ -333,6 +361,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   const roads = lines("records/roads.ndjson") as Road[];
   const routes = lines("records/routes.ndjson") as TradeLeg[];
   const realms = lines("records/realms.ndjson") as Realm[];
+  const cultures = lines("records/cultures.ndjson") as Culture[];
   const persons = lines("records/people.ndjson") as Person[];
   past = readHistory(
     length,
@@ -354,8 +383,10 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     ["sites", "accounts", "artifacts", "people"].flatMap(
       (kind) => lines(`briefs/${kind}.ndjson`) as Brief[],
     ),
+    cultures,
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
+  world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
   chosen = undefined;
   year = length;
@@ -534,6 +565,11 @@ function showRecord(): void {
   const site = past.siteById.get(chosen ?? "");
   if (site) {
     page.replaceChildren(...createSitePage(site, past, year, actions));
+    return;
+  }
+  const culture = past.cultureById.get(chosen ?? "");
+  if (culture) {
+    page.replaceChildren(...createCulturePage(culture, world.ruleset!, past, year, actions));
     return;
   }
   const realm = past.realmById.get(chosen ?? "");

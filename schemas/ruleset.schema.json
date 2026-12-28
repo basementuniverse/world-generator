@@ -254,6 +254,186 @@
       },
       "type": "array"
     },
+    "cultures": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A way of life. Each people begins with one. Later ones grow out of them, by parting from each other and by mixing.",
+        "properties": {
+          "customs": {
+            "description": "One of each kind of custom in the ruleset.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "fights": {
+            "description": "How common each way of fighting is among them, compared with 1 for any that is left out. It counts together with what someone is like.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "graves": {
+            "additionalProperties": false,
+            "description": "The kinds of site that they build for their dead.",
+            "properties": {
+              "battlefield": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "home": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "home",
+              "battlefield"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "makes": {
+            "description": "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "people": {
+            "description": "The people who have it when the history begins.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "style": {
+            "description": "How they build, as one of the building styles in the ruleset.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": false,
+            "properties": {
+              "freedom": {
+                "description": "Ruling themselves. Settlements break away more easily.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "glory": {
+                "description": "Winning fame in battle. It makes people bold and ambitious.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "honour": {
+                "description": "Keeping promises and sparing the weak. It makes people honourable.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "openness": {
+                "description": "Welcoming strangers and what they bring.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "tradition": {
+                "description": "Keeping to the old ways. It takes longer to change them, or to part from others.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wealth": {
+                "description": "Work, trade and good order. It makes people better stewards.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "honour",
+              "glory",
+              "wealth",
+              "tradition",
+              "openness",
+              "freedom"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "people",
+          "values",
+          "customs",
+          "style",
+          "fights",
+          "makes",
+          "graves"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "customs": {
+      "items": {
+        "additionalProperties": false,
+        "description": "Something that the people of a culture do in their own way.",
+        "properties": {
+          "description": {
+            "description": "What people do, for whoever makes a game. It is not in the bundle's records.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it is about, such as `greeting` or `feast`. Every culture has one custom of each kind.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value that leads to it. If this is left out, it suits everybody.",
+            "enum": [
+              "honour",
+              "glory",
+              "wealth",
+              "tradition",
+              "openness",
+              "freedom"
+            ]
+          },
+          "when": {
+            "description": "Whether they have much or little of it.",
+            "enum": [
+              "high",
+              "low"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "description": {
       "type": "string"
     },
@@ -527,25 +707,6 @@
             "exclusiveMinimum": 0,
             "type": "number"
           },
-          "graves": {
-            "additionalProperties": false,
-            "description": "The kinds of site that they build for their dead.",
-            "properties": {
-              "battlefield": {
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                "type": "string"
-              },
-              "home": {
-                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "home",
-              "battlefield"
-            ],
-            "type": "object"
-          },
           "growth": {
             "description": "Share by which they increase each year when they have plenty of food.",
             "maximum": 0.1,
@@ -633,23 +794,12 @@
             ],
             "type": "object"
           },
-          "makes": {
-            "description": "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
-            "patternProperties": {
-              "^[a-z0-9]+(-[a-z0-9]+)*$": {
-                "maximum": 1,
-                "minimum": 0,
-                "type": "number"
-              }
-            },
-            "type": "object"
-          },
           "names": {
             "additionalProperties": false,
             "description": "How they name things.",
             "properties": {
               "forms": {
-                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. The life of someone uses `life`, with their name. `other` is used for anything left out.",
+                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
                 "patternProperties": {
                   "^[a-z0-9]+(-[a-z0-9]+)*$": {
                     "items": {
@@ -744,7 +894,7 @@
           },
           "temperament": {
             "additionalProperties": false,
-            "description": "What they are usually like. Each person differs from it.",
+            "description": "What they are usually like in their first culture. Each person differs from it, and so do later cultures.",
             "properties": {
               "ambition": {
                 "description": "How much they want more power and land.",
@@ -794,8 +944,6 @@
           "names",
           "life",
           "succession",
-          "graves",
-          "makes",
           "temperament",
           "growth",
           "density",
@@ -1399,6 +1547,71 @@
       },
       "type": "array"
     },
+    "styles": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A way of building that somebody can recognise.",
+        "properties": {
+          "description": {
+            "description": "What it looks like, for whoever makes a game.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "materials": {
+            "description": "How much they prefer each resource, compared with 1 for one that is left out. A new culture chooses a style whose materials it has.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "method": {
+            "description": "How they build, such as `cut-into-rock`, `dressed-stone` or `timber-frame`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "ornaments": {
+            "description": "How they decorate what they build.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "shapes": {
+            "description": "Shapes that are typical of it.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "stonework": {
+            "description": "How they work stone, such as `cut-into-rock`, `dressed-blocks` or `rough-stones`. It also holds for the tombs of those who build of something else.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "method",
+          "stonework",
+          "materials",
+          "shapes",
+          "ornaments"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "version": {
       "pattern": "^\\d+\\.\\d+\\.\\d+$",
       "type": "string"
@@ -1502,6 +1715,9 @@
     "resources",
     "knowledge",
     "peoples",
+    "cultures",
+    "customs",
+    "styles",
     "manners",
     "buildings",
     "artifacts",

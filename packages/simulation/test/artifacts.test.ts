@@ -84,7 +84,7 @@ test("artifacts have names, and change nothing else in the history", () => {
   for (const { id } of artifacts) expect(names.has(id)).toBe(true);
   const ruleset = structuredClone(rulesetFile) as unknown as Ruleset;
   ruleset.artifacts = [];
-  for (const people of ruleset.peoples) people.makes = {};
+  for (const culture of ruleset.cultures) culture.makes = {};
   const without = generateWorld(settings, ruleset);
   expect(linesOf(without, ARTIFACTS)).toEqual([]);
   for (const path of ["wars", "realms", "settlements", "roads"]) {

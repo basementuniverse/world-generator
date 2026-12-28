@@ -2,6 +2,7 @@ import type {
   Account,
   Artifact,
   Brief,
+  Culture,
   Grievance,
   HistoryDate,
   HistoryEvent,
@@ -29,6 +30,9 @@ export interface History {
   /** In the order of their numbers on the map of who holds the land. */
   realms: readonly Realm[];
   realmById: ReadonlyMap<string, Realm>;
+  /** In the order of their numbers on the maps of cultures. */
+  cultures: readonly Culture[];
+  cultureById: ReadonlyMap<string, Culture>;
   personById: ReadonlyMap<string, Person>;
   /** The events that each event led to. */
   effectsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
@@ -75,6 +79,7 @@ export function readHistory(
   organisations: readonly Organisation[] = [],
   accounts: readonly Account[] = [],
   briefs: readonly Brief[] = [],
+  cultures: readonly Culture[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -102,6 +107,8 @@ export function readHistory(
     settlementById: byId(settlements),
     realms,
     realmById: byId(realms),
+    cultures,
+    cultureById: byId(cultures),
     personById: byId(persons),
     eventsOf,
     effectsOf,
@@ -153,6 +160,18 @@ export function ownerIn(
   return abandoned && abandoned.year <= year ? undefined : latest(owners, year)?.realm;
 }
 
+/** The culture that a settlement had in one year. */
+export function cultureIn(
+  { cultures = [] }: Partial<Settlement>,
+  year: number,
+): string | undefined {
+  return latest(cultures, year)?.culture;
+}
+
+export function isCulture({ began, ended }: Culture, year: number): boolean {
+  return began.year <= year && !(ended && ended.year <= year);
+}
+
 export function isRealm({ founded, ended }: Realm, year: number): boolean {
   return founded.year <= year && !(ended && ended.year <= year);
 }
@@ -196,6 +215,25 @@ const traitWords: Record<keyof Person["traits"], readonly [low: string, high: st
   warcraft: ["no leader in war", "skilled in war"],
   stewardship: ["a poor steward", "an able steward"],
 };
+
+const valueWords: Record<keyof Culture["values"], readonly [low: string, high: string]> = {
+  honour: ["little trust in promises", "honour"],
+  glory: ["peace and quiet", "glory in battle"],
+  wealth: ["a simple life", "work and wealth"],
+  tradition: ["new ideas", "old traditions"],
+  openness: ["keeping to themselves", "welcoming strangers"],
+  freedom: ["obeying their rulers", "freedom"],
+};
+
+/** What a culture thinks is important, in words, with the strongest first. */
+export function describeValues(values: Culture["values"]): string {
+  const strength = (value: number) => Math.abs(value - 0.5);
+  return (Object.keys(valueWords) as (keyof Culture["values"])[])
+    .filter((name) => strength(values[name]) >= 0.1)
+    .sort((a, b) => strength(values[b]) - strength(values[a]))
+    .map((name) => valueWords[name][values[name] > 0.5 ? 1 : 0])
+    .join(", ");
+}
 
 /** What sets someone apart, in words. It is empty for someone who is usual in every way. */
 export function describeTraits(traits: Person["traits"]): string {
@@ -312,6 +350,10 @@ export const eventColours: Record<string, string> = {
   haunting: "#6a3fb5",
   "organisation-founding": "#2f7f86",
   writing: "#4a6b8a",
+  "culture-split": "#a0522d",
+  "culture-mixing": "#5a8f3c",
+  "culture-change": "#b07aa1",
+  "culture-end": "#54484a",
 };
 
 export interface EventFilter {
@@ -429,6 +471,16 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
       return `Founding of ${nameIn("organisation", "an organisation")}`;
     case "writing":
       return `${nameIn("author", "Someone")} write ${nameIn("account", "a book")}`;
+    case "culture-split":
+      return `${nameIn("culture", "Some people")} part from ${nameIn("parent", "the others")}`;
+    case "culture-mixing": {
+      const [one, other] = participants.filter(({ role }) => role === "parent");
+      return `${nameOf(one?.id, "One culture")} and ${nameOf(other?.id, "another")} become ${nameIn("culture", "one")}`;
+    }
+    case "culture-change":
+      return `${settlement} takes up the ways of ${nameIn("culture", "others")}`;
+    case "culture-end":
+      return `Nobody follows the ways of ${nameIn("culture", "a culture")} any more`;
     case "birth":
       return `Birth of ${nameIn("child", "someone")}`;
     case "death":
@@ -500,7 +552,12 @@ const reasons: Record<string, string> = {
   agreement: "by agreement",
   rebellion: "by rebellion",
   distance: "too far from the capital",
-  strangers: "ruled by another people",
+  strangers: "ruled by people with other ways",
+  "other-ruler": "they had long been ruled by others",
+  "no-ruler": "they had long lived by themselves",
+  "shared-land": "they had long lived together",
+  rulers: "as their rulers do",
+  neighbours: "as the people around them do",
   "child-ruler": "ruled by a child",
   "poor-ruler": "badly ruled",
   size: "the realm grew too large",

@@ -1,6 +1,7 @@
 import type { HistoryEvent } from "@world-generator/schemas";
 import type { Random } from "../basics/random.ts";
 import type { Season } from "./calendar.ts";
+import type { Cultures } from "./cultures.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
 import type { Figure, Persons } from "./persons.ts";
@@ -18,7 +19,10 @@ const PRESSURE = {
   /** Distance from the capital, which counts fully at this effort beyond the least. */
   distance: 0.45,
   far: 300,
+  /** For those who have nothing in common with the capital. */
   strangers: 0.3,
+  /** How much a love of freedom adds, or a lack of it takes away. */
+  freedom: 0.2,
   poorRuler: 0.35,
   childRuler: 0.2,
   hunger: 0.2,
@@ -42,6 +46,7 @@ const SETTLED = 25;
 export function unrestSystem(
   realms: Realms,
   relations: Relations,
+  cultures: Cultures,
   persons: Persons,
   troubles: Troubles,
   founder: RealmFounder,
@@ -66,7 +71,8 @@ export function unrestSystem(
       "distance",
       joined.event,
     );
-    if (mainPeople(town) !== realm.people) add(PRESSURE.strangers, "strangers", joined.event);
+    const nearness = cultures.nearness(town.culture, realm.capital.culture);
+    add(PRESSURE.strangers * (1 - nearness), "strangers", joined.event);
     if (!persons.isAdult(ruler, dateOf(season)))
       add(PRESSURE.childRuler, "child-ruler", crowned.event);
     add(PRESSURE.poorRuler * (0.6 - ruler.traits.stewardship), "poor-ruler", crowned.event);
@@ -86,7 +92,8 @@ export function unrestSystem(
       add(PRESSURE.conquered * old, "conquered", joined.event);
     }
     reasons.sort((a, b) => b.strength - a.strength);
-    return { total: reasons.reduce((sum, { strength }) => sum + strength, 0), reasons };
+    const freedom = PRESSURE.freedom * (town.culture.record.values.freedom - 0.5);
+    return { total: reasons.reduce((sum, { strength }) => sum + strength, freedom), reasons };
   };
 
   /** Someone who would lead a settlement away from its realm. */

@@ -2,6 +2,10 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "Something made for someone important, which has a name.",
   "properties": {
+    "culture": {
+      "description": "The culture whose way of making things it shows.",
+      "type": "string"
+    },
     "id": {
       "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
       "type": "string"
@@ -106,7 +110,7 @@
       "type": "array"
     },
     "people": {
-      "description": "The people whose way of making things it shows.",
+      "description": "The people of its maker.",
       "type": "string"
     },
     "purpose": {
@@ -197,6 +201,7 @@
     "kind",
     "purpose",
     "people",
+    "culture",
     "made",
     "making",
     "maker",

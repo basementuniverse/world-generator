@@ -227,6 +227,10 @@
             "forgotten"
           ]
         },
+        "culture": {
+          "description": "The culture whose way of building it shows.",
+          "type": "string"
+        },
         "died": {
           "properties": {
             "day": {
@@ -368,6 +372,29 @@
           "description": "As named in the ruleset, such as `barrow`.",
           "type": "string"
         },
+        "look": {
+          "description": "What is typical of the way in which it was built.",
+          "properties": {
+            "ornaments": {
+              "description": "How they decorate what they build.",
+              "items": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "stonework": {
+              "description": "How they work stone, such as `cut-into-rock`, `dressed-blocks` or `rough-stones`. It also holds for the tombs of those who build of something else.",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "stonework",
+            "ornaments"
+          ],
+          "type": "object"
+        },
         "material": {
           "description": "What it is built of. If this is left out, it is only earth and loose stone.",
           "properties": {
@@ -436,7 +463,7 @@
           "type": "array"
         },
         "people": {
-          "description": "The people whose way of building it shows.",
+          "description": "The people of the one who is buried there.",
           "type": "string"
         },
         "person": {
@@ -459,6 +486,10 @@
           "description": "The settlement that it was built near, if there was one.",
           "type": "string"
         },
+        "style": {
+          "description": "The way in which it was built, as in the ruleset.",
+          "type": "string"
+        },
         "x": {
           "description": "Metres east of the world's north-west corner.",
           "type": "number"
@@ -476,9 +507,12 @@
         "region",
         "built",
         "people",
+        "culture",
+        "style",
         "person",
         "features",
         "purpose",
+        "look",
         "age",
         "condition",
         "biome",

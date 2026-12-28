@@ -60,12 +60,17 @@
           "material": {
             "description": "The resource that it is mainly made of.",
             "type": "string"
+          },
+          "style": {
+            "description": "The way in which it was built, as in the ruleset.",
+            "type": "string"
           }
         },
         "required": [
           "kind",
           "built",
           "construction",
+          "style",
           "material"
         ],
         "type": "object"
@@ -81,6 +86,46 @@
           "mining"
         ]
       },
+      "type": "array"
+    },
+    "cultures": {
+      "description": "Whose ways it followed, in order. The last one is the latest.",
+      "items": {
+        "properties": {
+          "culture": {
+            "type": "string"
+          },
+          "event": {
+            "description": "The event that brought it about.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "culture",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
       "type": "array"
     },
     "founded": {
@@ -265,6 +310,7 @@
     "founded",
     "founding",
     "owners",
+    "cultures",
     "peoples",
     "character",
     "buildings",

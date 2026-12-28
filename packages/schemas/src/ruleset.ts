@@ -322,6 +322,77 @@ export const Manner = Type.Object(
 );
 export type Manner = Type.Static<typeof Manner>;
 
+/** What a culture thinks is important. Each is a number from 0 to 1, where 0.5 is usual. */
+export const valueNames = ["honour", "glory", "wealth", "tradition", "openness", "freedom"] as const;
+export type Value = (typeof valueNames)[number];
+export const Values = Type.Object(
+  {
+    honour: { ...Share, description: "Keeping promises and sparing the weak. It makes people honourable." },
+    glory: { ...Share, description: "Winning fame in battle. It makes people bold and ambitious." },
+    wealth: { ...Share, description: "Work, trade and good order. It makes people better stewards." },
+    tradition: {
+      ...Share,
+      description: "Keeping to the old ways. It takes longer to change them, or to part from others.",
+    },
+    openness: { ...Share, description: "Welcoming strangers and what they bring." },
+    freedom: { ...Share, description: "Ruling themselves. Settlements break away more easily." },
+  },
+  strict,
+);
+export type Values = Type.Static<typeof Values>;
+
+export const Custom = Type.Object(
+  {
+    id: Name,
+    kind: {
+      ...Name,
+      description:
+        "What it is about, such as `greeting` or `feast`. Every culture has one custom of each kind.",
+    },
+    description: Type.String({
+      minLength: 1,
+      description: "What people do, for whoever makes a game. It is not in the bundle's records.",
+    }),
+    value: Type.Optional(
+      Type.Enum([...valueNames], {
+        description: "The value that leads to it. If this is left out, it suits everybody.",
+      }),
+    ),
+    when: Type.Optional(
+      Type.Enum(["high", "low"], { description: "Whether they have much or little of it." }),
+    ),
+  },
+  { ...strict, description: "Something that the people of a culture do in their own way." },
+);
+export type Custom = Type.Static<typeof Custom>;
+
+export const BuildingStyle = Type.Object(
+  {
+    id: Name,
+    description: Type.String({
+      minLength: 1,
+      description: "What it looks like, for whoever makes a game.",
+    }),
+    method: {
+      ...Name,
+      description: "How they build, such as `cut-into-rock`, `dressed-stone` or `timber-frame`.",
+    },
+    stonework: {
+      ...Name,
+      description:
+        "How they work stone, such as `cut-into-rock`, `dressed-blocks` or `rough-stones`. It also holds for the tombs of those who build of something else.",
+    },
+    materials: Type.Record(Name, Type.Number({ exclusiveMinimum: 0 }), {
+      description:
+        "How much they prefer each resource, compared with 1 for one that is left out. A new culture chooses a style whose materials it has.",
+    }),
+    shapes: Type.Array(Name, { minItems: 1, description: "Shapes that are typical of it." }),
+    ornaments: Type.Array(Name, { description: "How they decorate what they build." }),
+  },
+  { ...strict, description: "A way of building that somebody can recognise." },
+);
+export type BuildingStyle = Type.Static<typeof BuildingStyle>;
+
 /** What an opponent of one of the dead can take away from it. */
 const Loss = { ...Share, description: "How much of it is lost. At 1, nothing is left." };
 
@@ -504,6 +575,45 @@ export const ArtifactKind = Type.Object(
 );
 export type ArtifactKind = Type.Static<typeof ArtifactKind>;
 
+const Makes = Type.Record(Name, Share, {
+  description: "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
+});
+const Graves = Type.Object(
+  { home: Name, battlefield: Name },
+  { ...strict, description: "The kinds of site that they build for their dead." },
+);
+const Fights = Type.Record(Name, Type.Number({ exclusiveMinimum: 0 }), {
+  description:
+    "How common each way of fighting is among them, compared with 1 for any that is left out. It counts together with what someone is like.",
+});
+
+/** What cultures pass on, and change. */
+export const cultureWays = {
+  values: Values,
+  customs: Type.Array(Name, {
+    uniqueItems: true,
+    description: "One of each kind of custom in the ruleset.",
+  }),
+  style: { ...Name, description: "How they build, as one of the building styles in the ruleset." },
+  fights: Fights,
+  makes: Makes,
+  graves: Graves,
+};
+
+export const StartingCulture = Type.Object(
+  {
+    id: Name,
+    people: { ...Name, description: "The people who have it when the history begins." },
+    ...cultureWays,
+  },
+  {
+    ...strict,
+    description:
+      "A way of life. Each people begins with one. Later ones grow out of them, by parting from each other and by mixing.",
+  },
+);
+export type StartingCulture = Type.Static<typeof StartingCulture>;
+
 const ProperName = Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" });
 const GivenNames = Type.Array(ProperName, { minItems: 1, uniqueItems: true });
 
@@ -519,7 +629,7 @@ export const NameStyle = Type.Object(
       Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
       {
         description:
-          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. The life of someone uses `life`, with their name. `other` is used for anything left out.",
+          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
       },
     ),
     persons: Type.Object(
@@ -577,17 +687,9 @@ export const People = Type.Object(
       description:
         "How their realms find the next ruler. `eldest` is the eldest child of the last one, and `chosen` is any grown-up relative that the others agree on.",
     }),
-    graves: Type.Object(
-      { home: Name, battlefield: Name },
-      { ...strict, description: "The kinds of site that they build for their dead." },
-    ),
-    makes: Type.Record(Name, Share, {
-      description:
-        "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
-    }),
     temperament: Type.Object(Traits.properties, {
       ...strict,
-      description: "What they are usually like. Each person differs from it.",
+      description: "What they are usually like in their first culture. Each person differs from it, and so do later cultures.",
     }),
     growth: Type.Number({
       minimum: 0,
@@ -640,6 +742,9 @@ export const Ruleset = Type.Object(
     resources: Type.Array(Type.Union([DepositResource, CoverResource])),
     knowledge: Type.Array(Knowledge),
     peoples: Type.Array(People),
+    cultures: Type.Array(StartingCulture),
+    customs: Type.Array(Custom),
+    styles: Type.Array(BuildingStyle),
     manners: Type.Array(Manner),
     buildings: Type.Array(Building),
     artifacts: Type.Array(ArtifactKind),

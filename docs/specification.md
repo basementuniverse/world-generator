@@ -160,16 +160,18 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | --- | --- |
 | Peoples | Lifespan, fertility, how rulers are succeeded, preferred terrain and climate, temperament, physical traits, special abilities |
 | Manners | Ways of ruling and fighting that a person can be known for, and what defeats those who fight like that |
-| Starting cultures | Values, customs, building style, favoured crafts, language |
+| Starting cultures | One for each people: values, customs, building style, usual ways of fighting, favoured crafts, graves, language |
+| Customs | What people do in their own way, by kind, and which value leads to it. A culture has one of each kind |
+| Building styles | A method, such as cutting into rock or timber frames, the materials it prefers, and the shapes and ornaments that it can be recognised by |
 | Rocks | The kinds of rock, and where each occurs |
 | Biomes | Conditions in which each occurs, farming value, travel cost |
 | Resources and goods | Where each occurs, how it is extracted, its uses, whether it regrows |
-| Artifacts | Kinds of thing that are made for important people and remembered, and what they are made of. Each people says how often it makes each kind |
+| Artifacts | Kinds of thing that are made for important people and remembered, and what they are made of. Each culture says how often it makes each kind |
 | Knowledge | Areas such as farming, metalworking, seafaring, writing and warfare, and what each level makes possible |
 | Organisations | Guilds, orders, temples and similar: why they form, which building they need, whether they write books, their ranks, what members gain access to |
 | Languages | Sounds, name stems, name structures and how languages change over time |
 | Places and features | Kinds of site and building, and what each can contain |
-| Tombs | Kinds of tomb, what each can contain, and which of them each people builds |
+| Tombs | Kinds of tomb, what each can contain. Each culture says which of them it builds |
 | Local stories | Patterns for small events within a settlement or site (section 8.2) |
 | Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
 | Deep history | Optional facts older than the simulation (section 6.2) |
@@ -243,6 +245,17 @@ A person who becomes important may gain a legend, which grows or fades after the
 Groups move toward good land and away from hunger and danger. A settlement forms where enough people gather, and grows with food, trade and safety. It can shrink, be destroyed or be abandoned, leaving a ruin. Later settlers may build on the same place.
 
 Each settlement keeps a construction record: what kind of thing was built, when, in which style, from which material, and where the material came from. This gives a town generator the reasons for old centres, rebuilt districts and foreign oak.
+
+**Cultures** begin with one for each people, and live in the people of each cell and in each settlement. Six values describe what a culture thinks is important: honour, glory, wealth, tradition, openness and freedom, each from 0 to 1.
+
+- **They spread.** Migrants bring their ways with them. People slowly take up the ways of most of those around them, of the nearest settlement and of their ruler, sooner if they are open and later if they keep to tradition. A settlement that does so has an event.
+- **They part.** A region that has long been under another ruler than the rest of its culture becomes a culture of its own. Its values drift, some customs change, and it can take up a building style that suits the materials around it.
+- **They mix.** Two cultures that have long shared a region under one ruler can become one, with ways from both.
+- **They end** when nobody follows them any more.
+
+A culture never changes by itself, because a group whose ways change becomes a new one. So whatever a record says about a culture holds for as long as the culture lasts.
+
+Cultures matter for the rest of the history. People under a ruler with other ways are ruled less firmly and break away sooner, and a love of freedom adds to that. Realms with a similar culture think better of each other. What a culture values shifts what its people are like, and it decides how they build, bury their dead and make artifacts, and which ways of fighting are common.
 
 ### 7.4 Trade
 
@@ -516,6 +529,7 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - the largest share of the world held by one realm
 - wars, collapses and foundings per century
 - how many peoples and cultures survive
+- how common the commonest way of fighting is
 - how many events have a recorded cause, and how long the chains are
 - how often nudges were needed
 - how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet

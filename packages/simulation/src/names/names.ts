@@ -10,13 +10,13 @@ const NAMED_RIVER = 20;
 const NAMED_LAKE = 2e7;
 
 /**
- * Names every settlement, realm, war, artifact, site, organisation, account and person with a record, and the land around them. A name depends only on the thing itself, unless
+ * Names every settlement, culture, realm, war, artifact, site, organisation, account and person with a record, and the land around them. A name depends only on the thing itself, unless
  * something else already has it, so one more settlement does not rename the others.
  */
 export function createNames(
   { peoples }: Ruleset,
   { areas, rivers, lakes, places }: Land,
-  { events, settlements, realms, persons, wars, artifacts }: History,
+  { events, settlements, cultures, realms, persons, wars, artifacts }: History,
   { sites, organisations, accounts }: Legacy,
   streams: RandomStreams,
 ): NamedThing[] {
@@ -103,6 +103,32 @@ export function createNames(
     const free = choices.find((name) => !taken.has(name));
     give(id, people, free ?? number((nth) => `${choices[0]!}${nth}`, taken));
   }
+  /** Names something after something else. */
+  const nameAfter = (id: string, people: string, kinds: readonly string[], base: string) => {
+    const { forms } = styles.get(people)!;
+    const kind = [...kinds, "other"].find((kind) => Object.hasOwn(forms, kind))!;
+    const form = streams.open(`names/${id}`).pick(forms[kind]!);
+    give(
+      id,
+      people,
+      number((nth) => `${join(form, names.get(base)!)}${nth}`, taken),
+    );
+  };
+  // A culture is known by where it began.
+  for (const { id, people, region, beginning } of cultures) {
+    const { forms } = styles.get(people)!;
+    const event = events.find((other) => other.id === beginning)!;
+    const own = event.participants.filter(({ role }) => role === "settlement");
+    const shuffled = streams
+      .open(`names/${id}`)
+      .shuffle([...(forms["culture"] ?? forms["other"]!)]);
+    // Where several began, the later ones are known by a settlement of theirs.
+    const choices = [region, ...own.map((settlement) => settlement.id)].flatMap((base) =>
+      shuffled.map((form) => join(form, names.get(base)!)),
+    );
+    const free = choices.find((name) => !taken.has(name));
+    give(id, people, free ?? number((nth) => `${choices[0]!}${nth}`, taken));
+  }
   // A war is known by the first settlement that was fought over, or by where the two realms met.
   const about = new Map<string, string>();
   for (const { type, place, participants } of events) {
@@ -125,17 +151,6 @@ export function createNames(
     );
   }
   for (const { id, kind, people } of artifacts) add(id, people, [kind, "artifact"]);
-  /** Names something after something else. */
-  const nameAfter = (id: string, people: string, kinds: readonly string[], base: string) => {
-    const { forms } = styles.get(people)!;
-    const kind = [...kinds, "other"].find((kind) => Object.hasOwn(forms, kind))!;
-    const form = streams.open(`names/${id}`).pick(forms[kind]!);
-    give(
-      id,
-      people,
-      number((nth) => `${join(form, names.get(base)!)}${nth}`, taken),
-    );
-  };
   for (const { id, kind, people, person } of sites) nameAfter(id, people, [kind, "grave"], person);
   for (const { id, kind, people, seat } of organisations) {
     nameAfter(id, people, [kind, "organisation"], seat);

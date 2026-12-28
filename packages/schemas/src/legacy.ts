@@ -67,7 +67,9 @@ export const Site = Type.Object(
     ),
     built: HistoryDate,
     building: Type.String({ description: "The event in which it was built." }),
-    people: Type.String({ description: "The people whose way of building it shows." }),
+    people: Type.String({ description: "The people of the one who is buried there." }),
+    culture: Type.String({ description: "The culture whose way of building it shows." }),
+    style: Type.String({ description: "The way in which it was built, as in the ruleset." }),
     person: Type.String({ description: "Who is buried there." }),
     material: Type.Optional(
       Type.Object(

@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.16.0",
+  "version": "0.7.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -795,7 +795,8 @@
           "axe": ["{}cleaver", "{}fell"],
           "war": ["War of {}", "{} War"],
           "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
-          "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"]
+          "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"],
+          "culture": ["{} Folk", "People of {}", "{}ers"]
         },
         "persons": {
           "female": [
@@ -898,15 +899,6 @@
         "children": 3
       },
       "succession": "eldest",
-      "graves": {
-        "home": "chamber-tomb",
-        "battlefield": "barrow"
-      },
-      "makes": {
-        "sword": 1,
-        "spear": 0.5,
-        "axe": 0.3
-      },
       "temperament": {
         "ambition": 0.55,
         "boldness": 0.5,
@@ -1047,7 +1039,8 @@
           "warhammer": ["{}slag", "{}brjot", "{}hamar"],
           "war": ["War of {}", "{} War"],
           "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
-          "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"]
+          "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"],
+          "culture": ["{} Clans", "{} Kin", "Children of {}"]
         },
         "persons": {
           "female": [
@@ -1134,15 +1127,6 @@
         "children": 2.4
       },
       "succession": "chosen",
-      "graves": {
-        "home": "rock-hall",
-        "battlefield": "cairn"
-      },
-      "makes": {
-        "warhammer": 1,
-        "axe": 1,
-        "sword": 0.2
-      },
       "temperament": {
         "ambition": 0.4,
         "boldness": 0.45,
@@ -1158,6 +1142,412 @@
         "people": 7000,
         "reach": 160
       }
+    }
+  ],
+  "cultures": [
+    {
+      "id": "lowlanders",
+      "people": "humans",
+      "values": {
+        "honour": 0.5,
+        "glory": 0.6,
+        "wealth": 0.5,
+        "tradition": 0.45,
+        "openness": 0.6,
+        "freedom": 0.55
+      },
+      "customs": [
+        "bow-and-name",
+        "harvest-feast",
+        "mourning-year",
+        "first-watch",
+        "bread-and-salt",
+        "payment-for-harm"
+      ],
+      "style": "timber-frame",
+      "fights": {
+        "leads-the-charge": 1.4,
+        "single-combat": 1.2,
+        "ambush-and-raid": 1.3,
+        "burns-the-land": 1.2,
+        "strong-defence": 0.8,
+        "strict-drill": 0.8
+      },
+      "makes": {
+        "sword": 1,
+        "spear": 0.5,
+        "axe": 0.3
+      },
+      "graves": {
+        "home": "chamber-tomb",
+        "battlefield": "barrow"
+      }
+    },
+    {
+      "id": "mountain-halls",
+      "people": "dwarves",
+      "values": {
+        "honour": 0.65,
+        "glory": 0.45,
+        "wealth": 0.65,
+        "tradition": 0.7,
+        "openness": 0.3,
+        "freedom": 0.45
+      },
+      "customs": [
+        "hand-on-stone",
+        "founders-feast",
+        "names-in-stone",
+        "first-work",
+        "guest-at-the-gate",
+        "oath-before-elders"
+      ],
+      "style": "cut-into-rock",
+      "fights": {
+        "strong-defence": 1.6,
+        "patient-siege": 1.4,
+        "strict-drill": 1.2,
+        "ambush-and-raid": 0.6,
+        "burns-the-land": 0.5,
+        "leads-the-charge": 0.8
+      },
+      "makes": {
+        "warhammer": 1,
+        "axe": 1,
+        "sword": 0.2
+      },
+      "graves": {
+        "home": "rock-hall",
+        "battlefield": "cairn"
+      }
+    }
+  ],
+  "customs": [
+    {
+      "id": "bow-and-name",
+      "kind": "greeting",
+      "description": "They bow, and say their own name and that of their home."
+    },
+    {
+      "id": "hand-on-stone",
+      "kind": "greeting",
+      "description": "They put a hand on the wall or the ground before they speak.",
+      "value": "tradition",
+      "when": "high"
+    },
+    {
+      "id": "clasped-arms",
+      "kind": "greeting",
+      "description": "They clasp each other by the forearm, to show that neither holds a weapon.",
+      "value": "glory",
+      "when": "high"
+    },
+    {
+      "id": "shared-cup",
+      "kind": "greeting",
+      "description": "Whoever was there first offers a drink from their own cup.",
+      "value": "openness",
+      "when": "high"
+    },
+    {
+      "id": "silent-nod",
+      "kind": "greeting",
+      "description": "They nod and say nothing until the other has spoken.",
+      "value": "openness",
+      "when": "low"
+    },
+    {
+      "id": "harvest-feast",
+      "kind": "feast",
+      "description": "When the harvest is in, everyone eats at one long table outside."
+    },
+    {
+      "id": "founders-feast",
+      "kind": "feast",
+      "description": "They eat together on the day that their home was founded, and read out who began it.",
+      "value": "tradition",
+      "when": "high"
+    },
+    {
+      "id": "victory-feast",
+      "kind": "feast",
+      "description": "They act out an old battle, and the winner sits at the head of the table.",
+      "value": "glory",
+      "when": "high"
+    },
+    {
+      "id": "market-feast",
+      "kind": "feast",
+      "description": "A great market lasts for a week, and no debts are asked for during it.",
+      "value": "wealth",
+      "when": "high"
+    },
+    {
+      "id": "night-of-masks",
+      "kind": "feast",
+      "description": "For one night everyone wears a mask, and nobody has to obey anyone.",
+      "value": "freedom",
+      "when": "high"
+    },
+    {
+      "id": "mourning-year",
+      "kind": "mourning",
+      "description": "The family wears one colour for a year."
+    },
+    {
+      "id": "names-in-stone",
+      "kind": "mourning",
+      "description": "The name of each of the dead is cut into a wall that everyone passes.",
+      "value": "tradition",
+      "when": "high"
+    },
+    {
+      "id": "weapon-on-the-door",
+      "kind": "mourning",
+      "description": "The weapon of the dead hangs on the door until someone is worthy of it.",
+      "value": "glory",
+      "when": "high"
+    },
+    {
+      "id": "gifts-to-strangers",
+      "kind": "mourning",
+      "description": "What the dead owned is given to those who did not know them.",
+      "value": "wealth",
+      "when": "low"
+    },
+    {
+      "id": "songs-of-truth",
+      "kind": "mourning",
+      "description": "They sing about what the dead did, the bad as well as the good.",
+      "value": "honour",
+      "when": "high"
+    },
+    {
+      "id": "first-watch",
+      "kind": "coming-of-age",
+      "description": "The young keep watch alone for one whole night."
+    },
+    {
+      "id": "first-work",
+      "kind": "coming-of-age",
+      "description": "The young show something that they made without help.",
+      "value": "wealth",
+      "when": "high"
+    },
+    {
+      "id": "first-hunt",
+      "kind": "coming-of-age",
+      "description": "The young go out alone, and come back with an animal that they hunted.",
+      "value": "glory",
+      "when": "high"
+    },
+    {
+      "id": "chosen-name",
+      "kind": "coming-of-age",
+      "description": "The young choose the name that they will be known by.",
+      "value": "freedom",
+      "when": "high"
+    },
+    {
+      "id": "year-abroad",
+      "kind": "coming-of-age",
+      "description": "The young live among strangers for a year.",
+      "value": "openness",
+      "when": "high"
+    },
+    {
+      "id": "bread-and-salt",
+      "kind": "guests",
+      "description": "A guest who has eaten bread and salt may not be harmed."
+    },
+    {
+      "id": "open-door",
+      "kind": "guests",
+      "description": "No door is locked at night, and anyone may sleep by the fire.",
+      "value": "openness",
+      "when": "high"
+    },
+    {
+      "id": "guest-at-the-gate",
+      "kind": "guests",
+      "description": "A guest waits at the gate until someone speaks for them.",
+      "value": "openness",
+      "when": "low"
+    },
+    {
+      "id": "news-for-supper",
+      "kind": "guests",
+      "description": "A guest pays for supper with news or a story.",
+      "value": "wealth",
+      "when": "low"
+    },
+    {
+      "id": "payment-for-harm",
+      "kind": "justice",
+      "description": "Whoever does harm pays the one who was harmed."
+    },
+    {
+      "id": "oath-before-elders",
+      "kind": "justice",
+      "description": "Both sides swear before the oldest, whose word is final.",
+      "value": "tradition",
+      "when": "high"
+    },
+    {
+      "id": "trial-by-combat",
+      "kind": "justice",
+      "description": "Two who cannot agree may fight, and the winner is right.",
+      "value": "glory",
+      "when": "high"
+    },
+    {
+      "id": "vote-of-all",
+      "kind": "justice",
+      "description": "Everyone who lives there votes on what is right.",
+      "value": "freedom",
+      "when": "high"
+    },
+    {
+      "id": "ruler-decides",
+      "kind": "justice",
+      "description": "Only the ruler may judge, and nobody may ask why.",
+      "value": "freedom",
+      "when": "low"
+    }
+  ],
+  "styles": [
+    {
+      "id": "cut-into-rock",
+      "description": "Halls that are cut into living rock, with only a front to be seen from outside.",
+      "method": "cut-into-rock",
+      "stonework": "cut-into-rock",
+      "materials": {
+        "granite": 4,
+        "limestone": 3,
+        "sandstone": 3,
+        "marble": 3,
+        "oak": 0.3,
+        "pine": 0.3,
+        "cedar": 0.3,
+        "hardwood": 0.3,
+        "clay": 0.2
+      },
+      "shapes": ["square-doorway", "thick-pillar", "straight-stair", "low-hall"],
+      "ornaments": ["angular-lines", "carved-names"]
+    },
+    {
+      "id": "dressed-stone",
+      "description": "Walls of stone blocks that are cut to fit, with round arches.",
+      "method": "dressed-stone",
+      "stonework": "dressed-blocks",
+      "materials": {
+        "limestone": 4,
+        "sandstone": 4,
+        "marble": 3,
+        "granite": 2,
+        "oak": 0.5,
+        "pine": 0.4,
+        "cedar": 0.4,
+        "hardwood": 0.4,
+        "clay": 0.5
+      },
+      "shapes": ["round-arch", "square-tower", "barrel-vault"],
+      "ornaments": ["carved-leaves", "carved-beasts"]
+    },
+    {
+      "id": "tall-stone",
+      "description": "High, narrow buildings of pale stone with pointed arches.",
+      "method": "dressed-stone",
+      "stonework": "dressed-blocks",
+      "materials": {
+        "marble": 4,
+        "limestone": 4,
+        "sandstone": 2,
+        "granite": 1,
+        "oak": 0.4,
+        "pine": 0.3,
+        "cedar": 0.5,
+        "hardwood": 0.5,
+        "clay": 0.3
+      },
+      "shapes": ["pointed-arch", "slender-tower", "tall-window"],
+      "ornaments": ["carved-stars", "coloured-glass"]
+    },
+    {
+      "id": "timber-frame",
+      "description": "A frame of heavy beams that is filled with plaster, below a steep roof.",
+      "method": "timber-frame",
+      "stonework": "dressed-blocks",
+      "materials": {
+        "oak": 4,
+        "hardwood": 3,
+        "pine": 2,
+        "cedar": 2,
+        "clay": 1.5,
+        "limestone": 0.6,
+        "sandstone": 0.6,
+        "granite": 0.5,
+        "marble": 0.3
+      },
+      "shapes": ["steep-roof", "jutting-upper-floor", "crossed-beams"],
+      "ornaments": ["painted-beams", "carved-beasts"]
+    },
+    {
+      "id": "stacked-logs",
+      "description": "Long halls of whole logs, with a roof that nearly reaches the ground.",
+      "method": "stacked-logs",
+      "stonework": "rough-stones",
+      "materials": {
+        "pine": 4,
+        "cedar": 4,
+        "oak": 2,
+        "hardwood": 2,
+        "clay": 0.4,
+        "limestone": 0.4,
+        "sandstone": 0.4,
+        "granite": 0.5,
+        "marble": 0.2
+      },
+      "shapes": ["long-hall", "low-eaves", "crossed-gables"],
+      "ornaments": ["woven-knots", "carved-beasts"]
+    },
+    {
+      "id": "baked-brick",
+      "description": "Walls of brick around a yard, with flat roofs and domes.",
+      "method": "brick",
+      "stonework": "dressed-blocks",
+      "materials": {
+        "clay": 5,
+        "sandstone": 1.5,
+        "limestone": 1,
+        "marble": 1,
+        "granite": 0.5,
+        "oak": 0.4,
+        "pine": 0.3,
+        "cedar": 0.8,
+        "hardwood": 0.6
+      },
+      "shapes": ["courtyard", "dome", "flat-roof"],
+      "ornaments": ["patterned-brick", "glazed-tiles"]
+    },
+    {
+      "id": "ringed-stone",
+      "description": "Round buildings of rough stone without mortar, one ring around another.",
+      "method": "rough-stone",
+      "stonework": "rough-stones",
+      "materials": {
+        "granite": 4,
+        "sandstone": 3,
+        "limestone": 3,
+        "marble": 1,
+        "oak": 0.6,
+        "pine": 0.6,
+        "cedar": 0.5,
+        "hardwood": 0.5,
+        "clay": 0.5
+      },
+      "shapes": ["round-house", "ring-wall", "standing-stones"],
+      "ornaments": ["spirals", "carved-names"]
     }
   ],
   "buildings": [

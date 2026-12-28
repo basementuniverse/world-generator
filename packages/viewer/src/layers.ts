@@ -24,6 +24,8 @@ export interface World {
   places: readonly Place[];
   /** The names of the realms, in the order of their numbers on the map. */
   realms: readonly string[];
+  /** The same for the cultures. */
+  cultures: readonly string[];
 }
 
 export type Legend = readonly { colour: string; label: string }[];
@@ -244,6 +246,57 @@ const realmLayer: Layer = {
   },
 };
 
+/** The culture that most people in each cell have, as a number that counts from 1. */
+export function findCultures(grids: Grids, peoples: readonly string[]): Uint16Array {
+  const cultures = peoples.map((id) => grids.get(`culture-${id}`)!.values);
+  const counts = peoples.map((id) => grids.get(`population-${id}`)!.values);
+  return Uint16Array.from(cultures[0] ?? [], (_, cell) => {
+    const own = new Map<number, number>();
+    cultures.forEach((values, p) => {
+      const culture = values[cell]!;
+      if (culture > 0) own.set(culture, (own.get(culture) ?? 0) + counts[p]![cell]!);
+    });
+    return [...own].reduce((best, other) => (other[1] > best[1] ? other : best), [0, 0])[0]!;
+  });
+}
+
+/** Whose ways people follow. */
+function cultureLayer({ peoples = [] }: Partial<Ruleset>): Layer {
+  const ids = peoples.map(({ id }) => id);
+  return {
+    id: "cultures",
+    label: "Cultures",
+    group: "History",
+    changes: true,
+    needs: ["height", ...ids.flatMap((id) => [`culture-${id}`, `population-${id}`])],
+    legend: ({ grids, cultures }) => {
+      const people = new Map<number, number>();
+      for (const id of ids) {
+        const counts = grids.get(`population-${id}`)!.values;
+        grids.get(`culture-${id}`)!.values.forEach((culture, cell) => {
+          if (culture > 0) people.set(culture, (people.get(culture) ?? 0) + counts[cell]!);
+        });
+      }
+      return [
+        ...[...people]
+          .sort(([, a], [, b]) => b - a)
+          .map(([culture, count]) => ({
+            colour: css(realmColour(culture)),
+            label: `${cultures[culture - 1] ?? "Unnamed"}: ${Math.round(count).toLocaleString("en-GB")} outside settlements`,
+          })),
+        { colour: css(EMPTY), label: "Nobody lives here" },
+      ];
+    },
+    paint: ({ grids }) => {
+      const found = findCultures(grids, ids);
+      const { info } = grids.get(`culture-${ids[0]!}`)!;
+      return paintCells(grids, info, (cell) =>
+        found[cell] === 0 ? EMPTY : realmColour(found[cell]!),
+      );
+    },
+  };
+}
+
 /** How many of the people in each place know something. */
 function knowledgeLayers(ruleset: Ruleset): Layer[] {
   const names = (ruleset.peoples ?? []).map(({ id }) => `population-${id}`);
@@ -324,6 +377,7 @@ export function layersOf(world: World): Layer[] {
   const all = ruleset
     ? [
         realmLayer,
+        ...((ruleset.peoples ?? []).length > 0 ? [cultureLayer(ruleset)] : []),
         ...populationLayers(ruleset),
         ...knowledgeLayers(ruleset),
         ...fixedLayers,

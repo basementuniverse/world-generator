@@ -35,6 +35,10 @@
     "must": {
       "description": "What the content has to have, show or say.",
       "properties": {
+        "culture": {
+          "description": "The culture whose way of making things it shows.",
+          "type": "string"
+        },
         "fights": {
           "description": "Battles, sieges and heroic deeds of its owners while they had it.",
           "items": {
@@ -139,7 +143,7 @@
           "type": "array"
         },
         "people": {
-          "description": "The people whose way of making things it shows.",
+          "description": "The people of its maker.",
           "type": "string"
         },
         "purpose": {
@@ -229,6 +233,7 @@
         "kind",
         "purpose",
         "people",
+        "culture",
         "made",
         "maker",
         "settlement",

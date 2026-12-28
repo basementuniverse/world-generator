@@ -29,15 +29,15 @@ const CARRIED = 60_000;
 /** Builds a tomb for every hero who died, and for everyone who was buried with an artifact. */
 export function buildTombs(
   seed: string,
-  { peoples, resources, sites: kinds }: Ruleset,
+  { resources, sites: kinds }: Ruleset,
   land: Land,
-  { events, persons, artifacts, settlements }: History,
+  { events, persons, artifacts, settlements, cultures }: History,
   streams: RandomStreams,
 ): { sites: Site[]; events: HistoryEvent[] } {
   const people = new Map(persons.map((person) => [person.id, person]));
   const relics = new Map(artifacts.map((artifact) => [artifact.id, artifact]));
   const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
-  const styles = new Map(peoples.map(({ id, graves }) => [id, graves]));
+  const ways = new Map(cultures.map((culture) => [culture.id, culture]));
   const heroes = new Set<string>();
   const used: { x: number; y: number }[] = [];
   const result: { sites: Site[]; events: HistoryEvent[] } = { sites: [], events: [] };
@@ -48,7 +48,8 @@ export function buildTombs(
   const build = (person: Person, burial: HistoryEvent, grave: readonly Artifact[]) => {
     const { date, outcome, place } = burial;
     const where = outcome["where"] === "battlefield" ? "battlefield" : "home";
-    const kind = kinds.find(({ id }) => id === styles.get(person.people)![where])!;
+    const { graves, style } = ways.get(person.culture)!;
+    const kind = kinds.find(({ id }) => id === graves[where])!;
     const id = createId("site", seed, { burial: burial.id });
     const random = streams.open(`legacy/${id}`);
     const spot = findSpot(land, place, used, random);
@@ -74,7 +75,7 @@ export function buildTombs(
       participants,
       peoples: [person.people],
       causes: [burial.id],
-      outcome: { built: kind.id, ...(material && { material: material.resource }) },
+      outcome: { built: kind.id, style, ...(material && { material: material.resource }) },
       significance: 0.1,
     });
     const features = planFeatures(
@@ -92,6 +93,8 @@ export function buildTombs(
       built: date,
       building: event.id,
       people: person.people,
+      culture: person.culture,
+      style,
       person: person.id,
       ...(material && { material }),
       features,

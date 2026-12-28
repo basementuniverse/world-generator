@@ -10,7 +10,7 @@ import type {
   PersonBrief,
   SiteBrief,
   War,
-  Weakness,
+  Ruleset,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import { isBefore } from "../history/event-log.ts";
@@ -38,7 +38,7 @@ export function writeBriefs(
   { settlements, wars }: History,
   { events, artifacts, persons, sites, accounts }: Legacy,
   names: readonly NamedThing[],
-  weaknesses: readonly Weakness[],
+  { weaknesses, styles }: Pick<Ruleset, "weaknesses" | "styles">,
 ): Briefs {
   const byId = new Map(events.map((event) => [event.id, event]));
   const own = new Map<string, HistoryEvent[]>();
@@ -109,12 +109,14 @@ export function writeBriefs(
         ]
       : [];
     const dead = people.get(plan.person)!;
+    const { stonework, ornaments } = styles.find(({ id }) => id === plan.style)!;
     return withNames({
       ...start(id),
       kind: "site",
       must: {
         ...plan,
         purpose: "tomb",
+        look: { stonework, ornaments },
         age: year - plan.built.year,
         condition: haunting ? "avoided" : town && !town.abandoned ? "tended" : "forgotten",
         biome: nameAt(land.surface.biome, plan),
