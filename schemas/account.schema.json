@@ -3,7 +3,7 @@
   "description": "What somebody wrote about something that happened.",
   "properties": {
     "about": {
-      "description": "The war that it is about.",
+      "description": "The war or person that it is about.",
       "type": "string"
     },
     "author": {
@@ -105,7 +105,7 @@
       "type": "string"
     },
     "kind": {
-      "description": "`book`. More will be added.",
+      "description": "`book` is about a war, and `life` is about someone who haunts their tomb. More will be added.",
       "type": "string"
     },
     "people": {
@@ -113,7 +113,7 @@
       "type": "string"
     },
     "viewpoint": {
-      "description": "The realm on whose side it is.",
+      "description": "The realm on whose side it is. If this is left out, its author belonged to none.",
       "type": "string"
     },
     "writing": {
@@ -147,7 +147,6 @@
     "writing",
     "author",
     "people",
-    "viewpoint",
     "events",
     "facts",
     "copies"

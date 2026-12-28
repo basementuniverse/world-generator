@@ -671,8 +671,8 @@ function checkAccounts(
     if (!agrees(byId.get(writing), "writing", id, written))
       report("does not agree with its writing");
     const war = subjects.get(about);
-    if (!war) report(`is about ${about}, which does not exist`);
-    else if (![...war.attackers, ...war.defenders].some(({ realm }) => realm === viewpoint)) {
+    if (!war && !persons.has(about)) report(`is about ${about}, which does not exist`);
+    if (war && ![...war.attackers, ...war.defenders].some(({ realm }) => realm === viewpoint)) {
       report(`takes the side of ${viewpoint}, which was not in ${about}`);
     }
     for (const organisation of [author, ...copies.map((copy) => copy.organisation)]) {

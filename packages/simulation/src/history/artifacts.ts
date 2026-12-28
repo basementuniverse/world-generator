@@ -36,6 +36,8 @@ const FALLEN = { captured: 0.55, lost: 0.2 };
 const TROPHY = 0.7;
 /** Chance that people bury artifacts with a hero, and with anyone else, although there is an heir. */
 const BURIED = { hero: 0.6, other: 0.12 };
+/** Chance that a hero who left nothing is buried with something that was made for them. */
+const GRAVE_GIFT = 0.8;
 /** Chance that the artifacts of someone without an heir go to the ruler, instead of the grave. */
 const RETURNED = 0.3;
 /** Chance that someone who falls in the open is buried there, and not at home. */
@@ -123,15 +125,24 @@ export function artifactSystem(
   };
 
   const make = ({ figure, realm, event: reason }: Order, season: Season) => {
-    if (figure.death || realm.record.ended || ownedBy(figure).length > 0) return;
+    if (figure.death || ownedBy(figure).length > 0) return;
+    forge(figure, realm, reason, dateOf(season));
+  };
+
+  /** Makes something for someone, if their realm can. */
+  const forge = (
+    figure: Figure,
+    realm: Realm,
+    reason: HistoryEvent,
+    date: HistoryDate,
+  ): Relic | undefined => {
     const town = realm.capital;
-    if (town.record.abandoned) return;
-    const date = dateOf(season);
+    if (realm.record.ended || town.record.abandoned) return undefined;
     const makes = peoples[mainPeople(town)]!.makes;
     const possible = kinds
       .map((kind) => ({ kind, materials: findMaterials(kind.material, town) }))
       .filter(({ kind, materials }) => materials.length > 0 && (makes[kind.id] ?? 0) > 0);
-    if (possible.length === 0) return;
+    if (possible.length === 0) return undefined;
     const { kind, materials } = random.pickWeighted(possible, ({ kind }) => makes[kind.id]!);
     const { id: material, from } = random.pickWeighted(materials, ({ weight }) => weight);
     const maker = findMaker(town, date);
@@ -156,7 +167,9 @@ export function artifactSystem(
     const record = describe(id, kind, event, maker, town);
     record.materials.push({ resource: material, ...(from && { from: from.id }) });
     record.owners.push({ person: figure.id, from: date, how: "made", event: event.id });
-    relics.push({ record, owner: figure });
+    const relic = { record, owner: figure };
+    relics.push(relic);
+    return relic;
   };
 
   const describe = (
@@ -272,6 +285,12 @@ export function artifactSystem(
       else if (ruler && ruler !== figure && !ruler.death && random.chance(RETURNED)) {
         pass(relic, ruler, "returned", death);
       } else grave.push(relic);
+    }
+    // Most heroes who die young never owned anything that others remember.
+    if (isHero && grave.length === 0 && random.chance(GRAVE_GIFT)) {
+      const realm = realms.living.find(({ heroes }) => heroes.includes(figure));
+      const gift = realm && forge(figure, realm, death, date);
+      if (gift) grave.push(gift);
     }
     bury(figure, death, grave);
   };

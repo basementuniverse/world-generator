@@ -104,7 +104,7 @@ export const SiteBrief = createBrief(
             organisation: Type.String({ description: "Who has a copy." }),
             settlement: Type.String({ description: "Where that is." }),
           }),
-          { description: "Every copy that can still be found. There may be none." },
+          { description: "Every copy that can still be found. There is at least one, unless nobody was left to write it. If there is none, the game has to place a clue of its own." },
         ),
       }),
     ),
@@ -119,8 +119,9 @@ export const AccountBrief = createBrief(
   "What a generator of books and other texts has to write.",
   accountPlan,
   {
-    tone: Type.Enum(["proud", "bitter", "weary"], {
-      description: "How its side would tell it, after a victory, a defeat, or a war nobody won.",
+    tone: Type.Enum(["proud", "bitter", "weary", "fearful"], {
+      description:
+        "How its side would tell it, after a victory, a defeat, or a war nobody won. `fearful` is for the life of someone who does not rest.",
     }),
   },
   {},

@@ -3,10 +3,11 @@ import type {
   HistoryEvent,
   Organisation,
   Person,
+  Ruleset,
   Site,
   War,
 } from "@world-generator/schemas";
-import { beforeAll, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import {
   type Bundle,
@@ -17,6 +18,9 @@ import {
   validateBundle,
 } from "../src/index.ts";
 import { checkRequirements } from "../src/bundle/requirements.ts";
+import type { History } from "../src/history/history.ts";
+import { createLibrary } from "../src/legacy/library.ts";
+import { writeLives } from "../src/legacy/lives.ts";
 
 const YEAR = 285;
 const settings = resolveSettings({
@@ -32,6 +36,8 @@ let bundle: Bundle;
 let earlier: Bundle;
 let events: Map<string, HistoryEvent>;
 let accounts: Account[];
+/** Those about wars. */
+let books: Account[];
 let organisations: Organisation[];
 beforeAll(() => {
   bundle = generateWorld(settings, rulesetFile);
@@ -39,14 +45,15 @@ beforeAll(() => {
   const log = linesOf<HistoryEvent>(bundle, "history/events.ndjson");
   events = new Map(log.map((event) => [event.id, event]));
   accounts = linesOf(bundle, ACCOUNTS);
+  books = accounts.filter(({ kind }) => kind === "book");
   organisations = linesOf(bundle, ORGANISATIONS);
 });
 
 test("a war has at most one book, which is written after it ended", () => {
-  expect(accounts.length).toBeGreaterThan(3);
-  expect(new Set(accounts.map(({ about }) => about)).size).toBe(accounts.length);
+  expect(books.length).toBeGreaterThan(3);
+  expect(new Set(books.map(({ about }) => about)).size).toBe(books.length);
   const wars = new Map(linesOf<War>(bundle, "records/wars.ndjson").map((war) => [war.id, war]));
-  for (const { about, written, events: told } of accounts) {
+  for (const { about, written, events: told } of books) {
     const { beginning, ending, ended } = wars.get(about)!;
     expect(told).toEqual(expect.arrayContaining([beginning, ending]));
     expect(written.year).toBeGreaterThan(ended!.year);
@@ -74,17 +81,98 @@ test("a book tells how those who led in the war fought, if they were known for i
   }
 });
 
-test("some book holds the fact that beats a haunting", () => {
+test("for every haunting, a book that is left holds the fact that beats it", () => {
+  const readable = accounts.filter(({ copies }) => copies.some(({ lost }) => !lost));
   const told = new Map(
-    accounts.flatMap(({ facts }) => facts.map((fact) => [fact.id, fact] as const)),
+    readable.flatMap(({ facts }) => facts.map((fact) => [fact.id, fact] as const)),
   );
   const clues = linesOf<Site>(bundle, "records/sites.ndjson").flatMap(({ haunting }) =>
-    haunting && told.has(haunting.weakness.fact.id) ? [haunting.weakness.fact] : [],
+    haunting ? [haunting.weakness.fact] : [],
   );
   expect(clues.length).toBeGreaterThan(0);
   for (const { id, about, kind, value } of clues) {
     expect(told.get(id)).toMatchObject({ about, kind, value });
   }
+});
+
+describe("the life of someone who haunts their tomb", () => {
+  const year = (year: number) => ({ year, day: 0 });
+  const fact = {
+    id: "fact-a",
+    about: "person-a",
+    kind: "fighting",
+    value: "a",
+    events: ["event-a"],
+  };
+  const site = {
+    x: 0,
+    y: 0,
+    haunting: { person: "person-a", since: year(50), event: "event-b", weakness: { fact } },
+  } as unknown as Site;
+  const history = {
+    events: [
+      { id: "event-a", type: "battle", scope: "world", participants: [{ id: "person-a" }] },
+      { id: "event-c", type: "birth", scope: "world", participants: [{ id: "person-a" }] },
+    ],
+    settlements: ["near", "middle", "far"].map((id, x) => ({ id, x, y: 0, owners: [] })),
+  } as unknown as History;
+  const ruleset = { organisations: [{ id: "scribes", writes: true }] } as unknown as Ruleset;
+  /** Writers in those settlements, who were there from one year until another. */
+  const write = (times: Record<string, [number, number?]>, known: Account[] = []) => {
+    const writers = Object.entries(times).map(([seat, [from, to]]) => ({
+      id: `organisation-${seat}`,
+      kind: "scribes",
+      people: "elves",
+      seat,
+      founded: year(from),
+      ...(to !== undefined && { ended: year(to), ending: `event-${seat}` }),
+    })) as unknown as Organisation[];
+    const library = createLibrary("1", ruleset, history, writers);
+    return writeLives("1", 300, history, library, [site], known);
+  };
+  const yearsOf = ({ accounts }: { accounts: Account[] }) =>
+    accounts.map(({ written }) => written.year);
+
+  test("is written by whoever is nearest when it begins", () => {
+    const { accounts, events } = write({ far: [0], near: [0] });
+    expect(accounts).toHaveLength(1);
+    expect(accounts[0]).toMatchObject({
+      kind: "life",
+      about: "person-a",
+      written: year(50),
+      author: "organisation-near",
+      events: ["event-a"],
+      facts: [fact],
+      copies: [{ settlement: "near" }, { settlement: "far" }],
+    });
+    expect(accounts[0]).not.toHaveProperty("viewpoint");
+    expect(events[0]!.causes).toEqual(["event-b"]);
+  });
+
+  test("is written again when the last copy is lost", () => {
+    const result = write({ near: [0, 100], middle: [0, 120], far: [110] });
+    expect(yearsOf(result)).toEqual([50, 120]);
+    expect(result.events[1]!.causes).toEqual(["event-b", "event-middle"]);
+  });
+
+  test("waits until there is somebody who can write", () => {
+    expect(yearsOf(write({ near: [80] }))).toEqual([80]);
+    expect(yearsOf(write({ near: [0, 60], far: [90] }))).toEqual([50, 90]);
+    expect(yearsOf(write({}))).toEqual([]);
+  });
+
+  test("is only written if no other book that is left says the same", () => {
+    const book = (written: number, lost?: number) =>
+      ({
+        written: year(written),
+        facts: [fact],
+        copies: [{ organisation: "organisation-far", ...(lost && { lost: year(lost) }) }],
+      }) as unknown as Account;
+    expect(yearsOf(write({ near: [0] }, [book(40)]))).toEqual([]);
+    expect(yearsOf(write({ near: [0], far: [0, 70] }, [book(40, 70)]))).toEqual([70]);
+    // Nobody knows yet that there will be another book.
+    expect(yearsOf(write({ near: [0] }, [book(55)]))).toEqual([50]);
+  });
 });
 
 test("an earlier year has the same books and organisations, but nothing that came later", () => {

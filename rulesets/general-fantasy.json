@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -786,6 +786,7 @@
           "other": ["{}"],
           "chroniclers": ["Chroniclers of {}", "Scribes of {}"],
           "book": ["Chronicle of the {}", "Annals of the {}", "True History of the {}"],
+          "life": ["Life of {}", "Life and Death of {}", "Memories of {}"],
           "grave": ["Tomb of {}", "Resting Place of {}"],
           "barrow": ["Barrow of {}", "Mound of {}"],
           "artifact": ["{}bane", "{}brand", "{}'s Oath", "{}light", "Old {}"],
@@ -1037,6 +1038,7 @@
           "other": ["{}"],
           "chroniclers": ["Keepers of {}", "Rune-Carvers of {}"],
           "book": ["Reckoning of the {}", "Record of the {}"],
+          "life": ["Deeds of {}", "Saga of {}"],
           "grave": ["Hall of {}", "Vault of {}"],
           "cairn": ["Cairn of {}"],
           "artifact": ["{}bani", "{}naut", "{}'s Wrath", "Elder {}"],

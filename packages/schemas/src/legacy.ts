@@ -159,13 +159,18 @@ export type Organisation = Type.Static<typeof Organisation>;
 export const Account = Type.Object(
   {
     id: Id,
-    kind: Type.String({ description: "`book`. More will be added." }),
-    about: Type.String({ description: "The war that it is about." }),
+    kind: Type.String({ description: "`book` is about a war, and `life` is about someone who haunts their tomb. More will be added." }),
+    about: Type.String({ description: "The war or person that it is about." }),
     written: HistoryDate,
     writing: Type.String({ description: "The event in which it was written." }),
     author: Type.String({ description: "The organisation that wrote it." }),
     people: Type.String({ description: "The people whose way of writing it shows." }),
-    viewpoint: Type.String({ description: "The realm on whose side it is." }),
+    viewpoint: Type.Optional(
+      Type.String({
+        description:
+          "The realm on whose side it is. If this is left out, its author belonged to none.",
+      }),
+    ),
     events: Type.Array(Id, {
       minItems: 1,
       description: "What it is based on, in the order that it happened.",

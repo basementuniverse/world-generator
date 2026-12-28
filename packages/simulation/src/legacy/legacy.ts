@@ -13,6 +13,8 @@ import type { History } from "../history/history.ts";
 import type { Land } from "../land/land.ts";
 import { writeAccounts } from "./accounts.ts";
 import { findHauntings } from "./hauntings.ts";
+import { createLibrary } from "./library.ts";
+import { writeLives } from "./lives.ts";
 import { foundOrganisations } from "./organisations.ts";
 import { buildTombs } from "./tombs.ts";
 
@@ -44,14 +46,9 @@ export function createLegacy(
   const { sites, events: built } = buildTombs(seed, ruleset, land, history, streams);
   const haunted = findHauntings(seed, years, ruleset, history, sites, streams);
   const { organisations, events: founded } = foundOrganisations(seed, ruleset, history);
-  const { accounts, events: written } = writeAccounts(
-    seed,
-    years,
-    ruleset,
-    history,
-    organisations,
-    streams,
-  );
+  const library = createLibrary(seed, ruleset, history, organisations);
+  const books = writeAccounts(seed, years, history, library, streams);
+  const lives = writeLives(seed, years, history, library, sites, books.accounts);
   const graves = new Map(sites.map((site) => [site.person, site]));
   const spotOf = ({ id, x, y, region, settlement }: Site) => ({
     x,
@@ -61,7 +58,13 @@ export function createLegacy(
     site: id,
   });
   return {
-    events: mergeEvents(history.events, [...built, ...founded, ...haunted, ...written]),
+    events: mergeEvents(history.events, [
+      ...built,
+      ...founded,
+      ...haunted,
+      ...books.events,
+      ...lives.events,
+    ]),
     artifacts: history.artifacts.map((artifact) => {
       const { whereabouts } = artifact;
       const site = graves.get(whereabouts.person ?? "");
@@ -77,7 +80,7 @@ export function createLegacy(
     }),
     sites,
     organisations,
-    accounts,
+    accounts: [...books.accounts, ...lives.accounts],
   };
 }
 

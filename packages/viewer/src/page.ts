@@ -543,7 +543,9 @@ export function createAccountPage(
     ["Kind", toSentence(kind)],
     ["About", linkTo(about)],
     ["Written by", linkTo(author)],
-    ["On the side of", linkTo(viewpoint)],
+    ...(viewpoint === undefined
+      ? []
+      : [["On the side of", linkTo(viewpoint)] satisfies [string, Child]]),
     [
       "Copies",
       list(
