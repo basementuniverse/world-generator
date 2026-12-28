@@ -211,7 +211,7 @@ export function realmSystem(
       const authority =
         (worst + (best - worst) * skill) / (1 + effort[town.cell]! / INFLUENCE.authority);
       const reach = INFLUENCE.reach * Math.sqrt(weight);
-      travel.visit(town.cell, reach, (cell, distance) => {
+      travel.visitAgain(town.cell, reach, (cell, distance) => {
         const near = 1 - distance / reach;
         own[cell]! += weight * authority * near * near;
       });

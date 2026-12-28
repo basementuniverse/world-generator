@@ -38,6 +38,25 @@ export interface Link {
   loads: Map<string, number>;
 }
 
+/** A settlement as the search for ways sees it. */
+interface Node {
+  town: Town;
+  steps: { link: Link; next: Node }[];
+  /** What the last search found, which is out of date unless `run` is the number of this one. */
+  run: number;
+  isDone: boolean;
+  cost: number;
+  before: { town: Town; link: Link } | undefined;
+}
+
+/** A settlement that can be reached along the links, and the last part of the way to it. */
+export interface Reached {
+  town: Town;
+  cost: number;
+  /** Nothing for the start itself. */
+  before: { from: Reached; link: Link } | undefined;
+}
+
 interface Leg {
   record: TradeLeg;
   /** Loads since the last saved year, by good. */
@@ -50,6 +69,11 @@ export class Network {
   readonly #seed: string;
   readonly #skills: Skills;
   readonly #links = new Map<Town, Link[]>();
+  readonly #nodes = new Map<Town, Node>();
+  readonly #queue = new LowestFirst(64);
+  /** What `reachable` found since the links last changed. */
+  readonly #reachable = new Map<Town, { reach: number; found: Reached[] }>();
+  #run = 0;
   readonly #points = new Map<number, Town>();
   readonly #legs = new Map<string, Leg>();
   #lastSaved = 0;
@@ -66,6 +90,7 @@ export class Network {
 
   /** Brings the ways up to date with the settlements and roads of a new year. */
   update(living: readonly Town[], year: number): void {
+    this.#reachable.clear();
     const alive = new Set(living);
     for (const town of [...this.#links.keys()]) {
       if (!alive.has(town)) this.#remove(town);
@@ -74,6 +99,8 @@ export class Network {
       const isNew = !this.#links.has(town);
       if (isNew) {
         this.#links.set(town, []);
+        const unseen = { run: 0, isDone: false, cost: 0, before: undefined };
+        this.#nodes.set(town, { town, steps: [], ...unseen });
         this.#points.set(this.#pointOf(town), town);
       }
       if (isNew || (year - town.record.founded.year) % RENEWED === 0) this.#connect(town);
@@ -136,27 +163,57 @@ export class Network {
       before: { town: Town; link: Link } | undefined,
     ) => boolean | void,
   ): void {
-    const costs = new Map<Town, number>([[start, 0]]);
-    const before = new Map<Town, { town: Town; link: Link }>();
-    const queue = new LowestFirst(64);
-    const numbered: Town[] = [start];
-    const done = new Set<Town>();
+    const run = ++this.#run;
+    const queue = this.#queue;
+    queue.clear();
+    const first = this.#nodes.get(start);
+    if (!first) {
+      found(start, 0, undefined);
+      return;
+    }
+    first.run = run;
+    first.isDone = false;
+    first.cost = 0;
+    first.before = undefined;
+    const numbered = [first];
     queue.add(0, 0);
     while (!queue.isEmpty) {
-      const town = numbered[queue.take()]!;
-      if (done.has(town)) continue;
-      done.add(town);
-      const cost = costs.get(town)!;
-      if (found(town, cost, before.get(town)) === false) return;
-      for (const link of this.#links.get(town) ?? []) {
-        const next = link.from === town ? link.to : link.from;
+      const node = numbered[queue.take()]!;
+      if (node.isDone) continue;
+      node.isDone = true;
+      const { town, cost } = node;
+      if (found(town, cost, node.before) === false) return;
+      for (const { link, next } of node.steps) {
         const total = cost + link.cost;
-        if (total > reach || done.has(next) || total >= (costs.get(next) ?? Infinity)) continue;
-        costs.set(next, total);
-        before.set(next, { town, link });
+        if (total > reach || (next.run === run && (next.isDone || total >= next.cost))) continue;
+        next.run = run;
+        next.isDone = false;
+        next.cost = total;
+        next.before = { town, link };
         queue.add(numbered.push(next) - 1, total);
       }
     }
+  }
+
+  /**
+   * The settlements within reach along the links, from the nearest to the farthest, with the way to
+   * each. It remembers them until the links change, because every good is traded over the same ways.
+   */
+  reachable(start: Town, reach: number): readonly Reached[] {
+    let known = this.#reachable.get(start);
+    if (!known || known.reach < reach) {
+      const found: Reached[] = [];
+      const byTown = new Map<Town, Reached>();
+      this.visit(start, reach, (town, cost, before) => {
+        const from = before && byTown.get(before.town)!;
+        const reached: Reached = { town, cost, before: from && { from, link: before.link } };
+        byTown.set(town, reached);
+        found.push(reached);
+      });
+      this.#reachable.set(start, (known = { reach, found }));
+    }
+    if (known.reach === reach) return known.found;
+    return known.found.filter(({ cost }) => cost <= reach);
   }
 
   #pointOf({ record }: Town): number {
@@ -164,8 +221,9 @@ export class Network {
   }
 
   #remove(town: Town): void {
-    for (const link of this.#links.get(town) ?? []) this.#drop(link);
+    for (const link of [...(this.#links.get(town) ?? [])]) this.#drop(link);
     this.#links.delete(town);
+    this.#nodes.delete(town);
     if (this.#points.get(this.#pointOf(town)) === town) this.#points.delete(this.#pointOf(town));
   }
 
@@ -173,6 +231,11 @@ export class Network {
     for (const town of [link.from, link.to]) {
       const links = this.#links.get(town);
       if (links) links.splice(links.indexOf(link), 1);
+      const steps = this.#nodes.get(town)?.steps;
+      if (steps) {
+        const at = steps.findIndex((step) => step.link === link);
+        steps.splice(at, 1);
+      }
     }
   }
 
@@ -207,6 +270,9 @@ export class Network {
       };
       this.#links.get(town)!.push(link);
       this.#links.get(other)!.push(link);
+      const [node, next] = [this.#nodes.get(town)!, this.#nodes.get(other)!];
+      node.steps.push({ link, next });
+      next.steps.push({ link, next: node });
     }
   }
 

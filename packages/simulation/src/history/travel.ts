@@ -4,12 +4,25 @@ import type { HistoryMap } from "./history-map.ts";
 /** How much harder it is to cross open water without the skill to do it. */
 const UNSKILLED = 4;
 
+/** The cells around one, with the nearest first. */
+interface Around {
+  /** How far the search for them went. */
+  reach: number;
+  cells: Int32Array;
+  efforts: Float64Array;
+}
+
+/** How much farther than asked to look around a cell, as the next search is often a little longer. */
+const SPARE = 1.25;
+
 /** Finds how far people can travel over the map, in km of easy travel. */
 export class Travel {
   readonly #map: HistoryMap;
   readonly #effort: Float64Array;
   readonly #seen: Uint32Array;
   readonly #done: Uint32Array;
+  readonly #queue = new LowestFirst();
+  readonly #around = new Map<number, Around>();
   #run = 0;
 
   constructor(map: HistoryMap) {
@@ -26,6 +39,34 @@ export class Travel {
   }
 
   /**
+   * The same as `visit`, for people who cannot sail. It remembers what it finds, which makes it much
+   * faster where the same cells are asked for every year.
+   */
+  visitAgain(from: number, reach: number, found: (cell: number, effort: number) => void): void {
+    let around = this.#around.get(from);
+    if (!around || around.reach < reach) {
+      // The first search is exact, because most cells are only ever asked for one distance.
+      const farther = around ? reach * SPARE : reach;
+      const cells: number[] = [];
+      const efforts: number[] = [];
+      this.visit(from, farther, (cell, effort) => {
+        cells.push(cell);
+        efforts.push(effort);
+      });
+      around = {
+        reach: farther,
+        cells: Int32Array.from(cells),
+        efforts: Float64Array.from(efforts),
+      };
+      this.#around.set(from, around);
+    }
+    const { cells, efforts } = around;
+    for (let i = 0; i < cells.length; i++) {
+      if (efforts[i]! <= reach) found(cells[i]!, efforts[i]!);
+    }
+  }
+
+  /**
    * Visits every cell within reach, nearest first, starting with `from` itself. `seaEffort` is less
    * than 1 for people who know how to sail.
    */
@@ -37,7 +78,8 @@ export class Travel {
   ): void {
     const { columns, rows } = this.#map;
     const run = ++this.#run;
-    const queue = new LowestFirst();
+    const queue = this.#queue;
+    queue.clear();
     this.#effort[from] = 0;
     this.#seen[from] = run;
     queue.add(from, 0);

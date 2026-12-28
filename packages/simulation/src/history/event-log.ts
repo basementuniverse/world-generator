@@ -14,7 +14,7 @@ export class EventLog {
   readonly events: HistoryEvent[] = [];
   readonly #recalled: HistoryEvent[] = [];
   readonly #seed: string;
-  readonly #dates = new Map<string, HistoryDate>();
+  readonly #byId = new Map<string, HistoryEvent>();
 
   constructor(seed: string) {
     this.#seed = seed;
@@ -41,6 +41,11 @@ export class EventLog {
     return added;
   }
 
+  /** Finds an event by its id. */
+  find(id: string): HistoryEvent | undefined {
+    return this.#byId.get(id);
+  }
+
   /** Every event, in the order that it happened. */
   inOrder(): HistoryEvent[] {
     // Sorting keeps the order of events on the same day.
@@ -65,12 +70,11 @@ export class EventLog {
       place: { x: place.x, y: place.y },
       participants,
     });
-    if (this.#dates.has(id)) throw new Error(`The same ${type} was recorded twice`);
+    if (this.#byId.has(id)) throw new Error(`The same ${type} was recorded twice`);
     for (const cause of causes) {
-      const known = this.#dates.get(cause);
-      if (!known || isBefore(date, known)) throw new Error(`A ${type} came before its cause`);
+      const known = this.#byId.get(cause);
+      if (!known || isBefore(date, known.date)) throw new Error(`A ${type} came before its cause`);
     }
-    this.#dates.set(id, date);
     const event: HistoryEvent = {
       id,
       type,
@@ -84,6 +88,7 @@ export class EventLog {
       significance: Math.round(Math.max(0, Math.min(1, significance)) * 100) / 100,
       nudges: [],
     };
+    this.#byId.set(id, event);
     return event;
   }
 }
