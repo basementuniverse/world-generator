@@ -9,6 +9,7 @@ import type {
   Person,
   PersonBrief,
   SiteBrief,
+  War,
   Weakness,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
@@ -146,15 +147,17 @@ export function writeBriefs(
   };
 
   const describeAccount = ({ id, writing, ...plan }: Legacy["accounts"][number]) => {
-    const { winner, attackers } = conflicts.get(plan.about)!;
-    const side = attackers.some(({ realm }) => realm === plan.viewpoint)
-      ? "attackers"
-      : "defenders";
+    const findTone = ({ winner, attackers }: War) => {
+      const isAttacker = attackers.some(({ realm }) => realm === plan.viewpoint);
+      if (winner === "nobody") return "weary";
+      return winner === (isAttacker ? "attackers" : "defenders") ? "proud" : "bitter";
+    };
+    const war = conflicts.get(plan.about);
     return withNames({
       ...start(id),
       kind: "account",
       must: plan,
-      may: { tone: winner === "nobody" ? "weary" : winner === side ? "proud" : "bitter" },
+      may: { tone: war ? findTone(war) : "fearful" },
       hidden: {},
       secret: [],
       sources: [...plan.events, writing],

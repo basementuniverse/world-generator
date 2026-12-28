@@ -113,10 +113,17 @@ This builds a narrow path through the legacy stage, enough for the hero's tomb a
 
 We list what the test generator was missing, had to guess or did not use. The bundle format changes now, before the remaining briefs are written.
 
+**What the tests found, December 2026.** The first test led to nine changes to the briefs. The RPG then built 335 tombs from about 20 worlds, 328 of them with nothing missing. Two things were changed because of it: every haunting now has a clue, and most haunted tombs hold a named weapon. The other findings are part of later steps:
+
+- the balance between ways of fighting, and how each people builds: milestone 5, step 2
+- one remembered deed for each person in a book, a mark that a book can describe an artifact by, and who and what a mural shows: milestone 6, step 2
+- the land around a site, with its slope, the nearest water and the way its entrance faces: milestone 6, step 1
+
+
 ### Milestone 5: deeper history
 
 1. **Speed.** Measure and improve until Standard worlds are practical to run repeatedly.
-2. **Cultures.** Values, customs, building styles, mixing and splitting.
+2. **Cultures.** Values, customs, building styles, mixing and splitting. This includes how a people builds, such as dwarves cutting rock, and a better balance between ways of fighting, because a few of them are far too common.
 3. **Languages.** Sounds, stems, dialect notes, names that change over time and place names from earlier inhabitants.
 4. **Religions and organisations.** Founding, spread, splits, ranks and libraries. *Proposed:* gods have a place on an [alignment chart](ideas.md#alignment), religions shape the alignment of peoples, and alignment affects diplomacy.
 5. **Deep history file.** Powers, ancient sites, arrivals and secret facts, with one general fantasy example.
@@ -129,8 +136,8 @@ We list what the test generator was missing, had to guess or did not use. The bu
 
 ### Milestone 6: full legacy
 
-1. **Remaining sites.** Ruins, battlefields, monuments, shrines, lairs and abandoned roads, with limits on how many are legendary. *(G6)*
-2. **Accounts.** Books, inscriptions, murals, rumours and legends, with recorded errors and omissions. *(G4)*
+1. **Remaining sites.** Ruins, battlefields, monuments, shrines, lairs and abandoned roads, with limits on how many are legendary. Each says how steep the land around it is, how near water is, and which way its entrance faces. *(G6)*
+2. **Accounts.** Books, inscriptions, murals, rumours and legends, with recorded errors and omissions. A book sets people apart by what each is remembered for, and describes an artifact by a mark such as a jewel or an inscription. A mural lists the figures and things in it. *(G4)*
 3. **Local stories.** Small events in settlements and sites, such as rival taverns and hidden bandits.
 4. **Settlement and community briefs.** Including required features and the data for ordinary residents.
 5. **Hooks.** Unresolved tensions, with clues that can be found. *(G3)*

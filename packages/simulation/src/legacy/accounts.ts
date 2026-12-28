@@ -1,44 +1,26 @@
-import type {
-  Account,
-  HistoryDate,
-  HistoryEvent,
-  Organisation,
-  Ruleset,
-  War,
-} from "@world-generator/schemas";
+import type { Account, HistoryEvent, War } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import type { RandomStreams } from "../basics/random.ts";
-import { isBefore } from "../history/event-log.ts";
 import type { History } from "../history/history.ts";
 import { createFact, createFightingFact } from "./facts.ts";
-import { createLocalEvent } from "./local-event.ts";
+import type { Library } from "./library.ts";
 import { isActive } from "./organisations.ts";
 
 /** Years after a war in which somebody writes about it. */
 const WRITTEN = { least: 1, most: 8 };
 /** How much sooner the winners write about a war than others do. */
 const WINNERS = 3;
-/** Most copies of a book. */
-const COPIES = 2;
-
 /** Lets the organisations of realms that were in a war write a book about it, once it is over. */
 export function writeAccounts(
   seed: string,
   years: number,
-  { organisations: kinds }: Ruleset,
-  { events, wars, persons, settlements }: History,
-  organisations: readonly Organisation[],
+  { events, wars, persons }: History,
+  library: Library,
   streams: RandomStreams,
 ): { accounts: Account[]; events: HistoryEvent[] } {
-  const writers = new Set(kinds.filter(({ writes }) => writes).map(({ id }) => id));
-  const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const people = new Map(persons.map((person) => [person.id, person]));
   const result: { accounts: Account[]; events: HistoryEvent[] } = { accounts: [], events: [] };
   const eventsOf = groupByWar(events);
-
-  /** The realm that an organisation belonged to on a date. */
-  const realmOf = ({ seat }: Organisation, date: HistoryDate) =>
-    towns.get(seat)!.owners.findLast(({ from }) => !isBefore(date, from))?.realm;
 
   /** What a book about a war has to say, from everything that happened in it. */
   const findFacts = ({ id, reason, winner, ending }: War, own: readonly HistoryEvent[]) => {
@@ -86,61 +68,32 @@ export function writeAccounts(
         ...defenders.map((member) => ({ ...member, side: "defenders" })),
       ].map(({ realm, side }) => [realm, side]),
     );
-    const active = organisations.filter((own) => writers.has(own.kind) && isActive(own, date));
-    const able = active.flatMap((own) => {
-      const realm = realmOf(own, date);
-      const side = members.get(realm ?? "");
-      return side === undefined
-        ? []
-        : [{ own, realm: realm!, weight: side === winner ? WINNERS : 1 }];
+    // Their order decides which of them it is, so it must not depend on a place.
+    const able = library.writers.flatMap((own) => {
+      if (!isActive(own, date)) return [];
+      const side = members.get(library.realmOf(own, date) ?? "");
+      return side === undefined ? [] : [{ own, weight: side === winner ? WINNERS : 1 }];
     });
     if (able.length === 0) continue;
     const total = able.reduce((sum, { weight }) => sum + weight, 0);
     let left = luck * total;
-    const { own: author, realm } =
+    const { own: author } =
       able.find(({ weight }) => (left -= weight) < 0) ?? able[able.length - 1]!;
-    const place = towns.get(author.seat)!;
-    // The nearest others get a copy, whoever rules them.
-    const distance = ({ seat }: Organisation) => {
-      const { x, y } = towns.get(seat)!;
-      return (x - place.x) * (x - place.x) + (y - place.y) * (y - place.y);
-    };
-    const holders = [...active].sort((a, b) => distance(a) - distance(b)).slice(0, COPIES);
     const own = eventsOf.get(about)!;
-    const event = createLocalEvent(seed, {
-      type: "writing",
-      date,
-      place: { x: place.x, y: place.y, region: place.region, settlement: place.id },
-      participants: [
-        { id, role: "account" },
-        { id: author.id, role: "author" },
-        { id: about, role: "subject" },
-        ...holders
-          .filter((other) => other !== author)
-          .map((other) => ({ id: other.id, role: "library" })),
-      ],
-      peoples: [author.people],
-      causes: [ending!],
-      significance: 0.05,
-    });
+    const { account, event } = library.publish(
+      {
+        id,
+        kind: "book",
+        about,
+        written: date,
+        events: [...new Set([...own.map(({ id }) => id), ending!])],
+        facts: findFacts(war, own),
+      },
+      author,
+      [ending!],
+    );
     result.events.push(event);
-    result.accounts.push({
-      id,
-      kind: "book",
-      about,
-      written: date,
-      writing: event.id,
-      author: author.id,
-      people: author.people,
-      viewpoint: realm,
-      events: [...new Set([...own.map(({ id }) => id), ending!])],
-      facts: findFacts(war, own),
-      copies: holders.map(({ id: organisation, seat, ended: lost }) => ({
-        organisation,
-        settlement: seat,
-        ...(lost && { lost }),
-      })),
-    });
+    result.accounts.push(account);
   }
   return result;
 }

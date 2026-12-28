@@ -9,7 +9,7 @@
           "items": {
             "properties": {
               "clues": {
-                "description": "Every copy that can still be found. There may be none.",
+                "description": "Every copy that can still be found. There is at least one, unless nobody was left to write it. If there is none, the game has to place a clue of its own.",
                 "items": {
                   "properties": {
                     "account": {

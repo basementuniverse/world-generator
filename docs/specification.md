@@ -316,9 +316,11 @@ This stage turns the history into things a player might find, and describes them
 | Grudges, debts and claims | Unsettled grievances between families, realms and organisations |
 | Hooks | Unresolved tensions, missing artifacts, disputed land |
 
-**The dead who do not rest.** Someone who died by violence can haunt their tomb. They still fight as they did in life, so anybody who learns how they fought can work out their weakness. The site records the weakness, and also the one fact that leads to it. That fact is what an account has to include.
+**The dead who do not rest.** Someone who died by violence can haunt their tomb. They still fight as they did in life, so anybody who learns how they fought can work out their weakness. Most of their tombs also hold a named weapon, either their own or one made to be buried with them. The site records the weakness, and also the one fact that leads to it. That fact is what an account has to include.
 
 **Books about wars.** Within a few years after a war, chroniclers in one of its realms can write a book about it, more often on the winning side. The book says which events it is based on, whose side it takes, who has a copy, and which facts it must include: why the war began, who won, the heroic deeds, and how those who led it fought. A fact has the same id wherever it appears, so a game can find every book that gives away the weakness of a haunting. A copy is lost when its settlement is.
+
+**Lives of the dead.** When a haunting begins and no book that is left tells how that person fought, the nearest chroniclers write a book about their life. If every such book is lost later, somebody writes another. A haunting therefore always has a clue, as long as anybody writes at all. If nobody does, the tomb's brief lists no clues, and the game has to place one itself.
 
 **Truth and accounts are kept apart.** The event log is always true. An account may be wrong, and the bundle records exactly how. A game can therefore let a player discover that two books disagree, and know which is right.
 
