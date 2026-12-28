@@ -6,6 +6,7 @@ import type {
   Grievance,
   HistoryDate,
   HistoryEvent,
+  Language,
   NamedThing,
   Organisation,
   Person,
@@ -57,6 +58,43 @@ export interface History {
   placeById: ReadonlyMap<string, Place>;
   /** The names of everything with a record, and of areas, rivers and lakes. Older worlds have none. */
   names: ReadonlyMap<string, string>;
+  /** The same names, with what these things were called before. */
+  namedById: ReadonlyMap<string, NamedThing>;
+  /** What each culture speaks. Older worlds have none. */
+  languageOf: ReadonlyMap<string, Language>;
+  languageById: ReadonlyMap<string, Language>;
+}
+
+/** Finds what something is called. */
+type Names = Pick<ReadonlyMap<string, string>, "get">;
+
+/** What something was called at the end of a day. */
+function nameAt(
+  { namedById }: Pick<History, "namedById">,
+  id: string,
+  { year, day }: HistoryDate,
+): string | undefined {
+  const named = namedById.get(id);
+  const then = named?.earlier?.find(
+    ({ until }) => until.year > year || (until.year === year && until.day > day),
+  );
+  return (then ?? named)?.name;
+}
+
+/** What something was called at the end of a year. */
+export function nameIn(history: Pick<History, "namedById">, id: string, year: number) {
+  return nameAt(history, id, { year: Math.floor(year) + 1, day: -1 });
+}
+
+/** An event in words, with the names that everything had at the time. */
+export function describeThen(event: HistoryEvent, history: History): string {
+  const names = { get: (id: string) => nameAt(history, id, event.date) };
+  if (event.type === "renaming") {
+    const named = history.namedById.get(event.place.settlement ?? "");
+    const before = named?.earlier?.find((own) => own.event === event.id)?.name;
+    if (before !== undefined) return `${before} is renamed ${names.get(named!.id)}`;
+  }
+  return describeEvent(event, names);
 }
 
 export function readHistory(
@@ -80,6 +118,7 @@ export function readHistory(
   accounts: readonly Account[] = [],
   briefs: readonly Brief[] = [],
   cultures: readonly Culture[] = [],
+  languages: readonly Language[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -129,6 +168,9 @@ export function readHistory(
     routes,
     placeById: byId(places),
     names: new Map(names.map(({ id, name }) => [id, name])),
+    namedById: byId(names),
+    languageOf: new Map(languages.map((language) => [language.culture, language])),
+    languageById: byId(languages),
   };
 }
 
@@ -354,6 +396,7 @@ export const eventColours: Record<string, string> = {
   "culture-mixing": "#5a8f3c",
   "culture-change": "#b07aa1",
   "culture-end": "#54484a",
+  renaming: "#c08a2e",
 };
 
 export interface EventFilter {
@@ -379,7 +422,7 @@ export function filterEvents(events: readonly HistoryEvent[], filter: EventFilte
 }
 
 /** A short factual label, such as "Founding of Harrowford by humans". */
-export function describeEvent(event: HistoryEvent, names: History["names"]): string {
+export function describeEvent(event: HistoryEvent, names: Names): string {
   const { type, peoples, outcome, place, participants } = event;
   const who = peoples.map((id) => id.replaceAll("-", " "));
   const by = who.length > 0 ? ` by ${who[0]}` : "";
@@ -479,6 +522,8 @@ export function describeEvent(event: HistoryEvent, names: History["names"]): str
     }
     case "culture-change":
       return `${settlement} takes up the ways of ${nameIn("culture", "others")}`;
+    case "renaming":
+      return `${settlement} gets a new name`;
     case "culture-end":
       return `Nobody follows the ways of ${nameIn("culture", "a culture")} any more`;
     case "birth":

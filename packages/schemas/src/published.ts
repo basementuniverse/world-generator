@@ -3,6 +3,7 @@ import { AccountBrief, ArtifactBrief, PersonBrief, SiteBrief } from "./briefs.ts
 import { Artifact, Culture, Grievance, HistoryEvent, Person, Realm, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
 import { Account, Organisation, Site } from "./legacy.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
+import { Language } from "./languages.ts";
 import { Manifest } from "./manifest.ts";
 import { MapEntry } from "./maps.ts";
 import { NamedThing } from "./names.ts";
@@ -21,6 +22,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "event.schema.json": HistoryEvent,
   "grievance.schema.json": Grievance,
   "lake.schema.json": Lake,
+  "language.schema.json": Language,
   "manifest.schema.json": Manifest,
   "map.schema.json": MapEntry,
   "name.schema.json": NamedThing,
@@ -62,6 +64,7 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "legacy/accounts.ndjson": Account,
   "legacy/grievances.ndjson": Grievance,
   "maps/index.ndjson": MapEntry,
+  "languages/languages.ndjson": Language,
   "names/names.ndjson": NamedThing,
   "records/artifacts.ndjson": Artifact,
   "records/cultures.ndjson": Culture,

@@ -11,6 +11,8 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     resources,
     peoples,
     cultures,
+    languages,
+    soundChanges,
     customs,
     styles,
     buildings,
@@ -140,16 +142,29 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
   }
   checkNames("peoples", peoples);
-  for (const { id, home, names } of peoples) {
+  for (const { id, home } of peoples) {
     if (cultures.filter(({ people }) => people === id).length !== 1) {
       problems.push(`the people "${id}" needs one culture to begin with`);
-    }
-    if (!Object.hasOwn(names.forms, "other")) {
-      problems.push(`the people "${id}" needs names of the form "other", for anything left out`);
     }
     for (const name of Object.keys(home.biomes)) {
       if (!biomeNames.has(name)) problems.push(`the people "${id}" needs a biome "${name}"`);
     }
+  }
+  checkNames("languages", languages);
+  for (const { id, forms, stems, sayings } of languages) {
+    if (!Object.hasOwn(forms, "other")) {
+      problems.push(`the language "${id}" needs names of the form "other", for anything left out`);
+    }
+    if (new Set(stems.map(({ form }) => form)).size < stems.length) {
+      problems.push(`the language "${id}" has a stem twice`);
+    }
+    if (sayings.some(({ value, when }) => (value === undefined) !== (when === undefined))) {
+      problems.push(`a saying in "${id}" needs both a value and when it fits, or neither`);
+    }
+  }
+  checkNames("soundChanges", soundChanges);
+  for (const { id, from, to } of soundChanges) {
+    if (from === to) problems.push(`the sound change "${id}" changes nothing`);
   }
   checkNames("customs", customs);
   for (const { id, value, when } of customs) {
@@ -164,8 +179,9 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   const customKinds = new Set(customs.map(({ kind }) => kind));
   const fighting = manners.filter(({ of }) => of === "fighting");
   checkNames("cultures", cultures);
-  for (const { id, people, customs: own, style, fights, makes, graves } of cultures) {
+  for (const { id, people, language, customs: own, style, fights, makes, graves } of cultures) {
     checkKnown(id, people, peoples, "people");
+    checkKnown(id, language, languages, "language");
     checkKnown(id, style, styles, "building style");
     for (const custom of own) checkKnown(id, custom, customs, "custom");
     for (const manner of Object.keys(fights)) {

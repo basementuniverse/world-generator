@@ -20,6 +20,7 @@ import { SEASONS, seasonsOf } from "./calendar.ts";
 import { artifactSystem } from "./artifacts.ts";
 import { settleHomelands } from "./arrival.ts";
 import { cultureSystem } from "./culture-change.ts";
+import { renamingSystem } from "./renaming.ts";
 import { Cultures } from "./cultures.ts";
 import { EventLog } from "./event-log.ts";
 import { famineSystem } from "./famine.ts";
@@ -220,6 +221,7 @@ export function simulate(
       streams.open("history/knowledge"),
     ),
     cultureSystem(map, cultures, population, towns, realms, log, streams),
+    renamingSystem(cultures, towns, log, streams.open("history/renaming")),
     famines,
     warSystem(
       settings.seed,

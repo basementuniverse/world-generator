@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -663,236 +663,6 @@
         "mountains": 0,
         "least": 8
       },
-      "names": {
-        "stems": [
-          "Harrow",
-          "Ash",
-          "Oak",
-          "Elm",
-          "Thorn",
-          "Alder",
-          "Birch",
-          "Hazel",
-          "Rowan",
-          "Bram",
-          "Wil",
-          "Ald",
-          "Ed",
-          "Wulf",
-          "Os",
-          "Cyne",
-          "Leof",
-          "Ead",
-          "Hart",
-          "Stan",
-          "Whit",
-          "Black",
-          "Red",
-          "Grey",
-          "Green",
-          "Win",
-          "Hol",
-          "Mere",
-          "Fen",
-          "Marl",
-          "Clay",
-          "Sand",
-          "Stone",
-          "Wind",
-          "Storm",
-          "Summer",
-          "Winter",
-          "Raven",
-          "Crow",
-          "Hawk",
-          "Swan",
-          "Fox",
-          "Bar",
-          "Ket",
-          "Dun",
-          "Wen",
-          "Tarn",
-          "Corm",
-          "Pem",
-          "Sel",
-          "Lang",
-          "Brad",
-          "Mickle",
-          "Nor",
-          "Sud",
-          "Est",
-          "Wes",
-          "Apple",
-          "Barley",
-          "Wheat",
-          "Honey",
-          "Salt",
-          "Mill",
-          "Kings",
-          "Abbots",
-          "Bright",
-          "Cold",
-          "Deep",
-          "High",
-          "Long",
-          "Shep",
-          "Swin",
-          "Cul",
-          "Hather",
-          "Lind",
-          "Marsh",
-          "Moss",
-          "Pen",
-          "Rush",
-          "Sedge",
-          "Tam",
-          "Thur",
-          "Ulver",
-          "Wain",
-          "Yar"
-        ],
-        "forms": {
-          "settlement": [
-            "{}ton",
-            "{}ham",
-            "{}bury",
-            "{}wick",
-            "{}stead",
-            "{}worth",
-            "{}by",
-            "{}field",
-            "{}ley"
-          ],
-          "harbour": ["{}haven", "{}port", "{}hythe"],
-          "river-mouth": ["{}mouth", "{}hythe"],
-          "confluence": ["{}meet", "{}waters", "{}bridge"],
-          "ford": ["{}ford", "{}bridge", "{}wade"],
-          "hill": ["{}hill", "{}down", "{}barrow"],
-          "pass": ["{}gate", "{}gap"],
-          "renewed": ["New {}"],
-          "region": ["{}land", "{}shire", "{}mark", "{}dale", "{} Vale"],
-          "continent": ["{}ia", "{}land", "Great {}"],
-          "island": ["{} Isle", "{}sey", "{}holm"],
-          "sea": ["{} Sea", "{} Deep"],
-          "mountain-range": ["{} Mountains", "{} Fells", "{} Peaks"],
-          "forest": ["{}wood", "{} Forest"],
-          "grassland": ["{} Plain", "{} Downs", "{} Heath"],
-          "desert": ["{} Waste", "{} Sands"],
-          "tundra": ["{} Barrens", "{} Moor"],
-          "marsh": ["{} Fen", "{} Marsh"],
-          "glacier": ["{} Ice"],
-          "river": ["River {}", "{} Water", "{}burn"],
-          "lake": ["{} Lake", "{}mere"],
-          "other": ["{}"],
-          "chroniclers": ["Chroniclers of {}", "Scribes of {}"],
-          "book": ["Chronicle of the {}", "Annals of the {}", "True History of the {}"],
-          "life": ["Life of {}", "Life and Death of {}", "Memories of {}"],
-          "grave": ["Tomb of {}", "Resting Place of {}"],
-          "barrow": ["Barrow of {}", "Mound of {}"],
-          "artifact": ["{}bane", "{}brand", "{}'s Oath", "{}light", "Old {}"],
-          "sword": ["{}edge", "{}bite"],
-          "spear": ["{}reach", "{}thorn"],
-          "axe": ["{}cleaver", "{}fell"],
-          "war": ["War of {}", "{} War"],
-          "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
-          "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"],
-          "culture": ["{} Folk", "People of {}", "{}ers"]
-        },
-        "persons": {
-          "female": [
-            "Aelith",
-            "Agnes",
-            "Alys",
-            "Averil",
-            "Beatrix",
-            "Brenna",
-            "Cecily",
-            "Clemence",
-            "Edith",
-            "Eleanor",
-            "Elswyth",
-            "Emma",
-            "Estrild",
-            "Freda",
-            "Gisela",
-            "Godiva",
-            "Golda",
-            "Gwendal",
-            "Hawis",
-            "Hild",
-            "Isolde",
-            "Ismay",
-            "Joan",
-            "Juliana",
-            "Kendra",
-            "Leofrun",
-            "Mabel",
-            "Matilda",
-            "Merewen",
-            "Mildred",
-            "Muriel",
-            "Odila",
-            "Osyth",
-            "Petronel",
-            "Rohese",
-            "Rowena",
-            "Sabeline",
-            "Sunniva",
-            "Sybil",
-            "Thea",
-            "Wilda",
-            "Winifred",
-            "Wynn",
-            "Ysolt"
-          ],
-          "male": [
-            "Alaric",
-            "Aldous",
-            "Aldric",
-            "Ansel",
-            "Baldwin",
-            "Bertram",
-            "Brand",
-            "Cedric",
-            "Conrad",
-            "Cuthbert",
-            "Drogo",
-            "Dunstan",
-            "Eadric",
-            "Edgar",
-            "Edmund",
-            "Edric",
-            "Edwin",
-            "Garrick",
-            "Geoffrey",
-            "Godric",
-            "Guthlac",
-            "Harold",
-            "Hereward",
-            "Hugh",
-            "Ivo",
-            "Kenric",
-            "Lambert",
-            "Leofric",
-            "Merrick",
-            "Osbert",
-            "Oswin",
-            "Osric",
-            "Piers",
-            "Ranulf",
-            "Redwald",
-            "Roderick",
-            "Roland",
-            "Sigbert",
-            "Theobald",
-            "Tristram",
-            "Ulric",
-            "Walter",
-            "Wilfred",
-            "Wystan"
-          ]
-        }
-      },
       "life": {
         "adult": 17,
         "old": 68,
@@ -938,188 +708,6 @@
         "soil": 0.1,
         "mountains": 0.8,
         "least": 4
-      },
-      "names": {
-        "stems": [
-          "Bar",
-          "Brak",
-          "Bhol",
-          "Dag",
-          "Dolg",
-          "Dor",
-          "Drak",
-          "Durg",
-          "Eld",
-          "Farn",
-          "Frer",
-          "Garn",
-          "Ghar",
-          "Gim",
-          "Glod",
-          "Gor",
-          "Grim",
-          "Grund",
-          "Hadr",
-          "Harg",
-          "Hold",
-          "Hrun",
-          "Ibar",
-          "Jarn",
-          "Kar",
-          "Kazr",
-          "Keld",
-          "Kibr",
-          "Kog",
-          "Kundr",
-          "Lodr",
-          "Mag",
-          "Mord",
-          "Mund",
-          "Nar",
-          "Nord",
-          "Nurn",
-          "Orm",
-          "Orvald",
-          "Radr",
-          "Ragn",
-          "Rukh",
-          "Skald",
-          "Skor",
-          "Stark",
-          "Storr",
-          "Svar",
-          "Thark",
-          "Thol",
-          "Thrain",
-          "Thrond",
-          "Tor",
-          "Tund",
-          "Ukr",
-          "Ulf",
-          "Urd",
-          "Vald",
-          "Varn",
-          "Vig",
-          "Yngr",
-          "Zar",
-          "Zibr",
-          "Zugr"
-        ],
-        "forms": {
-          "settlement": ["{}heim", "{}gard", "{}hold", "{}ak", "{}un-Dal", "{}stad", "{}grod"],
-          "harbour": ["{}vik", "{}havn"],
-          "river-mouth": ["{}os", "{}vik"],
-          "confluence": ["{}mot", "{}gard"],
-          "ford": ["{}vad", "{}bru"],
-          "hill": ["{}berg", "{}borg"],
-          "pass": ["{}skard", "{}port"],
-          "renewed": ["Second {}"],
-          "region": ["{}mark", "{}dal", "{}rike"],
-          "continent": ["{}land", "{}garth"],
-          "island": ["{}oy", "{}holm"],
-          "sea": ["{}hav", "{} Deeps"],
-          "mountain-range": ["{}fjell", "{} Horns", "{} Halls"],
-          "forest": ["{}skog", "{}holt"],
-          "grassland": ["{}voll", "{}slet"],
-          "desert": ["{}aska"],
-          "tundra": ["{}vidda"],
-          "marsh": ["{}myr"],
-          "glacier": ["{}jokul"],
-          "river": ["{}elv", "{}a"],
-          "lake": ["{}vatn", "{}tarn"],
-          "other": ["{}"],
-          "chroniclers": ["Keepers of {}", "Rune-Carvers of {}"],
-          "book": ["Reckoning of the {}", "Record of the {}"],
-          "life": ["Deeds of {}", "Saga of {}"],
-          "grave": ["Hall of {}", "Vault of {}"],
-          "cairn": ["Cairn of {}"],
-          "artifact": ["{}bani", "{}naut", "{}'s Wrath", "Elder {}"],
-          "sword": ["{}brand", "{}egg"],
-          "axe": ["{}bitr", "{}oks"],
-          "warhammer": ["{}slag", "{}brjot", "{}hamar"],
-          "war": ["War of {}", "{} War"],
-          "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
-          "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"],
-          "culture": ["{} Clans", "{} Kin", "Children of {}"]
-        },
-        "persons": {
-          "female": [
-            "Asgrid",
-            "Bera",
-            "Brynja",
-            "Dagna",
-            "Dis",
-            "Dolla",
-            "Eldra",
-            "Frida",
-            "Gerd",
-            "Gudrun",
-            "Gunnhild",
-            "Halla",
-            "Hervor",
-            "Hilda",
-            "Inga",
-            "Jorunn",
-            "Kadlin",
-            "Katla",
-            "Marn",
-            "Nalla",
-            "Nyra",
-            "Ragna",
-            "Runa",
-            "Sigga",
-            "Signy",
-            "Skadi",
-            "Svala",
-            "Thora",
-            "Thyra",
-            "Tova",
-            "Ulfa",
-            "Unna",
-            "Vigdis",
-            "Yrsa"
-          ],
-          "male": [
-            "Alrik",
-            "Bofi",
-            "Borin",
-            "Brokk",
-            "Dain",
-            "Dolgrim",
-            "Dorin",
-            "Durgan",
-            "Einar",
-            "Farin",
-            "Fundin",
-            "Galar",
-            "Gorm",
-            "Grimar",
-            "Hannar",
-            "Hogni",
-            "Ivaldi",
-            "Jari",
-            "Kettil",
-            "Lofar",
-            "Modsog",
-            "Nain",
-            "Norgrim",
-            "Olin",
-            "Orri",
-            "Radsvid",
-            "Regin",
-            "Skafid",
-            "Sindri",
-            "Sturla",
-            "Thekk",
-            "Thorgar",
-            "Thrar",
-            "Tyrgan",
-            "Ulfar",
-            "Vestri",
-            "Vigg",
-            "Yngvar"
-          ]
-        }
       },
       "life": {
         "adult": 40,
@@ -1181,7 +769,8 @@
       "graves": {
         "home": "chamber-tomb",
         "battlefield": "barrow"
-      }
+      },
+      "language": "lowland-speech"
     },
     {
       "id": "mountain-halls",
@@ -1219,7 +808,1204 @@
       "graves": {
         "home": "rock-hall",
         "battlefield": "cairn"
-      }
+      },
+      "language": "deep-speech"
+    }
+  ],
+  "languages": [
+    {
+      "id": "lowland-speech",
+      "stems": [
+        {
+          "form": "Harrow",
+          "meaning": "grey stones"
+        },
+        {
+          "form": "Ash",
+          "meaning": "ash tree"
+        },
+        {
+          "form": "Oak",
+          "meaning": "oak tree"
+        },
+        {
+          "form": "Elm",
+          "meaning": "elm tree"
+        },
+        {
+          "form": "Thorn",
+          "meaning": "thorn bush"
+        },
+        {
+          "form": "Alder",
+          "meaning": "alder tree"
+        },
+        {
+          "form": "Birch",
+          "meaning": "birch tree"
+        },
+        {
+          "form": "Hazel",
+          "meaning": "hazel bush"
+        },
+        {
+          "form": "Rowan",
+          "meaning": "rowan tree"
+        },
+        {
+          "form": "Bram",
+          "meaning": "bramble"
+        },
+        {
+          "form": "Wil",
+          "meaning": "wish"
+        },
+        {
+          "form": "Ald",
+          "meaning": "old"
+        },
+        {
+          "form": "Ed",
+          "meaning": "riches"
+        },
+        {
+          "form": "Wulf",
+          "meaning": "wolf"
+        },
+        {
+          "form": "Os",
+          "meaning": "god"
+        },
+        {
+          "form": "Cyne",
+          "meaning": "royal"
+        },
+        {
+          "form": "Leof",
+          "meaning": "dear"
+        },
+        {
+          "form": "Ead",
+          "meaning": "luck"
+        },
+        {
+          "form": "Hart",
+          "meaning": "stag"
+        },
+        {
+          "form": "Stan",
+          "meaning": "stone"
+        },
+        {
+          "form": "Whit",
+          "meaning": "white"
+        },
+        {
+          "form": "Black",
+          "meaning": "black"
+        },
+        {
+          "form": "Red",
+          "meaning": "red"
+        },
+        {
+          "form": "Grey",
+          "meaning": "grey"
+        },
+        {
+          "form": "Green",
+          "meaning": "green"
+        },
+        {
+          "form": "Win",
+          "meaning": "friend"
+        },
+        {
+          "form": "Hol",
+          "meaning": "hollow"
+        },
+        {
+          "form": "Mere",
+          "meaning": "pond"
+        },
+        {
+          "form": "Fen",
+          "meaning": "fen"
+        },
+        {
+          "form": "Marl",
+          "meaning": "chalky earth"
+        },
+        {
+          "form": "Clay",
+          "meaning": "clay"
+        },
+        {
+          "form": "Sand",
+          "meaning": "sand"
+        },
+        {
+          "form": "Stone",
+          "meaning": "stone"
+        },
+        {
+          "form": "Wind",
+          "meaning": "wind"
+        },
+        {
+          "form": "Storm",
+          "meaning": "storm"
+        },
+        {
+          "form": "Summer",
+          "meaning": "summer"
+        },
+        {
+          "form": "Winter",
+          "meaning": "winter"
+        },
+        {
+          "form": "Raven",
+          "meaning": "raven"
+        },
+        {
+          "form": "Crow",
+          "meaning": "crow"
+        },
+        {
+          "form": "Hawk",
+          "meaning": "hawk"
+        },
+        {
+          "form": "Swan",
+          "meaning": "swan"
+        },
+        {
+          "form": "Fox",
+          "meaning": "fox"
+        },
+        {
+          "form": "Bar",
+          "meaning": "barley store"
+        },
+        {
+          "form": "Ket",
+          "meaning": "kettle"
+        },
+        {
+          "form": "Dun",
+          "meaning": "brown"
+        },
+        {
+          "form": "Wen",
+          "meaning": "burial mound"
+        },
+        {
+          "form": "Tarn",
+          "meaning": "mountain lake"
+        },
+        {
+          "form": "Corm",
+          "meaning": "cormorant"
+        },
+        {
+          "form": "Pem",
+          "meaning": "headland"
+        },
+        {
+          "form": "Sel",
+          "meaning": "willow"
+        },
+        {
+          "form": "Lang",
+          "meaning": "long"
+        },
+        {
+          "form": "Brad",
+          "meaning": "broad"
+        },
+        {
+          "form": "Mickle",
+          "meaning": "great"
+        },
+        {
+          "form": "Nor",
+          "meaning": "north"
+        },
+        {
+          "form": "Sud",
+          "meaning": "south"
+        },
+        {
+          "form": "Est",
+          "meaning": "east"
+        },
+        {
+          "form": "Wes",
+          "meaning": "west"
+        },
+        {
+          "form": "Apple",
+          "meaning": "apple"
+        },
+        {
+          "form": "Barley",
+          "meaning": "barley"
+        },
+        {
+          "form": "Wheat",
+          "meaning": "wheat"
+        },
+        {
+          "form": "Honey",
+          "meaning": "honey"
+        },
+        {
+          "form": "Salt",
+          "meaning": "salt"
+        },
+        {
+          "form": "Mill",
+          "meaning": "mill"
+        },
+        {
+          "form": "Kings",
+          "meaning": "ruler"
+        },
+        {
+          "form": "Abbots",
+          "meaning": "priest"
+        },
+        {
+          "form": "Bright",
+          "meaning": "bright"
+        },
+        {
+          "form": "Cold",
+          "meaning": "cold"
+        },
+        {
+          "form": "Deep",
+          "meaning": "deep"
+        },
+        {
+          "form": "High",
+          "meaning": "high"
+        },
+        {
+          "form": "Long",
+          "meaning": "long"
+        },
+        {
+          "form": "Shep",
+          "meaning": "sheep"
+        },
+        {
+          "form": "Swin",
+          "meaning": "pig"
+        },
+        {
+          "form": "Cul",
+          "meaning": "charcoal"
+        },
+        {
+          "form": "Hather",
+          "meaning": "heather"
+        },
+        {
+          "form": "Lind",
+          "meaning": "lime tree"
+        },
+        {
+          "form": "Marsh",
+          "meaning": "marsh"
+        },
+        {
+          "form": "Moss",
+          "meaning": "moss"
+        },
+        {
+          "form": "Pen",
+          "meaning": "fold for animals"
+        },
+        {
+          "form": "Rush",
+          "meaning": "rush"
+        },
+        {
+          "form": "Sedge",
+          "meaning": "sedge"
+        },
+        {
+          "form": "Tam",
+          "meaning": "dark water"
+        },
+        {
+          "form": "Thur",
+          "meaning": "thunder"
+        },
+        {
+          "form": "Ulver",
+          "meaning": "she-wolf"
+        },
+        {
+          "form": "Wain",
+          "meaning": "wagon"
+        },
+        {
+          "form": "Yar",
+          "meaning": "enclosure"
+        }
+      ],
+      "forms": {
+        "settlement": [
+          "{}ton",
+          "{}ham",
+          "{}bury",
+          "{}wick",
+          "{}stead",
+          "{}worth",
+          "{}by",
+          "{}field",
+          "{}ley"
+        ],
+        "harbour": ["{}haven", "{}port", "{}hythe"],
+        "river-mouth": ["{}mouth", "{}hythe"],
+        "confluence": ["{}meet", "{}waters", "{}bridge"],
+        "ford": ["{}ford", "{}bridge", "{}wade"],
+        "hill": ["{}hill", "{}down", "{}barrow"],
+        "pass": ["{}gate", "{}gap"],
+        "renewed": ["New {}"],
+        "region": ["{}land", "{}shire", "{}mark", "{}dale", "{} Vale"],
+        "continent": ["{}ia", "{}land", "Great {}"],
+        "island": ["{} Isle", "{}sey", "{}holm"],
+        "sea": ["{} Sea", "{} Deep"],
+        "mountain-range": ["{} Mountains", "{} Fells", "{} Peaks"],
+        "forest": ["{}wood", "{} Forest"],
+        "grassland": ["{} Plain", "{} Downs", "{} Heath"],
+        "desert": ["{} Waste", "{} Sands"],
+        "tundra": ["{} Barrens", "{} Moor"],
+        "marsh": ["{} Fen", "{} Marsh"],
+        "glacier": ["{} Ice"],
+        "river": ["River {}", "{} Water", "{}burn"],
+        "lake": ["{} Lake", "{}mere"],
+        "other": ["{}"],
+        "chroniclers": ["Chroniclers of {}", "Scribes of {}"],
+        "book": ["Chronicle of the {}", "Annals of the {}", "True History of the {}"],
+        "life": ["Life of {}", "Life and Death of {}", "Memories of {}"],
+        "grave": ["Tomb of {}", "Resting Place of {}"],
+        "barrow": ["Barrow of {}", "Mound of {}"],
+        "artifact": ["{}bane", "{}brand", "{}'s Oath", "{}light", "Old {}"],
+        "sword": ["{}edge", "{}bite"],
+        "spear": ["{}reach", "{}thorn"],
+        "axe": ["{}cleaver", "{}fell"],
+        "war": ["War of {}", "{} War"],
+        "realm": ["Kingdom of {}", "Realm of {}", "Crown of {}"],
+        "family": ["{}ing", "{}well", "{}more", "{}wright", "{}croft"],
+        "culture": ["{} Folk", "People of {}", "{}ers"]
+      },
+      "persons": {
+        "female": [
+          "Aelith",
+          "Agnes",
+          "Alys",
+          "Averil",
+          "Beatrix",
+          "Brenna",
+          "Cecily",
+          "Clemence",
+          "Edith",
+          "Eleanor",
+          "Elswyth",
+          "Emma",
+          "Estrild",
+          "Freda",
+          "Gisela",
+          "Godiva",
+          "Golda",
+          "Gwendal",
+          "Hawis",
+          "Hild",
+          "Isolde",
+          "Ismay",
+          "Joan",
+          "Juliana",
+          "Kendra",
+          "Leofrun",
+          "Mabel",
+          "Matilda",
+          "Merewen",
+          "Mildred",
+          "Muriel",
+          "Odila",
+          "Osyth",
+          "Petronel",
+          "Rohese",
+          "Rowena",
+          "Sabeline",
+          "Sunniva",
+          "Sybil",
+          "Thea",
+          "Wilda",
+          "Winifred",
+          "Wynn",
+          "Ysolt"
+        ],
+        "male": [
+          "Alaric",
+          "Aldous",
+          "Aldric",
+          "Ansel",
+          "Baldwin",
+          "Bertram",
+          "Brand",
+          "Cedric",
+          "Conrad",
+          "Cuthbert",
+          "Drogo",
+          "Dunstan",
+          "Eadric",
+          "Edgar",
+          "Edmund",
+          "Edric",
+          "Edwin",
+          "Garrick",
+          "Geoffrey",
+          "Godric",
+          "Guthlac",
+          "Harold",
+          "Hereward",
+          "Hugh",
+          "Ivo",
+          "Kenric",
+          "Lambert",
+          "Leofric",
+          "Merrick",
+          "Osbert",
+          "Oswin",
+          "Osric",
+          "Piers",
+          "Ranulf",
+          "Redwald",
+          "Roderick",
+          "Roland",
+          "Sigbert",
+          "Theobald",
+          "Tristram",
+          "Ulric",
+          "Walter",
+          "Wilfred",
+          "Wystan"
+        ]
+      },
+      "address": {
+        "stranger": "traveller",
+        "friend": "neighbour",
+        "elder": "gaffer or gammer",
+        "ruler": "my liege"
+      },
+      "sayings": [
+        {
+          "text": "Good fences make good neighbours."
+        },
+        {
+          "text": "Never count your sheaves before the rain."
+        },
+        {
+          "text": "A long road starts at the gate."
+        },
+        {
+          "text": "A word is a debt.",
+          "value": "honour",
+          "when": "high"
+        },
+        {
+          "text": "Promises butter no bread.",
+          "value": "honour",
+          "when": "low"
+        },
+        {
+          "text": "Better a short song than a long silence.",
+          "value": "glory",
+          "when": "high"
+        },
+        {
+          "text": "The tallest wheat is cut first.",
+          "value": "glory",
+          "when": "low"
+        },
+        {
+          "text": "A full barn needs no walls.",
+          "value": "wealth",
+          "when": "high"
+        },
+        {
+          "text": "You cannot eat silver.",
+          "value": "wealth",
+          "when": "low"
+        },
+        {
+          "text": "Walk where the grass is worn.",
+          "value": "tradition",
+          "when": "high"
+        },
+        {
+          "text": "Old paths lead to old places.",
+          "value": "tradition",
+          "when": "low"
+        },
+        {
+          "text": "Leave a chair for whoever is late.",
+          "value": "openness",
+          "when": "high"
+        },
+        {
+          "text": "Bar the door before you ask who knocks.",
+          "value": "openness",
+          "when": "low"
+        },
+        {
+          "text": "No crown keeps off the rain.",
+          "value": "freedom",
+          "when": "high"
+        },
+        {
+          "text": "A flock without a shepherd feeds the wolves.",
+          "value": "freedom",
+          "when": "low"
+        }
+      ]
+    },
+    {
+      "id": "deep-speech",
+      "stems": [
+        {
+          "form": "Bar",
+          "meaning": "bear"
+        },
+        {
+          "form": "Brak",
+          "meaning": "broken"
+        },
+        {
+          "form": "Bhol",
+          "meaning": "hollow"
+        },
+        {
+          "form": "Dag",
+          "meaning": "day"
+        },
+        {
+          "form": "Dolg",
+          "meaning": "wound"
+        },
+        {
+          "form": "Dor",
+          "meaning": "door"
+        },
+        {
+          "form": "Drak",
+          "meaning": "dragon"
+        },
+        {
+          "form": "Durg",
+          "meaning": "deep hall"
+        },
+        {
+          "form": "Eld",
+          "meaning": "fire"
+        },
+        {
+          "form": "Farn",
+          "meaning": "fern"
+        },
+        {
+          "form": "Frer",
+          "meaning": "peace"
+        },
+        {
+          "form": "Garn",
+          "meaning": "thread of ore"
+        },
+        {
+          "form": "Ghar",
+          "meaning": "hearth"
+        },
+        {
+          "form": "Gim",
+          "meaning": "gem"
+        },
+        {
+          "form": "Glod",
+          "meaning": "embers"
+        },
+        {
+          "form": "Gor",
+          "meaning": "gorge"
+        },
+        {
+          "form": "Grim",
+          "meaning": "mask"
+        },
+        {
+          "form": "Grund",
+          "meaning": "ground"
+        },
+        {
+          "form": "Hadr",
+          "meaning": "battle"
+        },
+        {
+          "form": "Harg",
+          "meaning": "altar"
+        },
+        {
+          "form": "Hold",
+          "meaning": "stronghold"
+        },
+        {
+          "form": "Hrun",
+          "meaning": "rune"
+        },
+        {
+          "form": "Ibar",
+          "meaning": "yew"
+        },
+        {
+          "form": "Jarn",
+          "meaning": "iron"
+        },
+        {
+          "form": "Kar",
+          "meaning": "cauldron"
+        },
+        {
+          "form": "Kazr",
+          "meaning": "fortress"
+        },
+        {
+          "form": "Keld",
+          "meaning": "spring"
+        },
+        {
+          "form": "Kibr",
+          "meaning": "pride"
+        },
+        {
+          "form": "Kog",
+          "meaning": "hammer blow"
+        },
+        {
+          "form": "Kundr",
+          "meaning": "kin"
+        },
+        {
+          "form": "Lodr",
+          "meaning": "forge bellows"
+        },
+        {
+          "form": "Mag",
+          "meaning": "strength"
+        },
+        {
+          "form": "Mord",
+          "meaning": "dark"
+        },
+        {
+          "form": "Mund",
+          "meaning": "guardian"
+        },
+        {
+          "form": "Nar",
+          "meaning": "corpse"
+        },
+        {
+          "form": "Nord",
+          "meaning": "north"
+        },
+        {
+          "form": "Nurn",
+          "meaning": "silence"
+        },
+        {
+          "form": "Orm",
+          "meaning": "serpent"
+        },
+        {
+          "form": "Orvald",
+          "meaning": "many rulers"
+        },
+        {
+          "form": "Radr",
+          "meaning": "counsel"
+        },
+        {
+          "form": "Ragn",
+          "meaning": "ruling powers"
+        },
+        {
+          "form": "Rukh",
+          "meaning": "smoke"
+        },
+        {
+          "form": "Skald",
+          "meaning": "poet"
+        },
+        {
+          "form": "Skor",
+          "meaning": "notch"
+        },
+        {
+          "form": "Stark",
+          "meaning": "strong"
+        },
+        {
+          "form": "Storr",
+          "meaning": "great"
+        },
+        {
+          "form": "Svar",
+          "meaning": "answer"
+        },
+        {
+          "form": "Thark",
+          "meaning": "need"
+        },
+        {
+          "form": "Thol",
+          "meaning": "endurance"
+        },
+        {
+          "form": "Thrain",
+          "meaning": "stubborn"
+        },
+        {
+          "form": "Thrond",
+          "meaning": "thriving"
+        },
+        {
+          "form": "Tor",
+          "meaning": "thunder"
+        },
+        {
+          "form": "Tund",
+          "meaning": "drum"
+        },
+        {
+          "form": "Ukr",
+          "meaning": "anvil"
+        },
+        {
+          "form": "Ulf",
+          "meaning": "wolf"
+        },
+        {
+          "form": "Urd",
+          "meaning": "fate"
+        },
+        {
+          "form": "Vald",
+          "meaning": "power"
+        },
+        {
+          "form": "Varn",
+          "meaning": "warning"
+        },
+        {
+          "form": "Vig",
+          "meaning": "fight"
+        },
+        {
+          "form": "Yngr",
+          "meaning": "young"
+        },
+        {
+          "form": "Zar",
+          "meaning": "silver"
+        },
+        {
+          "form": "Zibr",
+          "meaning": "copper"
+        },
+        {
+          "form": "Zugr",
+          "meaning": "tin"
+        }
+      ],
+      "forms": {
+        "settlement": ["{}heim", "{}gard", "{}hold", "{}ak", "{}un-Dal", "{}stad", "{}grod"],
+        "harbour": ["{}vik", "{}havn"],
+        "river-mouth": ["{}os", "{}vik"],
+        "confluence": ["{}mot", "{}gard"],
+        "ford": ["{}vad", "{}bru"],
+        "hill": ["{}berg", "{}borg"],
+        "pass": ["{}skard", "{}port"],
+        "renewed": ["Second {}"],
+        "region": ["{}mark", "{}dal", "{}rike"],
+        "continent": ["{}land", "{}garth"],
+        "island": ["{}oy", "{}holm"],
+        "sea": ["{}hav", "{} Deeps"],
+        "mountain-range": ["{}fjell", "{} Horns", "{} Halls"],
+        "forest": ["{}skog", "{}holt"],
+        "grassland": ["{}voll", "{}slet"],
+        "desert": ["{}aska"],
+        "tundra": ["{}vidda"],
+        "marsh": ["{}myr"],
+        "glacier": ["{}jokul"],
+        "river": ["{}elv", "{}a"],
+        "lake": ["{}vatn", "{}tarn"],
+        "other": ["{}"],
+        "chroniclers": ["Keepers of {}", "Rune-Carvers of {}"],
+        "book": ["Reckoning of the {}", "Record of the {}"],
+        "life": ["Deeds of {}", "Saga of {}"],
+        "grave": ["Hall of {}", "Vault of {}"],
+        "cairn": ["Cairn of {}"],
+        "artifact": ["{}bani", "{}naut", "{}'s Wrath", "Elder {}"],
+        "sword": ["{}brand", "{}egg"],
+        "axe": ["{}bitr", "{}oks"],
+        "warhammer": ["{}slag", "{}brjot", "{}hamar"],
+        "war": ["War of {}", "{} War"],
+        "realm": ["Halls of {}", "Throne of {}", "Hammers of {}"],
+        "family": ["{}ung", "{}beard", "{}hammer", "{}helm", "{}delver"],
+        "culture": ["{} Clans", "{} Kin", "Children of {}"]
+      },
+      "persons": {
+        "female": [
+          "Asgrid",
+          "Bera",
+          "Brynja",
+          "Dagna",
+          "Dis",
+          "Dolla",
+          "Eldra",
+          "Frida",
+          "Gerd",
+          "Gudrun",
+          "Gunnhild",
+          "Halla",
+          "Hervor",
+          "Hilda",
+          "Inga",
+          "Jorunn",
+          "Kadlin",
+          "Katla",
+          "Marn",
+          "Nalla",
+          "Nyra",
+          "Ragna",
+          "Runa",
+          "Sigga",
+          "Signy",
+          "Skadi",
+          "Svala",
+          "Thora",
+          "Thyra",
+          "Tova",
+          "Ulfa",
+          "Unna",
+          "Vigdis",
+          "Yrsa"
+        ],
+        "male": [
+          "Alrik",
+          "Bofi",
+          "Borin",
+          "Brokk",
+          "Dain",
+          "Dolgrim",
+          "Dorin",
+          "Durgan",
+          "Einar",
+          "Farin",
+          "Fundin",
+          "Galar",
+          "Gorm",
+          "Grimar",
+          "Hannar",
+          "Hogni",
+          "Ivaldi",
+          "Jari",
+          "Kettil",
+          "Lofar",
+          "Modsog",
+          "Nain",
+          "Norgrim",
+          "Olin",
+          "Orri",
+          "Radsvid",
+          "Regin",
+          "Skafid",
+          "Sindri",
+          "Sturla",
+          "Thekk",
+          "Thorgar",
+          "Thrar",
+          "Tyrgan",
+          "Ulfar",
+          "Vestri",
+          "Vigg",
+          "Yngvar"
+        ]
+      },
+      "address": {
+        "stranger": "surface-walker",
+        "friend": "hearth-kin",
+        "elder": "long-beard",
+        "ruler": "keeper of the hall"
+      },
+      "sayings": [
+        {
+          "text": "Measure twice, strike once."
+        },
+        {
+          "text": "Stone does not hurry."
+        },
+        {
+          "text": "Trust the lamp, not the dark."
+        },
+        {
+          "text": "An oath is cut deeper than a rune.",
+          "value": "honour",
+          "when": "high"
+        },
+        {
+          "text": "Even good stone has cracks.",
+          "value": "honour",
+          "when": "low"
+        },
+        {
+          "text": "Let them sing of it.",
+          "value": "glory",
+          "when": "high"
+        },
+        {
+          "text": "The quiet pick finds the vein.",
+          "value": "glory",
+          "when": "low"
+        },
+        {
+          "text": "Gold remembers who dug it.",
+          "value": "wealth",
+          "when": "high"
+        },
+        {
+          "text": "Deep pockets sink first.",
+          "value": "wealth",
+          "when": "low"
+        },
+        {
+          "text": "Our fathers held this roof up.",
+          "value": "tradition",
+          "when": "high"
+        },
+        {
+          "text": "Even a mountain moves.",
+          "value": "tradition",
+          "when": "low"
+        },
+        {
+          "text": "Many hands lift the keystone.",
+          "value": "openness",
+          "when": "high"
+        },
+        {
+          "text": "Speak at the gate, not in the hall.",
+          "value": "openness",
+          "when": "low"
+        },
+        {
+          "text": "No one owns the echo.",
+          "value": "freedom",
+          "when": "high"
+        },
+        {
+          "text": "One hand holds the chisel.",
+          "value": "freedom",
+          "when": "low"
+        }
+      ]
+    }
+  ],
+  "soundChanges": [
+    {
+      "id": "th-becomes-t",
+      "from": "th",
+      "to": "t",
+      "where": "anywhere"
+    },
+    {
+      "id": "th-becomes-d",
+      "from": "th",
+      "to": "d",
+      "where": "anywhere"
+    },
+    {
+      "id": "w-becomes-v",
+      "from": "w",
+      "to": "v",
+      "where": "start"
+    },
+    {
+      "id": "wh-becomes-w",
+      "from": "wh",
+      "to": "w",
+      "where": "start"
+    },
+    {
+      "id": "h-is-lost",
+      "from": "h",
+      "to": "",
+      "where": "start"
+    },
+    {
+      "id": "ham-becomes-um",
+      "from": "ham",
+      "to": "um",
+      "where": "end"
+    },
+    {
+      "id": "ton-becomes-tun",
+      "from": "ton",
+      "to": "tun",
+      "where": "end"
+    },
+    {
+      "id": "ck-becomes-k",
+      "from": "ck",
+      "to": "k",
+      "where": "anywhere"
+    },
+    {
+      "id": "long-e",
+      "from": "ea",
+      "to": "ee",
+      "where": "anywhere"
+    },
+    {
+      "id": "ei-becomes-i",
+      "from": "ei",
+      "to": "i",
+      "where": "anywhere"
+    },
+    {
+      "id": "o-becomes-u-before-l",
+      "from": "ol",
+      "to": "ul",
+      "where": "anywhere"
+    },
+    {
+      "id": "a-becomes-e-before-r",
+      "from": "ar",
+      "to": "er",
+      "where": "anywhere"
+    },
+    {
+      "id": "i-becomes-e-before-n",
+      "from": "in",
+      "to": "en",
+      "where": "anywhere"
+    },
+    {
+      "id": "sh-becomes-sk",
+      "from": "sh",
+      "to": "sk",
+      "where": "anywhere"
+    },
+    {
+      "id": "sk-becomes-sh",
+      "from": "sk",
+      "to": "sh",
+      "where": "anywhere"
+    },
+    {
+      "id": "d-becomes-t-at-the-end",
+      "from": "d",
+      "to": "t",
+      "where": "end"
+    },
+    {
+      "id": "g-becomes-k-at-the-end",
+      "from": "g",
+      "to": "k",
+      "where": "end"
+    },
+    {
+      "id": "k-becomes-g-at-the-start",
+      "from": "k",
+      "to": "g",
+      "where": "start"
+    },
+    {
+      "id": "b-becomes-p",
+      "from": "b",
+      "to": "p",
+      "where": "start"
+    },
+    {
+      "id": "v-becomes-b",
+      "from": "v",
+      "to": "b",
+      "where": "anywhere"
+    },
+    {
+      "id": "f-becomes-v",
+      "from": "f",
+      "to": "v",
+      "where": "start"
+    },
+    {
+      "id": "y-becomes-i",
+      "from": "y",
+      "to": "i",
+      "where": "anywhere"
+    },
+    {
+      "id": "u-becomes-o",
+      "from": "u",
+      "to": "o",
+      "where": "anywhere"
+    },
+    {
+      "id": "ld-becomes-l",
+      "from": "ld",
+      "to": "l",
+      "where": "anywhere"
+    },
+    {
+      "id": "nd-becomes-n",
+      "from": "nd",
+      "to": "n",
+      "where": "anywhere"
+    },
+    {
+      "id": "dr-becomes-tr",
+      "from": "dr",
+      "to": "tr",
+      "where": "anywhere"
+    },
+    {
+      "id": "an-becomes-on",
+      "from": "an",
+      "to": "on",
+      "where": "anywhere"
+    },
+    {
+      "id": "oo-becomes-u",
+      "from": "oo",
+      "to": "u",
+      "where": "anywhere"
+    },
+    {
+      "id": "k-becomes-ch-at-the-start",
+      "from": "k",
+      "to": "ch",
+      "where": "start"
+    },
+    {
+      "id": "ow-becomes-au",
+      "from": "ow",
+      "to": "au",
+      "where": "anywhere"
     }
   ],
   "customs": [

@@ -224,7 +224,7 @@ Powers do not act during the simulation in version 1. They matter through the re
 
 | Kind | Examples of what is tracked |
 | --- | --- |
-| Geographic area | Kind, outline, the names each culture gives it |
+| Geographic area | Kind, outline, the name that the first people near it gave it |
 | Settlement | Founding, population, goods, construction, damage, past names, owner |
 | Realm | Ruler, laws of succession, core land, relations, parent realm |
 | Culture, language and religion | Values, parent, spread, sacred places |
@@ -412,9 +412,21 @@ Features have ids of their own, so events, accounts and other briefs can refer t
 
 For each culture, the bundle has naming data: sounds, spelling patterns, stems with meanings, rules for people, families and places, and lists of sample names. The samples can train a Markov-chain name generator. Notes on dialect, such as forms of address, common sayings and borrowed words, help with writing dialogue.
 
-Languages change with their cultures. When a culture splits, its languages drift apart, so place names in a conquered region can show who lived there before.
+Languages change with their cultures. The ruleset has a language for each starting culture, and a list of sound changes, such as "th" becoming "d". Every later culture has a language of its own:
 
-Named records, such as realms, settlements, notable people and artifacts, also receive a final name, plus any earlier ones. All names are kept separate from the records, so any of them can be replaced without touching the history.
+- When a culture splits, the new language takes up a few sound changes. Each one can be heard in some words, but leaves most as they are.
+- When two cultures mix, the new language grows out of the first, and borrows about a quarter as many stems and given names from the second. Loans say which language they come from.
+- Sayings follow from the values of the culture, so two cultures with a common origin do not say all the same things.
+
+Names of settlements change in three ways, and each change gives the event that brought it about:
+
+- **Worn down.** People who speak a later form of the same language say the name in their own way, so Hatherhythe becomes Hatherhyde.
+- **Renamed.** When strangers come to rule a settlement, or its people take up the ways of strangers, it sometimes gets a new name. This is a `renaming` event, and it never changes anything else in the history.
+- **Restored.** Those who win a settlement back and rename it use the name that they knew.
+
+In all other cases a name stays, so place names can show who lived there before. Regions, rivers, forests and other areas keep the name that they got when a people first came to the land.
+
+Named records, such as realms, settlements, notable people and artifacts, also receive a final name, plus any earlier ones. Something that is named after a settlement, such as a realm or a war, has the name that the settlement had at the time. All names are kept separate from the records, so any of them can be replaced without touching the history.
 
 ## 9. The world bundle
 

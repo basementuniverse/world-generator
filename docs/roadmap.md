@@ -124,7 +124,7 @@ We list what the test generator was missing, had to guess or did not use. The bu
 
 1. **Speed.** Measure and improve until Standard worlds are practical to run repeatedly.
 2. **Cultures.** Values, customs, building styles, mixing and splitting. This includes how a people builds, such as dwarves cutting rock, and a better balance between ways of fighting, because a few of them were far too common.
-3. **Languages.** Sounds, stems, dialect notes, names that change over time and place names from earlier inhabitants.
+3. **Languages.** Sounds, stems, dialect notes, names that change over time and place names from earlier inhabitants. Each culture has a language, which drifts away from the one it came from.
 4. **Religions and organisations.** Founding, spread, splits, ranks and libraries. *Proposed:* gods have a place on an [alignment chart](ideas.md#alignment), religions shape the alignment of peoples, and alignment affects diplomacy.
 5. **Deep history file.** Powers, ancient sites, arrivals and secret facts, with one general fantasy example.
 6. **Changes to the land.** Disasters, disease, cleared forests and exhausted mines.

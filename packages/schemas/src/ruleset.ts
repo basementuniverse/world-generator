@@ -604,6 +604,7 @@ export const StartingCulture = Type.Object(
   {
     id: Name,
     people: { ...Name, description: "The people who have it when the history begins." },
+    language: { ...Name, description: "What they speak, as one of the languages in the ruleset." },
     ...cultureWays,
   },
   {
@@ -617,13 +618,19 @@ export type StartingCulture = Type.Static<typeof StartingCulture>;
 const ProperName = Type.String({ pattern: "^\\p{Lu}[\\p{L}'’-]*\\p{L}$" });
 const GivenNames = Type.Array(ProperName, { minItems: 1, uniqueItems: true });
 
-export const NameStyle = Type.Object(
+export const RootLanguage = Type.Object(
   {
-    stems: Type.Array(ProperName, {
-      minItems: 1,
-      uniqueItems: true,
-      description: "The first part of every name, such as `Harrow`.",
-    }),
+    id: Name,
+    stems: Type.Array(
+      Type.Object(
+        {
+          form: { ...ProperName, description: "Such as `Harrow`." },
+          meaning: Type.String({ minLength: 1 }),
+        },
+        strict,
+      ),
+      { minItems: 1, description: "The first part of every name, and what it means." },
+    ),
     forms: Type.Record(
       Name,
       Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
@@ -636,10 +643,53 @@ export const NameStyle = Type.Object(
       { female: GivenNames, male: GivenNames },
       { ...strict, description: "Names that they give to their children." },
     ),
+    address: Type.Object(
+      {
+        stranger: Type.String({ minLength: 1 }),
+        friend: Type.String({ minLength: 1 }),
+        elder: Type.String({ minLength: 1 }),
+        ruler: Type.String({ minLength: 1 }),
+      },
+      { ...strict, description: "What they call each other, for whoever writes dialogue." },
+    ),
+    sayings: Type.Array(
+      Type.Object(
+        {
+          text: Type.String({ minLength: 1 }),
+          value: Type.Optional(
+            Type.Enum([...valueNames], {
+              description: "The value of a culture that it fits. If this is left out, it fits all.",
+            }),
+          ),
+          when: Type.Optional(
+            Type.Enum(["high", "low"], { description: "Whether they have much or little of it." }),
+          ),
+        },
+        strict,
+      ),
+      { description: "What people often say." },
+    ),
   },
-  { ...strict, description: "How they name things." },
+  { ...strict, description: "A language that a starting culture speaks. Later cultures have languages that grow out of it." },
 );
-export type NameStyle = Type.Static<typeof NameStyle>;
+export type RootLanguage = Type.Static<typeof RootLanguage>;
+
+export const SoundChange = Type.Object(
+  {
+    id: Name,
+    from: Type.String({ pattern: "^[a-z]+$" }),
+    to: Type.String({ pattern: "^[a-z]*$" }),
+    where: Type.Enum(["start", "end", "anywhere"], { description: "The place in a word." }),
+  },
+  {
+    ...strict,
+    description:
+      "One way in which languages change. Each new language takes up a few that make a difference to it, but not to most of its words.",
+  },
+);
+export type SoundChange = Type.Static<typeof SoundChange>;
+
+
 
 export const People = Type.Object(
   {
@@ -668,7 +718,6 @@ export const People = Type.Object(
       },
       { ...strict, description: "The land that suits them." },
     ),
-    names: NameStyle,
     life: Type.Object(
       {
         adult: Type.Integer({ minimum: 1, description: "Age at which they count as grown up." }),
@@ -743,6 +792,8 @@ export const Ruleset = Type.Object(
     knowledge: Type.Array(Knowledge),
     peoples: Type.Array(People),
     cultures: Type.Array(StartingCulture),
+    languages: Type.Array(RootLanguage),
+    soundChanges: Type.Array(SoundChange),
     customs: Type.Array(Custom),
     styles: Type.Array(BuildingStyle),
     manners: Type.Array(Manner),

@@ -4,6 +4,7 @@ import {
   type History,
   isRealm,
   isRuin,
+  nameIn,
   populationIn,
   radiusOf,
 } from "./history.ts";
@@ -97,7 +98,7 @@ export function drawTowns(history: History, year: number, chosen: string | undef
     const least = 250 / (whole / metresPerPixel) ** 2;
     for (const { settlement, people } of [...towns].sort((a, b) => b.people - a.people)) {
       const { id, x, y } = settlement;
-      const name = history.names.get(id);
+      const name = nameIn(history, id, year);
       if (name === undefined || (id !== chosen && people < least)) continue;
       const gap = radiusOf(people) * unit + 3 * metresPerPixel;
       const width = context.measureText(name).width;

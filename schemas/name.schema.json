@@ -2,11 +2,61 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "description": "Names are kept apart from records, so that they can be replaced.",
   "properties": {
+    "earlier": {
+      "description": "Names that it had before, in order.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The event that brought the next name about.",
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "until": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "language",
+          "until",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "id": {
       "description": "The settlement, realm, culture, person, artifact, site, organisation, account, family, area, river or lake that has this name.",
       "type": "string"
     },
+    "language": {
+      "description": "The language that it comes from. It can be that of earlier inhabitants.",
+      "type": "string"
+    },
     "name": {
+      "description": "The latest one.",
       "minLength": 1,
       "type": "string"
     },
@@ -18,6 +68,7 @@
   "required": [
     "id",
     "name",
+    "language",
     "people"
   ],
   "title": "Name",

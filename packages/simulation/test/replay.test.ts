@@ -80,7 +80,10 @@ test("an earlier year agrees with the finished world", () => {
   const known = new Map(events.map((event) => [event.id, event]));
   for (const event of lines<HistoryEvent>(earlier, EVENTS)) expect(known.has(event.id)).toBe(true);
   const names = new Map(
-    lines<NamedThing>(whole, "names/names.ndjson").map(({ id, name }) => [id, name]),
+    lines<NamedThing>(whole, "names/names.ndjson").map(({ id, name, earlier = [] }) => [
+      id,
+      earlier.find(({ until }) => until.year >= YEAR)?.name ?? name,
+    ]),
   );
   const own = lines<NamedThing>(earlier, "names/names.ndjson");
   expect(own.length).toBeLessThan(names.size);

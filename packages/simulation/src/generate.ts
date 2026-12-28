@@ -52,14 +52,15 @@ export function generateWorld(
   for (const id of findLeft(wholeLegacy)) later.add(id);
   for (const id of findRecorded(history)) later.delete(id);
   for (const id of findLeft(legacy)) later.delete(id);
-  const names = createNames(ruleset, land, whole, wholeLegacy, streams).filter(
-    ({ id }) => !later.has(id),
-  );
+  const named = createNames(ruleset, land, whole, wholeLegacy, settings.seed, streams);
+  const names = named.at(shownYear).filter(({ id }) => !later.has(id));
+  const languages = named.languages.filter(({ culture }) => !later.has(culture));
   const briefs = writeBriefs(settings.seed, shownYear, land, history, legacy, names, ruleset);
   writer.addLines("briefs/accounts.ndjson", briefs.accounts);
   writer.addLines("briefs/artifacts.ndjson", briefs.artifacts);
   writer.addLines("briefs/people.ndjson", briefs.people);
   writer.addLines("briefs/sites.ndjson", briefs.sites);
+  writer.addLines("languages/languages.ndjson", languages);
   writer.addLines("legacy/accounts.ndjson", legacy.accounts);
   writer.addLines("legacy/grievances.ndjson", history.grievances);
   writer.addLines("names/names.ndjson", names);

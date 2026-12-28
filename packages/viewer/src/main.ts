@@ -7,6 +7,7 @@ import {
   type Grievance,
   type HistoryEvent,
   type Lake,
+  type Language,
   type Manifest,
   type NamedThing,
   type Person,
@@ -384,6 +385,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
       (kind) => lines(`briefs/${kind}.ndjson`) as Brief[],
     ),
     cultures,
+    lines("languages/languages.ndjson") as Language[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");

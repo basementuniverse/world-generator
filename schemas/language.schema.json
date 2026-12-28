@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "How the people of a culture speak and name things.",
+  "properties": {
+    "address": {
+      "additionalProperties": false,
+      "description": "What they call each other, for whoever writes dialogue.",
+      "properties": {
+        "elder": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "friend": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "ruler": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "stranger": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "stranger",
+        "friend",
+        "elder",
+        "ruler"
+      ],
+      "type": "object"
+    },
+    "began": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "changes": {
+      "description": "How it came to sound different from its first parent, as sound changes in the ruleset, in the order that they happened. Everything below already has them.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "culture": {
+      "description": "Whose language it is. Every culture has its own.",
+      "type": "string"
+    },
+    "forms": {
+      "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "items": {
+            "pattern": "^[^{}]*\\{\\}[^{}]*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "parents": {
+      "description": "The languages that it grew out of. That of a mixed culture grew out of the first, and borrowed words from the second.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "persons": {
+      "additionalProperties": false,
+      "description": "Names that they give to their children.",
+      "properties": {
+        "female": {
+          "items": {
+            "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "male": {
+          "items": {
+            "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "female",
+        "male"
+      ],
+      "type": "object"
+    },
+    "root": {
+      "description": "The language in the ruleset that it comes from.",
+      "type": "string"
+    },
+    "samples": {
+      "description": "Names as its speakers would give them, to train a name generator with. Some are also in use in the history.",
+      "properties": {
+        "family": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "settlement": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "settlement",
+        "family"
+      ],
+      "type": "object"
+    },
+    "sayings": {
+      "description": "What people often say. They suit its culture.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "sounds": {
+      "description": "The spellings that are found in its words, with the commonest first.",
+      "properties": {
+        "ends": {
+          "description": "Consonants that end a word.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "starts": {
+          "description": "Consonants that begin a word.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "vowels": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "starts",
+        "vowels",
+        "ends"
+      ],
+      "type": "object"
+    },
+    "stems": {
+      "description": "Parts of words that names are made of.",
+      "items": {
+        "properties": {
+          "form": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "from": {
+            "description": "The language that it was borrowed from, if it was.",
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "form",
+          "meaning"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "culture",
+    "root",
+    "parents",
+    "began",
+    "changes",
+    "stems",
+    "forms",
+    "persons",
+    "sounds",
+    "address",
+    "sayings",
+    "samples"
+  ],
+  "title": "Language",
+  "type": "object"
+}

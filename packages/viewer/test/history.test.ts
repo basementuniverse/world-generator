@@ -4,6 +4,7 @@ import {
   cultureIn,
   describeEvent,
   describeOutcome,
+  describeThen,
   describeTraits,
   describeValues,
   filterEvents,
@@ -11,6 +12,7 @@ import {
   isInUse,
   isRealm,
   isRuin,
+  nameIn,
   ownerIn,
   populationIn,
   readHistory,
@@ -119,6 +121,36 @@ test("events have short labels, even of a type that the viewer does not know", (
   expect(describeOutcome(built)).toBe("mainly blue stone");
   const famine = makeEvent("a", 1, { type: "famine", outcome: { deaths: 1200, years: 1 } });
   expect(describeOutcome(famine)).toBe("1,200 deaths, lasted 1 year");
+});
+
+test("things have the names of the time that is shown", () => {
+  const place = { x: 0, y: 0, region: "region-a", settlement: "town" };
+  const events = [
+    makeEvent("a", 5, { place }),
+    makeEvent("b", 40, { type: "renaming", place }),
+    makeEvent("c", 41, { type: "construction", place, outcome: { built: "town-hall" } }),
+  ];
+  const until = { year: 40, day: 0 };
+  const town = {
+    id: "town",
+    name: "Barhaven",
+    people: "hill-giants",
+    language: "new",
+    earlier: [{ name: "Oldwick", language: "old", until, event: "b" }],
+  };
+  const history = readHistory(50, events, [], [], [town]);
+  expect([5, 39.5, 40, 50].map((year) => nameIn(history, "town", year))).toEqual([
+    "Oldwick",
+    "Oldwick",
+    "Barhaven",
+    "Barhaven",
+  ]);
+  expect(nameIn(history, "other", 5)).toBeUndefined();
+  expect(events.map((event) => describeThen(event, history))).toEqual([
+    "Founding of Oldwick by hill giants",
+    "Oldwick is renamed Barhaven",
+    "Town hall built in Barhaven",
+  ]);
 });
 
 test("the history links settlements with their events", () => {

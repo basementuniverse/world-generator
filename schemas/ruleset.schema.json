@@ -301,6 +301,11 @@
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
           },
+          "language": {
+            "description": "What they speak, as one of the languages in the ruleset.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
           "makes": {
             "description": "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
             "patternProperties": {
@@ -376,6 +381,7 @@
         "required": [
           "id",
           "people",
+          "language",
           "values",
           "customs",
           "style",
@@ -605,6 +611,159 @@
       },
       "type": "array"
     },
+    "languages": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A language that a starting culture speaks. Later cultures have languages that grow out of it.",
+        "properties": {
+          "address": {
+            "additionalProperties": false,
+            "description": "What they call each other, for whoever writes dialogue.",
+            "properties": {
+              "elder": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "friend": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ruler": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "stranger": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "stranger",
+              "friend",
+              "elder",
+              "ruler"
+            ],
+            "type": "object"
+          },
+          "forms": {
+            "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "items": {
+                  "pattern": "^[^{}]*\\{\\}[^{}]*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "persons": {
+            "additionalProperties": false,
+            "description": "Names that they give to their children.",
+            "properties": {
+              "female": {
+                "items": {
+                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "male": {
+                "items": {
+                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "female",
+              "male"
+            ],
+            "type": "object"
+          },
+          "sayings": {
+            "description": "What people often say.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The value of a culture that it fits. If this is left out, it fits all.",
+                  "enum": [
+                    "honour",
+                    "glory",
+                    "wealth",
+                    "tradition",
+                    "openness",
+                    "freedom"
+                  ]
+                },
+                "when": {
+                  "description": "Whether they have much or little of it.",
+                  "enum": [
+                    "high",
+                    "low"
+                  ]
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stems": {
+            "description": "The first part of every name, and what it means.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "form": {
+                  "description": "Such as `Harrow`.",
+                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                  "type": "string"
+                },
+                "meaning": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "form",
+                "meaning"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "stems",
+          "forms",
+          "persons",
+          "address",
+          "sayings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "manners": {
       "items": {
         "additionalProperties": false,
@@ -794,71 +953,6 @@
             ],
             "type": "object"
           },
-          "names": {
-            "additionalProperties": false,
-            "description": "How they name things.",
-            "properties": {
-              "forms": {
-                "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
-                "patternProperties": {
-                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
-                    "items": {
-                      "pattern": "^[^{}]*\\{\\}[^{}]*$",
-                      "type": "string"
-                    },
-                    "minItems": 1,
-                    "type": "array"
-                  }
-                },
-                "type": "object"
-              },
-              "persons": {
-                "additionalProperties": false,
-                "description": "Names that they give to their children.",
-                "properties": {
-                  "female": {
-                    "items": {
-                      "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
-                      "type": "string"
-                    },
-                    "minItems": 1,
-                    "type": "array",
-                    "uniqueItems": true
-                  },
-                  "male": {
-                    "items": {
-                      "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
-                      "type": "string"
-                    },
-                    "minItems": 1,
-                    "type": "array",
-                    "uniqueItems": true
-                  }
-                },
-                "required": [
-                  "female",
-                  "male"
-                ],
-                "type": "object"
-              },
-              "stems": {
-                "description": "The first part of every name, such as `Harrow`.",
-                "items": {
-                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
-                  "type": "string"
-                },
-                "minItems": 1,
-                "type": "array",
-                "uniqueItems": true
-              }
-            },
-            "required": [
-              "stems",
-              "forms",
-              "persons"
-            ],
-            "type": "object"
-          },
           "restlessness": {
             "description": "How readily they leave for better land, from 0 to 1.",
             "maximum": 1,
@@ -941,7 +1035,6 @@
           "id",
           "colour",
           "home",
-          "names",
           "life",
           "succession",
           "temperament",
@@ -1547,6 +1640,42 @@
       },
       "type": "array"
     },
+    "soundChanges": {
+      "items": {
+        "additionalProperties": false,
+        "description": "One way in which languages change. Each new language takes up a few that make a difference to it, but not to most of its words.",
+        "properties": {
+          "from": {
+            "pattern": "^[a-z]+$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^[a-z]*$",
+            "type": "string"
+          },
+          "where": {
+            "description": "The place in a word.",
+            "enum": [
+              "start",
+              "end",
+              "anywhere"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "where"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "styles": {
       "items": {
         "additionalProperties": false,
@@ -1716,6 +1845,8 @@
     "knowledge",
     "peoples",
     "cultures",
+    "languages",
+    "soundChanges",
     "customs",
     "styles",
     "manners",
