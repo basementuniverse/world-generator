@@ -126,7 +126,7 @@ export function rulerSystem(
         people: realm.people,
         home: capital,
         date,
-        why: `leads the army of ${realm.id} from ${date.year}`,
+        why: `leads the army of ${realm.id} from ${date.year}.${date.day}`,
         known: ["warcraft"],
       });
     const { x, y, region } = capital.record;

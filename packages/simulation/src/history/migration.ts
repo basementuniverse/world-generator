@@ -34,7 +34,7 @@ export function migrationSystem(
   skills: Skills,
   random: Random,
   /** Called whenever a group moves. */
-  onMove: (from: number, to: number, count: number) => void = () => {},
+  onMove: (people: number, from: number, to: number, count: number) => void = () => {},
 ): System {
   const { columns, rows } = map;
   const { people, food, hunger } = population;
@@ -58,7 +58,7 @@ export function migrationSystem(
     carried[to]! += share;
     people[p]![from]! -= count;
     arrivals[p]![to]! += count;
-    onMove(from, to, count);
+    onMove(p, from, to, count);
   };
 
   const drift = (p: number, cell: number) => {

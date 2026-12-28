@@ -1,6 +1,6 @@
 import Type from "typebox";
 import { Id, Point } from "./common.ts";
-import { Traits } from "./ruleset.ts";
+import { cultureWays, Traits } from "./ruleset.ts";
 
 export const HistoryDate = Type.Object({
   year: Type.Integer({ description: "Year 0 is the start of the simulation." }),
@@ -25,7 +25,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding` or `writing`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `culture-split`, `culture-mixing`, `culture-change` or `culture-end`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -64,6 +64,46 @@ export const HistoryEvent = Type.Object(
 );
 export type HistoryEvent = Type.Static<typeof HistoryEvent>;
 
+export const Culture = Type.Object(
+  {
+    id: Id,
+    people: Type.String({ description: "The people who had it first, as named in the ruleset." }),
+    root: Type.String({
+      description: "The starting culture in the ruleset that it comes from. For a mixed one, it is that of its first parent.",
+    }),
+    parents: Type.Array(Type.String(), {
+      description:
+        "The cultures that it grew out of. A starting culture has none, one that parted from another has one, and a mixed one has two.",
+    }),
+    began: HistoryDate,
+    beginning: Type.String({ description: "The event in which it began." }),
+    region: Type.String({ description: "The region where it began." }),
+    ended: Type.Optional(HistoryDate),
+    ending: Type.Optional(
+      Type.String({ description: "The event in which the last of its people took up other ways." }),
+    ),
+    ...cultureWays,
+    changes: Type.Array(Type.String(), {
+      description:
+        "What sets it apart from its first parent: the names of values, and `style`, `graves` or the kinds of customs. The largest change comes first.",
+    }),
+    sizes: Type.Array(
+      Type.Object({
+        year: Type.Integer(),
+        people: Type.Integer({ minimum: 0 }),
+        settlements: Type.Integer({ minimum: 0 }),
+      }),
+      { description: "How many people had it at the start of every saved year." },
+    ),
+  },
+  {
+    title: "Culture",
+    description:
+      "A way of life. It never changes by itself, because a group whose ways change becomes a culture of its own.",
+  },
+);
+export type Culture = Type.Static<typeof Culture>;
+
 export const Settlement = Type.Object(
   {
     id: Id,
@@ -86,6 +126,14 @@ export const Settlement = Type.Object(
       }),
       { minItems: 1, description: "Who ruled it, in order. The last one is the latest." },
     ),
+    cultures: Type.Array(
+      Type.Object({
+        culture: Type.String(),
+        from: HistoryDate,
+        event: Type.String({ description: "The event that brought it about." }),
+      }),
+      { minItems: 1, description: "Whose ways it followed, in order. The last one is the latest." },
+    ),
     abandoned: Type.Optional(HistoryDate),
     abandonment: Type.Optional(
       Type.String({ description: "The event in which it was abandoned. It is a ruin since then." }),
@@ -105,6 +153,7 @@ export const Settlement = Type.Object(
         kind: Type.String({ description: "The name of the building in the ruleset." }),
         built: HistoryDate,
         construction: Type.String({ description: "The event in which it was built." }),
+        style: Type.String({ description: "The way in which it was built, as in the ruleset." }),
         material: Type.String({ description: "The resource that it is mainly made of." }),
         from: Type.Optional(
           Type.String({
@@ -145,6 +194,7 @@ export const Realm = Type.Object(
   {
     id: Id,
     people: Type.String({ description: "The people who founded it, as named in the ruleset." }),
+    culture: Type.String({ description: "The culture of its first capital when it was founded." }),
     founded: HistoryDate,
     founding: Type.String({ description: "The event in which it was founded." }),
     ended: Type.Optional(HistoryDate),
@@ -190,6 +240,7 @@ export const Person = Type.Object(
   {
     id: Id,
     people: Type.String({ description: "As named in the ruleset." }),
+    culture: Type.String({ description: "The culture that they grew up in." }),
     sex: Type.Enum(["female", "male"]),
     family: Type.String({
       description: "Shared by those who descend from the same founder. It has a name of its own.",
@@ -246,7 +297,8 @@ export const Artifact = Type.Object(
     id: Id,
     kind: Type.String({ description: "As named in the ruleset, such as `sword`." }),
     purpose: Type.String({ description: "What it is for, as in the ruleset." }),
-    people: Type.String({ description: "The people whose way of making things it shows." }),
+    people: Type.String({ description: "The people of its maker." }),
+    culture: Type.String({ description: "The culture whose way of making things it shows." }),
     made: HistoryDate,
     making: Type.String({ description: "The event in which it was made, whose cause is why." }),
     maker: Type.String({ description: "The person who made it." }),

@@ -24,7 +24,7 @@ interface Material {
 /** Lets settlements build things, and records what they are made of and where it came from. */
 export function buildingSystem(
   map: HistoryMap,
-  { buildings, resources }: Ruleset,
+  { buildings, resources, styles }: Ruleset,
   towns: Towns,
   skills: Skills,
   network: Network,
@@ -82,7 +82,11 @@ export function buildingSystem(
           local ??= findLocal();
           const materials = findMaterials(building.material, town, local.get(town)!);
           if (materials.length === 0) continue;
-          const { id: material, from } = random.pickWeighted(materials, ({ weight }) => weight);
+          const style = styles.find(({ id }) => id === town.culture.record.style)!;
+          const { id: material, from } = random.pickWeighted(
+            materials,
+            ({ id, weight }) => weight * (style.materials[id] ?? 1),
+          );
           const event = log.add({
             type: "construction",
             date: dateOf(season),
@@ -91,13 +95,14 @@ export function buildingSystem(
               { id: town.id, role: "settlement" },
               ...(from ? [{ id: from.id, role: "supplier" }] : []),
             ],
-            outcome: { built: building.id, material },
+            outcome: { built: building.id, material, style: style.id },
             significance: 0.05 + sizeOf(town) / 8000,
           });
           record.buildings.push({
             kind: building.id,
             built: event.date,
             construction: event.id,
+            style: style.id,
             material,
             ...(from && { from: from.id }),
           });

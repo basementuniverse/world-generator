@@ -1,5 +1,6 @@
 import type {
   Artifact,
+  Culture,
   HistoryDate,
   HistoryEvent,
   Person,
@@ -21,12 +22,19 @@ interface Change<T> {
 export interface Replay {
   settlements: Map<
     string,
-    { isRuin: boolean; owners: Change<string | undefined>[]; buildings: string[] }
+    {
+      isRuin: boolean;
+      owners: Change<string | undefined>[];
+      cultures: Change<string>[];
+      buildings: string[];
+    }
   >;
   realms: Map<
     string,
     { isOver: boolean; rulers: Change<string>[]; capitals: Change<string>[]; general?: string }
   >;
+  /** For each culture, whether nobody has it any more. */
+  cultures: Map<string, { isOver: boolean }>;
   /** Those who died. Everyone else in the log is still alive. */
   dead: Set<string>;
   /** For each person, those they married, in order. */
@@ -45,6 +53,7 @@ export function replay(events: Iterable<HistoryEvent>): Replay {
   const state: Replay = {
     settlements: new Map(),
     realms: new Map(),
+    cultures: new Map(),
     dead: new Set(),
     marriages: new Map(),
     treaties: new Set(),
@@ -52,7 +61,8 @@ export function replay(events: Iterable<HistoryEvent>): Replay {
     artifacts: new Map(),
     burials: new Map(),
   };
-  const { settlements, realms, dead, marriages, treaties, wars, artifacts, burials } = state;
+  const { settlements, realms, cultures, dead, marriages, treaties, wars, artifacts, burials } =
+    state;
   for (const event of events) follow(event);
   return state;
 
@@ -63,6 +73,9 @@ export function replay(events: Iterable<HistoryEvent>): Replay {
     const change = <T>(to: T): Change<T> => ({ to, from: date, event: id });
     const give = (towns: string[], realm: string | undefined) => {
       for (const town of towns) settlements.get(town)?.owners.push(change(realm));
+    };
+    const convert = (towns: string[], culture: string) => {
+      for (const town of towns) settlements.get(town)?.cultures.push(change(culture));
     };
     /** Ends what a realm was part of. Its wars end if it was their leader. */
     const endRealm = (realm: string) => {
@@ -87,7 +100,29 @@ export function replay(events: Iterable<HistoryEvent>): Replay {
     switch (type) {
       case "founding": {
         const owners = [change(one("realm"))];
-        settlements.set(one("settlement")!, { isRuin: false, owners, buildings: [] });
+        const ways = one("culture");
+        settlements.set(one("settlement")!, {
+          isRuin: false,
+          owners,
+          cultures: ways === undefined ? [] : [change(ways)],
+          buildings: [],
+        });
+        break;
+      }
+      case "arrival":
+        cultures.set(one("culture")!, { isOver: false });
+        break;
+      case "culture-split":
+      case "culture-mixing":
+        cultures.set(one("culture")!, { isOver: false });
+        convert(all("settlement"), one("culture")!);
+        break;
+      case "culture-change":
+        convert(all("settlement"), one("culture")!);
+        break;
+      case "culture-end": {
+        const culture = cultures.get(one("culture")!);
+        if (culture) culture.isOver = true;
         break;
       }
       case "abandonment":
@@ -216,7 +251,8 @@ export function checkReplay(
     people: readonly Person[];
     treaties: readonly Treaty[];
     wars: readonly War[];
-    /** Older worlds have none. */
+    /** Older worlds have none of these. */
+    cultures?: readonly Culture[] | undefined;
     artifacts?: readonly Artifact[] | undefined;
   },
 ): Problem[] {
@@ -232,13 +268,21 @@ export function checkReplay(
   const flat = <T>(changes: readonly Change<T>[] = []) =>
     changes.map(({ to, from, event }) => [to ?? null, from.year, from.day, event]);
 
-  for (const { id, abandoned, owners, buildings } of records.settlements) {
+  for (const { id, abandoned, owners, cultures, buildings } of records.settlements) {
     const known = state.settlements.get(id);
     compare("settlements", id, "whether it is a ruin", known?.isRuin, abandoned !== undefined);
     const own = owners.map(({ realm, from, event }) => ({ to: realm, from, event }));
     compare("settlements", id, "who ruled it", flat(known?.owners), flat(own));
+    if (records.cultures) {
+      const ways = cultures.map(({ culture, from, event }) => ({ to: culture, from, event }));
+      compare("settlements", id, "whose ways it followed", flat(known?.cultures), flat(ways));
+    }
     const kinds = buildings.map(({ kind }) => kind);
     compare("settlements", id, "what was built", known?.buildings, kinds);
+  }
+  for (const { id, ended } of records.cultures ?? []) {
+    const known = state.cultures.get(id);
+    compare("cultures", id, "whether it has ended", known?.isOver, ended !== undefined);
   }
   const generals = new Map<string, string>();
   for (const { id, offices } of records.people) {

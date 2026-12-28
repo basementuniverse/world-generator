@@ -2,7 +2,7 @@ import Type, { type TProperties } from "typebox";
 import { Id } from "./common.ts";
 import { Artifact, HistoryDate, Person } from "./history.ts";
 import { Account, Fact, Haunting, Site } from "./legacy.ts";
-import { Weakness } from "./ruleset.ts";
+import { BuildingStyle, Weakness } from "./ruleset.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
 function createBrief<
@@ -50,12 +50,18 @@ const { id: _site, building: _building, haunting: _haunting, ...sitePlan } = Sit
 
 const { id: _weakness, description: _description, ...weaknessRule } = Weakness.properties;
 
+const { stonework, ornaments } = BuildingStyle.properties;
+
 export const SiteBrief = createBrief(
   "site",
   "What a generator of tombs, dungeons and other places has to build.",
   {
     ...sitePlan,
     purpose: Type.String({ description: "What it was built for. For now it is always `tomb`." }),
+    look: Type.Object(
+      { stonework, ornaments },
+      { description: "What is typical of the way in which it was built." },
+    ),
     age: Type.Integer({ minimum: 0, description: "Years since it was built." }),
     condition: Type.Enum(["tended", "avoided", "forgotten"], {
       description:

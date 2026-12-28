@@ -23,6 +23,9 @@ const MARRIAGE = 0.2;
 /** How far traits differ from what is usual, and how much of the parents' own difference is passed on. */
 const TRAITS = { spread: 0.42, inherited: 0.5 };
 
+/** The least that someone has of a trait that they are known for. */
+const KNOWN = 0.55;
+
 /** Someone with a record, while the history runs. */
 export interface Figure {
   id: string;
@@ -40,6 +43,8 @@ export interface Figure {
   /** The season in which they die if nothing kills them first, counted from the start of year 0. */
   end: number;
   death: HistoryEvent | undefined;
+  /** Traits that everyone who is important for the same reason has, so that they say little. */
+  known: readonly (keyof Traits)[];
   /** Where they live. */
   home: Town;
 }
@@ -117,9 +122,10 @@ export class Persons {
     const born = this.#earlier(date, age, random);
     const id = createId("person", this.#seed, { born, why });
     const person = this.#record({ id, people, parents: [], born, home, now: date, sex }, random);
+    person.known = known;
     for (const trait of known) {
       // They would not be known for it otherwise.
-      person.traits[trait] = toShare(0.55 + 0.45 * person.traits[trait]);
+      person.traits[trait] = toShare(KNOWN + (1 - KNOWN) * person.traits[trait]);
     }
     if (!hasFamily) return person;
     for (let past = age - adult; past > 0; past--) {
@@ -256,13 +262,17 @@ export class Persons {
     }
   }
 
-  #findManner({ traits }: Figure, kind: Manner["of"], random = this.#random): string {
+  #findManner({ traits, known, home }: Figure, kind: Manner["of"], random = this.#random): string {
     const choices = this.#ruleset.manners.filter((manner) => manner.of === kind);
-    return random.pickWeighted(choices, ({ trait, when }) => {
-      const strength = when === "high" ? traits[trait] : 1 - traits[trait];
+    const { fights } = home.culture.record;
+    return random.pickWeighted(choices, ({ id, trait, when }) => {
+      const value = traits[trait];
+      // Every general knows about war, so only what goes beyond that sets one apart.
+      const own = known.includes(trait) ? Math.max(0, (value - KNOWN) / (1 - KNOWN)) : value;
+      const strength = when === "high" ? own : 1 - value;
       const cube = strength * strength * strength;
-      // Nearly always something that stands out.
-      return 0.0001 + cube * cube;
+      // How they rule nearly always stands out. How they fight, they also learn from others.
+      return kind === "ruling" ? 0.0001 + cube * cube : (0.01 + cube) * (fights[id] ?? 1);
     }).id;
   }
 
@@ -337,17 +347,19 @@ export class Persons {
       now.year - born.year + random.range(1, life.adult),
     );
     const traits = { ...temperament };
+    const { nature } = home.culture;
     for (const trait of traitNames) {
       const others = parents.reduce((sum, parent) => sum + parent.traits[trait] - 0.5, 0);
       const inherited = parents.length > 0 ? (others / parents.length) * TRAITS.inherited : 0;
       const own = (random.float() + random.float() - 1) * TRAITS.spread;
-      traits[trait] = toShare(temperament[trait] + inherited + own);
+      traits[trait] = toShare(temperament[trait] + nature[trait] + inherited + own);
     }
     const person: Figure = {
       id,
       record: {
         id,
         people: name,
+        culture: home.culture.id,
         sex: sex ?? (random.chance(0.5) ? "female" : "male"),
         family: parents[0]?.record.family ?? createId("family", this.#seed, { founder: id }),
         parents: parents.map((parent) => parent.id),
@@ -366,6 +378,7 @@ export class Persons {
       children: [],
       end: Math.floor((born.year + years) * SEASONS),
       death: undefined,
+      known: [],
       home,
     };
     this.all.push(person);

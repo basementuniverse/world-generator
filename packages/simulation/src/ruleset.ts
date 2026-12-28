@@ -10,6 +10,9 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     biomes,
     resources,
     peoples,
+    cultures,
+    customs,
+    styles,
     buildings,
     knowledge,
     manners,
@@ -137,14 +140,42 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
   }
   checkNames("peoples", peoples);
-  for (const { id, home, names, makes, graves } of peoples) {
-    for (const kind of Object.values(graves)) checkKnown(id, kind, sites, "kind of site");
-    for (const kind of Object.keys(makes)) checkKnown(id, kind, artifacts, "kind of artifact");
+  for (const { id, home, names } of peoples) {
+    if (cultures.filter(({ people }) => people === id).length !== 1) {
+      problems.push(`the people "${id}" needs one culture to begin with`);
+    }
     if (!Object.hasOwn(names.forms, "other")) {
       problems.push(`the people "${id}" needs names of the form "other", for anything left out`);
     }
     for (const name of Object.keys(home.biomes)) {
       if (!biomeNames.has(name)) problems.push(`the people "${id}" needs a biome "${name}"`);
+    }
+  }
+  checkNames("customs", customs);
+  for (const { id, value, when } of customs) {
+    if ((value === undefined) !== (when === undefined)) {
+      problems.push(`the custom "${id}" needs both a value and when it leads to it, or neither`);
+    }
+  }
+  checkNames("styles", styles);
+  for (const { id, materials } of styles) {
+    for (const material of Object.keys(materials)) checkKnown(id, material, resources, "resource");
+  }
+  const customKinds = new Set(customs.map(({ kind }) => kind));
+  const fighting = manners.filter(({ of }) => of === "fighting");
+  checkNames("cultures", cultures);
+  for (const { id, people, customs: own, style, fights, makes, graves } of cultures) {
+    checkKnown(id, people, peoples, "people");
+    checkKnown(id, style, styles, "building style");
+    for (const custom of own) checkKnown(id, custom, customs, "custom");
+    for (const manner of Object.keys(fights)) {
+      checkKnown(id, manner, fighting, "manner of fighting");
+    }
+    for (const kind of Object.values(graves)) checkKnown(id, kind, sites, "kind of site");
+    for (const kind of Object.keys(makes)) checkKnown(id, kind, artifacts, "kind of artifact");
+    const kinds = customs.filter((custom) => own.includes(custom.id)).map(({ kind }) => kind);
+    if (kinds.length !== customKinds.size || new Set(kinds).size !== customKinds.size) {
+      problems.push(`the culture "${id}" needs one custom of each kind`);
     }
   }
   if (biomes.length > 255 || rocks.length > 255) {

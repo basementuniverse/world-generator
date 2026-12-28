@@ -1,12 +1,14 @@
 import type {
   Account,
   Brief,
+  Culture,
   Fact,
   Organisation,
   Artifact,
   HistoryEvent,
   Person,
   Realm,
+  Ruleset,
   Settlement,
   Site,
   Treaty,
@@ -17,6 +19,9 @@ import {
   describeEvent,
   describeOutcome,
   describeTraits,
+  describeValues,
+  cultureIn,
+  isCulture,
   describeWrong,
   describeReason,
   generalIn,
@@ -122,6 +127,12 @@ export function createSettlementPage(
       isCapital ? "Capital of" : "Ruled by",
       createLink(nameOf(owner, "a realm"), () => actions.open(owner)),
     ]);
+  }
+  const culture = history.cultureById.get(cultureIn(settlement, year) ?? "");
+  if (culture) {
+    const { id: ways, style } = culture;
+    const link = createLink(nameOf(ways, "unnamed"), () => actions.open(ways));
+    rows.push(["Culture", create("span", "", link, `, who build this way: ${toWords(style)}`)]);
   }
   const natural = place === undefined ? undefined : history.placeById.get(place);
   if (natural) rows.push(["Built at", `a ${natural.kind.replaceAll("-", " ")}`]);
@@ -309,6 +320,7 @@ function hasPage(history: History, id: string): boolean {
   return [
     history.settlementById,
     history.realmById,
+    history.cultureById,
     history.personById,
     history.warById,
     history.artifactById,
@@ -343,6 +355,7 @@ export function createPersonPage(
   const rows: [string, Child][] = [
     ["Born", describeDate(born)],
     ["People", `${kind}, ${sex}`],
+    ...createCultureRow(person, history, actions),
   ];
   if (died) rows.push(["Died", describeDate(died)]);
   const tomb = person.burial?.site;
@@ -420,7 +433,10 @@ export function createSitePage(
     ["Kind", `${toSentence(kind)}, in the way of ${people.replaceAll("-", " ")}`],
     ["Built", describeDate(built)],
     ["Grave of", linkTo(person)],
+    ...createCultureRow(site, history, actions),
   ];
+  // Worlds from before there were cultures do not have it.
+  if (site.style !== undefined) rows.push(["Style", toSentence(site.style)]);
   if (settlement !== undefined) rows.push(["Near", linkTo(settlement)]);
   const area = history.names.get(region);
   if (area !== undefined) rows.push(["Region", area]);
@@ -626,6 +642,7 @@ export function createArtifactPage(
     ["Made", describeDate(made)],
     ["Maker", linkTo(maker)],
     ["Made in", linkTo(settlement)],
+    ...createCultureRow(artifact, history, actions),
     [
       "Material",
       create(
@@ -668,6 +685,123 @@ export function createArtifactPage(
   ];
 }
 
+function toWords(id: string): string {
+  return id.replaceAll("-", " ");
+}
+
+/** A link to the culture of something, which worlds from before there were cultures do not have. */
+function createCultureRow(
+  { culture }: { culture: string },
+  { names, cultureById }: History,
+  actions: Actions,
+): [string, Child][] {
+  if (!cultureById.has(culture)) return [];
+  return [["Culture", createLink(names.get(culture) ?? "unnamed", () => actions.open(culture))]];
+}
+
+/** Everything that is known about a culture. */
+export function createCulturePage(
+  culture: Culture,
+  { styles, customs: allCustoms }: Ruleset,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, people, parents, began, ended, values, customs, style, fights, makes } = culture;
+  const nameOf = (other: string) => history.names.get(other) ?? "unnamed";
+  const linkTo = (other: string) => createLink(nameOf(other), () => actions.open(other));
+  const list = (items: readonly Child[][]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
+  const now = culture.sizes.findLast((size) => size.year <= year);
+  const state = !isCulture(culture, year)
+    ? ended && ended.year <= year
+      ? `Nobody has followed these ways since year ${ended.year}`
+      : `Not known before year ${began.year}`
+    : now
+      ? `${now.people.toLocaleString("en-GB")} people followed these ways in year ${now.year}`
+      : `Began in year ${began.year}`;
+  const rows: [string, Child][] = [
+    ["People", toSentence(people)],
+    ["Began", describeDate(began)],
+  ];
+  if (parents.length > 0) {
+    rows.push([
+      parents.length > 1 ? "Mixed from" : "Parted from",
+      list(parents.map((parent) => [linkTo(parent)])),
+    ]);
+  }
+  if (culture.changes.length > 0) {
+    rows.push(["What changed", culture.changes.map(toWords).join(", ")]);
+  }
+  if (ended) rows.push(["Ended", describeDate(ended)]);
+  const later = history.cultures.filter(
+    (other) => other.parents.includes(id) && other.began.year <= year,
+  );
+  if (later.length > 0) {
+    rows.push([
+      "Later cultures",
+      list(later.map((other) => [linkTo(other.id), `, year ${other.began.year}`])),
+    ]);
+  }
+  const cares = describeValues(values);
+  if (cares) rows.push(["Care about", cares]);
+  const look = styles.find((own) => own.id === style);
+  if (look) {
+    const signs = [...look.shapes, ...look.ornaments].map(toWords).join(", ");
+    rows.push(["Build", `${look.description} Signs of it: ${signs}.`]);
+  }
+  rows.push([
+    "Customs",
+    list(customs.map((own) => [allCustoms.find((custom) => custom.id === own)!.description])),
+  ]);
+  const usual = (habits: Record<string, number>, least: number) =>
+    Object.entries(habits)
+      .filter(([, share]) => share > least)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 3)
+      .map(([habit]) => toWords(habit))
+      .join(", ");
+  const known = usual(fights, 1.1);
+  if (known) rows.push(["In battle", known]);
+  const crafts = usual(makes, 0);
+  if (crafts) rows.push(["Make", crafts]);
+  const towns = history.settlements
+    .filter((town) => populationIn(town, year) > 0 && cultureIn(town, year) === id)
+    .sort((a, b) => populationIn(b, year) - populationIn(a, year));
+  if (towns.length > 0) {
+    const shown = towns
+      .slice(0, 12)
+      .flatMap((town, i) => [...(i > 0 ? [", "] : []), linkTo(town.id)]);
+    const more = towns.length > 12 ? ` and ${towns.length - 12} more` : "";
+    rows.push([
+      towns.length === 1 ? "Settlement" : `${towns.length} settlements`,
+      create("span", "", ...shown, more),
+    ]);
+  }
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  const most = culture.sizes.reduce((best, size) => (size.people > best.people ? size : best), {
+    year: began.year,
+    people: 0,
+  });
+  // Every settlement was founded by some culture, which its own page says.
+  const events = (history.eventsOf.get(id) ?? []).filter(({ type }) => type !== "founding");
+  return [
+    create("h2", "", nameOf(id)),
+    create("p", "note", state),
+    createChart(
+      culture.sizes.map((size) => [size.year, size.people]),
+      Math.max(1, most.people),
+      history.years,
+      year,
+      `People over time. The most was ${most.people} in year ${most.year}.`,
+      ended?.year,
+    ),
+    facts,
+    ...createEventList(events, history, actions),
+  ];
+}
+
 /** Everything that is known about a realm. */
 export function createRealmPage(
   realm: Realm,
@@ -687,6 +821,7 @@ export function createRealmPage(
   const rows: [string, Child][] = [
     ["Founded", describeDate(founded)],
     ["Founded by", people.replaceAll("-", " ")],
+    ...createCultureRow(realm, history, actions),
   ];
   if (parent !== undefined) rows.push(["Broke away from", linkTo(parent)]);
   if (ended) rows.push(["Ended", describeDate(ended)]);
@@ -813,7 +948,7 @@ export function createWarPage(war: War, history: History, actions: Actions): Nod
 
 const WIDTH = 300;
 const HEIGHT = 110;
-const MARGIN = { left: 34, right: 8, top: 10, bottom: 18 };
+const MARGIN = { left: 44, right: 8, top: 10, bottom: 18 };
 
 /** A line of the people in something over the whole history. */
 function createChart(

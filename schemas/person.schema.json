@@ -58,6 +58,10 @@
       ],
       "type": "object"
     },
+    "culture": {
+      "description": "The culture that they grew up in.",
+      "type": "string"
+    },
     "death": {
       "description": "The event in which they died.",
       "type": "string"
@@ -265,6 +269,7 @@
   "required": [
     "id",
     "people",
+    "culture",
     "sex",
     "family",
     "parents",

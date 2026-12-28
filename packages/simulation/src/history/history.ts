@@ -1,5 +1,6 @@
 import type {
   Artifact,
+  Culture,
   GridInfo,
   HistoryEvent,
   Road,
@@ -18,6 +19,8 @@ import type { GridValues } from "../bundle/grid.ts";
 import { SEASONS, seasonsOf } from "./calendar.ts";
 import { artifactSystem } from "./artifacts.ts";
 import { settleHomelands } from "./arrival.ts";
+import { cultureSystem } from "./culture-change.ts";
+import { Cultures } from "./cultures.ts";
 import { EventLog } from "./event-log.ts";
 import { famineSystem } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
@@ -46,6 +49,7 @@ export interface History {
   snapshots: { info: GridInfo; values: GridValues }[];
   events: HistoryEvent[];
   settlements: Settlement[];
+  cultures: Culture[];
   realms: Realm[];
   persons: Person[];
   treaties: Treaty[];
@@ -87,18 +91,22 @@ export function simulate(
     population,
     streams.open("history/homelands"),
   );
+  const cultures = new Cultures(settings.seed, map, ruleset, population);
   const arrivals = peoples.map(({ id }, p) => {
     const { x, y } = map.sites[homelands[p]!]!;
     const region = map.regions[map.region[homelands[p]!]!]!.id;
     const people = population.people[p]!.reduce((sum, count) => sum + count, 0);
-    return log.add({
+    const event = log.add({
       type: "arrival",
       date: { year: 0, day: 0 },
       place: { x, y, region },
+      participants: [{ id: cultures.startOf(p).id, role: "culture" }],
       peoples: [id],
       outcome: { people: Math.round(people) },
       significance: 1,
     });
+    cultures.arrive(p, event);
+    return event;
   });
 
   const famines = famineSystem(map, peoples, weather, population, log);
@@ -122,13 +130,14 @@ export function simulate(
     streams.open("history/persons"),
   );
   const realms = new Realms(map, persons, travel);
-  const relations = new Relations(settings.seed);
+  const relations = new Relations(settings.seed, cultures);
   const realmPart = realmSystem(
     settings.seed,
     map,
     peoples,
     travel,
     population,
+    cultures,
     towns,
     realms,
     relations,
@@ -143,6 +152,7 @@ export function simulate(
     travel,
     market,
     population,
+    cultures,
     famines,
     economy,
     towns,
@@ -174,6 +184,7 @@ export function simulate(
     unrestSystem(
       realms,
       relations,
+      cultures,
       persons,
       famines,
       realmPart,
@@ -190,7 +201,8 @@ export function simulate(
       population,
       skills,
       streams.open("history/migration"),
-      (from, to, count) => {
+      (people, from, to, count) => {
+        cultures.move(people, from, to, count);
         famines.moved(from, to, count);
         skills.bring(from, to, count);
       },
@@ -207,6 +219,7 @@ export function simulate(
       log,
       streams.open("history/knowledge"),
     ),
+    cultureSystem(map, cultures, population, towns, realms, log, streams),
     famines,
     warSystem(
       settings.seed,
@@ -218,6 +231,7 @@ export function simulate(
       famines,
       realms,
       relations,
+      cultures,
       persons,
       realmPart,
       rulerPart,
@@ -234,6 +248,13 @@ export function simulate(
       meaning: "The number of this people in the history cell.",
       numberType: "uint32" as const,
       read: (cell: number) => population.people[p]![cell]!,
+    })),
+    ...peoples.map(({ id }, p) => ({
+      layer: `culture-${id}`,
+      meaning:
+        "The culture of this people in the history cell, as a line in `records/cultures.ndjson`, counted from 1. It is 0 where none of them live.",
+      numberType: "uint16" as const,
+      read: (cell: number) => cultures.lineAt(p, cell),
     })),
     ...ruleset.knowledge.map(({ id }, k) => ({
       layer: `knowledge-${id}`,
@@ -267,6 +288,7 @@ export function simulate(
 
   const save = (year: number) => {
     saveSizes(towns, year);
+    cultures.saveSizes(towns, year);
     saveRealmSizes(realms, map, population, year);
     network.save(year);
   };
@@ -274,6 +296,7 @@ export function simulate(
     snapshots: snapshots.maps(),
     events: log.inOrder(),
     settlements: finishRecords(towns, peoples, network.roads),
+    cultures: cultures.all.map(({ record }) => record),
     realms: finishRealms(realms),
     persons: persons.all.map(({ record }) => record),
     ...relations.finish(year),

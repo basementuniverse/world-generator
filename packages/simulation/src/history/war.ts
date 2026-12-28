@@ -5,6 +5,7 @@ import type { Random } from "../basics/random.ts";
 import { Armies, Battles, SIEGE, type Outcome, peoplesOf } from "./battle.ts";
 import type { Season } from "./calendar.ts";
 import { strongest } from "./diplomacy.ts";
+import type { Cultures } from "./cultures.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
@@ -16,7 +17,7 @@ import { courtOf, type Relations, type Side, type War } from "./relations.ts";
 import type { Successions } from "./rulers.ts";
 import type { Destroyer } from "./settlements.ts";
 import type { System } from "./system.ts";
-import { mainPeople, sizeOf, type Town } from "./towns.ts";
+import { sizeOf, type Town } from "./towns.ts";
 
 /** What makes a ruler want a war. Grievances count for as much as they are still felt. */
 const MOTIVE = {
@@ -74,6 +75,7 @@ export function warSystem(
   troubles: Troubles,
   realms: Realms,
   relations: Relations,
+  cultures: Cultures,
   persons: Persons,
   founder: RealmFounder,
   successions: Successions,
@@ -401,7 +403,7 @@ export function warSystem(
     const taker = [...side.members].sort((a, b) => felt(a) - felt(b))[0]!;
     side.taken++;
     const { honour } = taker.ruler.traits;
-    const isStranger = mainPeople(town) !== taker.people;
+    const isStranger = cultures.nearness(town.culture, taker.capital.culture) < 0.5;
     const hatred = Math.min(1, relations.resentment(taker, loser, year));
     const cruelty = Math.min(1, (1 - honour) * 0.6 + hatred * 0.3 + (isStranger ? 0.1 : 0));
     const others = loser.towns.filter((other) => other !== town && !other.record.abandoned);

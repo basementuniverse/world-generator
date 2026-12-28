@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A way of life. It never changes by itself, because a group whose ways change becomes a culture of its own.",
+  "properties": {
+    "began": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "beginning": {
+      "description": "The event in which it began.",
+      "type": "string"
+    },
+    "changes": {
+      "description": "What sets it apart from its first parent: the names of values, and `style`, `graves` or the kinds of customs. The largest change comes first.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "customs": {
+      "description": "One of each kind of custom in the ruleset.",
+      "items": {
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "ended": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "ending": {
+      "description": "The event in which the last of its people took up other ways.",
+      "type": "string"
+    },
+    "fights": {
+      "description": "How common each way of fighting is among them, compared with 1 for any that is left out. It counts together with what someone is like.",
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "graves": {
+      "additionalProperties": false,
+      "description": "The kinds of site that they build for their dead.",
+      "properties": {
+        "battlefield": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "home": {
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "home",
+        "battlefield"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "makes": {
+      "description": "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "parents": {
+      "description": "The cultures that it grew out of. A starting culture has none, one that parted from another has one, and a mixed one has two.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "people": {
+      "description": "The people who had it first, as named in the ruleset.",
+      "type": "string"
+    },
+    "region": {
+      "description": "The region where it began.",
+      "type": "string"
+    },
+    "root": {
+      "description": "The starting culture in the ruleset that it comes from. For a mixed one, it is that of its first parent.",
+      "type": "string"
+    },
+    "sizes": {
+      "description": "How many people had it at the start of every saved year.",
+      "items": {
+        "properties": {
+          "people": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "settlements": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "year": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "people",
+          "settlements"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "style": {
+      "description": "How they build, as one of the building styles in the ruleset.",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "values": {
+      "additionalProperties": false,
+      "properties": {
+        "freedom": {
+          "description": "Ruling themselves. Settlements break away more easily.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "glory": {
+          "description": "Winning fame in battle. It makes people bold and ambitious.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "honour": {
+          "description": "Keeping promises and sparing the weak. It makes people honourable.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "openness": {
+          "description": "Welcoming strangers and what they bring.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "tradition": {
+          "description": "Keeping to the old ways. It takes longer to change them, or to part from others.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "wealth": {
+          "description": "Work, trade and good order. It makes people better stewards.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "honour",
+        "glory",
+        "wealth",
+        "tradition",
+        "openness",
+        "freedom"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "id",
+    "people",
+    "root",
+    "parents",
+    "began",
+    "beginning",
+    "region",
+    "values",
+    "customs",
+    "style",
+    "fights",
+    "makes",
+    "graves",
+    "changes",
+    "sizes"
+  ],
+  "title": "Culture",
+  "type": "object"
+}

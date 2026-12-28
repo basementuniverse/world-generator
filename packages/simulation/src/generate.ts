@@ -55,15 +55,7 @@ export function generateWorld(
   const names = createNames(ruleset, land, whole, wholeLegacy, streams).filter(
     ({ id }) => !later.has(id),
   );
-  const briefs = writeBriefs(
-    settings.seed,
-    shownYear,
-    land,
-    history,
-    legacy,
-    names,
-    ruleset.weaknesses,
-  );
+  const briefs = writeBriefs(settings.seed, shownYear, land, history, legacy, names, ruleset);
   writer.addLines("briefs/accounts.ndjson", briefs.accounts);
   writer.addLines("briefs/artifacts.ndjson", briefs.artifacts);
   writer.addLines("briefs/people.ndjson", briefs.people);
@@ -72,6 +64,7 @@ export function generateWorld(
   writer.addLines("legacy/grievances.ndjson", history.grievances);
   writer.addLines("names/names.ndjson", names);
   writer.addLines("records/artifacts.ndjson", legacy.artifacts);
+  writer.addLines("records/cultures.ndjson", history.cultures);
   writer.addLines("records/organisations.ndjson", legacy.organisations);
   writer.addLines("records/people.ndjson", legacy.persons);
   writer.addLines("records/realms.ndjson", history.realms);
@@ -93,9 +86,18 @@ export function generateWorld(
 }
 
 /** Everything in a history that has a name. */
-function findRecorded({ settlements, realms, persons, wars, artifacts }: History): Set<string> {
+function findRecorded({
+  settlements,
+  cultures,
+  realms,
+  persons,
+  wars,
+  artifacts,
+}: History): Set<string> {
   return new Set([
-    ...[...settlements, ...realms, ...persons, ...wars, ...artifacts].map(({ id }) => id),
+    ...[...settlements, ...cultures, ...realms, ...persons, ...wars, ...artifacts].map(
+      ({ id }) => id,
+    ),
     ...persons.map(({ family }) => family),
   ]);
 }

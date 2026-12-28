@@ -1,6 +1,7 @@
 import type {
   Account,
   Artifact,
+  Culture,
   War,
   Area,
   Brief,
@@ -37,6 +38,7 @@ const EVENTS = "history/events.ndjson";
 const SETTLEMENTS = "records/settlements.ndjson";
 const ROUTES = "records/routes.ndjson";
 const DEPOSITS = "land/deposits.ndjson";
+const CULTURES = "records/cultures.ndjson";
 const REALMS = "records/realms.ndjson";
 const PEOPLE = "records/people.ndjson";
 const TREATIES = "records/treaties.ndjson";
@@ -68,6 +70,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const names = read<NamedThing>(NAMES);
   const routes = read<TradeLeg>(ROUTES);
   const deposits = read<Deposit>(DEPOSITS);
+  const cultures = read<Culture>(CULTURES);
   const realms = read<Realm>(REALMS);
   const people = read<Person>(PEOPLE);
   const treaties = read<Treaty>(TREATIES);
@@ -90,12 +93,29 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && settlements && realms && people
       ? checkRealms(events, settlements, realms, people)
       : []),
+    ...(events && settlements && realms && people && cultures
+      ? checkCultures(events, cultures, [
+          ...settlements.flatMap(({ cultures }) => cultures),
+          ...realms,
+          ...people,
+          ...(artifacts ?? []),
+          ...(sites ?? []),
+        ])
+      : []),
     ...(events && realms && treaties && grievances
       ? checkRelations(events, realms, treaties, grievances)
       : []),
     ...(events && realms && wars ? checkWars(events, realms, wars) : []),
     ...(events && settlements && realms && people && treaties && wars
-      ? checkReplay(events, { settlements, realms, people, treaties, wars, artifacts })
+      ? checkReplay(events, {
+          settlements,
+          cultures,
+          realms,
+          people,
+          treaties,
+          wars,
+          artifacts,
+        })
       : []),
     ...(events && settlements && people && artifacts
       ? checkArtifacts(events, settlements, people, artifacts)
@@ -130,6 +150,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(names && settlements
       ? checkNames(names, [
           ...settlements,
+          ...(cultures ?? []),
           ...(realms ?? []),
           ...(people ?? []),
           ...(wars ?? []),
@@ -425,6 +446,37 @@ function checkRealms(
   if (reigns.size > 0) {
     problems.push({ path: REALMS, message: `has ${reigns.size} rulers who do not say so` });
   }
+  return problems;
+}
+
+/** Part of H3: cultures agree with the events in which they began and ended, and with each other. */
+function checkCultures(
+  events: readonly HistoryEvent[],
+  cultures: readonly Culture[],
+  users: readonly { culture: string }[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const known = new Map(cultures.map((culture) => [culture.id, culture]));
+  const beginnings = ["arrival", "culture-split", "culture-mixing"];
+  for (const { id, parents, began, beginning, ended, ending } of cultures) {
+    const report = (message: string) =>
+      problems.push({ path: CULTURES, message: `${id} ${message}` });
+    const type = beginnings[parents.length];
+    if (type === undefined || !agrees(byId.get(beginning), type, id, began)) {
+      report("does not agree with its beginning");
+    }
+    if ((ended ?? ending) && !(ended && agrees(byId.get(ending ?? ""), "culture-end", id, ended))) {
+      report("does not agree with its end");
+    }
+    for (const parent of parents) {
+      const other = known.get(parent);
+      if (!other || isBefore(began, other.began))
+        report(`grew out of ${parent}, which is not older`);
+    }
+  }
+  const missing = new Set(users.map(({ culture }) => culture).filter((id) => !known.has(id)));
+  for (const id of missing) problems.push({ path: CULTURES, message: `has no record for ${id}` });
   return problems;
 }
 

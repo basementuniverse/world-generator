@@ -24,6 +24,10 @@
       ],
       "type": "object"
     },
+    "culture": {
+      "description": "The culture whose way of building it shows.",
+      "type": "string"
+    },
     "features": {
       "description": "What it has, from the outside in. It is not a layout.",
       "items": {
@@ -273,7 +277,7 @@
       "type": "object"
     },
     "people": {
-      "description": "The people whose way of building it shows.",
+      "description": "The people of the one who is buried there.",
       "type": "string"
     },
     "person": {
@@ -286,6 +290,10 @@
     },
     "settlement": {
       "description": "The settlement that it was built near, if there was one.",
+      "type": "string"
+    },
+    "style": {
+      "description": "The way in which it was built, as in the ruleset.",
       "type": "string"
     },
     "x": {
@@ -307,6 +315,8 @@
     "built",
     "building",
     "people",
+    "culture",
+    "style",
     "person",
     "features"
   ],
