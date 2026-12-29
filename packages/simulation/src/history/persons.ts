@@ -255,6 +255,13 @@ export class Persons {
     return placeOf(home, date);
   }
 
+  /** Lets someone die and come back at once as somebody else, whom nothing kills as long as they rule. */
+  returnToLife(person: Figure, { id, date }: HistoryEvent, changed: Partial<Traits>): void {
+    person.record.undying = { from: date, event: id };
+    person.end = Infinity;
+    Object.assign(person.traits, changed);
+  }
+
   /** Takes an office from someone. */
   dismiss(person: Figure, office: "ruler" | "general", realm: Realm, date: HistoryDate): void {
     for (const held of person.record.offices) {
@@ -390,6 +397,7 @@ export class Persons {
 
   /** Children that someone has in a year at their age, on average. */
   #childrenIn(person: Figure, date: HistoryDate): number {
+    if (person.record.undying) return 0;
     const { adult, old, children } = this.#lifeOf(person);
     const years = (old - adult) * FERTILE;
     const since = this.ageOf(person, date) - adult;

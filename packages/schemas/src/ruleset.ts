@@ -221,6 +221,11 @@ export const Building = Type.Object(
         description: "Whether it belongs to the religion that the settlement follows.",
       }),
     ),
+    special: Type.Optional(
+      Type.Literal(true, {
+        description: "Whether it is only built in a special event. Nothing else is needed then.",
+      }),
+    ),
     defence: AtLeast(
       "How much stronger it makes those who defend the settlement, as a share. Leave it out if it is no help.",
     ),
@@ -629,7 +634,7 @@ export const God = Type.Object(
   {
     ...strict,
     description:
-      "A kind of god that a world can have. Each world gives them names. They never act by themselves.",
+      "A kind of god that a world can have. Each world gives them names. They act only in special events.",
   },
 );
 export type God = Type.Static<typeof God>;
@@ -1016,6 +1021,139 @@ export const Nudge = Type.Object(
 );
 export type Nudge = Type.Static<typeof Nudge>;
 
+const Lasts = Type.Union([
+  Type.Enum(["war", "reign"], { description: "Until the war or the reign of the ruler ends." }),
+  Type.Integer({ minimum: 1, description: "Years." }),
+]);
+
+/** What a special event can look at, for each scene. */
+export const eventMeasures = {
+  war: ["strength", "settlements-lost", "war-years", "heroes", "devotion", "unity", "settlements"],
+  realm: ["heroes", "devotion", "unity", "settlements", "undying", "danger"],
+  settlement: ["people", "attacks", "quiet-years", "danger", "distance-from-capital"],
+  "ancient-site": ["years-known", "people-near"],
+} as const;
+
+export const SpecialEvent = Type.Object(
+  {
+    id: Name,
+    description: Type.String({
+      minLength: 1,
+      description: "What happens, for whoever reads about it. The bundle has only the name.",
+    }),
+    scene: Type.Enum(["war", "realm", "settlement", "ancient-site"], {
+      description:
+        "What it is about: one side of a war, a realm, a settlement that belongs to a realm, or an ancient site that people know of.",
+    }),
+    when: Type.Array(
+      Type.Object(
+        {
+          measure: Type.Enum([...new Set(Object.values(eventMeasures).flat())], {
+            description:
+              "`strength`: people on this side of the war, in % of the enemy's. `settlements-lost`: in this war. `war-years`: how long it has gone on. `heroes`: living ones who could still fight. `devotion`: people of the realm who have the religion of its capital, in %. `unity`: in %. `settlements`: in the realm. `undying`: years for which someone who does not die has ruled it. `danger`: km of easy travel to the nearest realm with such a ruler, or ancient site that has woken. It is very far if there is none. `people`: in the settlement. `attacks`: sieges of it in the last 100 years. `quiet-years`: since the last siege, or since it was founded. `distance-from-capital`: in km of easy travel. `years-known`: since people found the ancient site. `people-near`: in the nearest settlement to it.",
+          }),
+          above: Type.Optional(Type.Number()),
+          below: Type.Optional(Type.Number()),
+        },
+        strict,
+      ),
+      { description: "All of these must be so." },
+    ),
+    after: Type.Optional(
+      Type.Object(
+        {
+          event: { ...Name, description: "Another special event, in the same place or realm." },
+          years: Type.Integer({ minimum: 0, description: "Years since then, at least." }),
+        },
+        strict,
+      ),
+    ),
+    god: Type.Optional(
+      Type.Object(
+        {
+          alignment: Type.Record(
+            Name,
+            Type.Object(
+              {
+                least: Type.Optional(Type.Number({ minimum: -1, maximum: 1 })),
+                most: Type.Optional(Type.Number({ minimum: -1, maximum: 1 })),
+              },
+              strict,
+            ),
+            { description: "Where the god must be on some axes." },
+          ),
+        },
+        {
+          ...strict,
+          description:
+            "If this is there, a god takes part: the one of the religion in the capital or the settlement, or the one that the ancient site belongs to.",
+        },
+      ),
+    ),
+    chance: { ...Share, description: "Chance each year, once everything else is so." },
+    apart: Type.Integer({
+      minimum: 0,
+      description: "Fewest years between two of this kind in one world, so that it stays special.",
+    }),
+    effects: Type.Object(
+      {
+        unity: Type.Optional({ ...Share, description: "How united the realm is then." }),
+        army: Type.Optional(
+          Type.Object(
+            { times: Type.Number({ exclusiveMinimum: 0, maximum: 10 }), lasts: Lasts },
+            { ...strict, description: "How many times stronger the armies of the realm are." },
+          ),
+        ),
+        undying: Type.Optional(
+          Type.Partial(Traits, {
+            ...strict,
+            description:
+              "The most famous hero of the realm dies, comes back at once, rules it, and does not die of age, illness or wounds. These traits change.",
+          }),
+        ),
+        ends: Type.Optional(
+          Type.Literal("reign", { description: "The ruler dies, even one who does not die." }),
+        ),
+        harvest: Type.Optional(
+          Type.Object(
+            {
+              loses: { ...Share, description: "Share of each harvest that is lost." },
+              lasts: Lasts,
+              reach: AtLeast(
+                "How far from the place, in km. If it is left out, it is all the land of the realm.",
+              ),
+            },
+            { ...strict, description: "The land bears less." },
+          ),
+        ),
+        wakes: Type.Optional(
+          Type.Integer({
+            minimum: 1,
+            description: "Years for which the ancient site is a danger.",
+          }),
+        ),
+        builds: Type.Optional({
+          ...Name,
+          description: "A building that the settlement, or the capital, puts up.",
+        }),
+        purpose: Type.Optional({
+          ...Name,
+          description: "What the settlement, or the capital, is for from then on.",
+        }),
+      },
+      { ...strict, minProperties: 1 },
+    ),
+    significance: Share,
+    off: Type.Optional(Type.Boolean({ description: "Switches it off." })),
+  },
+  {
+    ...strict,
+    description:
+      "Something rare that the rest of the simulation would not do. It is a pattern: who and what it happens to depends on the world.",
+  },
+);
+export type SpecialEvent = Type.Static<typeof SpecialEvent>;
+
 export const Ruleset = Type.Object(
   {
     name: Name,
@@ -1052,6 +1190,9 @@ export const Ruleset = Type.Object(
     disasters: Type.Array(Disaster),
     diseases: Type.Array(Disease),
     nudges: Type.Array(Nudge),
+    specialEvents: Type.Array(SpecialEvent, {
+      description: "Each year, they are looked at in this order.",
+    }),
   },
   {
     ...strict,

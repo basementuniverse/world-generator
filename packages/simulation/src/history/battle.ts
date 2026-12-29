@@ -115,7 +115,7 @@ export class Armies {
 
   /** What a realm could bring to a war near its own land. */
   powerOf(realm: Realm): number {
-    return this.menOf(realm) * this.qualityOf(realm) * byUnity(realm, UNITED);
+    return this.menOf(realm) * this.qualityOf(realm) * byUnity(realm, UNITED) * aidOf(realm);
   }
 
   /** Brings what a side has to a place. */
@@ -126,7 +126,8 @@ export class Armies {
       const effort = this.#realms.effortsFrom(realm.capital.cell)[cell]!;
       const sent = realm === side.leader ? SENT.leader : SENT.ally;
       const men = (this.menOf(realm) * sent * share) / (1 + effort / SUPPLY);
-      return { realm, men, power: men * this.qualityOf(realm) * byUnity(realm, UNITED) * led };
+      const power = men * this.qualityOf(realm) * byUnity(realm, UNITED) * aidOf(realm) * led;
+      return { realm, men, power };
     });
     const sum = (key: "men" | "power") => forces.reduce((total, force) => total + force[key], 0);
     return { side, forces, men: sum("men"), power: sum("power"), commander };
@@ -238,6 +239,7 @@ export class Battles {
     const [won, lost] = [random.range(...LOST.winner), random.range(...LOST.loser)];
     const attackersLost = this.#armies.lose(attack, isWon ? won : lost);
     const defendersLost = this.#armies.lose(defence, isWon ? lost : won);
+    const { aid } = winner.side.leader;
     const soldiers = [Math.round(attack.men), Math.round(defence.men + militia)] as const;
     const event = this.#log.add({
       type,
@@ -252,7 +254,7 @@ export class Battles {
         ...(defence.commander ? [{ id: defence.commander.id, role: "defending-commander" }] : []),
       ],
       peoples: peoplesOf(attack.side.leader, defence.side.leader),
-      causes: [war.last.id, ...(turn ? [turn.id] : [])],
+      causes: [war.last.id, ...(turn ? [turn.id] : []), ...(aid ? [aid.event.id] : [])],
       outcome: {
         winner: isWon ? "attackers" : "defenders",
         attackers: soldiers[0],
@@ -267,7 +269,7 @@ export class Battles {
     const fallen: Outcome["fallen"] = [];
     for (const army of [loser, winner]) {
       const { commander } = army;
-      if (!commander || commander.death) continue;
+      if (!commander || commander.death || commander.record.undying) continue;
       if (!random.chance(army === loser ? FALLS.loser : FALLS.winner)) continue;
       const death = this.#persons.die(commander, dateOf(season), "battle", [event.id], place);
       fallen.push({ person: commander, death });
@@ -389,6 +391,11 @@ export interface Outcome {
   /** Whether those on the attack won. */
   isWon: boolean;
   fallen: { person: Figure; death: HistoryEvent }[];
+}
+
+/** How many times stronger a special event makes a realm. */
+function aidOf({ aid }: Realm): number {
+  return aid?.times ?? 1;
 }
 
 /** Chance that an army wins, for how strong it is compared with its enemy. */

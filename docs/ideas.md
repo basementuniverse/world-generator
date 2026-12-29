@@ -17,7 +17,9 @@ Some of the best parts of fictional worlds might never appear in a simulated one
 
 **First, see what the simulation does by itself.** It may produce some of this without help.
 
-### Suggestions, not agreed
+**Built in step 8 of milestone 5.** Section 7.9 of the [specification](specification.md) says how the library works and what is in it. One people transformed by another is not there yet. It needs a way for the simulation to change what a people is.
+
+### Suggestions from before it was built
 
 - Keep the library in the ruleset. The same seed and ruleset then still give the same world.
 - Write each entry as a pattern with roles, conditions and effects, not as a finished event. It would act through normal events that have causes.
@@ -36,7 +38,7 @@ Small causes that we do not simulate can have large effects. Storylike advantage
 
 **What these need first:** religions, so that a people can be devoted to a god, and heroes whose fame lasts. The second one also needs undead rulers who do not age, and land that can be ruined.
 
-**Decided on 28 December 2026:** gods may act, but only through special events, which are rare, marked in the event log, and can be switched off in the ruleset. The specification says so in Q5 and section 6.2. They are built in step 8 of milestone 5.
+**Decided on 28 December 2026:** gods may act, but only through special events, which are rare, marked in the event log, and can be switched off in the ruleset. The specification says so in Q5 and section 6.2. They were built in step 8 of milestone 5.
 
 ## Alignment
 

@@ -365,6 +365,37 @@
             "stewardship"
           ],
           "type": "object"
+        },
+        "undying": {
+          "description": "When they died and came back, and the special event. Since then, age, illness and wounds do not kill them.",
+          "properties": {
+            "event": {
+              "type": "string"
+            },
+            "from": {
+              "properties": {
+                "day": {
+                  "description": "Day 0 is the spring equinox.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "year": {
+                  "description": "Year 0 is the start of the simulation.",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "year",
+                "day"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "from",
+            "event"
+          ],
+          "type": "object"
         }
       },
       "required": [

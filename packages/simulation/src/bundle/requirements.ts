@@ -168,6 +168,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       ? checkEras(events, realms, eras, manifest.year ?? manifest.settings.years)
       : []),
     ...(events && people ? checkPresence(events, people) : []),
+    ...(events && settlements && people ? checkSpecial(events, settlements, people) : []),
     ...(events && settlements && realms && people && treaties && wars
       ? checkReplay(events, {
           settlements,
@@ -636,6 +637,27 @@ function checkPresence(events: readonly HistoryEvent[], people: readonly Person[
         message: `${id} mentions ${other.id}, who has no record`,
       })),
   );
+}
+
+/** Special events agree with the settlements that they gave a purpose, and those who came back. */
+function checkSpecial(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+  people: readonly Person[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  for (const { id, purposes = [] } of settlements) {
+    if (purposes.some(({ from, event }) => !agrees(byId.get(event), "special", id, from))) {
+      problems.push({ path: SETTLEMENTS, message: `${id} has a purpose that nothing gave it` });
+    }
+  }
+  for (const { id, undying } of people) {
+    if (undying && !agrees(byId.get(undying.event), "special", id, undying.from)) {
+      problems.push({ path: PEOPLE, message: `${id} came back without an event that agrees` });
+    }
+  }
+  return problems;
 }
 
 /** What is older than the simulation agrees with its events, and is told about things that exist. */

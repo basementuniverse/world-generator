@@ -1,4 +1,4 @@
-import { Ruleset } from "@world-generator/schemas";
+import { eventMeasures, Ruleset } from "@world-generator/schemas";
 import { assertMatches } from "./bundle/check.ts";
 import { FOOD } from "./history/trade.ts";
 
@@ -30,6 +30,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     disasters,
     diseases,
     nudges,
+    specialEvents,
   } = value;
   const problems: string[] = [];
 
@@ -97,10 +98,44 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   checkNames("knowledge", knowledge);
   /** Reports a name that is used somewhere but not defined. */
   const checkKnown = (user: string, id: string, items: readonly { id: string }[], kind: string) => {
-    if (!items.some((item) => item.id === id)) problems.push(`${user} needs a ${kind} "${id}"`);
+    if (!items.some((item) => item.id === id)) {
+      problems.push(`${user} needs ${/^[aeiou]/.test(kind) ? "an" : "a"} ${kind} "${id}"`);
+    }
   };
   for (const { id, needs } of knowledge) {
     for (const resource of needs?.resources ?? []) checkKnown(id, resource, resources, "resource");
+  }
+  checkNames("specialEvents", specialEvents);
+  for (const { id, scene, when, after, god, effects } of specialEvents) {
+    const user = `the special event "${id}"`;
+    if (after) checkKnown(user, after.event, specialEvents, "special event");
+    for (const axis of Object.keys(god?.alignment ?? {})) checkKnown(user, axis, alignment, "axis");
+    if (effects.builds !== undefined) checkKnown(user, effects.builds, buildings, "building");
+    const measures: readonly string[] = eventMeasures[scene];
+    for (const { measure } of when) {
+      if (!measures.includes(measure)) problems.push(`${user} cannot measure "${measure}"`);
+    }
+    const hasRealm = scene === "war" || scene === "realm";
+    for (const effect of ["undying", "ends"] as const) {
+      if (effects[effect] !== undefined && !hasRealm) {
+        problems.push(`${user} has the effect "${effect}", which needs a realm`);
+      }
+    }
+    if (scene === "ancient-site" && (effects.army ?? effects.unity) !== undefined) {
+      problems.push(`${user} has an effect on a realm, but is about an ancient site`);
+    }
+    if (scene === "ancient-site" && effects.harvest && effects.harvest.reach === undefined) {
+      problems.push(`${user} needs a "reach" for what it does to the land`);
+    }
+    if (effects.wakes !== undefined && scene !== "ancient-site") {
+      problems.push(`${user} has the effect "wakes", which needs an ancient site`);
+    }
+    for (const lasts of [effects.army?.lasts, effects.harvest?.lasts]) {
+      if (lasts === "war" && scene !== "war") problems.push(`${user} lasts for a war without one`);
+      if (lasts === "reign" && scene === "ancient-site") {
+        problems.push(`${user} lasts for a reign without one`);
+      }
+    }
   }
   for (const { id, knowledge: needed } of resources) {
     if (needed !== undefined) checkKnown(id, needed, knowledge, "knowledge");

@@ -57,6 +57,8 @@ export const measures = {
   caused: "% of events with a cause",
   "longest-chain": "events in the longest chain of causes",
   nudged: "% of events that needed a nudge",
+  special: "special events",
+  "gods-acting": "of them, with a god who takes part",
 } as const;
 export type Measure = keyof typeof measures;
 
@@ -162,6 +164,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       .filter(({ type }) => type === "death")
       .map(({ participants }) => participants.find(({ role }) => role === "person")!.id),
   );
+  const special = events.filter(({ type }) => type === "special");
   return {
     values: {
       people: everyone,
@@ -220,6 +223,10 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       caused: percent(events.filter(({ causes }) => causes.length > 0).length, events.length),
       "longest-chain": Math.max(0, ...lengths.values()),
       nudged: percent(events.filter(({ nudges }) => nudges.length > 0).length, events.length),
+      special: special.length,
+      "gods-acting": special.filter(({ participants }) =>
+        participants.some(({ role }) => role === "power"),
+      ).length,
     },
     situations: {
       "fallen-hero": [...heroes].some((hero) => dead.has(hero)),

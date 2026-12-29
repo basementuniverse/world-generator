@@ -25,7 +25,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `collapse`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change`, `culture-end`, `ancient`, `ancient-site-found`, `disaster`, `epidemic`, `forest-cleared`, `forest-return`, `mine-exhausted` or `new-vein`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `collapse`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change`, `culture-end`, `ancient`, `ancient-site-found`, `disaster`, `epidemic`, `forest-cleared`, `forest-return`, `mine-exhausted`, `new-vein` or `special`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -292,6 +292,16 @@ export const Settlement = Type.Object(
       }),
       { description: "What was built, in order." },
     ),
+    purposes: Type.Optional(
+      Type.Array(
+        Type.Object({
+          purpose: Type.String({ description: "As named in the ruleset, such as `fortress`." }),
+          from: HistoryDate,
+          event: Type.String({ description: "The special event that gave it this purpose." }),
+        }),
+        { minItems: 1, description: "What it was for, in order, if a special event decided that." },
+      ),
+    ),
     trade: Type.Array(
       Type.Object({
         good: Type.String({ description: "A resource in the ruleset, or `food`." }),
@@ -418,6 +428,12 @@ export const Person = Type.Object(
     birth: Type.Optional(Type.String({ description: "The event in which they were born." })),
     died: Type.Optional(HistoryDate),
     death: Type.Optional(Type.String({ description: "The event in which they died." })),
+    undying: Type.Optional(
+      Type.Object(
+        { from: HistoryDate, event: Type.String() },
+        { description: "When they died and came back, and the special event. Since then, age, illness and wounds do not kill them." },
+      ),
+    ),
     burial: Type.Optional(
       Type.Object(
         { ...Spot.properties, event: Type.String() },

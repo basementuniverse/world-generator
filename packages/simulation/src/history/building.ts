@@ -1,5 +1,6 @@
 import type { Building, Ruleset } from "@world-generator/schemas";
 import type { Random } from "../basics/random.ts";
+import type { Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Forests } from "./forests.ts";
 import type { HistoryMap } from "./history-map.ts";
@@ -22,6 +23,12 @@ interface Material {
   weight: number;
 }
 
+/** Lets a settlement build something for a reason of its own. */
+export interface Builder {
+  /** Finds what it can be made of. The result builds it. There is none if that cannot be done. */
+  prepare: (town: Town, kind: string) => ((season: Season, causes: string[]) => void) | undefined;
+}
+
 /** Lets settlements build things, and records what they are made of and where it came from. */
 export function buildingSystem(
   map: HistoryMap,
@@ -32,12 +39,12 @@ export function buildingSystem(
   network: Network,
   log: EventLog,
   random: Random,
-): System {
+): System & Builder {
   const covers = resources.filter(({ id }) => map.covers.has(id));
-  const isReady = ({ when }: Building, town: Town) => {
+  const isReady = ({ when, special }: Building, town: Town) => {
     const { trade, record } = town;
     const { people = 0, loads = 0, shipped = 0, mining = 0, roads = 0 } = when;
-    if (sizeOf(town) < people || trade.loads < loads) return false;
+    if (special || sizeOf(town) < people || trade.loads < loads) return false;
     if (trade.shipped < shipped || trade.mining < mining) return false;
     return (
       roads === 0 || network.roads.meetingAt(network.roads.pointAt(record.x, record.y)) >= roads
@@ -72,8 +79,50 @@ export function buildingSystem(
     return local;
   };
 
+  type Local = ReturnType<typeof findLocal>;
+  const prepare = (town: Town, building: Building, local: Local) => {
+    const { record } = town;
+    const materials = findMaterials(building.material, town, local.get(town)!);
+    if (materials.length === 0) return undefined;
+    return (season: Season, causes: string[] = []) => {
+      const style = styles.find(({ id }) => id === town.culture.record.style)!;
+      const { id: material, from } = random.pickWeighted(
+        materials,
+        ({ id, weight }) => weight * (style.materials[id] ?? 1),
+      );
+      const religion = building.sacred && town.religion.id;
+      const event = log.add({
+        type: "construction",
+        date: dateOf(season),
+        place: { x: record.x, y: record.y, region: record.region, settlement: town.id },
+        participants: [
+          { id: town.id, role: "settlement" },
+          ...(from ? [{ id: from.id, role: "supplier" }] : []),
+          ...(religion ? [{ id: religion, role: "religion" }] : []),
+        ],
+        causes,
+        outcome: { built: building.id, material, style: style.id },
+        significance: 0.05 + sizeOf(town) / 8000,
+      });
+      record.buildings.push({
+        kind: building.id,
+        built: event.date,
+        construction: event.id,
+        style: style.id,
+        material,
+        ...(religion && { religion }),
+        ...(from && { from: from.id }),
+      });
+    };
+  };
+
   return {
     name: "buildings",
+    prepare: (town, kind) => {
+      const building = buildings.find(({ id }) => id === kind)!;
+      if (town.record.buildings.some((own) => own.kind === kind)) return undefined;
+      return prepare(town, building, findLocal());
+    },
     run: (season) => {
       // Building happens in summer.
       if (season.number !== 1) return;
@@ -84,35 +133,9 @@ export function buildingSystem(
           if (record.buildings.some(({ kind }) => kind === building.id)) continue;
           if (!isReady(building, town) || !random.chance(CHANCE)) continue;
           local ??= findLocal();
-          const materials = findMaterials(building.material, town, local.get(town)!);
-          if (materials.length === 0) continue;
-          const style = styles.find(({ id }) => id === town.culture.record.style)!;
-          const { id: material, from } = random.pickWeighted(
-            materials,
-            ({ id, weight }) => weight * (style.materials[id] ?? 1),
-          );
-          const religion = building.sacred && town.religion.id;
-          const event = log.add({
-            type: "construction",
-            date: dateOf(season),
-            place: { x: record.x, y: record.y, region: record.region, settlement: town.id },
-            participants: [
-              { id: town.id, role: "settlement" },
-              ...(from ? [{ id: from.id, role: "supplier" }] : []),
-              ...(religion ? [{ id: religion, role: "religion" }] : []),
-            ],
-            outcome: { built: building.id, material, style: style.id },
-            significance: 0.05 + sizeOf(town) / 8000,
-          });
-          record.buildings.push({
-            kind: building.id,
-            built: event.date,
-            construction: event.id,
-            style: style.id,
-            material,
-            ...(religion && { religion }),
-            ...(from && { from: from.id }),
-          });
+          const build = prepare(town, building, local);
+          if (!build) continue;
+          build(season);
           // One at a time.
           break;
         }

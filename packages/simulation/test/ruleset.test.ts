@@ -26,6 +26,21 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     `rocks has "extra" after`,
   ],
   [
+    "a special event that builds something unknown",
+    ({ specialEvents }) => (specialEvents[0]!.effects = { builds: "tower" }),
+    `needs a building "tower"`,
+  ],
+  [
+    "a special event that follows an unknown one",
+    ({ specialEvents }) => (specialEvents[0]!.after = { event: "nothing", years: 1 }),
+    `needs a special event "nothing"`,
+  ],
+  [
+    "a special event that measures something from another scene",
+    ({ specialEvents }) => (specialEvents[0]!.when = [{ measure: "years-known", above: 1 }]),
+    `cannot measure "years-known"`,
+  ],
+  [
     "a nudge without a limit",
     ({ nudges }) => (nudges[0]!.when = { measure: "wars", years: 10 }),
     `needs "above" or "below"`,

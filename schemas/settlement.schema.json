@@ -293,6 +293,47 @@
       "description": "The ruined settlement that this one was built on.",
       "type": "string"
     },
+    "purposes": {
+      "description": "What it was for, in order, if a special event decided that.",
+      "items": {
+        "properties": {
+          "event": {
+            "description": "The special event that gave it this purpose.",
+            "type": "string"
+          },
+          "from": {
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
+          "purpose": {
+            "description": "As named in the ruleset, such as `fortress`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose",
+          "from",
+          "event"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "region": {
       "description": "The region that it is in.",
       "type": "string"

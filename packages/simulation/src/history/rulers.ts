@@ -14,6 +14,8 @@ const UNION = 0.6;
 /** Finds who rules after someone died. */
 export interface Successions {
   succeed: (realm: Realm, season: Season, death: HistoryEvent) => void;
+  /** Lets someone take the place of a ruler who still lives. */
+  seize: (realm: Realm, person: Figure, season: Season, why: HistoryEvent) => void;
 }
 
 /** Lets rulers and their families live and die, and finds who rules next. */
@@ -150,6 +152,7 @@ export function rulerSystem(
   return {
     name: "rulers",
     succeed,
+    seize: (realm, person, season, why) => void crown(realm, person, season, why, "return"),
     run: (season) => {
       persons.age(season, (person, death) => {
         const realm = realms.living.find(({ ruler }) => ruler === person);

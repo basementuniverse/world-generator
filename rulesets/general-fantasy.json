@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -2431,6 +2431,27 @@
         "loads": 500
       },
       "material": "building"
+    },
+    {
+      "id": "fortress",
+      "special": true,
+      "defence": 1.2,
+      "when": {},
+      "material": "building"
+    },
+    {
+      "id": "great-gate",
+      "special": true,
+      "defence": 2,
+      "when": {},
+      "material": "building"
+    },
+    {
+      "id": "pilgrim-house",
+      "special": true,
+      "sacred": true,
+      "when": {},
+      "material": "building"
     }
   ],
   "artifacts": [
@@ -3567,20 +3588,291 @@
     {
       "id": "weary-empire",
       "description": "After two generations under one realm that holds most of the world, people are readier to leave it.",
-      "when": { "measure": "largest-share", "above": 55, "years": 60 },
-      "effect": { "on": "unrest", "times": 3 }
+      "when": {
+        "measure": "largest-share",
+        "above": 55,
+        "years": 60
+      },
+      "effect": {
+        "on": "unrest",
+        "times": 3
+      }
     },
     {
       "id": "lone-realm",
       "description": "A world with a single realm does not stay so for ever.",
-      "when": { "measure": "realms", "below": 2, "years": 100 },
-      "effect": { "on": "unrest", "times": 3 }
+      "when": {
+        "measure": "realms",
+        "below": 2,
+        "years": 100
+      },
+      "effect": {
+        "on": "unrest",
+        "times": 3
+      }
     },
     {
       "id": "long-peace",
       "description": "Peace everywhere for two generations makes rulers careless about keeping it.",
-      "when": { "measure": "wars", "below": 1, "years": 50 },
-      "effect": { "on": "war", "times": 3 }
+      "when": {
+        "measure": "wars",
+        "below": 1,
+        "years": 50
+      },
+      "effect": {
+        "on": "war",
+        "times": 3
+      }
+    }
+  ],
+  "specialEvents": [
+    {
+      "id": "great-gate",
+      "description": "Near something that they cannot defeat, people build a gate so large that nothing gets past it, and keep watch there.",
+      "scene": "settlement",
+      "when": [
+        {
+          "measure": "danger",
+          "below": 130
+        },
+        {
+          "measure": "people",
+          "above": 250
+        }
+      ],
+      "chance": 0.03,
+      "apart": 100,
+      "effects": {
+        "builds": "great-gate",
+        "purpose": "watch"
+      },
+      "significance": 0.75
+    },
+    {
+      "id": "divine-help",
+      "description": "A god helps devoted people who are about to lose a war against a much stronger enemy. Until the war is over, they fight as if there were three times as many of them.",
+      "scene": "war",
+      "when": [
+        {
+          "measure": "strength",
+          "below": 60
+        },
+        {
+          "measure": "settlements-lost",
+          "above": 0
+        },
+        {
+          "measure": "devotion",
+          "above": 85
+        }
+      ],
+      "god": {
+        "alignment": {
+          "good-and-evil": {
+            "least": -0.1
+          }
+        }
+      },
+      "chance": 0.04,
+      "apart": 220,
+      "effects": {
+        "unity": 0.9,
+        "army": {
+          "times": 3,
+          "lasts": "war"
+        }
+      },
+      "significance": 0.85
+    },
+    {
+      "id": "hero-returns",
+      "description": "When all seems lost, the greatest hero of a realm dies in the name of a dark god, comes back at once, and takes the throne. The new ruler does not age, does not forgive, and does not stop when the war is won.",
+      "scene": "war",
+      "when": [
+        {
+          "measure": "strength",
+          "below": 70
+        },
+        {
+          "measure": "settlements-lost",
+          "above": 0
+        },
+        {
+          "measure": "heroes",
+          "above": 0
+        },
+        {
+          "measure": "settlements",
+          "above": 1
+        }
+      ],
+      "god": {
+        "alignment": {
+          "good-and-evil": {
+            "most": 0
+          }
+        }
+      },
+      "chance": 0.5,
+      "apart": 300,
+      "effects": {
+        "unity": 1,
+        "army": {
+          "times": 3,
+          "lasts": "reign"
+        },
+        "undying": {
+          "honour": 0,
+          "ambition": 1,
+          "boldness": 0.9,
+          "warcraft": 1
+        }
+      },
+      "significance": 0.95
+    },
+    {
+      "id": "withered-land",
+      "description": "After generations under a ruler who does not die, the land of the realm withers. A third of every harvest is lost.",
+      "scene": "realm",
+      "when": [
+        {
+          "measure": "undying",
+          "above": 80
+        }
+      ],
+      "after": {
+        "event": "hero-returns",
+        "years": 80
+      },
+      "chance": 0.1,
+      "apart": 0,
+      "effects": {
+        "harvest": {
+          "loses": 0.35,
+          "lasts": "reign"
+        }
+      },
+      "significance": 0.8
+    },
+    {
+      "id": "dark-ruler-undone",
+      "description": "Somebody finds out what keeps the ruler from dying, and puts an end to it.",
+      "scene": "realm",
+      "when": [
+        {
+          "measure": "undying",
+          "above": 150
+        }
+      ],
+      "after": {
+        "event": "hero-returns",
+        "years": 150
+      },
+      "chance": 0.012,
+      "apart": 0,
+      "effects": {
+        "ends": "reign",
+        "unity": 0.15
+      },
+      "significance": 0.9
+    },
+    {
+      "id": "border-fortress",
+      "description": "A settlement that was attacked again and again becomes a fortress. From now on it lives for the defence of the border.",
+      "scene": "settlement",
+      "when": [
+        {
+          "measure": "attacks",
+          "above": 3
+        },
+        {
+          "measure": "people",
+          "above": 200
+        },
+        {
+          "measure": "distance-from-capital",
+          "above": 60
+        }
+      ],
+      "chance": 0.012,
+      "apart": 100,
+      "effects": {
+        "builds": "fortress",
+        "purpose": "border-fortress"
+      },
+      "significance": 0.6
+    },
+    {
+      "id": "fortress-outlived",
+      "description": "The border has moved away, and nobody remembers the last attack. People live and trade between walls that were built for a war.",
+      "scene": "settlement",
+      "when": [
+        {
+          "measure": "quiet-years",
+          "above": 50
+        }
+      ],
+      "after": {
+        "event": "border-fortress",
+        "years": 60
+      },
+      "chance": 0.02,
+      "apart": 0,
+      "effects": {
+        "purpose": "town-in-a-fortress"
+      },
+      "significance": 0.4
+    },
+    {
+      "id": "site-wakes",
+      "description": "Something in an ancient site that people have known for a long time begins to stir. Nobody understands why. Crops fail around it, and it stays a danger for two generations.",
+      "scene": "ancient-site",
+      "when": [
+        {
+          "measure": "years-known",
+          "above": 40
+        }
+      ],
+      "chance": 0.003,
+      "apart": 250,
+      "effects": {
+        "wakes": 60,
+        "harvest": {
+          "loses": 0.4,
+          "lasts": 15,
+          "reach": 40
+        }
+      },
+      "significance": 0.75
+    },
+    {
+      "id": "miracle",
+      "description": "A god answers a prayer at an ancient site that was built for it. The settlement nearby becomes a place that pilgrims travel to.",
+      "scene": "ancient-site",
+      "when": [
+        {
+          "measure": "years-known",
+          "above": 20
+        },
+        {
+          "measure": "people-near",
+          "above": 300
+        }
+      ],
+      "god": {
+        "alignment": {
+          "good-and-evil": {
+            "least": 0
+          }
+        }
+      },
+      "chance": 0.006,
+      "apart": 250,
+      "effects": {
+        "builds": "pilgrim-house",
+        "purpose": "holy-town"
+      },
+      "significance": 0.7
     }
   ]
 }

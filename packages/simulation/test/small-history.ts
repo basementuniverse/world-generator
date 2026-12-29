@@ -5,6 +5,7 @@ import type {
   People,
   Resource,
   Ruleset,
+  SpecialEvent,
 } from "@world-generator/schemas";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import { RandomStreams } from "../src/basics/random.ts";
@@ -30,6 +31,8 @@ import { Religions } from "../src/history/religions.ts";
 import { Relations } from "../src/history/relations.ts";
 import { diplomacySystem } from "../src/history/diplomacy.ts";
 import { nudgeSystem } from "../src/history/nudges.ts";
+import type { AncientSites } from "../src/history/ancient-sites.ts";
+import { specialEventSystem } from "../src/history/special-events.ts";
 import { unitySystem } from "../src/history/unity.ts";
 import { unrestSystem } from "../src/history/unrest.ts";
 import { Roads } from "../src/history/roads.ts";
@@ -49,13 +52,24 @@ export interface SmallSetting {
   /** What everyone knows at the beginning. */
   knows?: string[];
   deposits?: Deposit[];
+  specialEvents?: SpecialEvent[];
+  /** Ancient sites that people know of. */
+  ancientSites?: AncientSites["found"];
 }
 
 /** Runs farming, trade, settlements, buildings and famines on a hand-made map, without migration. */
 export function runSmall(
   lines: readonly string[],
   kinds: Readonly<Record<string, CellKind>>,
-  { resources = [], buildings = [], deposits = [], knowledge = [], knows = [] }: SmallSetting = {},
+  {
+    resources = [],
+    buildings = [],
+    deposits = [],
+    knowledge = [],
+    knows = [],
+    specialEvents = [],
+    ancientSites = [],
+  }: SmallSetting = {},
 ) {
   const map = drawMap(lines, kinds, deposits);
   const peoples = [{ ...rulesetFile.peoples[0], density: 14, knows } as unknown as People];
@@ -73,6 +87,7 @@ export function runSmall(
     buildings,
     knowledge,
     manners,
+    specialEvents,
   } as unknown as Ruleset;
   const streams = new RandomStreams("test");
   const weather = createWeather(map);
@@ -140,7 +155,34 @@ export function runSmall(
   );
   const nudges = nudgeSystem({ ...ruleset, nudges: [] }, realms, relations);
   const rulerPart = rulerSystem(realms, relations, persons, log, streams.open("rulers"));
+  const builder = buildingSystem(
+    map,
+    ruleset,
+    towns,
+    skills,
+    forests,
+    network,
+    log,
+    streams.open("buildings"),
+  );
+  const special = specialEventSystem(
+    map,
+    ruleset,
+    weather,
+    famines,
+    towns,
+    realms,
+    relations,
+    religions,
+    persons,
+    rulerPart,
+    { found: ancientSites },
+    builder,
+    log,
+    streams.open("special-events"),
+  );
   const systems = [
+    special.land,
     populationSystem(map, peoples, weather, living, market, population),
     settlementPart,
     realmPart,
@@ -158,7 +200,7 @@ export function runSmall(
       streams.open("unrest"),
     ),
     diplomacySystem(map, realms, relations, persons, log, streams.open("diplomacy")),
-    buildingSystem(map, ruleset, towns, skills, forests, network, log, streams.open("buildings")),
+    builder,
     forests,
     cultureSystem(map, cultures, population, towns, realms, log, streams),
     religionSystem(
@@ -196,6 +238,7 @@ export function runSmall(
       log,
       streams.open("wars"),
     ),
+    special.happening,
   ];
   const place = { x: 0, y: 0, region: "region-test" };
   const date = { year: 0, day: 0 };
