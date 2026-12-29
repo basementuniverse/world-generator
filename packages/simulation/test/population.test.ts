@@ -2,7 +2,7 @@ import type { People, Ruleset } from "@world-generator/schemas";
 import { expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import { Random } from "../src/index.ts";
-import { settleHomelands } from "../src/history/arrival.ts";
+import { createSettler } from "../src/history/arrival.ts";
 import type { HistoryMap } from "../src/history/history-map.ts";
 import { Skills } from "../src/history/knowledge.ts";
 import { migrationSystem } from "../src/history/migration.ts";
@@ -139,7 +139,9 @@ test("each people starts together on land that suits it", () => {
     },
   );
   const { population, living, travel } = prepare(map, both);
-  const homelands = settleHomelands(map, both, living, travel, population, new Random("start"));
+  const settle = createSettler(map, both, living, travel, population);
+  const random = new Random("start");
+  const homelands = both.map((_, p) => settle(p, random));
   expect(homelands[0]! % 14).toBeLessThan(6);
   expect(homelands[1]! % 14).toBeGreaterThan(7);
   expect(sum(population.people[0]!)).toBeCloseTo(both[0]!.start.people);
@@ -153,7 +155,9 @@ test("two peoples who like the same land do not begin in the same place", () => 
   const map = drawMap(["gggg"], { g: { land: 1, homes: [1, 1] } });
   for (const seed of ["a", "b", "c", "d", "e", "f"]) {
     const { population, living, travel } = prepare(map, both);
-    const [one, other] = settleHomelands(map, both, living, travel, population, new Random(seed));
+    const settle = createSettler(map, both, living, travel, population);
+    const random = new Random(seed);
+    const [one, other] = both.map((_, p) => settle(p, random));
     expect(one).not.toBe(other);
   }
 });

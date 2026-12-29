@@ -18,4 +18,5 @@ export * from "./survey.ts";
 export * from "./version.ts";
 export type { OnYear } from "./history/history.ts";
 export { assertMatches } from "./bundle/check.ts";
+export { assertUsableDeepHistory, NAMES as NAMES_IN_TEXT } from "./deep-history/check.ts";
 export { countGood, GOOD_LAND, NotEnoughLandError } from "./land/homes.ts";

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A place that is older than the simulation. It has a name once it was found.",
+  "properties": {
+    "building": {
+      "description": "The event in which it was made.",
+      "type": "string"
+    },
+    "built": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "features": {
+      "description": "What it has. It is not a layout.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "finding": {
+      "description": "The event in which it was found.",
+      "type": "string"
+    },
+    "found": {
+      "description": "When people found it. If this is left out, nobody knows of it.",
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "height": {
+      "description": "Metres above the sea.",
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "As in the deep history file, such as `sunken-city`.",
+      "type": "string"
+    },
+    "objects": {
+      "description": "Ancient things that are still there.",
+      "items": {
+        "properties": {
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "power": {
+      "description": "The god that it belongs to.",
+      "type": "string"
+    },
+    "region": {
+      "description": "The region that it is in.",
+      "type": "string"
+    },
+    "ruined": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "ruining": {
+      "description": "The event in which it fell.",
+      "type": "string"
+    },
+    "source": {
+      "description": "Its id in the deep history file.",
+      "type": "string"
+    },
+    "x": {
+      "description": "Metres east of the world's north-west corner.",
+      "type": "number"
+    },
+    "y": {
+      "description": "Metres south of the world's north-west corner.",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "source",
+    "kind",
+    "x",
+    "y",
+    "height",
+    "region",
+    "built",
+    "building",
+    "features",
+    "objects"
+  ],
+  "title": "Ancient site",
+  "type": "object"
+}

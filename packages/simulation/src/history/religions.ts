@@ -38,7 +38,8 @@ export interface Religion {
 export class Religions extends Followers<Religion> {
   /** In the order that somebody first worshipped them. */
   readonly powers: Power[] = [];
-  readonly #starting: readonly Religion[];
+  /** The first religion of each people that has come so far. */
+  readonly #starting: Religion[] = [];
   readonly #seed: string;
   readonly #ruleset: Ruleset;
   readonly #streams: RandomStreams;
@@ -56,14 +57,16 @@ export class Religions extends Followers<Religion> {
     this.#seed = seed;
     this.#ruleset = ruleset;
     this.#streams = streams;
-    this.#starting = ruleset.peoples.map(({ id: people }) => {
-      const { id: root, god, tenets } = ruleset.religions.find((own) => own.people === people)!;
-      return this.#add(createId("religion", seed, { start: root }), people, god, tenets);
-    });
   }
 
   startOf(people: number): Religion {
-    return this.#starting[people]!;
+    return (this.#starting[people] ??= this.#begin(this.#ruleset.peoples[people]!.id));
+  }
+
+  #begin(people: string): Religion {
+    const { religions } = this.#ruleset;
+    const { id: root, god, tenets } = religions.find((own) => own.people === people)!;
+    return this.#add(createId("religion", this.#seed, { start: root }), people, god, tenets);
   }
 
   ofTown({ religion }: Town): Religion {
@@ -172,7 +175,9 @@ export class Religions extends Followers<Religion> {
     const tenets = this.#ruleset.tenets
       .filter((tenet) => own.includes(tenet.id))
       .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind));
-    const power = this.#findPower(god, id);
+    const power = this.findPower(god);
+    // The first to worship it.
+    power.religion ??= id;
     const alignment: Alignment = {};
     for (const { id: axis } of this.#ruleset.alignment) {
       const shift = tenets.reduce((sum, tenet) => sum + (tenet.alignment?.[axis] ?? 0), 0);
@@ -202,8 +207,8 @@ export class Religions extends Followers<Religion> {
     return religion;
   }
 
-  /** Finds a god that somebody already worships, or decides what a new one is like in this world. */
-  #findPower(kind: string, religion: string): Power {
+  /** Finds a god that somebody already knows of, or decides what a new one is like in this world. */
+  findPower(kind: string): Power {
     const known = this.powers.find((power) => power.kind === kind);
     if (known) return known;
     const { alignment } = this.#ruleset.gods.find(({ id }) => id === kind)!;
@@ -217,7 +222,6 @@ export class Religions extends Followers<Religion> {
           return [id, toPlace(random.range(least, most))];
         }),
       ),
-      religion,
     };
     this.powers.push(power);
     return power;

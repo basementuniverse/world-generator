@@ -1,5 +1,6 @@
 import type {
   Account,
+  AncientSite,
   Brief,
   Culture,
   Fact,
@@ -7,17 +8,21 @@ import type {
   Artifact,
   HistoryEvent,
   Person,
+  Power,
   Realm,
   Religion,
   Ruleset,
   Settlement,
   Site,
+  Tale,
   Treaty,
   War,
 } from "@world-generator/schemas";
 import {
   describeDate,
   describeThen,
+  fillTale,
+  nameAncient,
   nameIn,
   describeOutcome,
   describeTraits,
@@ -34,6 +39,7 @@ import {
   capitalIn,
   isRealm,
   isRuin,
+  capitalise,
   ownerIn,
   populationIn,
   rulerIn,
@@ -277,9 +283,17 @@ function createCauses(event: HistoryEvent, history: History, actions: Actions): 
 }
 
 /** Everything that is known about an event: who took part, what led to it, and what came of it. */
-export function createEventPage(event: HistoryEvent, history: History, actions: Actions): Node[] {
+export function createEventPage(
+  event: HistoryEvent,
+  ruleset: Ruleset | undefined,
+  history: History,
+  actions: Actions,
+): Node[] {
   const { id, date, place, participants } = event;
-  const nameOf = (other: string) => history.names.get(other);
+  const nameOf = (other: string) =>
+    ruleset && (history.powerById.has(other) || history.ancientSiteById.has(other))
+      ? capitalise(nameAncient(other, history, ruleset))
+      : history.names.get(other);
   const rows: [string, Child][] = [["When", describeDate(date)]];
   const region = nameOf(place.region ?? "");
   if (region !== undefined) rows.push(["Where", region]);
@@ -296,7 +310,7 @@ export function createEventPage(event: HistoryEvent, history: History, actions: 
         createLink(nameOf(other) ?? "Unnamed", () => actions.open(other)),
       ),
     );
-    rows.push([toSentence(role), create("ul", "plain", ...links)]);
+    rows.push([role === "power" ? "Gods" : toSentence(role), create("ul", "plain", ...links)]);
   }
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
@@ -307,6 +321,7 @@ export function createEventPage(event: HistoryEvent, history: History, actions: 
     create("h2", "", describeThen(event, history)),
     ...(outcome ? [create("p", "note", toSentence(outcome))] : []),
     facts,
+    ...(ruleset ? createTale(history.taleOf.get(id), ruleset, history) : []),
     create("h3", "", "Why?"),
     ...(causes.length > 0
       ? causes
@@ -337,6 +352,8 @@ function hasPage(history: History, id: string): boolean {
     history.siteById,
     history.organisationById,
     history.accountById,
+    history.powerById,
+    history.ancientSiteById,
   ].some((records) => records.has(id));
 }
 
@@ -736,6 +753,142 @@ function createReligionRow(
   return [["Religion", createLink(names.get(religion) ?? "unnamed", () => actions.open(religion))]];
 }
 
+/** What is true about something from a deep history, and what people say about it. */
+function createTale(tale: Tale | undefined, ruleset: Ruleset, history: History): Node[] {
+  if (!tale) return [];
+  const { truth, secret, myths } = tale;
+  const write = (text: string) => fillTale(text, history, ruleset);
+  return [
+    create("h3", "", secret ? "The truth, which nobody knows" : "The truth"),
+    create("p", "", write(truth)),
+    ...(myths.length > 0
+      ? [
+          create("h3", "", "What people say"),
+          create(
+            "ul",
+            "plain",
+            ...myths.map(({ people, text }) =>
+              create("li", "", `${toSentence(people)}: ${write(text)}`),
+            ),
+          ),
+        ]
+      : []),
+  ];
+}
+
+/** The magic of a god or an ancient site, with the truth about it. */
+function createMagicRow(id: string, ruleset: Ruleset, history: History): [string, Child][] {
+  const own = history.magic.filter(
+    ({ powers, sites }) => powers.includes(id) || sites.includes(id),
+  );
+  if (own.length === 0) return [];
+  const items = own.map(({ id: source, source: name }) =>
+    create(
+      "li",
+      "",
+      `${toSentence(name)}: ${fillTale(history.taleOf.get(source)!.truth, history, ruleset)}`,
+    ),
+  );
+  return [["Magic", create("ul", "plain", ...items)]];
+}
+
+/** Everything that is true about a god, which can be more than its followers know. */
+export function createPowerPage(
+  power: Power,
+  ruleset: Ruleset,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, kind, alignment, interests = [], relations = [] } = power;
+  const { title, domains } = ruleset.gods.find((god) => god.id === kind)!;
+  const linkTo = (other: string) =>
+    createLink(capitalise(nameAncient(other, history, ruleset)), () => actions.open(other));
+  const list = (items: readonly Child[][]) =>
+    create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
+  const religions = history.religions.filter(({ god, began }) => god === id && began.year <= year);
+  const rows: [string, Child][] = [
+    ["Known as", toSentence(title)],
+    ["Stands for", domains.map(toWords).join(", ")],
+    ["Is", describeAlignment(alignment, ruleset.alignment)],
+  ];
+  if (interests.length > 0) rows.push(["Wants", list(interests.map((own) => [own]))]);
+  if (relations.length > 0) {
+    rows.push([
+      "Others",
+      list(relations.map((own) => [`${toSentence(own.kind)}: `, linkTo(own.power)])),
+    ]);
+  }
+  if (religions.length > 0)
+    rows.push(["Religions", list(religions.map((own) => [linkTo(own.id)]))]);
+  const sites = history.ancientSites.filter((site) => site.power === id);
+  if (sites.length > 0) rows.push(["Ancient sites", list(sites.map((own) => [linkTo(own.id)]))]);
+  rows.push(...createMagicRow(id, ruleset, history));
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  const events = (history.eventsOf.get(id) ?? []).filter(({ type }) => type === "ancient");
+  return [
+    create("h2", "", capitalise(nameAncient(id, history, ruleset))),
+    create(
+      "p",
+      "note",
+      religions.some((own) => isFollowed(own, year)) ? "A god" : "A god that nobody worships",
+    ),
+    facts,
+    ...createTale(history.taleOf.get(id), ruleset, history),
+    ...(events.length > 0 ? createEventList(events, history, actions) : []),
+  ];
+}
+
+/** Everything that is true about a place that is older than the history. */
+export function createAncientSitePage(
+  site: AncientSite,
+  ruleset: Ruleset,
+  history: History,
+  year: number,
+  actions: Actions,
+): Node[] {
+  const { id, kind, region, height, built, ruined, power, features, objects, found } = site;
+  const linkTo = (other: string) =>
+    createLink(capitalise(nameAncient(other, history, ruleset)), () => actions.open(other));
+  const isKnown = found !== undefined && found.year <= year;
+  const rows: [string, Child][] = [
+    ["Kind", toSentence(kind)],
+    ["Made", describeDate(built)],
+  ];
+  if (ruined) rows.push(["Fell", describeDate(ruined)]);
+  const area = history.names.get(region);
+  if (area !== undefined) rows.push(["Region", area]);
+  rows.push(["Height", `${Math.round(height).toLocaleString("en-GB")} m`]);
+  if (power !== undefined) rows.push(["Belongs to", linkTo(power)]);
+  rows.push([
+    "Has",
+    create("ul", "plain", ...features.map((own) => create("li", "", toSentence(own)))),
+  ]);
+  rows.push(...createMagicRow(id, ruleset, history));
+  const facts = create("dl", "");
+  for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
+  return [
+    create("h2", "", isKnown ? nameAncient(id, history, ruleset) : `Unknown ${toWords(kind)}`),
+    create(
+      "p",
+      "note",
+      isKnown ? `Found in year ${found.year}` : `Nobody knows of it in year ${Math.floor(year)}`,
+    ),
+    facts,
+    ...createTale(history.taleOf.get(id), ruleset, history),
+    ...objects.flatMap((object) => [
+      create(
+        "h2",
+        "",
+        `${toSentence(object.kind)}${object.material === undefined ? "" : ` of ${toWords(object.material)}`}`,
+      ),
+      ...createTale(history.taleOf.get(object.id), ruleset, history),
+    ]),
+    ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
+  ];
+}
+
 /** Everything that is known about a religion. */
 export function createReligionPage(
   religion: Religion,
@@ -760,7 +913,7 @@ export function createReligionPage(
   const power = history.powerById.get(god)!;
   const kind = gods.find((own) => own.id === power.kind)!;
   const rows: [string, Child][] = [
-    ["God", `${nameOf(god)}, ${kind.title}`],
+    ["God", create("span", "", linkTo(god), `, ${kind.title}`)],
     ["Stands for", kind.domains.map(toWords).join(", ")],
     ["The god is", describeAlignment(power.alignment, axes)],
     ["Followers are", describeAlignment(alignment, axes)],

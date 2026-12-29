@@ -1,6 +1,7 @@
 import {
   bundleFileSchemas,
   bundleLineSchemas,
+  type DeepHistory,
   FORMAT_VERSION,
   Manifest,
   Ruleset,
@@ -8,7 +9,13 @@ import {
 import { sha256Hex } from "../basics/sha256.ts";
 import { readLines } from "../basics/json.ts";
 import { decodeText } from "../basics/text.ts";
-import { type Bundle, createWorldId, MANIFEST_PATH, RULESET_PATH } from "./bundle.ts";
+import {
+  type Bundle,
+  createWorldId,
+  DEEP_HISTORY_PATH,
+  MANIFEST_PATH,
+  RULESET_PATH,
+} from "./bundle.ts";
 import { findMismatches } from "./check.ts";
 import { checkRequirements } from "./requirements.ts";
 import { gridBytes } from "./grid.ts";
@@ -95,7 +102,8 @@ export function validateBundle(bundle: Bundle): ValidationResult {
     } else if (sha256Hex(bytes) !== file.sha256) {
       report(file.path, "has changed since the bundle was made");
     }
-    if (file.path.endsWith(".json") && file.path !== RULESET_PATH) readJson(file.path);
+    if (file.path.endsWith(".json") && ![RULESET_PATH, DEEP_HISTORY_PATH].includes(file.path))
+      readJson(file.path);
     if (file.path.endsWith(".ndjson")) checkLines(file.path);
   }
   for (const path of bundle.keys()) {
@@ -116,12 +124,16 @@ export function validateBundle(bundle: Bundle): ValidationResult {
 
   if (!listed.has(RULESET_PATH)) report(RULESET_PATH, "is not listed in the manifest");
   const ruleset = readJson(RULESET_PATH) as Ruleset | undefined;
+  const deepHistory = readJson(DEEP_HISTORY_PATH) as DeepHistory | undefined;
+  const { settings, generatorVersion, year, worldId } = manifest;
   if (
     ruleset &&
-    manifest.worldId !==
-      createWorldId(manifest.settings, ruleset, manifest.generatorVersion, manifest.year)
+    worldId !== createWorldId(settings, ruleset, generatorVersion, year, deepHistory)
   ) {
-    report(MANIFEST_PATH, "has a world id that does not match its settings, ruleset and version");
+    report(
+      MANIFEST_PATH,
+      "has a world id that does not match its settings, ruleset, deep history and version",
+    );
   }
   // The files can only be compared with each other once each is right by itself.
   if (problems.length === 0) problems.push(...checkRequirements(bundle, manifest));

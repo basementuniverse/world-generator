@@ -1,5 +1,6 @@
 import {
   type BundleFile,
+  type DeepHistory,
   FORMAT_VERSION,
   type GridInfo,
   type Manifest,
@@ -14,6 +15,7 @@ import { encodeGrid, type GridValues } from "./grid.ts";
 
 export const MANIFEST_PATH = "manifest.json";
 export const RULESET_PATH = "ruleset.json";
+export const DEEP_HISTORY_PATH = "deep-history.json";
 
 /** The files of a world bundle, by path. It is the same in memory, in a folder and in a browser. */
 export type Bundle = Map<string, Uint8Array<ArrayBuffer>>;
@@ -25,12 +27,15 @@ export function createWorldId(
   generatorVersion: string,
   /** The year that it is shown in, unless that is the last one. */
   year?: number,
+  /** The facts that are older than the simulation, if it was given any. */
+  deepHistory?: DeepHistory,
 ): string {
   return createId("world", {
     settings,
     ruleset,
     generatorVersion,
     ...(year !== undefined && { year }),
+    ...(deepHistory !== undefined && { deepHistory }),
   });
 }
 
@@ -58,8 +63,15 @@ export class BundleWriter {
     return { files: this.#files, grids: this.#grids };
   }
 
-  finish(settings: Settings, ruleset: Ruleset, generatorVersion: string, year?: number): Bundle {
+  finish(
+    settings: Settings,
+    ruleset: Ruleset,
+    generatorVersion: string,
+    year?: number,
+    deepHistory?: DeepHistory,
+  ): Bundle {
     this.addJson(RULESET_PATH, ruleset);
+    if (deepHistory) this.addJson(DEEP_HISTORY_PATH, deepHistory);
     const files: BundleFile[] = Array.from(this.#files, ([path, bytes]) => ({
       path,
       bytes: bytes.length,
@@ -68,7 +80,7 @@ export class BundleWriter {
     const manifest: Manifest = {
       formatVersion: FORMAT_VERSION,
       generatorVersion,
-      worldId: createWorldId(settings, ruleset, generatorVersion, year),
+      worldId: createWorldId(settings, ruleset, generatorVersion, year, deepHistory),
       settings,
       ...(year !== undefined && { year }),
       files: files.sort((a, b) => compareText(a.path, b.path)),

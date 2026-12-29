@@ -25,7 +25,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change` or `culture-end`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change`, `culture-end`, `ancient` or `ancient-site-found`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -109,11 +109,26 @@ export const Power = Type.Object(
     id: Id,
     kind: Type.String({ description: "The god in the ruleset that it is." }),
     alignment: Alignment,
-    religion: Type.String({ description: "The religion that worshipped it first." }),
+    religion: Type.Optional(
+      Type.String({
+        description: "The religion that worshipped it first. It is left out if nobody has.",
+      }),
+    ),
+    interests: Type.Optional(
+      Type.Array(Type.String(), { description: "What it wants, from the deep history." }),
+    ),
+    relations: Type.Optional(
+      Type.Array(
+        Type.Object({
+          power: Type.String(),
+          kind: Type.String({ description: "What the other is to it, such as `enemy`." }),
+        }),
+      ),
+    ),
   },
   {
     title: "Power",
-    description: "A god that somebody worships. Whether it exists is not known to anybody.",
+    description: "A god that somebody worships, or that the deep history tells of. Without a deep history, whether it exists is not known to anybody.",
   },
 );
 export type Power = Type.Static<typeof Power>;

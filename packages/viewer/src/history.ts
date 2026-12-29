@@ -1,5 +1,6 @@
 import type {
   Alignment,
+  AncientSite,
   Account,
   Artifact,
   Brief,
@@ -8,6 +9,7 @@ import type {
   HistoryDate,
   HistoryEvent,
   Language,
+  Magic,
   NamedThing,
   Organisation,
   Person,
@@ -19,10 +21,12 @@ import type {
   Ruleset,
   Settlement,
   Site,
+  Tale,
   TradeLeg,
   Treaty,
   War,
 } from "@world-generator/schemas";
+import { NAMES_IN_TEXT } from "@world-generator/simulation";
 
 /** Everything in a bundle that says what happened, arranged so that it is quick to look up. */
 export interface History {
@@ -42,6 +46,12 @@ export interface History {
   religions: readonly Religion[];
   religionById: ReadonlyMap<string, Religion>;
   powerById: ReadonlyMap<string, Power>;
+  /** What is older than the history. Most worlds have none of these. */
+  ancientSites: readonly AncientSite[];
+  ancientSiteById: ReadonlyMap<string, AncientSite>;
+  magic: readonly Magic[];
+  /** The truth about something, and what people say, by what it is about. */
+  taleOf: ReadonlyMap<string, Tale>;
   personById: ReadonlyMap<string, Person>;
   /** The events that each event led to. */
   effectsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
@@ -102,7 +112,27 @@ export function describeThen(event: HistoryEvent, history: History): string {
     const before = named?.earlier?.find((own) => own.event === event.id)?.name;
     if (before !== undefined) return `${before} is renamed ${names.get(named!.id)}`;
   }
+  if (event.type === "ancient") {
+    return history.taleOf.get(event.id)?.title ?? describeEvent(event, names);
+  }
   return describeEvent(event, names);
+}
+
+/** What to call something from a deep history, even if nobody in the world has a name for it. */
+export function nameAncient(id: string, history: History, ruleset: Ruleset): string {
+  const name = history.names.get(id);
+  if (name !== undefined) return name;
+  const power = history.powerById.get(id);
+  if (power) return ruleset.gods.find((god) => god.id === power.kind)!.title;
+  return `the ${toWords(history.ancientSiteById.get(id)!.kind)}`;
+}
+
+/** The text of a tale, with names in the places that are kept for them. */
+export function fillTale(text: string, history: History, ruleset: Ruleset): string {
+  return text.replaceAll(NAMES_IN_TEXT, (_, id: string, at: number) => {
+    const name = nameAncient(id, history, ruleset);
+    return at === 0 || /[.!?]\s+$/.test(text.slice(0, at)) ? capitalise(name) : name;
+  });
 }
 
 export function readHistory(
@@ -129,6 +159,9 @@ export function readHistory(
   languages: readonly Language[] = [],
   religions: readonly Religion[] = [],
   powers: readonly Power[] = [],
+  ancientSites: readonly AncientSite[] = [],
+  magic: readonly Magic[] = [],
+  tales: readonly Tale[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -161,6 +194,10 @@ export function readHistory(
     religions,
     religionById: byId(religions),
     powerById: byId(powers),
+    ancientSites,
+    ancientSiteById: byId(ancientSites),
+    magic,
+    taleOf: new Map(tales.map((tale) => [tale.about, tale])),
     personById: byId(persons),
     eventsOf,
     effectsOf,
@@ -364,13 +401,14 @@ export function findTown(
 
 /** The site at a place on the map, if one that was already there is near enough. */
 export function findSite(
-  { sites }: History,
+  { sites, ancientSites }: History,
   year: number,
   { x, y }: { x: number; y: number },
   metresPerPixel: number,
-): Site | undefined {
-  const distance = (site: Site) => Math.hypot(site.x - x, site.y - y) / metresPerPixel;
-  return sites
+): Site | AncientSite | undefined {
+  const distance = (site: Site | AncientSite) =>
+    Math.hypot(site.x - x, site.y - y) / metresPerPixel;
+  return [...sites, ...ancientSites]
     .filter((site) => site.built.year <= year && distance(site) <= 8)
     .sort((a, b) => distance(a) - distance(b))[0];
 }
@@ -433,6 +471,8 @@ export const eventColours: Record<string, string> = {
   persecution: "#8c2f39",
   "religion-end": "#4d4a5c",
   renaming: "#c08a2e",
+  ancient: "#8a6d1f",
+  "ancient-site-found": "#c8860d",
 };
 
 export interface EventFilter {
@@ -572,6 +612,10 @@ export function describeEvent(event: HistoryEvent, names: Names): string {
       return `${nameIn("ruler", "Someone")} persecutes the ${nameIn("former-religion", "religion")} in ${settlement}`;
     case "religion-end":
       return `Nobody follows the ${nameIn("religion", "religion")} any more`;
+    case "ancient":
+      return "Something that nobody remembers";
+    case "ancient-site-found":
+      return `${nameIn("culture", "People")} find ${nameIn("ancient-site", "an ancient site")}`;
     case "birth":
       return `Birth of ${nameIn("child", "someone")}`;
     case "death":
@@ -706,7 +750,8 @@ export function describeWrong({ reason }: Grievance): string {
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
   // Its label says it all.
-  if (type === "discovery" || type === "turn-of-fortune") return "";
+  if (["discovery", "turn-of-fortune", "ancient"].includes(type)) return "";
+  if (type === "ancient-site-found") return `ancient ${toWords(outcome["found"])}`;
   if (type === "alliance" && outcome["reason"] === "family") return "between related families";
   const count = (name: string) => Number(outcome[name] ?? 0).toLocaleString("en-GB");
   if (type === "battle" || type === "siege") {
@@ -762,6 +807,7 @@ export function describeReason({ reason }: War): string {
 }
 
 export function describeDate({ year, day }: HistoryDate): string {
+  if (year < 0) return `${(-year).toLocaleString("en-GB")} years before the history`;
   return `Year ${year}, day ${day}`;
 }
 
@@ -778,6 +824,6 @@ function toSubject(name: string, one: string, many: string): string {
   return `The ${name} ${/^\p{L}+s /u.test(name) ? many : one}`;
 }
 
-function capitalise(words: string): string {
+export function capitalise(words: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }

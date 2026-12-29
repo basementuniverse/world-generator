@@ -1,5 +1,8 @@
 import type {
   Account,
+  AncientSite,
+  Magic,
+  Tale,
   Artifact,
   Culture,
   War,
@@ -29,6 +32,7 @@ import type {
 import { BRIEFS, checkBriefs } from "./check-briefs.ts";
 import { checkMaps, MAPS } from "./check-maps.ts";
 import { checkReplay } from "./replay.ts";
+import { NAMES as NAMES_IN_TEXT } from "../deep-history/check.ts";
 import { readLines } from "../basics/json.ts";
 import type { Bundle } from "./bundle.ts";
 import { decodeGrid } from "./grid.ts";
@@ -55,6 +59,9 @@ const ORGANISATIONS = "records/organisations.ndjson";
 const ACCOUNTS = "legacy/accounts.ndjson";
 const ROADS = "records/roads.ndjson";
 const PLACES = "land/places.ndjson";
+const ANCIENT_SITES = "records/ancient-sites.ndjson";
+const TALES = "legacy/tales.ndjson";
+const MAGIC = "records/magic.ndjson";
 const NAMES = "names/names.ndjson";
 const LANGUAGES = "languages/languages.ndjson";
 
@@ -91,6 +98,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const accounts = read<Account>(ACCOUNTS);
   const maps = read<MapEntry>(MAPS);
   const roads = read<Road>(ROADS);
+  const ancientSites = read<AncientSite>(ANCIENT_SITES);
+  const tales = read<Tale>(TALES);
+  const magic = read<Magic>(MAGIC);
   const places = read<{ id: string }>(PLACES);
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
@@ -132,7 +142,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
               ...people.map(({ religion }) => religion),
               ...(sites ?? []).map(({ religion }) => religion),
               ...(organisations ?? []).flatMap(({ religion }) => religion ?? []),
-              ...powers.map(({ religion }) => religion),
+              ...powers.flatMap(({ religion }) => religion ?? []),
             ],
           ),
           ...checkGods(religions, powers, people),
@@ -140,6 +150,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       : []),
     ...(events && realms && treaties && grievances
       ? checkRelations(events, realms, treaties, grievances)
+      : []),
+    ...(events && powers && ancientSites && magic && tales
+      ? checkPast(events, powers, ancientSites, magic, tales)
       : []),
     ...(events && realms && wars ? checkWars(events, realms, wars) : []),
     ...(events && settlements && realms && people && treaties && wars
@@ -192,7 +205,8 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
           ...settlements,
           ...(cultures ?? []),
           ...(religions ?? []),
-          ...(powers ?? []),
+          ...(powers ?? []).filter(({ religion }) => religion),
+          ...(ancientSites ?? []).filter(({ found }) => found),
           ...(realms ?? []),
           ...(people ?? []),
           ...(wars ?? []),
@@ -528,6 +542,48 @@ function checkBeginnings(
   }
   const missing = new Set(users.filter((id) => !known.has(id)));
   for (const id of missing) problems.push({ path, message: `has no record for ${id}` });
+  return problems;
+}
+
+/** What is older than the simulation agrees with its events, and is told about things that exist. */
+function checkPast(
+  events: readonly HistoryEvent[],
+  powers: readonly Power[],
+  sites: readonly AncientSite[],
+  magic: readonly Magic[],
+  tales: readonly Tale[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const named = new Set([...powers, ...sites].map(({ id }) => id));
+  const known = new Set([
+    ...named,
+    ...events.map(({ id }) => id),
+    ...magic.map(({ id }) => id),
+    ...sites.flatMap(({ objects }) => objects.map(({ id }) => id)),
+  ]);
+  for (const site of sites) {
+    const { id, building, built, ruining, ruined, finding, found, power } = site;
+    const report = (message: string) =>
+      problems.push({ path: ANCIENT_SITES, message: `${id} ${message}` });
+    if (!agrees(byId.get(building), "ancient", id, built)) report("does not agree with its making");
+    if (ruined && !agrees(byId.get(ruining!), "ancient", id, ruined)) {
+      report("does not agree with its fall");
+    }
+    if (found && !agrees(byId.get(finding!), "ancient-site-found", id, found)) {
+      report("does not agree with how it was found");
+    }
+    if (power !== undefined && !named.has(power)) report(`belongs to ${power}, which is unknown`);
+  }
+  for (const { id, about, truth, myths } of tales) {
+    const report = (message: string) => problems.push({ path: TALES, message: `${id} ${message}` });
+    if (!known.has(about)) report(`is about ${about}, which does not exist`);
+    for (const text of [truth, ...myths.map(({ text }) => text)]) {
+      for (const [, name] of text.matchAll(NAMES_IN_TEXT)) {
+        if (!named.has(name!)) report(`mentions ${name}, which does not exist`);
+      }
+    }
+  }
   return problems;
 }
 

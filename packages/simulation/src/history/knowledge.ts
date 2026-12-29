@@ -104,6 +104,11 @@ export class Skills {
   }
 }
 
+export interface KnowledgeSystem extends System {
+  /** Lets a people that just came bring what it has known for as long as anyone remembers. */
+  arrive(people: number, arrival: HistoryEvent): void;
+}
+
 /** Lets people work things out, learn from others, and forget what they cannot keep up. */
 export function knowledgeSystem(
   map: HistoryMap,
@@ -114,10 +119,11 @@ export function knowledgeSystem(
   /** Deposits that people have found. */
   found: ReadonlyMap<Deposit, HistoryEvent>,
   troubles: Troubles,
-  arrivals: readonly HistoryEvent[],
+  /** For each people, the event in which it came, if it is there from the start. */
+  arrivals: readonly (HistoryEvent | undefined)[],
   log: EventLog,
   random: Random,
-): System {
+): KnowledgeSystem {
   const { columns, rows, land, region, regions } = map;
   const cells = land.length;
   const { all, levels, sources } = skills;
@@ -142,8 +148,9 @@ export function knowledgeSystem(
     return isNear ? 1 : 0;
   });
 
-  // The first people of each kind have known some things for as long as anyone remembers.
-  peoples.forEach(({ knows = [] }, p) => {
+  /** Lets a people know what it has known for as long as anyone remembers. */
+  const teach = (p: number, arrival: HistoryEvent) => {
+    const { knows = [] } = peoples[p]!;
     for (const id of knows) {
       const k = all.findIndex((other) => other.id === id);
       population.people[p]!.forEach((people, cell) => {
@@ -153,10 +160,13 @@ export function knowledgeSystem(
         levels[k]![cell]! += people / total;
         skills.update(cell);
         const r = region[cell]!;
-        sources[k]!.set(r, arrivals[p]!);
-        known[k]!.set(r, arrivals[p]!);
+        sources[k]!.set(r, arrival);
+        known[k]!.set(r, arrival);
       });
     }
+  };
+  arrivals.forEach((arrival, p) => {
+    if (arrival) teach(p, arrival);
   });
 
   const countPeople = () => {
@@ -252,6 +262,17 @@ export function knowledgeSystem(
 
   return {
     name: "knowledge",
+    arrive: (p, arrival) => {
+      // Those who live there already do not know what the newcomers do.
+      population.people[p]!.forEach((people, cell) => {
+        if (people === 0) return;
+        let total = 0;
+        for (const values of population.people) total += values[cell]!;
+        for (const values of levels) values[cell]! *= (total - people) / total;
+        skills.update(cell);
+      });
+      teach(p, arrival);
+    },
     run: (season) => {
       // Once a year, in winter, when people have time to learn.
       if (season.number !== 3) return;

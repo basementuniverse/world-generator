@@ -9,6 +9,7 @@ import {
   type SettingsFile,
 } from "@world-generator/schemas";
 import {
+  assertUsableDeepHistory,
   assertUsableRuleset,
   GENERATOR_VERSION,
   generateLand,
@@ -43,6 +44,8 @@ export const usage = `Usage:
     --at <year>                  Show the world as it stood at the start of this year
     --settings <file>            Settings file. The options above override it
     --ruleset <file>             Ruleset file (default: general-fantasy)
+    --deep-history <file>        Facts from before year 0, such as deep-histories/general-fantasy.json
+                                 (default: none)
     --out <folder>               Where to write the bundle (default: worlds/<seed>)
     --replace                    Replace a world that is already in the folder
 
@@ -60,7 +63,8 @@ export const usage = `Usage:
     --worlds <number>            How many (default: 20)
     --from <number>              The first seed, which the next ones count up from (default: 1)
     --jobs <number>              Worlds to make at the same time (default: one for each processor)
-    --preset, --years, --settings and --ruleset as above (default: a small world)
+    --preset, --years, --settings, --ruleset and --deep-history as above
+                                 (default: a small world)
     --out <file>                 Also write every number to a JSON file
 
   worldgen help                  Show this text
@@ -105,17 +109,18 @@ async function generate(
       at: { type: "string" },
       settings: { type: "string" },
       ruleset: { type: "string" },
+      "deep-history": { type: "string" },
       out: { type: "string" },
       replace: { type: "boolean", default: false },
     },
   });
 
-  const { settings, ruleset } = await readInputs(options);
+  const { settings, ruleset, deepHistory } = await readInputs(options);
   const folder = options.out ?? join("worlds", folderName(settings.seed));
   const year = options.at === undefined ? undefined : Number(options.at);
   const bundle = landOnly
     ? generateLand(settings, ruleset)
-    : generateWorld(settings, ruleset, { year });
+    : generateWorld(settings, ruleset, { year, deepHistory });
   await writeBundle(folder, bundle, options.replace);
   const { manifest, problems } = validateBundle(bundle);
   if (!manifest || problems.length > 0) {
@@ -195,6 +200,7 @@ async function readInputs(options: {
   years?: string | undefined;
   settings?: string | undefined;
   ruleset?: string | undefined;
+  "deep-history"?: string | undefined;
 }) {
   const file = options.settings === undefined ? {} : await readJson(options.settings);
   const chosen: SettingsFile = {};
@@ -212,7 +218,10 @@ async function readInputs(options: {
   const settings = resolveSettings({ ...resolveSettings(file), ...chosen });
   const ruleset = await readJson(options.ruleset ?? DEFAULT_RULESET);
   assertUsableRuleset(ruleset);
-  return { settings, ruleset };
+  const past = options["deep-history"];
+  const deepHistory = past === undefined ? undefined : await readJson(past);
+  if (deepHistory !== undefined) assertUsableDeepHistory(deepHistory, ruleset);
+  return { settings, ruleset, deepHistory };
 }
 
 async function survey(args: string[], print: (line: string) => void): Promise<number> {
@@ -226,6 +235,7 @@ async function survey(args: string[], print: (line: string) => void): Promise<nu
       years: { type: "string" },
       settings: { type: "string" },
       ruleset: { type: "string" },
+      "deep-history": { type: "string" },
       out: { type: "string" },
     },
   });
@@ -233,11 +243,16 @@ async function survey(args: string[], print: (line: string) => void): Promise<nu
   const from = readCount("from", options.from, 0);
   const jobs = options.jobs === undefined ? undefined : readCount("jobs", options.jobs);
   const preset = options.preset ?? (options.settings === undefined ? "small" : undefined);
-  const { settings, ruleset } = await readInputs({ ...options, preset });
+  const { settings, ruleset, deepHistory } = await readInputs({ ...options, preset });
   const worlds = Array.from({ length: count }, (_, i) => ({ ...settings, seed: String(from + i) }));
-  const results = await runSurvey(worlds, ruleset, jobs, ({ seed, seconds }, done) => {
-    print(`${done} of ${count}: seed ${seed}, ${seconds} seconds`);
-  });
+  const results = await runSurvey(
+    worlds,
+    { ruleset, deepHistory },
+    jobs,
+    ({ seed, seconds }, done) => {
+      print(`${done} of ${count}: seed ${seed}, ${seconds} seconds`);
+    },
+  );
   for (const line of describeSurvey(results)) print(line);
   if (options.out !== undefined) {
     const { seed: _, ...shared } = settings;

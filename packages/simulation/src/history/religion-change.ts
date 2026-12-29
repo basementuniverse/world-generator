@@ -1,5 +1,6 @@
 import type { HistoryDate, HistoryEvent, Ruleset } from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
+import type { AncientSites } from "./ancient-sites.ts";
 import { createAdoption } from "./adoption.ts";
 import type { Season } from "./calendar.ts";
 import type { Cultures } from "./cultures.ts";
@@ -41,6 +42,8 @@ const PROPHET = {
   famine: 3,
   oppressed: 2.5,
   years: 15,
+  /** How much likelier it is near an ancient site of a god, and that it is for that one. */
+  ancient: { chance: 3, god: 6 },
 };
 /** When a part of a religion goes its own way. */
 const SCHISM = {
@@ -75,6 +78,7 @@ export function religionSystem(
   relations: Relations,
   persons: Persons,
   troubles: Troubles,
+  ancientSites: Pick<AncientSites, "godsNear">,
   log: EventLog,
   streams: RandomStreams,
 ): System {
@@ -150,7 +154,10 @@ export function religionSystem(
     const wrongs = [town.persecution, joined.type === "conquest" ? joined : undefined];
     const wrong = wrongs.find((event) => event && year - event.date.year <= PROPHET.years);
     return {
-      strength: (famine ? PROPHET.famine : 1) * (wrong ? PROPHET.oppressed : 1),
+      strength:
+        (famine ? PROPHET.famine : 1) *
+        (wrong ? PROPHET.oppressed : 1) *
+        (ancientSites.godsNear(town).size > 0 ? PROPHET.ancient.chance : 1),
       causes: [wrong, famine].flatMap((event) => event?.id ?? []),
     };
   };
@@ -160,11 +167,15 @@ export function religionSystem(
     const own = religions.godOf(town.religion);
     const { values } = town.culture.record;
     const others = gods.filter(({ id }) => id !== own);
+    const near = ancientSites.godsNear(town);
     if (others.length === 0) return;
     const god = random.pickWeighted(others, ({ id, suits }) => {
       const fit = suits.reduce((sum, value) => sum + values[value], 0) / Math.max(1, suits.length);
-      const isKnown = religions.powers.some(({ kind }) => kind === id);
-      return (0.1 + fit * fit) * (isKnown ? 0.4 : 1);
+      const isKnown = religions.powers.some(({ kind, religion }) => kind === id && religion);
+      const isNear = near.has(id);
+      return (
+        (0.1 + fit * fit) * (isKnown && !isNear ? 0.4 : 1) * (isNear ? PROPHET.ancient.god : 1)
+      );
     });
     const id = religions.createId({ settlement: town.id, date });
     const religion = religions.found(
@@ -188,7 +199,7 @@ export function religionSystem(
         { id: town.religion.id, role: "former-religion" },
       ],
       peoples: [religion.record.people],
-      causes,
+      causes: [...causes, ...(near.has(god.id) ? [near.get(god.id)!.id] : [])],
       outcome: { people: Math.round(sizeOf(town)) },
       significance: 0.6,
     });

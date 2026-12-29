@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A source of magic.",
+  "properties": {
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "peoples": {
+      "description": "Who can use it. If it is empty, anybody could learn it.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "powers": {
+      "description": "The gods that it comes from.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "resources": {
+      "description": "Materials that hold it.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "sites": {
+      "description": "The ancient sites where it is strong.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "source": {
+      "description": "Its id in the deep history file.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "source",
+    "peoples",
+    "powers",
+    "sites",
+    "resources"
+  ],
+  "title": "Magic",
+  "type": "object"
+}

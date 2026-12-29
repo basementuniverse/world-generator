@@ -214,6 +214,16 @@ This stage places facts that are older than the simulation. They come from a fil
 - **Arrivals:** where and when each people first appears, and what they remember of their origins
 - **Magic:** its source, who can use it, and which places or materials it depends on
 
+The file never says where on the map something is, only what kind of place it is in: how high, how warm, how far from the sea, which third of the world, and which biomes, rocks or natural places. The same file therefore fits any world. If a world has no such place, the site goes where most of the description is true.
+
+Every fact has a **truth**, and can have **myths**, which are what a people says instead. Both can use the names of gods and ancient sites, which differ from world to world. In the file they stand in braces, such as `{maker}`. In the bundle, `legacy/tales.ndjson` has every truth and myth, with the id of the record that has the name in its place.
+
+Peoples who came before year 0 already live in the land when the simulation begins. Those with a later year arrive in the middle of the history, and have to settle near those who came first. At least one people has to be there in year 0.
+
+Nobody knows of an ancient site at first. The more people live nearby, the likelier it is that they find it, and whoever does gives it a name. If it belongs to a god, more prophets appear near it afterwards, and most of them speak for that god.
+
+The repository has one example, `deep-histories/general-fantasy.json`. Magic is recorded for content generators, but nothing in the simulation uses it. Briefs for ancient sites come with the other briefs in milestone 6.
+
 Each fact can be marked **secret**. Nobody in the world knows a secret fact, although their myths may contain a distorted version. Content generators can see the mark and avoid revealing it to players.
 
 Powers matter through the religions, sites and conflicts that surround them. They act during the simulation only in special events, such as a god who helps a devoted people that is about to lose a war. These are rare, the event log marks them, and the ruleset can switch them off. They come with step 8 of milestone 5, and until then no power acts.
@@ -453,13 +463,15 @@ The bundle is the contract between this project and everything that uses it. It 
 my-world/
   manifest.json          versions, seed, settings, calendar, file list
   ruleset.json           the exact ruleset used
+  deep-history.json      the exact deep history used, if there was one
   land/                  height, climate, biome, resource and region maps, rivers, lakes, areas, useful places
   history/
     events.ndjson        one event per line
     snapshots/           maps of population, culture and control over time
   records/               geographic areas, settlements, realms, cultures, religions, organisations,
-                         people, treaties, wars, roads, routes, artifacts, sites, powers
-  legacy/                accounts, grievances, hooks, eras
+                         people, treaties, wars, roads, routes, artifacts, sites, powers,
+                         ancient sites, magic
+  legacy/                accounts, grievances, tales, hooks, eras
   briefs/                one file per kind of brief
   languages/             naming and dialect data
   names/                 names of records, kept separate from the records

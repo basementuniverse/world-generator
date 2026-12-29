@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What is true about something ancient, and what people say about it.",
+  "properties": {
+    "about": {
+      "description": "The event, god, ancient site, ancient object or source of magic.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "event",
+        "arrival",
+        "power",
+        "site",
+        "object",
+        "magic"
+      ]
+    },
+    "myths": {
+      "description": "What a people tells about it, which can be wrong.",
+      "items": {
+        "properties": {
+          "people": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "people",
+          "text"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "secret": {
+      "description": "Whether nobody in the world knows the truth. Content must then not tell it.",
+      "type": "boolean"
+    },
+    "title": {
+      "description": "What an event is called.",
+      "type": "string"
+    },
+    "truth": {
+      "description": "What is true. An id in braces stands for the name of that thing.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "about",
+    "kind",
+    "truth",
+    "secret",
+    "myths"
+  ],
+  "title": "Tale",
+  "type": "object"
+}
