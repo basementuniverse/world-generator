@@ -593,7 +593,11 @@ This is part of a brief for a settlement:
 **Requirements**
 
 - **G1.** Every legacy record and brief lists the events it came from.
-- **G2.** The `must` facts across all briefs never contradict each other or the event log.
+- **G2.** The `must` facts across all briefs never contradict each other or the event log. `worldgen validate` compares each brief with its own record, and then all of them with each other:
+  - Whatever two briefs both describe is the same in both, such as where a tomb is, who lies in it and what they died of.
+  - What belongs together is in both briefs. If an artifact is in a tomb, the brief of the tomb has it, and if people somewhere tell a rumour, the brief of those people has it.
+  - Every date is the date of its event, and every fact is true.
+  - The only exceptions are the `claims` of an account, which are wrong on purpose. They are marked, and an account never also states the truth about the same thing. A hero can have several deeds, so a deed that somebody else did can be added to theirs.
 - **G3.** Every clue needed by a hook is required by at least one reachable account or person.
 - **G4.** Accounts state their differences from the truth as data.
 - **G5.** A brief is complete enough to use by itself, by following the ids it contains. It never depends on another content generator running first.
@@ -737,7 +741,7 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - how common the commonest way of fighting is
 - how many events have a recorded cause, and how long the chains are
 - the share of events that needed a nudge, how many special events there were, and in how many of them a god took part
-- how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet
+- how many worlds contain each of the situations in section 3.2
 
 These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last four columns are for seeds 1 to 100. The first two of them had two peoples, and the others have six. "Usual" leaves out the lowest and the highest tenth of the worlds.
 

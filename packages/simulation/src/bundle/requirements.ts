@@ -1,5 +1,10 @@
 import type {
   Account,
+  AccountBrief,
+  ArtifactBrief,
+  HookBrief,
+  PersonBrief,
+  SiteBrief,
   AncientSite,
   Magic,
   Hook,
@@ -36,6 +41,7 @@ import type {
   Grievance,
   Treaty,
 } from "@world-generator/schemas";
+import { checkAgreement } from "./check-agreement.ts";
 import { BRIEFS, checkBriefs, checkTowns } from "./check-briefs.ts";
 import { checkMaps, MAPS } from "./check-maps.ts";
 import { checkReplay } from "./replay.ts";
@@ -265,6 +271,21 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             ...accounts,
           ].map(({ id }) => id),
           names,
+        )
+      : []),
+    ...(truth && events && bundle.has(BRIEFS.site)
+      ? checkAgreement(
+          {
+            site: read<SiteBrief>(BRIEFS.site) ?? [],
+            account: read<AccountBrief>(BRIEFS.account) ?? [],
+            artifact: read<ArtifactBrief>(BRIEFS.artifact) ?? [],
+            person: read<PersonBrief>(BRIEFS.person) ?? [],
+            settlement: settlementBriefs ?? [],
+            community: communityBriefs ?? [],
+            hook: read<HookBrief>(BRIEFS.hook) ?? [],
+          },
+          events,
+          (fact) => isTrue(fact, truth),
         )
       : []),
     ...(settlementBriefs && communityBriefs && settlements && stories

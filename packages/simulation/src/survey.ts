@@ -84,6 +84,7 @@ export const situations = {
   "haunted-hero": "a haunted tomb of someone who fought in a war, with an artifact",
   "heros-tomb": "such a tomb, and a book that tells how to beat the haunting",
   "parted-ports": "ports that trade, in realms that parted in peace",
+  "port-and-oak": "two such ports, and one of them has a building of material from far away",
   "village-quarrel":
     "a settlement with two places that are rivals, and a mine where somebody wanted hides",
   "foreign-material": "a building of material from far away",
@@ -137,6 +138,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   }
   const each = (type: string) => ((counts[type] ?? 0) / years) * 100;
   const byId = new Map(events.map((event) => [event.id, event]));
+  const partedPorts = findPartedPorts(settlements, realms, byId);
 
   const saved = [...new Set(realms.flatMap(({ sizes }) => sizes.map(({ year }) => year)))];
   const sizesAt = (year: number) =>
@@ -268,7 +270,8 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       "hero-grave": artifacts.some(({ whereabouts }) => heroes.has(whereabouts.person ?? "")),
       "haunted-hero": haunted.length > 0,
       "heros-tomb": haunted.some(({ haunting }) => readable.has(haunting!.weakness.fact.id)),
-      "parted-ports": havePartedPorts(settlements, realms, byId),
+      "parted-ports": partedPorts.length > 0,
+      "port-and-oak": partedPorts.some(({ buildings }) => buildings.some(({ from }) => from)),
       "village-quarrel":
         stories.some(({ relation, ended }) => relation?.kind === "rivalry" && !ended) &&
         stories.some(
@@ -293,12 +296,12 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   };
 }
 
-/** Whether two ports trade whose realms were one, until one of them left by agreement. */
-function havePartedPorts(
+/** Ports that trade with a port of another realm, where the two were one until they agreed to part. */
+function findPartedPorts(
   settlements: readonly Settlement[],
   realms: readonly Realm[],
   events: ReadonlyMap<string, HistoryEvent>,
-): boolean {
+): Settlement[] {
   const ports = new Map(
     settlements
       .filter(({ character, abandoned }) => character.includes("port") && !abandoned)
@@ -310,7 +313,7 @@ function havePartedPorts(
       .map(({ id, parent }) => `${id} ${parent}`),
   );
   const realmOf = ({ owners }: Settlement) => owners[owners.length - 1]!.realm;
-  return [...ports.values()].some((port) =>
+  return [...ports.values()].filter((port) =>
     port.trade.some(({ with: other }) => {
       const partner = ports.get(other);
       if (!partner) return false;
