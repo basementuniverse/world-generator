@@ -9,6 +9,7 @@ import type {
   Religion,
   Settlement,
   Site,
+  Story,
   War,
 } from "@world-generator/schemas";
 import { readLines } from "./basics/json.ts";
@@ -61,6 +62,7 @@ export const measures = {
   walls: "inscriptions and murals",
   rumours: "rumours and legends",
   wrong: "% of accounts that get something wrong",
+  stories: "local stories",
   lives: "lives of the dead who haunt their tombs",
   famines: "famines, each century",
   events: "events",
@@ -79,6 +81,8 @@ export const situations = {
   "haunted-hero": "a haunted tomb of someone who fought in a war, with an artifact",
   "heros-tomb": "such a tomb, and a book that tells how to beat the haunting",
   "parted-ports": "ports that trade, in realms that parted in peace",
+  "village-quarrel":
+    "a settlement with two places that are rivals, and a mine where somebody wanted hides",
   "foreign-material": "a building of material from far away",
   "lasting-grudge": "a war over something that happened 30 years before",
   "fallen-capital": "a ruined capital",
@@ -105,6 +109,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   const artifacts = read<Artifact>("records/artifacts.ndjson");
   const sites = read<Site>("records/sites.ndjson");
   const accounts = read<Account>("legacy/accounts.ndjson");
+  const stories = read<Story>("legacy/stories.ndjson");
   const books = accounts.filter(({ kind }) => kind === "book");
   const count = (purpose: Site["purpose"]) =>
     sites.filter((site) => site.purpose === purpose).length;
@@ -240,6 +245,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       walls: accounts.filter(({ kind }) => kind === "inscription" || kind === "mural").length,
       rumours: accounts.filter(({ kind }) => kind === "rumour" || kind === "legend").length,
       wrong: percent(accounts.filter(({ errors }) => errors.length > 0).length, accounts.length),
+      stories: stories.length,
       lives: accounts.filter(({ kind }) => kind === "life").length,
       famines: each("famine"),
       events: events.length,
@@ -257,6 +263,12 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       "haunted-hero": haunted.length > 0,
       "heros-tomb": haunted.some(({ haunting }) => readable.has(haunting!.weakness.fact.id)),
       "parted-ports": havePartedPorts(settlements, realms, byId),
+      "village-quarrel":
+        stories.some(({ relation, ended }) => relation?.kind === "rivalry" && !ended) &&
+        stories.some(
+          ({ site, ended, groups }) =>
+            site !== undefined && !ended && groups.some(({ wanted }) => wanted),
+        ),
       "foreign-material": settlements.some(({ buildings }) => buildings.some(({ from }) => from)),
       "lasting-grudge": wars.some(({ beginning, began }) =>
         byId.get(beginning)!.causes.some((cause) => {

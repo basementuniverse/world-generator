@@ -52,6 +52,25 @@
       "description": "What it has, from the outside in. It is not a layout.",
       "items": {
         "properties": {
+          "added": {
+            "description": "When somebody added it later, because of a local story.",
+            "properties": {
+              "day": {
+                "description": "Day 0 is the spring equinox.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "year": {
+                "description": "Year 0 is the start of the simulation.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "year",
+              "day"
+            ],
+            "type": "object"
+          },
           "closed": {
             "description": "What closes the way into it. Nobody has opened it since. If this is left out, the way is open.",
             "properties": {

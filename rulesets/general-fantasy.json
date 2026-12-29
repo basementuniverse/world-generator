@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -6159,6 +6159,463 @@
         "most": 0.3
       },
       "apart": 15
+    }
+  ],
+  "stories": [
+    {
+      "id": "rival-taverns",
+      "begins": "quarrel",
+      "in": "settlement",
+      "after": ["failed-harvest", "famine", "peace", "epidemic", "disaster", "conquest"],
+      "later": {
+        "least": 0,
+        "most": 2
+      },
+      "lasts": {
+        "least": 40,
+        "most": 120
+      },
+      "people": {
+        "least": 120
+      },
+      "chance": 0.35,
+      "apart": 9,
+      "what": [
+        {
+          "id": "watered-ale",
+          "description": "One innkeeper told everybody that the other waters the ale, and it was true.",
+          "after": ["failed-harvest", "famine", "conquest"]
+        },
+        {
+          "id": "stolen-cook",
+          "description": "The new tavern hired away the cook of the old one.",
+          "after": ["epidemic", "peace", "conquest"]
+        },
+        {
+          "id": "broken-partnership",
+          "description": "Two partners in one tavern fell out over money, and one of them opened another across the road.",
+          "after": ["disaster", "epidemic", "conquest"]
+        },
+        {
+          "id": "bought-the-last-barley",
+          "description": "One innkeeper bought all the barley that was left, and would not sell any on.",
+          "after": ["failed-harvest", "famine"]
+        },
+        {
+          "id": "wedding-brawl",
+          "description": "A wedding feast ended in a brawl, and each tavern blames the guests of the other.",
+          "after": ["peace"]
+        }
+      ],
+      "features": [
+        {
+          "id": "older",
+          "kind": "tavern",
+          "size": "medium"
+        },
+        {
+          "id": "newer",
+          "kind": "tavern",
+          "size": "medium"
+        }
+      ],
+      "relation": {
+        "kind": "rivalry",
+        "between": ["older", "newer"]
+      }
+    },
+    {
+      "id": "hidden-bandits",
+      "begins": "crime",
+      "in": "mine",
+      "after": [
+        "famine",
+        "failed-harvest",
+        "peace",
+        "plunder",
+        "conquest",
+        "split",
+        "epidemic",
+        "persecution",
+        "disaster"
+      ],
+      "later": {
+        "least": 0,
+        "most": 3
+      },
+      "lasts": {
+        "least": 20,
+        "most": 70
+      },
+      "chance": 0.4,
+      "apart": 6,
+      "what": [
+        {
+          "id": "robbed-tax-carts",
+          "description": "They robbed the carts that brought the taxes to the ruler."
+        },
+        {
+          "id": "emptied-granary",
+          "description": "They broke into the stores at night and took the grain for the winter.",
+          "after": ["failed-harvest", "famine", "disaster", "epidemic"]
+        },
+        {
+          "id": "killed-a-warden",
+          "description": "One of them killed a warden who had come to arrest them."
+        },
+        {
+          "id": "held-a-merchant",
+          "description": "They held a merchant for ransom, and let him go when it was paid."
+        }
+      ],
+      "features": [
+        {
+          "id": "hideout",
+          "kind": "hidden-gallery",
+          "size": "medium",
+          "hidden": true,
+          "closed": [
+            {
+              "with": "false-wall",
+              "opens": "search",
+              "strength": {
+                "least": 0.3,
+                "most": 0.7
+              },
+              "weight": 1
+            },
+            {
+              "with": "stacked-timber",
+              "opens": "search",
+              "strength": {
+                "least": 0.1,
+                "most": 0.5
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "kind": "bandits",
+          "in": "hideout",
+          "count": {
+            "least": 5,
+            "most": 18
+          },
+          "strength": {
+            "least": 0.15,
+            "most": 0.45
+          }
+        }
+      ]
+    },
+    {
+      "id": "smugglers-cellar",
+      "begins": "crime",
+      "in": "settlement",
+      "after": ["war", "tribute", "conquest", "split", "failed-harvest"],
+      "later": {
+        "least": 0,
+        "most": 4
+      },
+      "lasts": {
+        "least": 15,
+        "most": 60
+      },
+      "people": {
+        "least": 250
+      },
+      "building": "market",
+      "chance": 0.35,
+      "apart": 14,
+      "what": [
+        {
+          "id": "untaxed-salt",
+          "description": "They sell goods from under the counter, and nobody pays the ruler for them.",
+          "after": ["tribute", "conquest", "split", "war"]
+        },
+        {
+          "id": "false-weights",
+          "description": "The weights at the market were false, and those who made them had to hide.",
+          "after": ["failed-harvest"]
+        },
+        {
+          "id": "sold-to-the-enemy",
+          "description": "They sold grain and iron to the other side in a war.",
+          "after": ["war"]
+        }
+      ],
+      "features": [
+        {
+          "id": "front",
+          "kind": "tavern",
+          "size": "medium"
+        },
+        {
+          "id": "store",
+          "kind": "smugglers-cellar",
+          "size": "medium",
+          "hidden": true,
+          "from": "front",
+          "closed": [
+            {
+              "with": "false-barrel",
+              "opens": "search",
+              "strength": {
+                "least": 0.2,
+                "most": 0.6
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "kind": "smugglers",
+          "in": "store",
+          "count": {
+            "least": 3,
+            "most": 9
+          },
+          "strength": {
+            "least": 0.1,
+            "most": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "id": "hidden-believers",
+      "begins": "secret",
+      "in": "settlement",
+      "after": ["conversion", "persecution", "schism"],
+      "later": {
+        "least": 0,
+        "most": 2
+      },
+      "lasts": {
+        "least": 20,
+        "most": 80
+      },
+      "people": {
+        "least": 60
+      },
+      "chance": 0.6,
+      "apart": 10,
+      "what": [
+        {
+          "id": "buried-the-altar-stones",
+          "description": "They buried the stones of the old altar, and meet where nobody looks.",
+          "after": ["persecution", "conversion"]
+        },
+        {
+          "id": "refused-the-new-prayers",
+          "description": "They would not say the new prayers, and pretend that they do."
+        }
+      ],
+      "features": [
+        {
+          "id": "shrine",
+          "kind": "hidden-shrine",
+          "size": "small",
+          "hidden": true,
+          "closed": [
+            {
+              "with": "cellar-trapdoor",
+              "opens": "search",
+              "strength": {
+                "least": 0.2,
+                "most": 0.6
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "kind": "secret-believers",
+          "in": "shrine",
+          "count": {
+            "least": 6,
+            "most": 30
+          },
+          "strength": {
+            "least": 0,
+            "most": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "deserters",
+      "begins": "crime",
+      "in": "settlement",
+      "after": ["battle", "siege"],
+      "later": {
+        "least": 0,
+        "most": 1
+      },
+      "lasts": {
+        "least": 3,
+        "most": 15
+      },
+      "people": {
+        "least": 40
+      },
+      "chance": 0.15,
+      "apart": 10,
+      "what": [
+        {
+          "id": "left-the-line",
+          "description": "They ran from the battle before it was over, and their own side wants them back."
+        },
+        {
+          "id": "sold-their-weapons",
+          "description": "They sold the weapons that the ruler had given them."
+        }
+      ],
+      "features": [
+        {
+          "id": "loft",
+          "kind": "barn-loft",
+          "size": "small",
+          "hidden": true,
+          "closed": [
+            {
+              "with": "pulled-up-ladder",
+              "opens": "search",
+              "strength": {
+                "least": 0.1,
+                "most": 0.4
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "kind": "deserters",
+          "in": "loft",
+          "count": {
+            "least": 2,
+            "most": 6
+          },
+          "strength": {
+            "least": 0.2,
+            "most": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "feuding-families",
+      "begins": "quarrel",
+      "in": "settlement",
+      "after": ["famine", "failed-harvest", "disaster", "epidemic", "peace"],
+      "later": {
+        "least": 0,
+        "most": 3
+      },
+      "lasts": {
+        "least": 20,
+        "most": 70
+      },
+      "people": {
+        "least": 40
+      },
+      "chance": 0.25,
+      "apart": 9,
+      "what": [
+        {
+          "id": "moved-boundary-stone",
+          "description": "A boundary stone stood in another place one morning, and each family says that the other moved it.",
+          "after": ["disaster", "failed-harvest", "famine", "peace"]
+        },
+        {
+          "id": "unpaid-debt",
+          "description": "One family lent the other grain in a hard year, and never got it back.",
+          "after": ["failed-harvest", "famine", "disaster"]
+        },
+        {
+          "id": "broken-betrothal",
+          "description": "A wedding was called off on the day itself.",
+          "after": ["peace", "epidemic"]
+        },
+        {
+          "id": "dead-ox",
+          "description": "An ox died the day after it was sold.",
+          "after": ["failed-harvest", "famine", "epidemic", "disaster"]
+        }
+      ],
+      "features": [
+        {
+          "id": "one-house",
+          "kind": "farmhouse",
+          "size": "medium"
+        },
+        {
+          "id": "other-house",
+          "kind": "farmhouse",
+          "size": "medium"
+        }
+      ],
+      "relation": {
+        "kind": "feud",
+        "between": ["one-house", "other-house"]
+      }
+    },
+    {
+      "id": "healer-under-suspicion",
+      "begins": "quarrel",
+      "in": "settlement",
+      "after": ["epidemic", "famine", "disaster"],
+      "later": {
+        "least": 0,
+        "most": 1
+      },
+      "lasts": {
+        "least": 5,
+        "most": 25
+      },
+      "people": {
+        "least": 80
+      },
+      "building": "hall",
+      "chance": 0.3,
+      "apart": 14,
+      "what": [
+        {
+          "id": "nobody-died-there",
+          "description": "In the worst week nobody died in the healer's house, and people began to talk.",
+          "after": ["epidemic", "famine"]
+        },
+        {
+          "id": "wrong-cure",
+          "description": "A cure made somebody important worse.",
+          "after": ["epidemic", "disaster"]
+        }
+      ],
+      "features": [
+        {
+          "id": "healer",
+          "kind": "healers-hut",
+          "size": "small"
+        },
+        {
+          "id": "accusers",
+          "kind": "meeting-house",
+          "size": "medium"
+        }
+      ],
+      "relation": {
+        "kind": "distrust",
+        "between": ["accusers", "healer"]
+      }
     }
   ],
   "legends": {

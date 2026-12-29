@@ -281,6 +281,25 @@
           "description": "What it has, from the outside in. It is not a layout.",
           "items": {
             "properties": {
+              "added": {
+                "description": "When somebody added it later, because of a local story.",
+                "properties": {
+                  "day": {
+                    "description": "Day 0 is the spring equinox.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "Year 0 is the start of the simulation.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "day"
+                ],
+                "type": "object"
+              },
               "closed": {
                 "description": "What closes the way into it. Nobody has opened it since. If this is left out, the way is open.",
                 "properties": {
@@ -566,7 +585,7 @@
                 "type": "integer"
               },
               "kind": {
-                "description": "As named in the ruleset, under `hauntings` or `dwellers`.",
+                "description": "As named in the ruleset, under `hauntings`, `dwellers` or `stories`.",
                 "type": "string"
               },
               "person": {
@@ -599,11 +618,33 @@
                   "monster"
                 ]
               },
+              "story": {
+                "description": "The local story that they belong to, if they hide there.",
+                "type": "string"
+              },
               "strength": {
                 "description": "How dangerous it is, from what the person was like in life. 1 is the most.",
                 "maximum": 1,
                 "minimum": 0,
                 "type": "number"
+              },
+              "wanted": {
+                "description": "Why they hide. If this is left out, nobody looks for them.",
+                "properties": {
+                  "by": {
+                    "description": "The realm or the settlement that looks for them.",
+                    "type": "string"
+                  },
+                  "for": {
+                    "description": "The event that says what they did.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "by",
+                  "for"
+                ],
+                "type": "object"
               },
               "wields": {
                 "description": "The artifact that it fights with, out of those in the grave. If this is left out, it has nothing special.",

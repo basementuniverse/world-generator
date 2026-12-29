@@ -200,6 +200,10 @@ export const Site = Type.Object(
       Type.Object({
         id: Id,
         kind: Type.String({ description: "As named in the ruleset, such as `burial-chamber`." }),
+        added: Type.Optional({
+          ...HistoryDate,
+          description: "When somebody added it later, because of a local story.",
+        }),
         holds: Type.Array(Type.String(), {
           description:
             "The person who lies there, and the artifacts that are with them. On a battlefield, artifacts that were lost there.",
@@ -383,6 +387,72 @@ const Change = (description: string) =>
     { from: Type.Integer({ minimum: 0 }), to: Type.Integer({ minimum: 0 }) },
     { description },
   );
+
+export const Story = Type.Object(
+  {
+    id: Id,
+    kind: Type.String({ description: "As named in the ruleset, such as `rival-taverns`." }),
+    settlement: Type.String({ description: "Where it is, or the settlement that it belongs to." }),
+    site: Type.Optional(
+      Type.String({ description: "The site where its features are, if they are not in the settlement." }),
+    ),
+    began: HistoryDate,
+    beginning: Type.String({
+      description: "The local event that began it, whose causes say why. It says what happened.",
+    }),
+    ended: Type.Optional({ ...HistoryDate, description: "When it was over." }),
+    features: Type.Array(
+      Type.Object({
+        id: Id,
+        kind: Type.String({ description: "What it is, such as `tavern`." }),
+        role: Type.String({ description: "Its part in the story, as named in the ruleset." }),
+        size: Type.Enum([...featureSizes]),
+        hidden: Type.Optional(
+          Type.Literal(true, { description: "Whether most people do not know that it is there." }),
+        ),
+        from: Type.Optional(
+          Type.String({ description: "The feature that it is reached from." }),
+        ),
+      }),
+      {
+        minItems: 1,
+        description: "Places that have to exist because of it. They are still there when it is over.",
+      },
+    ),
+    groups: Type.Array(
+      Type.Object({
+        kind: Type.String({ description: "As named in the ruleset, such as `bandits`." }),
+        feature: Type.String({ description: "The feature where they are." }),
+        count: Type.Integer({ minimum: 1 }),
+        strength: Strength,
+        religion: Type.Optional(
+          Type.String({ description: "The religion that they keep in secret." }),
+        ),
+        wanted: Type.Optional(
+          Type.Object(
+            {
+              by: Type.String({ description: "The realm or the settlement that looks for them." }),
+              for: Type.String({ description: "The event that says what they did." }),
+            },
+            { description: "Why they hide. If this is left out, nobody looks for them." },
+          ),
+        ),
+      }),
+      { description: "People who belong to it, who are gone when it is over." },
+    ),
+    relation: Type.Optional(
+      Type.Object({
+        kind: Type.String({ description: "Such as `rivalry`." }),
+        between: Type.Array(Type.String(), { minItems: 2, maxItems: 2, description: "Features." }),
+      }),
+    ),
+  },
+  {
+    title: "Story",
+    description: "Something small that happened in one place, and never changed the wider history.",
+  },
+);
+export type Story = Type.Static<typeof Story>;
 
 export const Era = Type.Object(
   {

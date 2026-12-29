@@ -16,14 +16,14 @@
       "sha256": "a17becd370ddb0aa937c232a05bd3887336bf2f4640806f42464ceca97abc9d0"
     },
     {
-      "bytes": 189829,
+      "bytes": 191327,
       "path": "briefs/sites.ndjson",
-      "sha256": "89ad99471a26ebf5622a113d1c6cba5782da1cf79c8d543ae2283194a08acbe0"
+      "sha256": "84521bcde77076598a3d742d3ebe8a5c89a209c9fc8514a9b3cf96789e0bd97c"
     },
     {
-      "bytes": 882127,
+      "bytes": 917148,
       "path": "history/events.ndjson",
-      "sha256": "d3d2716d7893024a6b4c793c09c95419965c16485d86acca97e4779188648b13"
+      "sha256": "e6003abb78be53bed8078ee1f59c27d82bb595b4d609262a10239ce7b0088387"
     },
     {
       "bytes": 253952,
@@ -351,6 +351,11 @@
       "sha256": "8a22875d5fd69b7958d8bee70a90465c70b020507c4ce3ee7629255a139f6096"
     },
     {
+      "bytes": 31595,
+      "path": "legacy/stories.ndjson",
+      "sha256": "e8ac2947aff00d9fa7999332fb650b2373678453defa930e1a6dca76b3968a83"
+    },
+    {
       "bytes": 0,
       "path": "legacy/tales.ndjson",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -431,9 +436,9 @@
       "sha256": "ccfcd47330bb7d1929a502954b15d49087dced8dd3d998d40626c4ff8550164d"
     },
     {
-      "bytes": 112541,
+      "bytes": 113459,
       "path": "records/sites.ndjson",
-      "sha256": "15e2e3509f4dad5bd8248f7944012fd28f905286a74169909bfd4af670ad1417"
+      "sha256": "52465e9fd035a9427904566f573d4f9420590891d8d78e8691647c04ba6b9b2b"
     },
     {
       "bytes": 2418,
@@ -446,13 +451,13 @@
       "sha256": "ac0e4818a7f01d2c9d6770da4b87eb9f9b05896303ff0fd49d71cfc6c4688ce1"
     },
     {
-      "bytes": 177168,
+      "bytes": 189454,
       "path": "ruleset.json",
-      "sha256": "ef902e87884f4b3f6539ac07166343f238eca2b09f988162a27861d9775fcbca"
+      "sha256": "61b0b1da2ce9fcd67a7a729990f9ae6abceb3c911aba5611511494e8298905a5"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.36.0",
+  "generatorVersion": "0.37.0",
   "grids": [
     {
       "columns": 64,
@@ -2104,5 +2109,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-mq0dn5u4eed"
+  "worldId": "world-1uwb70adgpk"
 }

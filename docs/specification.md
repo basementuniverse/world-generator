@@ -180,7 +180,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Sites | Kinds of tomb, ruin, battlefield, monument, shrine, mine, old road and lair: why each comes about, how often, on which ground, and what each can contain. Each culture says which tombs it builds |
 | Marks | What people know an artifact by, such as a red stone or the name of its maker, and which kinds of artifact can have it |
 | Dwellers | Who moves into places that people have left: which places, how soon, how many, and how dangerous they are |
-| Local stories | Patterns for small events within a settlement or site (section 8.2) |
+| Local stories | Patterns for small events within a settlement or mine: what leads to them, what can begin them, how long they last, and which places and people they add (section 8.2) |
 | Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
 | Deep history | Optional facts older than the simulation (section 6.2) |
 | Nudges | Optional corrections to the simulation (section 7.7) |
@@ -459,6 +459,17 @@ World history is too coarse to include a feud between two taverns. After the sim
 
 They use the same event format, with `"scope": "local"`. They may involve notable people, organisations and world events, but they never change the wider history.
 
+`legacy/stories.ndjson` has a record for each story:
+
+- **Why it began.** Every story has a world event as its cause, at most a few years older and in the same settlement or region. A failed harvest can lead to robbery, and a persecution to prayers in secret. The local event says what happened, such as an innkeeper who bought the last of the barley.
+- **Features.** Places that have to exist because of it, such as two taverns, each with an id. Some are hidden. They stay when the story is over. In a mine they are added to the features of the site, with the date.
+- **Relation.** How two of its features are related, such as a rivalry.
+- **Groups.** People who belong to it, such as bandits: how many, how strong, in which feature, and who wants to catch them for which event. Whoever keeps an old religion in secret is wanted by nobody. They are gone when the story is over.
+
+A story ends after some years, or when its settlement is abandoned or something worse moves into the mine. A settlement has each kind of story once at most, and the ruleset says how many years have to pass between two of the same kind.
+
+The first ruleset has rival taverns, feuding families, a healer under suspicion, bandits in a hidden part of a mine, smugglers below a tavern, believers in secret, and deserters. The brief of a mine lists the bandits among its occupants while they are there. Settlements do not have briefs yet, so their stories are only in the record.
+
 ### 8.3 Briefs
 
 A **brief** is a set of instructions for one piece of content. It is how the generator says what must be true without designing the result. Every brief has:
@@ -564,7 +575,7 @@ my-world/
   records/               geographic areas, settlements, realms, cultures, religions, organisations,
                          people, treaties, wars, roads, routes, mines, artifacts, sites, powers,
                          ancient sites, magic
-  legacy/                accounts, grievances, tales, hooks, eras
+  legacy/                accounts, stories, grievances, tales, hooks, eras
   briefs/                one file per kind of brief
   languages/             naming and dialect data
   names/                 names of records, kept separate from the records

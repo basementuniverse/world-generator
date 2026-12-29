@@ -36,7 +36,7 @@ export function writeBriefs(
   year: number,
   land: Land,
   { settlements, wars, religions, powers, mines }: History,
-  { events, artifacts, persons, sites, accounts }: Legacy,
+  { events, artifacts, persons, sites, accounts, stories }: Legacy,
   names: readonly NamedThing[],
   { weaknesses, styles }: Pick<Ruleset, "weaknesses" | "styles">,
 ): Briefs {
@@ -134,7 +134,7 @@ export function writeBriefs(
     // Whoever is in a place is in its innermost part, and one of the dead is in their grave.
     const inside =
       plan.features.find(({ holds }) => dead && holds.includes(dead.id)) ??
-      plan.features.findLast(({ place }) => place === "way") ??
+      plan.features.findLast(({ place, added }) => place === "way" && !added) ??
       plan.features.at(-1)!;
     const occupants: SiteBrief["must"]["occupants"] = [];
     if (haunting) {
@@ -153,6 +153,24 @@ export function writeBriefs(
       const { kind, sort, since, count, strength } = lair;
       occupants.push({ kind, sort, since, count, strength });
     }
+    // Those who hide there are in a place of their own.
+    const hiding = stories
+      .filter((story) => story.site === id && !story.ended)
+      .flatMap(({ id: story, began, groups }) =>
+        groups.map(({ feature, religion: _, ...group }) => ({
+          occupant: { ...group, sort: "people" as const, since: began, story },
+          near: feature,
+        })),
+      );
+    const places = [
+      ...occupants.map(({ kind, person }) => ({
+        kind,
+        ...(person !== undefined && { person }),
+        near: inside.id,
+      })),
+      ...hiding.map(({ occupant, near }) => ({ kind: occupant.kind, near })),
+    ];
+    occupants.push(...hiding.map(({ occupant }) => occupant));
     const style = styles.find(({ id }) => id === plan.style);
     const isShown = (event: string) => !isBefore(plan.built, byId.get(event)!.date);
     const remembers =
@@ -175,11 +193,7 @@ export function writeBriefs(
         occupants,
       },
       may: {
-        placement: occupants.map(({ kind, person }) => ({
-          kind,
-          ...(person !== undefined && { person }),
-          near: inside.id,
-        })),
+        placement: places,
         depicts: dead
           ? greatest(dead.id).filter(isShown)
           : ["monument", "shrine"].includes(plan.purpose)

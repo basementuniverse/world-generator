@@ -23,6 +23,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     sites,
     hauntings,
     dwellers,
+    stories,
     marks,
     organisations,
     alignment,
@@ -221,6 +222,52 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     for (const kind of places) checkKnown(id, kind, sites, "kind of site");
     if ([after, count, strength].some(({ least, most }) => least > most)) {
       problems.push(`the dwellers "${id}" have more at least than at most`);
+    }
+  }
+  checkNames("stories", stories);
+  for (const { id, begins, people, building, features, groups = [], relation, ...own } of stories) {
+    if (building !== undefined) checkKnown(id, building, buildings, "building");
+    const ranges = [
+      own.later,
+      own.lasts,
+      ...groups.flatMap(({ count, strength }) => [count, strength]),
+    ];
+    const closed = features.flatMap(({ closed = [] }) => closed.map(({ strength }) => strength));
+    if ([...ranges, ...closed].some(({ least, most }) => least > most)) {
+      problems.push(`the story "${id}" has more at least than at most`);
+    }
+    if (people?.most !== undefined && people.least > people.most) {
+      problems.push(`the story "${id}" needs more people at least than at most`);
+    }
+    checkNames(`what begins the story "${id}"`, own.what);
+    for (const { id: what, after } of own.what) {
+      for (const type of after ?? []) {
+        if (!own.after.includes(type)) {
+          problems.push(`the story "${id}" never comes after "${type}", as "${what}" needs`);
+        }
+      }
+    }
+    for (const type of own.after) {
+      if (!own.what.some(({ after }) => !after || after.includes(type))) {
+        problems.push(`the story "${id}" has nothing that can happen after "${type}"`);
+      }
+    }
+    checkNames(`the features of the story "${id}"`, features);
+    const before: { id: string }[] = [];
+    for (const feature of features) {
+      if (feature.from !== undefined) {
+        checkKnown(id, feature.from, before, "feature before it");
+      }
+      before.push(feature);
+    }
+    for (const place of [...groups.map((group) => group.in), ...(relation?.between ?? [])]) {
+      checkKnown(id, place, features, "feature");
+    }
+    if (relation && relation.between[0] === relation.between[1]) {
+      problems.push(`the story "${id}" has a relation of something with itself`);
+    }
+    if (begins === "crime" && groups.length === 0) {
+      problems.push(`the story "${id}" needs somebody who did it`);
     }
   }
   checkNames("marks", marks);

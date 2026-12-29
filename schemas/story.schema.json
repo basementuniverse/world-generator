@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Something small that happened in one place, and never changed the wider history.",
+  "properties": {
+    "began": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "beginning": {
+      "description": "The local event that began it, whose causes say why. It says what happened.",
+      "type": "string"
+    },
+    "ended": {
+      "description": "When it was over.",
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "features": {
+      "description": "Places that have to exist because of it. They are still there when it is over.",
+      "items": {
+        "properties": {
+          "from": {
+            "description": "The feature that it is reached from.",
+            "type": "string"
+          },
+          "hidden": {
+            "const": true,
+            "description": "Whether most people do not know that it is there.",
+            "type": "boolean"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it is, such as `tavern`.",
+            "type": "string"
+          },
+          "role": {
+            "description": "Its part in the story, as named in the ruleset.",
+            "type": "string"
+          },
+          "size": {
+            "enum": [
+              "small",
+              "medium",
+              "large"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "role",
+          "size"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "groups": {
+      "description": "People who belong to it, who are gone when it is over.",
+      "items": {
+        "properties": {
+          "count": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "feature": {
+            "description": "The feature where they are.",
+            "type": "string"
+          },
+          "kind": {
+            "description": "As named in the ruleset, such as `bandits`.",
+            "type": "string"
+          },
+          "religion": {
+            "description": "The religion that they keep in secret.",
+            "type": "string"
+          },
+          "strength": {
+            "description": "Compared with others in the same world, where 1 is the strongest.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "wanted": {
+            "description": "Why they hide. If this is left out, nobody looks for them.",
+            "properties": {
+              "by": {
+                "description": "The realm or the settlement that looks for them.",
+                "type": "string"
+              },
+              "for": {
+                "description": "The event that says what they did.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "by",
+              "for"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "feature",
+          "count",
+          "strength"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "As named in the ruleset, such as `rival-taverns`.",
+      "type": "string"
+    },
+    "relation": {
+      "properties": {
+        "between": {
+          "description": "Features.",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
+        "kind": {
+          "description": "Such as `rivalry`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "between"
+      ],
+      "type": "object"
+    },
+    "settlement": {
+      "description": "Where it is, or the settlement that it belongs to.",
+      "type": "string"
+    },
+    "site": {
+      "description": "The site where its features are, if they are not in the settlement.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "settlement",
+    "began",
+    "beginning",
+    "features",
+    "groups"
+  ],
+  "title": "Story",
+  "type": "object"
+}
