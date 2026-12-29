@@ -9,6 +9,7 @@ import type {
   HistoryDate,
   Era,
   HistoryEvent,
+  Hook,
   Language,
   Magic,
   Mine,
@@ -56,6 +57,7 @@ export interface History {
   mines: readonly Mine[];
   eras: readonly Era[];
   stories: readonly Story[];
+  hooks: readonly Hook[];
   /** The truth about something, and what people say, by what it is about. */
   taleOf: ReadonlyMap<string, Tale>;
   personById: ReadonlyMap<string, Person>;
@@ -171,6 +173,7 @@ export function readHistory(
   mines: readonly Mine[] = [],
   eras: readonly Era[] = [],
   stories: readonly Story[] = [],
+  hooks: readonly Hook[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -213,6 +216,7 @@ export function readHistory(
     mines,
     eras,
     stories,
+    hooks,
     taleOf: new Map(tales.map((tale) => [tale.about, tale])),
     personById: byId(persons),
     eventsOf,

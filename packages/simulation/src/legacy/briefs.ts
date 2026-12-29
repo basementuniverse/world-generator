@@ -7,6 +7,7 @@ import type {
   Fact,
   HistoryDate,
   HistoryEvent,
+  HookBrief,
   NamedThing,
   Person,
   PersonBrief,
@@ -32,6 +33,7 @@ export interface Briefs {
   accounts: AccountBrief[];
   artifacts: ArtifactBrief[];
   people: PersonBrief[];
+  hooks: HookBrief[];
   settlements: SettlementBrief[];
   communities: CommunityBrief[];
   ancientSites: AncientSiteBrief[];
@@ -48,7 +50,7 @@ export function writeBriefs(
   ruleset: Ruleset,
 ): Briefs {
   const { settlements, wars, religions, powers, mines, ancientSites, magic, tales } = history;
-  const { events, artifacts, persons, sites, accounts, stories } = legacy;
+  const { events, artifacts, persons, sites, accounts, stories, hooks } = legacy;
   const { weaknesses, styles } = ruleset;
   const byId = new Map(events.map((event) => [event.id, event]));
   const own = new Map<string, HistoryEvent[]>();
@@ -341,6 +343,32 @@ export function writeBriefs(
     } as const) satisfies AncientSiteBrief;
   };
 
+  const describeHook = ({ id, open, needs, clues, ...plan }: Legacy["hooks"][number]) => {
+    const secret = open ? [] : needs;
+    const answers = new Set(secret.map((fact) => fact.id));
+    // A rumour about the place, or a book about the war.
+    const story = stories.find((own) => own.id === plan.about);
+    const about = new Set([plan.about, story?.site]);
+    return withNames({
+      ...start(id),
+      kind: "hook",
+      must: { ...plan, facts: open ? needs : [] },
+      may: {
+        heard: accounts
+          .filter(
+            (account) =>
+              about.has(account.about) &&
+              !account.facts.some((fact) => answers.has(fact.id)) &&
+              account.copies.some(({ lost }) => !lost),
+          )
+          .map((account) => account.id),
+      },
+      hidden: { needs, clues },
+      secret,
+      sources: [...new Set(needs.flatMap((fact) => fact.events))],
+    } as const) satisfies HookBrief;
+  };
+
   const towns = planTowns(seed, year, ruleset, land, history, legacy, eventsOf, (town) => ({
     biome: nameAt(land.surface.biome, town),
     rock: nameAt(land.surface.rock, town),
@@ -362,6 +390,7 @@ export function writeBriefs(
       }),
     ),
     ancientSites: ancientSites.map(describeAncientSite),
+    hooks: hooks.map(describeHook),
     accounts: accounts.map(describeAccount),
     artifacts: artifacts.map(describeArtifact),
     people: persons

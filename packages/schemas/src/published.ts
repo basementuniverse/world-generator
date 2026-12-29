@@ -1,7 +1,7 @@
 import type { TSchema } from "typebox";
-import { AccountBrief, AncientSiteBrief, ArtifactBrief, CommunityBrief, PersonBrief, SettlementBrief, SiteBrief } from "./briefs.ts";
+import { AccountBrief, AncientSiteBrief, ArtifactBrief, CommunityBrief, HookBrief, PersonBrief, SettlementBrief, SiteBrief } from "./briefs.ts";
 import { Artifact, Culture, Grievance, HistoryEvent, Mine, Person, Power, Realm, Religion, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
-import { Account, Era, Organisation, Site, Story } from "./legacy.ts";
+import { Account, Era, Hook, Organisation, Site, Story } from "./legacy.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
 import { AncientSite, DeepHistory, Magic, Tale } from "./deep-history.ts";
 import { Language } from "./languages.ts";
@@ -23,6 +23,8 @@ export const publishedSchemas: Record<string, TSchema> = {
   "deep-history.schema.json": DeepHistory,
   "deposit.schema.json": Deposit,
   "era.schema.json": Era,
+  "hook.schema.json": Hook,
+  "hook-brief.schema.json": HookBrief,
   "story.schema.json": Story,
   "event.schema.json": HistoryEvent,
   "grievance.schema.json": Grievance,
@@ -67,6 +69,7 @@ export const bundleFileSchemas: Record<string, TSchema> = {
 export const bundleLineSchemas: Record<string, TSchema> = {
   "briefs/accounts.ndjson": AccountBrief,
   "briefs/artifacts.ndjson": ArtifactBrief,
+  "briefs/hooks.ndjson": HookBrief,
   "briefs/people.ndjson": PersonBrief,
   "briefs/sites.ndjson": SiteBrief,
   "briefs/settlements.ndjson": SettlementBrief,
@@ -80,6 +83,7 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "land/rivers.ndjson": River,
   "legacy/accounts.ndjson": Account,
   "legacy/eras.ndjson": Era,
+  "legacy/hooks.ndjson": Hook,
   "legacy/stories.ndjson": Story,
   "legacy/grievances.ndjson": Grievance,
   "legacy/tales.ndjson": Tale,

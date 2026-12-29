@@ -2,6 +2,7 @@ import type {
   Account,
   Era,
   Artifact,
+  Hook,
   Organisation,
   HistoryEvent,
   Person,
@@ -16,6 +17,7 @@ import type { Land } from "../land/land.ts";
 import { writeAccounts } from "./accounts.ts";
 import { findEras } from "./eras.ts";
 import { findHauntings } from "./hauntings.ts";
+import { findHooks } from "./hooks.ts";
 import { findLairs } from "./lairs.ts";
 import { findLegends } from "./legends.ts";
 import { createLibrary } from "./library.ts";
@@ -39,12 +41,13 @@ export interface Legacy {
   accounts: Account[];
   eras: Era[];
   stories: Story[];
+  hooks: Hook[];
 }
 
 /**
  * Turns a history into things that somebody could find. Whatever is derived from an event depends only
- * on what came before it, so an earlier year of the same world has the same things. Only the eras are
- * seen from the end.
+ * on what came before it, so an earlier year of the same world has the same things. Only the eras and
+ * the hooks are seen from the end.
  */
 export function createLegacy(
   seed: string,
@@ -76,7 +79,8 @@ export function createLegacy(
     history,
     history.artifacts,
     sites,
-    byId,
+    local.stories,
+    new Map([...byId, ...local.events.map((event) => [event.id, event] as const)]),
     streams,
   );
   const graves = new Map(tombs.map((site) => [site.person, site]));
@@ -93,23 +97,24 @@ export function createLegacy(
     ...(settlement !== undefined && { settlement }),
     site: id,
   });
+  const events = mergeEvents(history.events, [
+    ...built,
+    ...founded,
+    ...haunted,
+    ...settled,
+    ...books.events,
+    ...lives.events,
+    ...local.events,
+  ]);
+  const accounts = [...books.accounts, ...lives.accounts, ...walls, ...told];
+  const artifacts = history.artifacts.map((artifact) => {
+    const { whereabouts } = artifact;
+    const site = holders.get(artifact.id);
+    return site ? { ...artifact, whereabouts: { ...whereabouts, place: spotOf(site) } } : artifact;
+  });
   return {
-    events: mergeEvents(history.events, [
-      ...built,
-      ...founded,
-      ...haunted,
-      ...settled,
-      ...books.events,
-      ...lives.events,
-      ...local.events,
-    ]),
-    artifacts: history.artifacts.map((artifact) => {
-      const { whereabouts } = artifact;
-      const site = holders.get(artifact.id);
-      return site
-        ? { ...artifact, whereabouts: { ...whereabouts, place: spotOf(site) } }
-        : artifact;
-    }),
+    events,
+    artifacts,
     persons: history.persons.map((person) => {
       const site = graves.get(person.id);
       return site
@@ -118,9 +123,15 @@ export function createLegacy(
     }),
     sites,
     organisations,
-    accounts: [...books.accounts, ...lives.accounts, ...walls, ...told],
+    accounts,
     eras: findEras(seed, years, history),
     stories: local.stories,
+    hooks: findHooks(
+      seed,
+      years,
+      { ...history, events },
+      { artifacts, sites, stories: local.stories, accounts },
+    ),
   };
 }
 

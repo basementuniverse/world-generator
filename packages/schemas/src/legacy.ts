@@ -10,7 +10,7 @@ export const Fact = Type.Object(
     about: Type.String({ description: "The person or other record that it is about." }),
     kind: Type.String({ description: "What it says about them, such as `fighting`." }),
     value: Type.String({
-      description: "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+      description: "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `hiding`, it is the kind of the hidden feature that `with` names, where somebody is. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
     }),
     with: Type.Optional(
       Type.String({
@@ -453,6 +453,92 @@ export const Story = Type.Object(
   },
 );
 export type Story = Type.Static<typeof Story>;
+
+export const Hook = Type.Object(
+  {
+    id: Id,
+    kind: Type.Enum(
+      [
+        "haunting",
+        "lair",
+        "lost-artifact",
+        "captured-artifact",
+        "wanted",
+        "hidden-faith",
+        "quarrel",
+        "grievance",
+        "foreign-rule",
+        "disputed-war",
+      ],
+      { description: "What is unresolved. A `disputed-war` is one that the books of both sides tell differently." },
+    ),
+    about: Type.String({
+      description: "The site, artifact, story, grievance, settlement or war that it is about.",
+    }),
+    settlement: Type.String({ description: "Where somebody could first hear of it." }),
+    since: HistoryDate,
+    sides: Type.Array(
+      Type.Object({
+        who: Type.String({
+          description:
+            "A person, realm, settlement, religion, feature or story. For a `lair`, it is the site, for whoever lives there.",
+        }),
+        kind: Type.Optional(
+          Type.String({ description: "Who they are, for a group in a local story." }),
+        ),
+        wants: Type.Enum([
+          "safety",
+          "rest",
+          "to-stay",
+          "its-return",
+          "to-find-it",
+          "to-keep-it",
+          "justice",
+          "to-stay-hidden",
+          "one-faith",
+          "to-believe",
+          "to-win",
+          "land",
+          "amends",
+          "to-forget",
+          "freedom",
+          "to-rule",
+          "to-be-believed",
+        ]),
+      }),
+      { minItems: 2, description: "Who is involved, and what each of them wants." },
+    ),
+    strength: Type.Optional({
+      ...Strength,
+      description: "How dangerous those who are on the other side are, if somebody could fight them.",
+    }),
+    open: Type.Boolean({
+      description: "Whether everybody there knows what it is about. Otherwise somebody has to find it out.",
+    }),
+    needs: Type.Array(Fact, {
+      minItems: 1,
+      description:
+        "What somebody has to know to do something about it, such as how one of the dead fought or where bandits hide.",
+    }),
+    clues: Type.Array(
+      Type.Object({
+        fact: Type.String({ description: "What it gives away." }),
+        account: Type.Optional(
+          Type.String({
+            description: "The account that says it. If this is left out, anybody who lives there knows it.",
+          }),
+        ),
+        organisation: Type.Optional(Type.String({ description: "Whose library it is in." })),
+        settlement: Type.Optional(Type.String({ description: "Where it can be read or heard." })),
+        site: Type.Optional(Type.String({ description: "The site that it is part of." })),
+        feature: Type.Optional(Type.String({ description: "Where it is in the site." })),
+      }),
+      { minItems: 1, description: "Where to learn it. Every fact has at least one that can still be reached." },
+    ),
+  },
+  { title: "Hook", description: "Something that is unresolved at the end of the history, and could become a quest." },
+);
+export type Hook = Type.Static<typeof Hook>;
 
 export const Era = Type.Object(
   {

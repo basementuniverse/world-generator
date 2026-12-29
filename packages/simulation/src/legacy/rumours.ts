@@ -8,6 +8,7 @@ import type {
   Ruleset,
   Settlement,
   Site,
+  Story,
 } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import type { Random, RandomStreams } from "../basics/random.ts";
@@ -15,6 +16,7 @@ import { isBefore } from "../history/event-log.ts";
 import type { History } from "../history/history.ts";
 import { createFact } from "./facts.ts";
 import { distanceBetween } from "./ground.ts";
+import { createHidingFact } from "./hooks.ts";
 import { waysAt } from "./occasions.ts";
 import { battlesOf, stretch, Telling } from "./telling.ts";
 
@@ -35,7 +37,7 @@ type Kind = keyof typeof HEARD;
 
 /**
  * Lets people tell each other about what has happened nearby: who moved into an empty place, which of
- * the dead walk, and where something precious was lost. Everybody has heard of a legend. The farther a
+ * the dead walk, where something precious was lost, and who hides in a cellar. Everybody has heard of a legend. The farther a
  * story goes, the more of it is wrong.
  */
 export function spreadRumours(
@@ -45,6 +47,7 @@ export function spreadRumours(
   { cultures, settlements }: History,
   artifacts: readonly Artifact[],
   sites: readonly Site[],
+  stories: readonly Story[],
   events: ReadonlyMap<string, HistoryEvent>,
   streams: RandomStreams,
 ): Account[] {
@@ -67,12 +70,13 @@ export function spreadRumours(
   const tell = (
     kind: Kind,
     about: string,
-    site: Site,
+    site: Point,
     since: HistoryDate,
     until: HistoryDate | undefined,
     talk: (telling: Telling, random: Random) => void,
+    key = about,
   ) => {
-    const id = createId("account", seed, { [kind]: about, since });
+    const id = createId("account", seed, { [kind]: key, since });
     const random = streams.open(`legacy/${id}`);
     const later = kind === "rumour" ? random.integer(LATER.least, LATER.most) : 0;
     const written = { year: since.year + later, day: since.day };
@@ -159,6 +163,25 @@ export function spreadRumours(
     return place;
   };
 
+  const spots = new Map<string, Point>([...sites, ...settlements].map((own) => [own.id, own]));
+  for (const story of stories) {
+    const { settlement, site, began, ended, features, groups } = story;
+    const about = site ?? settlement;
+    for (const { feature } of groups) {
+      // Nobody has to look for those who are in plain sight.
+      if (!features.find((own) => own.id === feature)!.hidden) continue;
+      const fact = createHidingFact(seed, story, feature);
+      tell(
+        "rumour",
+        about,
+        spots.get(about)!,
+        began,
+        ended,
+        (telling) => telling.say(fact),
+        feature,
+      );
+    }
+  }
   const fields = sites.filter(({ purpose }) => purpose === "battlefield");
   for (const site of sites) {
     const { haunting, lair, features, purpose, legend, id } = site;

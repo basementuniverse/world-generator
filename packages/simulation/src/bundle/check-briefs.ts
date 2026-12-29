@@ -18,6 +18,7 @@ export const BRIEFS = {
   person: "briefs/people.ndjson",
   settlement: "briefs/settlements.ndjson",
   community: "briefs/communities.ndjson",
+  hook: "briefs/hooks.ndjson",
   "ancient-site": "briefs/ancient-sites.ndjson",
 };
 

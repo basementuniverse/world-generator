@@ -7,6 +7,7 @@ import {
   type Deposit,
   type Grievance,
   type HistoryEvent,
+  type Hook,
   type Lake,
   type Language,
   type Magic,
@@ -68,6 +69,7 @@ import {
   createPowerPage,
   createArtifactPage,
   createBriefView,
+  createHooks,
   createOrganisationPage,
   createEventItem,
   createEventPage,
@@ -425,6 +427,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
       "people",
       "settlements",
       "communities",
+      "hooks",
       "ancient-sites",
     ].flatMap((kind) => lines(`briefs/${kind}.ndjson`) as Brief[]),
     cultures,
@@ -437,6 +440,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("records/mines.ndjson") as Mine[],
     lines("legacy/eras.ndjson") as Era[],
     lines("legacy/stories.ndjson") as Story[],
+    lines("legacy/hooks.ndjson") as Hook[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");
@@ -604,6 +608,7 @@ function showEvents(): void {
 
 function showPage(): void {
   showRecord();
+  if (chosen) page.append(...createHooks(chosen, past, year, actions));
   for (const brief of past.briefsOf.get(chosen ?? "") ?? []) page.append(createBriefView(brief));
 }
 

@@ -2,6 +2,7 @@ import type {
   Account,
   AncientSite,
   Magic,
+  Hook,
   Mine,
   Story,
   Tale,
@@ -67,6 +68,7 @@ const ROADS = "records/roads.ndjson";
 const PLACES = "land/places.ndjson";
 const ANCIENT_SITES = "records/ancient-sites.ndjson";
 const MINES = "records/mines.ndjson";
+const HOOKS = "legacy/hooks.ndjson";
 const STORIES = "legacy/stories.ndjson";
 const ERAS = "legacy/eras.ndjson";
 const TALES = "legacy/tales.ndjson";
@@ -112,6 +114,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const tales = read<Tale>(TALES);
   const eras = read<Era>(ERAS);
   const stories = read<Story>(STORIES);
+  const hooks = read<Hook>(HOOKS);
   const settlementBriefs = read<SettlementBrief>(BRIEFS.settlement);
   const communityBriefs = read<CommunityBrief>(BRIEFS.community);
   /** Those that have briefs of their own. A ruin is a site. */
@@ -120,6 +123,21 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   );
   const magic = read<Magic>(MAGIC);
   const places = read<{ id: string }>(PLACES);
+  const truth = events &&
+    people &&
+    wars &&
+    settlements &&
+    artifacts &&
+    sites && {
+      events: mapOf(events),
+      people: mapOf(people),
+      wars: mapOf(wars),
+      settlements: mapOf(settlements),
+      artifacts: mapOf(artifacts),
+      sites: mapOf(sites),
+      stories: mapOf(stories ?? []),
+      grievances: grievances ?? [],
+    };
   return [
     ...(rivers && lakes && areas ? checkRivers(rivers, lakes, areas) : []),
     ...(areas ? checkAreas(bundle, manifest, areas) : []),
@@ -205,20 +223,11 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && settlements && organisations
       ? checkOrganisations(events, settlements, organisations)
       : []),
-    ...(events && people && wars && organisations && accounts && settlements && artifacts && sites
-      ? checkAccounts(
-          {
-            events: mapOf(events),
-            people: mapOf(people),
-            wars: mapOf(wars),
-            settlements: mapOf(settlements),
-            artifacts: mapOf(artifacts),
-            sites: mapOf(sites),
-          },
-          organisations,
-          accounts,
-          new Set((powers ?? []).map(({ id }) => id)),
-        )
+    ...(truth && organisations && accounts
+      ? checkAccounts(truth, organisations, accounts, new Set((powers ?? []).map(({ id }) => id)))
+      : []),
+    ...(truth && accounts && hooks && communityBriefs
+      ? checkHooks(truth, accounts, hooks, communityBriefs)
       : []),
     ...(events && people && artifacts && sites && accounts && names && bundle.has(BRIEFS.site)
       ? checkBriefs(
@@ -232,6 +241,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             person: people,
             settlement: living,
             community: living,
+            hook: hooks ?? [],
             "ancient-site": ancientSites ?? [],
           },
           [
@@ -242,7 +252,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             ...(lakes ?? []),
             ...(mines ?? []),
             ...(powers ?? []),
-            ...(stories ?? []),
+            ...(stories ?? []).flatMap((story) => [story, ...story.features]),
+            ...(hooks ?? []),
+            ...(grievances ?? []),
             ...(settlementBriefs ?? []).flatMap(({ must }) => [
               ...must.districts,
               ...must.features,
@@ -1138,12 +1150,14 @@ interface Truth {
   settlements: ReadonlyMap<string, Settlement>;
   artifacts: ReadonlyMap<string, Artifact>;
   sites: ReadonlyMap<string, Site>;
+  stories: ReadonlyMap<string, Story>;
+  grievances: readonly Grievance[];
 }
 
 /** Whether a fact is what the records say. */
 function isTrue(
   { about, kind, value, with: other, events: shown }: Fact,
-  { events, people, wars, settlements, artifacts, sites }: Truth,
+  { events, people, wars, settlements, artifacts, sites, stories, grievances }: Truth,
 ): boolean {
   const war = wars.get(about);
   const site = sites.get(about);
@@ -1201,9 +1215,78 @@ function isTrue(
       return shown.includes(people.get(about)?.death ?? "") && say(...outcomes("reason"));
     case "act":
       return say(...outcomes("special"), ...shown.map((event) => events.get(event)?.type));
+    case "hiding": {
+      return [...stories.values()].some(
+        ({ site, settlement, features, groups }) =>
+          (site ?? settlement) === about &&
+          features.some((own) => own.id === other && own.kind === value) &&
+          groups.some(({ feature }) => feature === other),
+      );
+    }
+    case "quarrel": {
+      const story = stories.get(other ?? "");
+      return (
+        story?.settlement === about && shown.includes(story.beginning) && say(...outcomes("what"))
+      );
+    }
+    case "grievance":
+      return grievances.some(
+        ({ holder, against, reason, event }) =>
+          holder === about && against === other && reason === value && shown.includes(event),
+      );
+    case "taken": {
+      const owner = settlements.get(about)?.owners.at(-1);
+      return owner?.realm === other && shown.includes(owner!.event);
+    }
+    case "owner": {
+      const owner = artifacts.get(about)?.owners.at(-1);
+      return owner?.person === other && say(owner?.how);
+    }
     default:
       return false;
   }
+}
+
+/** G3: whatever a hook needs is true, and somebody can still find it out. */
+export function checkHooks(
+  truth: Truth,
+  accounts: readonly Account[],
+  hooks: readonly Hook[],
+  communities: readonly CommunityBrief[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const told = mapOf(accounts);
+  const knows = new Map(communities.map(({ subject, must }) => [subject, must.knows]));
+  for (const { id, needs, clues, settlement } of hooks) {
+    const report = (message: string) => problems.push({ path: HOOKS, message: `${id} ${message}` });
+    const isLiving = (town: string) => {
+      const { abandoned } = truth.settlements.get(town) ?? { abandoned: true };
+      return !abandoned;
+    };
+    if (!isLiving(settlement)) report(`begins in ${settlement}, where nobody lives`);
+    for (const fact of needs) {
+      if (!isTrue(fact, truth)) report(`needs a ${fact.kind} that is not true`);
+      if (!clues.some((clue) => clue.fact === fact.id)) report(`has no clue to ${fact.id}`);
+    }
+    for (const { fact, account, ...place } of clues) {
+      const isReachable =
+        account === undefined
+          ? knows.get(place.settlement ?? "")?.some((own) => own.id === fact)
+          : told.get(account)?.facts.some((own) => own.id === fact) &&
+            told
+              .get(account)!
+              .copies.some(
+                (copy) =>
+                  !copy.lost &&
+                  copy.settlement === place.settlement &&
+                  copy.organisation === place.organisation &&
+                  copy.feature === place.feature,
+              ) &&
+            (place.settlement === undefined || isLiving(place.settlement));
+      if (!isReachable) report(`has a clue to ${fact} that nobody can find`);
+    }
+  }
+  return problems;
 }
 
 /**
