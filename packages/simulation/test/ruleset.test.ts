@@ -25,6 +25,11 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     ({ rocks }) => rocks.push({ id: "extra", colour: "#000000" }),
     `rocks has "extra" after`,
   ],
+  [
+    "a nudge without a limit",
+    ({ nudges }) => (nudges[0]!.when = { measure: "wars", years: 10 }),
+    `needs "above" or "below"`,
+  ],
   ["the same name twice", ({ biomes }) => biomes.unshift(biomes[0]!), "twice"],
   [
     "a deposit in an unknown rock",

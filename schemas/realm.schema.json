@@ -194,6 +194,12 @@
             "minimum": 0,
             "type": "integer"
           },
+          "unity": {
+            "description": "How well it held together, in %. Wars that are won add to it, and it fades over the generations. A united realm can hold more land, and a large one that is divided can collapse.",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
           "year": {
             "type": "integer"
           }
@@ -202,7 +208,8 @@
           "year",
           "settlements",
           "area",
-          "people"
+          "people",
+          "unity"
         ],
         "type": "object"
       },

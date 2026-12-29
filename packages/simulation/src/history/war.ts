@@ -10,6 +10,7 @@ import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Skills } from "./knowledge.ts";
+import type { Nudges } from "./nudges.ts";
 import type { Persons } from "./persons.ts";
 import type { Population } from "./population.ts";
 import type { Realm, RealmFounder, Realms } from "./realms.ts";
@@ -18,6 +19,7 @@ import type { Successions } from "./rulers.ts";
 import type { Destroyer } from "./settlements.ts";
 import type { System } from "./system.ts";
 import { sizeOf, type Town } from "./towns.ts";
+import { byUnity, loseCapital, shareVictory } from "./unity.ts";
 
 /** What makes a ruler want a war. Grievances count for as much as they are still felt. */
 const MOTIVE = {
@@ -32,6 +34,8 @@ const MOTIVE = {
 };
 /** Chance each year for every 1 of motive, for a usual ruler who is sure to win. */
 const CHANCE = 0.45;
+/** How much likelier a divided and a united realm are to begin one. */
+const EAGER = [0.8, 2.2] as const;
 /** How strong a careful and a bold ruler want to be, compared with the enemy. */
 const ODDS = { careful: 1.4, bold: 0.6 };
 /** How wrong rulers can be about them. */
@@ -44,8 +48,8 @@ const HELP = { attack: 0.5, defence: 1 };
 const REACH = {
   /** Farthest that an army goes from its own land. */
   march: 260,
-  /** Farthest from its capital that a realm can keep what it takes. */
-  hold: 280,
+  /** Farthest from its capital that a divided and a united realm can keep what they take. */
+  hold: [220, 600],
   /** Distances of a battle in the open from the settlement that it is about. */
   battle: [12, 60],
 } as const;
@@ -57,8 +61,8 @@ const DEATHS = { sacked: 0.15, destroyed: 0.4 };
 const WEARY = { year: 0.1, lost: 0.9, idle: 0.2, least: 0.3, bold: 0.5 };
 /** Years for which neither side begins another war. */
 const TRUCE = 12;
-/** A realm that loses its capital falls apart if it has no more settlements than this, or by chance. */
-const FALL = { settlements: 2, chance: 0.2 };
+/** A realm that loses its capital falls apart if it has no more settlements than this, or by chance, more so if it is divided. */
+const FALL = { settlements: 2, chance: [0.3, 0], crushed: [0, 0.9] } as const;
 /** Chance that a realm that is all but lost may live on if it pays tribute, for an honourable winner. */
 const SUBMITS = { least: 0.25, honour: 0.6, hatred: 0.3 };
 /** What the defeated and the plundered hold against the winner. */
@@ -80,6 +84,7 @@ export function warSystem(
   founder: RealmFounder,
   successions: Successions,
   destroyer: Destroyer,
+  nudges: Nudges,
   log: EventLog,
   random: Random,
 ): System {
@@ -155,10 +160,13 @@ export function warSystem(
     const alliance = relations.treatyOf("alliance", realm, other);
     // Few break their word.
     const doubt = alliance ? 0.3 * (1 - honour) : 1;
-    if (!random.chance(CHANCE * motive * (0.3 + ambition + boldness * 0.4) * doubt)) return;
+    const chance =
+      CHANCE * motive * (0.3 + ambition + boldness * 0.4) * doubt * byUnity(realm, EAGER);
+    const luck = nudges.chance(random, chance, "war", realm);
+    if (!luck) return;
     const causes = motives.slice(0, 2).map(({ event }) => event.id);
     if (isWeak) causes.push(crowned.event);
-    begin(realm, other, motives[0]!.reason, causes, season);
+    begin(realm, other, motives[0]!.reason, causes, season, luck.nudges);
   };
 
   const begin = (
@@ -167,6 +175,7 @@ export function warSystem(
     reason: WarRecord["reason"],
     causes: string[],
     season: Season,
+    pushedBy: string[],
   ) => {
     const date = dateOf(season);
     const id = createId("war", seed, { attacker: attacker.id, defender: defender.id, date });
@@ -185,6 +194,7 @@ export function warSystem(
       peoples: peoplesOf(attacker, defender),
       causes,
       outcome: { reason },
+      nudges: pushedBy,
       significance: 0.55,
     });
     const newSide = (leader: Realm): Side => ({
@@ -419,7 +429,7 @@ export function warSystem(
         return;
       }
     }
-    const canHold = effortFrom(taker) <= REACH.hold;
+    const canHold = effortFrom(taker) <= byUnity(taker, REACH.hold);
     const isLarge = sizeOf(town) > 600;
     if (random.chance(cruelty * cruelty * (canHold ? 0.12 : 0.35) * (isLarge ? 0.3 : 1))) {
       const [least, most] = [DEATHS.destroyed * 0.6, DEATHS.destroyed * 1.4];
@@ -452,10 +462,14 @@ export function warSystem(
       relations.resent(loser, taker, "plunder", WRONGS.plunder, event);
       return;
     }
-    const falls = isLast || (isCapital && random.chance(FALL.chance));
+    const falls =
+      isLast ||
+      (isCapital && random.chance(byUnity(loser, FALL.chance) + byUnity(taker, FALL.crushed)));
     const near = realms.effortsFrom(taker.capital.cell);
     // The rest gives in, or is left to itself where the winner cannot hold it.
-    const given = falls ? others.filter(({ cell }) => near[cell]! <= REACH.hold) : [];
+    const given = falls
+      ? others.filter(({ cell }) => near[cell]! <= byUnity(taker, REACH.hold))
+      : [];
     const freed = falls ? others.filter((other) => !given.includes(other)) : [];
     const event = log.add({
       ...shared,
@@ -494,7 +508,10 @@ export function warSystem(
       realms.end(loser, end);
     } else {
       relations.resent(loser, taker, "conquest", WRONGS.conquest, event);
-      if (isCapital) founder.relocate(loser, season, [event.id]);
+      if (isCapital) {
+        loseCapital(loser);
+        founder.relocate(loser, season, [event.id]);
+      }
     }
     if (!isCaught || ruler.death) return;
     const death = persons.die(ruler, dateOf(season), "executed", [event.id], shared.place);
@@ -530,7 +547,7 @@ export function warSystem(
     const goal =
       war.record.reason === "rebellion"
         ? 4
-        : 1 + Math.round(attackers.leader.ruler.traits.ambition * 2);
+        : 1 + Math.round(attackers.leader.ruler.traits.ambition * 2 + attackers.leader.unity * 3);
     const isDone = attackers.taken >= goal || (defenders.taken >= 1 && lead < 0);
     const isLost = lead > 0 ? d > 0 : lead < 0 ? a > 0 : false;
     const chance =
@@ -582,7 +599,10 @@ export function warSystem(
       significance: 0.45,
     });
     relations.endWar(war, event, winner, season.year + TRUCE);
-    if (winner !== "nobody") relations.settle(won, lost);
+    if (winner !== "nobody") {
+      relations.settle(won, lost);
+      shareVictory(won, lost);
+    }
     if (paysTribute) relations.agree("tribute", lost, won, event);
   };
 
@@ -598,6 +618,11 @@ export function warSystem(
       const winner = gone.length > 1 ? "nobody" : gone[0] === attackers ? "defenders" : "attackers";
       const events = gone.map(({ leader }) => leader.record.ending!);
       const event = log.events.findLast(({ id }) => events.includes(id))!;
+      if (winner !== "nobody") {
+        const [won, lost] =
+          winner === "attackers" ? [attackers, defenders] : [defenders, attackers];
+        shareVictory(won.leader, lost.leader);
+      }
       relations.endWar(war, event, winner, season.year + TRUCE);
     }
   };

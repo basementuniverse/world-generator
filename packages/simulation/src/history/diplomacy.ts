@@ -26,6 +26,8 @@ const TRIBUTE = {
 };
 /** How much stronger a realm must be for another to join it by choice, and what that one must think. */
 const UNION = { stronger: 4, opinion: 0.35, chance: 0.03 };
+/** How united and strong a realm must be to make those who pay tribute part of it, and the chance each year. */
+const ABSORBS = { unity: 0.55, stronger: 2.5, chance: 0.2 };
 
 /** Lets realms quarrel, marry, form alliances, demand tribute and unite. */
 export function diplomacySystem(
@@ -230,6 +232,17 @@ export function diplomacySystem(
   const unite = ({ a, b }: Contact, season: Season) => {
     const { year } = season;
     const [strong, weak] = a.strength > b.strength ? [a, b] : [b, a];
+    const tribute = relations.treatyOf("tribute", a, b);
+    if (
+      tribute?.between[1] === strong &&
+      strong.unity >= ABSORBS.unity &&
+      strong.strength >= weak.strength * ABSORBS.stronger &&
+      random.chance(ABSORBS.chance * strong.unity * strong.unity)
+    ) {
+      const causes = [tribute.record.event];
+      uniteRealms(log, realms, relations, weak, strong, season, causes, "submission");
+      return;
+    }
     if (strong.strength < weak.strength * UNION.stronger || a.people !== b.people) return;
     const treaty = relations.treatyOf("alliance", a, b);
     if (!treaty || relations.opinion(weak, strong, year) < UNION.opinion) return;
@@ -283,7 +296,7 @@ export function uniteRealms(
   into: Realm,
   season: Season,
   causes: string[],
-  reason: "inheritance" | "agreement",
+  reason: "inheritance" | "agreement" | "submission",
 ): HistoryEvent {
   const date = dateOf(season);
   const event = log.add({

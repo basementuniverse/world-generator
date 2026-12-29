@@ -4,12 +4,14 @@ import type { Season } from "./calendar.ts";
 import type { Cultures } from "./cultures.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
+import type { Nudges } from "./nudges.ts";
 import type { Figure, Persons } from "./persons.ts";
 import type { Realm, RealmFounder, Realms } from "./realms.ts";
 import type { Relations } from "./relations.ts";
 import { findRelatives } from "./rulers.ts";
 import type { System } from "./system.ts";
 import { mainPeople, sizeOf, type Town } from "./towns.ts";
+import { byUnity } from "./unity.ts";
 
 /** What a settlement needs to break away from its realm. Efforts are in km of easy travel. */
 const REBELS = { people: 130, served: 1000, effort: 90 };
@@ -30,9 +32,9 @@ const PRESSURE = {
   poorRuler: 0.35,
   childRuler: 0.2,
   hunger: 0.2,
-  /** For each settlement beyond those that one ruler can keep an eye on. */
-  size: 0.023,
-  easy: 6,
+  /** For each settlement beyond those that a divided and a united realm can keep an eye on. */
+  size: 0.025,
+  easy: [4, 32],
   /** A new ruler, a new family, and the years for which that matters. */
   succession: 0.08,
   newFamily: 0.35,
@@ -40,11 +42,29 @@ const PRESSURE = {
   /** Conquered people never quite accept it, but less with time. */
   conquered: 0.5,
   accepted: 40,
-};
+  /** How much of it counts in a divided and a united realm. */
+  shared: [1.15, 0.4],
+} as const;
 /** Chance each year for every 1 of pressure above what people bear. */
 const CHANCE = 0.22;
 /** Years for which a new realm or a settlement that changed hands stays as it is. */
 const SETTLED = 25;
+/**
+ * A realm with at least this many settlements can fall apart at once if it is less united than this,
+ * and more of its settlements than this want to leave. It leaves a realm for every few of them.
+ */
+const COLLAPSE = {
+  settlements: 9,
+  unity: 0.42,
+  angry: 2,
+  chance: 0.3,
+  each: 4,
+  most: 7,
+  apart: 70,
+};
+
+/** What makes a settlement want to leave, and the events behind it, with the strongest first. */
+type Reasons = { strength: number; reason: string; cause?: string | undefined }[];
 
 /** Lets settlements that are badly ruled, far away or different break away from their realms. */
 export function unrestSystem(
@@ -54,6 +74,7 @@ export function unrestSystem(
   persons: Persons,
   troubles: Troubles,
   founder: RealmFounder,
+  nudges: Nudges,
   log: EventLog,
   random: Random,
 ): System {
@@ -62,7 +83,7 @@ export function unrestSystem(
   /** How much a settlement wants to rule itself, and the events that made it so. */
   const findPressure = (town: Town, realm: Realm, effort: number, season: Season) => {
     const { year } = season;
-    const reasons: { strength: number; reason: string; cause?: string | undefined }[] = [];
+    const reasons: Reasons = [];
     const add = (strength: number, reason: string, cause?: string) =>
       strength > 0 && reasons.push({ strength, reason, cause });
     const { record, ruler } = realm;
@@ -89,7 +110,7 @@ export function unrestSystem(
     add(PRESSURE.poorRuler * (0.6 - ruler.traits.stewardship), "poor-ruler", crowned.event);
     const famine = troubles.famineAt(town.cell, year);
     if (famine) add(PRESSURE.hunger, "hunger", famine.id);
-    add(PRESSURE.size * (realm.towns.length - PRESSURE.easy), "size", joined.event);
+    add(PRESSURE.size * (realm.towns.length - byUnity(realm, PRESSURE.easy)), "size", joined.event);
     if (record.rulers.length > 1 && year - crowned.from.year <= PRESSURE.recent) {
       const isNew = ruler.record.family !== realm.formerFamily;
       add(
@@ -104,7 +125,8 @@ export function unrestSystem(
     }
     reasons.sort((a, b) => b.strength - a.strength);
     const freedom = PRESSURE.freedom * (town.culture.record.values.freedom - 0.5);
-    return { total: reasons.reduce((sum, { strength }) => sum + strength, freedom), reasons };
+    const sum = reasons.reduce((all, { strength }) => all + strength, freedom);
+    return { total: sum * byUnity(realm, PRESSURE.shared), reasons };
   };
 
   /** Someone who would lead a settlement away from its realm. */
@@ -128,8 +150,9 @@ export function unrestSystem(
   const breakAway = (
     town: Town,
     realm: Realm,
-    reasons: ReturnType<typeof findPressure>["reasons"],
+    reasons: Reasons,
     season: Season,
+    pushedBy: string[],
   ) => {
     const near = realms.effortsFrom(town.cell);
     const far = realms.effortsFrom(realm.capital.cell);
@@ -148,11 +171,71 @@ export function unrestSystem(
       leader: findLeader(town, realm, season),
       causes: [...new Set(reasons.slice(0, 2).flatMap(({ cause }) => cause ?? []))],
       outcome: { how: isPeaceful ? "agreement" : "rebellion", reason: reasons[0]!.reason },
+      nudges: pushedBy,
     });
     if (isPeaceful) return;
     const event = next.founding;
     relations.resent(realm, next, "rebellion", 0.3 + 0.04 * Math.min(6, members.length), event);
     relations.resent(next, realm, "misrule", 0.3, event);
+  };
+
+  /** Lets a large realm fall apart, into one for each of the places that people look to. */
+  const collapse = (
+    realm: Realm,
+    angry: readonly { town: Town; reasons: Reasons }[],
+    season: Season,
+  ) => {
+    const { towns, capital, ruler } = realm;
+    const seats: typeof angry = [...angry]
+      .sort((a, b) => sizeOf(b.town) - sizeOf(a.town))
+      .reduce<{ town: Town; reasons: Reasons }[]>((found, next) => {
+        const efforts = realms.effortsFrom(next.town.cell);
+        const isFree = [capital, ...found.map(({ town }) => town)].every(
+          ({ cell }) => efforts[cell]! >= COLLAPSE.apart,
+        );
+        const most = Math.min(COLLAPSE.most, Math.floor(towns.length / COLLAPSE.each));
+        return isFree && found.length < most ? [...found, next] : found;
+      }, []);
+    if (seats.length < 2) return false;
+    const { x, y, region } = capital.record;
+    const causes = seats.flatMap(({ reasons }) =>
+      reasons.slice(0, 1).flatMap((r) => r.cause ?? []),
+    );
+    const event = log.add({
+      type: "collapse",
+      date: dateOf(season),
+      place: { x, y, region, settlement: capital.id },
+      participants: [
+        { id: realm.id, role: "realm" },
+        { id: ruler.id, role: "ruler" },
+      ],
+      peoples: [realm.record.people],
+      causes: [...new Set(causes)].slice(0, 3),
+      outcome: {
+        reason: seats[0]!.reasons[0]!.reason,
+        parts: seats.length + 1,
+        settlements: towns.length,
+        years: season.year - realm.record.founded.year,
+      },
+      significance: 0.9,
+    });
+    // Everyone goes with the place that is nearest to them.
+    const heads = [capital, ...seats.map(({ town }) => town)];
+    const parts = new Map<Town, Town[]>(heads.map((head) => [head, [head]]));
+    for (const town of towns) {
+      if (heads.includes(town)) continue;
+      const effort = (head: Town) => realms.effortsFrom(head.cell)[town.cell]!;
+      parts.get([...heads].sort((a, b) => effort(a) - effort(b))[0]!)!.push(town);
+    }
+    for (const { town, reasons } of seats) {
+      founder.found(town, parts.get(town)!, season, {
+        parent: realm,
+        leader: findLeader(town, realm, season),
+        causes: [event.id],
+        outcome: { how: "collapse", reason: reasons[0]!.reason },
+      });
+    }
+    return true;
   };
 
   return {
@@ -174,9 +257,20 @@ export function unrestSystem(
           )
           .map((town) => ({ town, ...findPressure(town, realm, efforts[town.cell]!, season) }))
           .sort((a, b) => b.total - a.total);
+        const leaving = angry.filter(({ total }) => total > PRESSURE.patience);
+        if (
+          realm.towns.length >= COLLAPSE.settlements &&
+          realm.unity < COLLAPSE.unity &&
+          leaving.length > COLLAPSE.angry &&
+          random.chance(COLLAPSE.chance * (1 - realm.unity / COLLAPSE.unity)) &&
+          collapse(realm, leaving, season)
+        )
+          continue;
         const [worst] = angry;
-        if (!worst || !random.chance((worst.total - PRESSURE.patience) * CHANCE)) continue;
-        breakAway(worst.town, realm, worst.reasons, season);
+        if (!worst) continue;
+        const chance = (worst.total - PRESSURE.patience) * CHANCE;
+        const luck = nudges.chance(random, chance, "unrest", realm);
+        if (luck) breakAway(worst.town, realm, worst.reasons, season, luck.nudges);
       }
     },
   };

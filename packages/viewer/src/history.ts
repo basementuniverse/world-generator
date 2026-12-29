@@ -7,6 +7,7 @@ import type {
   Culture,
   Grievance,
   HistoryDate,
+  Era,
   HistoryEvent,
   Language,
   Magic,
@@ -52,6 +53,7 @@ export interface History {
   ancientSiteById: ReadonlyMap<string, AncientSite>;
   magic: readonly Magic[];
   mines: readonly Mine[];
+  eras: readonly Era[];
   /** The truth about something, and what people say, by what it is about. */
   taleOf: ReadonlyMap<string, Tale>;
   personById: ReadonlyMap<string, Person>;
@@ -165,6 +167,7 @@ export function readHistory(
   magic: readonly Magic[] = [],
   tales: readonly Tale[] = [],
   mines: readonly Mine[] = [],
+  eras: readonly Era[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -201,6 +204,7 @@ export function readHistory(
     ancientSiteById: byId(ancientSites),
     magic,
     mines,
+    eras,
     taleOf: new Map(tales.map((tale) => [tale.about, tale])),
     personById: byId(persons),
     eventsOf,
@@ -432,6 +436,7 @@ export const eventColours: Record<string, string> = {
   "realm-founding": "#1d4fa3",
   joining: "#5f8fd6",
   split: "#c4572e",
+  collapse: "#8f1d1d",
   union: "#4a7fd0",
   "border-dispute": "#d9772b",
   alliance: "#3a9a6a",
@@ -525,6 +530,8 @@ export function describeEvent(event: HistoryEvent, names: Names): string {
   switch (type) {
     case "split":
       return `${toSubject(nameIn("realm", "realm"), "breaks", "break")} away from the ${nameIn("parent", "realm")}`;
+    case "collapse":
+      return `${toSubject(nameIn("realm", "realm"), "falls", "fall")} apart`;
     case "union":
       return `${toSubject(nameIn("realm", "realm"), "becomes", "become")} part of the ${nameIn("successor", "realm")}`;
     case "border-dispute":
@@ -715,6 +722,8 @@ const reasons: Record<string, string> = {
   merit: "chosen for skill",
   agreement: "by agreement",
   rebellion: "by rebellion",
+  collapse: "as the realm fell apart",
+  submission: "it had long paid tribute",
   distance: "too far from the capital",
   strangers: "ruled by people with other ways",
   "other-ruler": "they had long been ruled by others",
@@ -776,6 +785,35 @@ export function describeWrong({ reason }: Grievance): string {
   return wrongs[reason];
 }
 
+const eraColours: Record<Era["kind"], string> = {
+  settling: "#c9b27a",
+  growth: "#7fb069",
+  "great-power": "#5b6fb5",
+  strife: "#c4572e",
+  peace: "#8fc1b5",
+  dying: "#4b4f58",
+  balance: "#b9b4a7",
+};
+
+/** The colour of an era on the timeline. */
+export function colourOf({ kind }: Era): string {
+  return eraColours[kind];
+}
+
+/** What an era is known for. */
+export function describeEra({ kind, realm }: Era, { names }: Pick<History, "names">): string {
+  const labels: Record<Era["kind"], string> = {
+    settling: "People settle the land",
+    growth: "A time of growth",
+    "great-power": `${toSentence(toSubject(names.get(realm ?? "") ?? "a realm", "is", "are"))} the great power`,
+    strife: "A time of wars",
+    peace: "A time of peace",
+    dying: "Hunger and disease",
+    balance: "Many realms, and none above the others",
+  };
+  return labels[kind];
+}
+
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
   // Its label says it all.
@@ -798,6 +836,10 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
     const how = String(outcome["reason"]);
     const age = `at the age of ${count("age")}`;
     return `${how === "disease" ? "of a disease" : how === "disaster" ? "in a disaster" : (reasons[how] ?? toWords(how))}, ${age}`;
+  }
+  if (type === "collapse") {
+    const why = reasons[String(outcome["reason"])] ?? toWords(outcome["reason"]);
+    return `into ${count("parts")} parts after ${describeYears(outcome["years"])}, ${why}`;
   }
   if (type === "mine-exhausted") return `after ${describeYears(outcome["years"])}`;
   if (type === "new-vein") return "";

@@ -13,6 +13,7 @@ import type {
   Road,
   Deposit,
   HistoryDate,
+  Era,
   HistoryEvent,
   Lake,
   Language,
@@ -62,6 +63,7 @@ const ROADS = "records/roads.ndjson";
 const PLACES = "land/places.ndjson";
 const ANCIENT_SITES = "records/ancient-sites.ndjson";
 const MINES = "records/mines.ndjson";
+const ERAS = "legacy/eras.ndjson";
 const TALES = "legacy/tales.ndjson";
 const MAGIC = "records/magic.ndjson";
 const NAMES = "names/names.ndjson";
@@ -103,6 +105,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const ancientSites = read<AncientSite>(ANCIENT_SITES);
   const mines = read<Mine>(MINES);
   const tales = read<Tale>(TALES);
+  const eras = read<Era>(ERAS);
   const magic = read<Magic>(MAGIC);
   const places = read<{ id: string }>(PLACES);
   return [
@@ -161,6 +164,10 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       ? checkLandChanges(events, settlements, deposits, mines)
       : []),
     ...(events && realms && wars ? checkWars(events, realms, wars) : []),
+    ...(events && realms && eras
+      ? checkEras(events, realms, eras, manifest.year ?? manifest.settings.years)
+      : []),
+    ...(events && people ? checkPresence(events, people) : []),
     ...(events && settlements && realms && people && treaties && wars
       ? checkReplay(events, {
           settlements,
@@ -588,6 +595,47 @@ function checkLandChanges(
     }
   }
   return problems;
+}
+
+/** Eras follow one another without a gap, and are about what happened in them. */
+function checkEras(
+  events: readonly HistoryEvent[],
+  realms: readonly Realm[],
+  eras: readonly Era[],
+  end: number,
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const known = new Set(realms.map(({ id }) => id));
+  let next = 0;
+  for (const { id, from, to, realm, events: own } of eras) {
+    const report = (message: string) => problems.push({ path: ERAS, message: `${id} ${message}` });
+    if (from !== next || to <= from) report("does not follow the era before it");
+    next = to;
+    if (realm !== undefined && !known.has(realm)) report(`is about ${realm}, which does not exist`);
+    for (const event of own) {
+      const year = byId.get(event)?.date.year;
+      if (year === undefined || year < from || year > to) {
+        report(`lists ${event}, which did not happen in it`);
+      }
+    }
+  }
+  if (next !== end)
+    problems.push({ path: ERAS, message: `The eras end in ${next}, not in ${end}` });
+  return problems;
+}
+
+/** H5: whoever takes part in an event has a record, even if less important people have none. */
+function checkPresence(events: readonly HistoryEvent[], people: readonly Person[]): Problem[] {
+  const known = new Set(people.map(({ id }) => id));
+  return events.flatMap(({ id, participants }) =>
+    participants
+      .filter((other) => other.id.startsWith("person-") && !known.has(other.id))
+      .map((other) => ({
+        path: EVENTS,
+        message: `${id} mentions ${other.id}, who has no record`,
+      })),
+  );
 }
 
 /** What is older than the simulation agrees with its events, and is told about things that exist. */

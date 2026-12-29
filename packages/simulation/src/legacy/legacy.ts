@@ -1,5 +1,6 @@
 import type {
   Account,
+  Era,
   Artifact,
   Organisation,
   HistoryEvent,
@@ -12,6 +13,7 @@ import { isBefore } from "../history/event-log.ts";
 import type { History } from "../history/history.ts";
 import type { Land } from "../land/land.ts";
 import { writeAccounts } from "./accounts.ts";
+import { findEras } from "./eras.ts";
 import { findHauntings } from "./hauntings.ts";
 import { createLibrary } from "./library.ts";
 import { writeLives } from "./lives.ts";
@@ -28,11 +30,13 @@ export interface Legacy {
   sites: Site[];
   organisations: Organisation[];
   accounts: Account[];
+  eras: Era[];
 }
 
 /**
  * Turns a history into things that somebody could find. Whatever is derived from an event depends only
- * on what came before it, so an earlier year of the same world has the same things.
+ * on what came before it, so an earlier year of the same world has the same things. Only the eras are
+ * seen from the end.
  */
 export function createLegacy(
   seed: string,
@@ -81,6 +85,7 @@ export function createLegacy(
     sites,
     organisations,
     accounts: [...books.accounts, ...lives.accounts],
+    eras: findEras(seed, years, history),
   };
 }
 

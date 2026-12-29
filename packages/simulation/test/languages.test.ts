@@ -141,7 +141,13 @@ test("an earlier year has the names of that time", () => {
   const later = new Map(names.map((named) => [named.id, named]));
   let different = 0;
   for (const { id, name } of linesOf<NamedThing>(NAMES, past)) {
-    const { name: last, earlier = [] } = later.get(id)!;
+    const known = later.get(id);
+    // Someone alive in that year can have died later without having done anything (H5).
+    if (!known) {
+      expect(id).toMatch(/^person-/);
+      continue;
+    }
+    const { name: last, earlier = [] } = known;
     expect(name).toBe(earlier.find(({ until }) => until.year >= year)?.name ?? last);
     if (name !== last) different++;
   }

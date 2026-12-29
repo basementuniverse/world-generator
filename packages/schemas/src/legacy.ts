@@ -221,3 +221,32 @@ export const Account = Type.Object(
   { title: "Account", description: "What somebody wrote about something that happened." },
 );
 export type Account = Type.Static<typeof Account>;
+
+const Change = (description: string) =>
+  Type.Object(
+    { from: Type.Integer({ minimum: 0 }), to: Type.Integer({ minimum: 0 }) },
+    { description },
+  );
+
+export const Era = Type.Object(
+  {
+    id: Id,
+    kind: Type.Enum(["settling", "growth", "great-power", "strife", "peace", "dying", "balance"], {
+      description:
+        "What stands out in it: people settle an empty land, there are many more of them, one realm holds a large part of the world, there are more or fewer wars than usual, hunger and disease kill more people than are born, or none of these.",
+    }),
+    from: Type.Integer(),
+    to: Type.Integer({ description: "The year in which the next one begins, or the last year." }),
+    realm: Type.Optional(Type.String({ description: "The realm of a `great-power`." })),
+    people: Change("Everyone in the world."),
+    realms: Change("How many realms there were."),
+    wars: Type.Integer({ minimum: 0, description: "Wars that began in it." }),
+    events: Type.Array(Id, { description: "What mattered most, in the order that it happened." }),
+  },
+  {
+    title: "Era",
+    description:
+      "A part of the history that stands out, as somebody would see it who looks back from the end. Nothing in the simulation knows about it.",
+  },
+);
+export type Era = Type.Static<typeof Era>;

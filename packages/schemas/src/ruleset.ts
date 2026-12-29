@@ -977,6 +977,45 @@ export const Disease = Type.Object(
 );
 export type Disease = Type.Static<typeof Disease>;
 
+export const Nudge = Type.Object(
+  {
+    id: Name,
+    description: Type.String(),
+    when: Type.Object(
+      {
+        measure: Type.Enum(["largest-share", "realms", "wars"], {
+          description:
+            "The share of all people in realms who live in the largest one, in %, the number of realms, or the wars that began in the last year.",
+        }),
+        above: Type.Optional(Type.Number()),
+        below: Type.Optional(Type.Number()),
+        years: Type.Integer({
+          minimum: 1,
+          description: "How long it must have been so, without a break.",
+        }),
+      },
+      { ...strict, description: "When the simulation has been stuck for so long that it needs help." },
+    ),
+    effect: Type.Object(
+      {
+        on: Type.Enum(["unrest", "war"], {
+          description:
+            "Whether settlements break away from the largest realm, or realms begin wars.",
+        }),
+        times: Type.Number({ exclusiveMinimum: 1, maximum: 10, description: "How much likelier." }),
+      },
+      strict,
+    ),
+    off: Type.Optional(Type.Boolean({ description: "Switches it off." })),
+  },
+  {
+    ...strict,
+    description:
+      "A limited correction to the simulation. Every event that would not have happened without it is marked.",
+  },
+);
+export type Nudge = Type.Static<typeof Nudge>;
+
 export const Ruleset = Type.Object(
   {
     name: Name,
@@ -1012,6 +1051,7 @@ export const Ruleset = Type.Object(
     religions: Type.Array(StartingReligion),
     disasters: Type.Array(Disaster),
     diseases: Type.Array(Disease),
+    nudges: Type.Array(Nudge),
   },
   {
     ...strict,

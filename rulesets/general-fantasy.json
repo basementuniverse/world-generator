@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -3561,6 +3561,26 @@
       "spread": 0.2,
       "deaths": 0.07,
       "remembered": 10
+    }
+  ],
+  "nudges": [
+    {
+      "id": "weary-empire",
+      "description": "After two generations under one realm that holds most of the world, people are readier to leave it.",
+      "when": { "measure": "largest-share", "above": 55, "years": 60 },
+      "effect": { "on": "unrest", "times": 3 }
+    },
+    {
+      "id": "lone-realm",
+      "description": "A world with a single realm does not stay so for ever.",
+      "when": { "measure": "realms", "below": 2, "years": 100 },
+      "effect": { "on": "unrest", "times": 3 }
+    },
+    {
+      "id": "long-peace",
+      "description": "Peace everywhere for two generations makes rulers careless about keeping it.",
+      "when": { "measure": "wars", "below": 1, "years": 50 },
+      "effect": { "on": "war", "times": 3 }
     }
   ]
 }

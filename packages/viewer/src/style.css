@@ -407,3 +407,27 @@ ul.plain {
   overflow-x: auto;
   font-size: 0.75rem;
 }
+
+#eras {
+  display: flex;
+  gap: 2px;
+  margin-top: 0.75rem;
+}
+
+#eras[hidden],
+#era-shown[hidden] {
+  display: none;
+}
+
+#eras button {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+}
+
+#era-shown {
+  margin: 0.35rem 0 0;
+}

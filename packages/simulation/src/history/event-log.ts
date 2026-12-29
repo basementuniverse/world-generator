@@ -3,7 +3,7 @@ import { createId } from "../basics/ids.ts";
 import type { Season } from "./calendar.ts";
 
 export type NewEvent = Pick<HistoryEvent, "type" | "place"> &
-  Partial<Pick<HistoryEvent, "participants" | "peoples" | "causes" | "outcome">> & {
+  Partial<Pick<HistoryEvent, "participants" | "peoples" | "causes" | "outcome" | "nudges">> & {
     date: HistoryDate;
     significance: number;
   };
@@ -62,6 +62,7 @@ export class EventLog {
     peoples = [],
     causes = [],
     outcome = {},
+    nudges = [],
     significance,
   }: NewEvent): HistoryEvent {
     const id = createId("event", this.#seed, {
@@ -86,7 +87,7 @@ export class EventLog {
       causes: [...new Set(causes)],
       outcome,
       significance: Math.round(Math.max(0, Math.min(1, significance)) * 100) / 100,
-      nudges: [],
+      nudges,
     };
     this.#byId.set(id, event);
     return event;
