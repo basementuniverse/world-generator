@@ -181,6 +181,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Marks | What people know an artifact by, such as a red stone or the name of its maker, and which kinds of artifact can have it |
 | Dwellers | Who moves into places that people have left: which places, how soon, how many, and how dangerous they are |
 | Local stories | Patterns for small events within a settlement or mine: what leads to them, what can begin them, how long they last, and which places and people they add (section 8.2) |
+| Occupations | What ordinary people do, how many of them, and where: the size, buildings and character that a settlement needs for it |
 | Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
 | Deep history | Optional facts older than the simulation (section 6.2) |
 | Nudges | Optional corrections to the simulation (section 7.7) |
@@ -468,7 +469,7 @@ They use the same event format, with `"scope": "local"`. They may involve notabl
 
 A story ends after some years, or when its settlement is abandoned or something worse moves into the mine. A settlement has each kind of story once at most, and the ruleset says how many years have to pass between two of the same kind.
 
-The first ruleset has rival taverns, feuding families, a healer under suspicion, bandits in a hidden part of a mine, smugglers below a tavern, believers in secret, and deserters. The brief of a mine lists the bandits among its occupants while they are there. Settlements do not have briefs yet, so their stories are only in the record.
+The first ruleset has rival taverns, feuding families, a healer under suspicion, bandits in a hidden part of a mine, smugglers below a tavern, believers in secret, and deserters. The brief of a mine lists the bandits among its occupants while they are there. The brief of a settlement has the features and relations of its stories, and names those who hide only under `hidden`.
 
 ### 8.3 Briefs
 
@@ -490,9 +491,25 @@ A brief repeats what its record says, and the names of what it refers to, so tha
 
 **Tombs.** A tomb's brief lists its features from the outside in. Each says how large it is, how many there are, and which feature it is reached from. It also says what closes the way into it and how to get past, and what sets off a trap and what the trap does. This is still not a layout. Whoever haunts it has a strength from 0 to 1, and the artifact they fight with if they have one. Their weakness is a condition (who has to do what, and when) and its effect (how much of their attack, defence, speed, senses or hostility they lose). The ruleset explains every weakness in a sentence.
 
+**Settlements.** Every settlement where people live has two briefs with the same subject: one for whoever builds the place, and one for whoever fills it with people. A ruin has the brief of a site instead. The first lists what the settlement must have:
+
+- its people, how many homes they live in, how rich it is compared with others, and who rules it
+- the land around it, the roads that leave it and which way each one goes, and the sites nearby
+- its districts, each with the year in which it was needed and how many people it was built for. If fewer live there now, some homes are empty
+- its features: every building that its history mentions and every place in a local story, each with an id and the event that says why it is there
+- what is still going on between features, such as a rivalry
+
+It has no layout. The suggestions say which district or feature each one could be near, and what mood a visitor could find. Those who hide in a hidden feature are under `hidden`.
+
+**Communities.** The second brief is about ordinary people, whom the bundle never lists one by one. For each people it says how many households there are, how many children, grown-ups and old people, and at what age somebody counts as grown up or old. It also says how many people do each kind of work, which customs and values they have, what divides them, and which rumours and legends they tell. Both briefs of a settlement always agree with each other.
+
+**Ancient sites.** These have a brief like other sites. It also lists the sources of magic that are strong there, and the tales about the place. Under `hidden`, it says which of those nobody knows the truth about, so the content can only tell the myths.
+
 Strengths compare things within one world. A game decides how much health or damage they stand for.
 
 Features have ids of their own, so events, accounts and other briefs can refer to a tavern before anybody has designed it.
+
+This is part of a brief for a settlement:
 
 ```json
 {
@@ -500,9 +517,28 @@ Features have ids of their own, so events, accounts and other briefs can refer t
   "kind": "settlement",
   "subject": "settlement-7c2k9x4mq1t",
   "must": {
+    "population": 412,
+    "households": 100,
+    "districts": [{ "id": "district-4r8s1n6dv2k", "since": 640, "room": 430 }],
     "features": [
-      { "id": "feature-5d1g7j3wp8r", "kind": "tavern", "founded": 688 },
-      { "id": "feature-9b4z0q6lt2f", "kind": "tavern", "founded": 731 }
+      {
+        "id": "feature-5d1g7j3wp8r",
+        "kind": "tavern",
+        "founded": { "year": 731, "day": 90 },
+        "event": "event-8u2e5a9ic7o",
+        "size": "medium",
+        "organisations": [],
+        "story": "story-1k5m9b3xz7h"
+      },
+      {
+        "id": "feature-9b4z0q6lt2f",
+        "kind": "tavern",
+        "founded": { "year": 731, "day": 90 },
+        "event": "event-8u2e5a9ic7o",
+        "size": "medium",
+        "organisations": [],
+        "story": "story-1k5m9b3xz7h"
+      }
     ],
     "relations": [
       {
@@ -512,9 +548,11 @@ Features have ids of their own, so events, accounts and other briefs can refer t
       }
     ]
   },
-  "may": { "mood": ["wary-of-strangers"], "placement": [
-    { "feature": "feature-9b4z0q6lt2f", "near": "harbour" }
-  ] },
+  "may": {
+    "mood": ["divided"],
+    "placement": [{ "feature": "feature-9b4z0q6lt2f", "near": "feature-5d1g7j3wp8r" }]
+  },
+  "hidden": { "groups": [] },
   "secret": [],
   "sources": ["event-8u2e5a9ic7o"]
 }
@@ -522,9 +560,10 @@ Features have ids of their own, so events, accounts and other briefs can refer t
 
 | Brief | For a generator of | Main contents |
 | --- | --- | --- |
-| Settlement | Towns, villages, castles | Population, wealth, growth by period, walls, districts, materials, required features |
+| Settlement | Towns, villages, castles | Population, wealth, growth by period, walls, districts, roads, materials, required features |
 | Site | Dungeons, ruins, tombs, mines, lairs | Builder, purpose, age, condition, required areas such as a hidden section, occupants, contents |
 | Account | Books, inscriptions, murals, rumours | Author, date, viewpoint, events covered, facts to include, errors and omissions, where copies are |
+| Ancient site | Places older than the history | God, features, objects, sources of magic, tales |
 | Community | Ordinary residents | Peoples, cultures, ages, occupations, wealth, customs, family patterns, tensions |
 | Person | Notable characters | Life events, family, traits, appearance, abilities, beliefs, what they know |
 | Artifact | Items | Maker, materials, style, purpose, past owners, reputation |

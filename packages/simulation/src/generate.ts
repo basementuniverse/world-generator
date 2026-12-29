@@ -74,8 +74,11 @@ export function generateWorld(
   const briefs = writeBriefs(settings.seed, shownYear, land, history, legacy, allNames, ruleset);
   const records: Record<string, readonly unknown[]> = {
     "briefs/accounts.ndjson": briefs.accounts,
+    "briefs/ancient-sites.ndjson": briefs.ancientSites,
     "briefs/artifacts.ndjson": briefs.artifacts,
+    "briefs/communities.ndjson": briefs.communities,
     "briefs/people.ndjson": briefs.people,
+    "briefs/settlements.ndjson": briefs.settlements,
     "briefs/sites.ndjson": briefs.sites,
     "languages/languages.ndjson": languages,
     "legacy/accounts.ndjson": legacy.accounts,

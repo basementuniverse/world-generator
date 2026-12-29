@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a generator of ordinary residents has to know. There is one for every settlement where people live.",
+  "properties": {
+    "hidden": {
+      "description": "What the game needs to know, but the content must not tell. It can show it in what happens.",
+      "properties": {
+        "groups": {
+          "description": "People who hide in one of its features.",
+          "items": {
+            "properties": {
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "feature": {
+                "description": "The feature where they are.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "As named in the ruleset, such as `bandits`.",
+                "type": "string"
+              },
+              "religion": {
+                "description": "The religion that they keep in secret.",
+                "type": "string"
+              },
+              "story": {
+                "description": "The local story that they belong to.",
+                "type": "string"
+              },
+              "strength": {
+                "description": "Compared with others in the same world, where 1 is the strongest.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wanted": {
+                "description": "Why they hide. If this is left out, nobody looks for them.",
+                "properties": {
+                  "by": {
+                    "description": "The realm or the settlement that looks for them.",
+                    "type": "string"
+                  },
+                  "for": {
+                    "description": "The event that says what they did.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "by",
+                  "for"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "story",
+              "kind",
+              "feature",
+              "count",
+              "strength"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "groups"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "const": "community",
+      "type": "string"
+    },
+    "may": {
+      "description": "Suggestions, which can be ignored.",
+      "properties": {
+        "speaksOf": {
+          "description": "The greatest events there that the oldest can remember.",
+          "items": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "speaksOf"
+      ],
+      "type": "object"
+    },
+    "must": {
+      "description": "What the content has to have, show or say.",
+      "properties": {
+        "culture": {
+          "description": "Its record has more about their ways.",
+          "type": "string"
+        },
+        "customs": {
+          "description": "One of each kind of custom in the ruleset.",
+          "items": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "families": {
+          "description": "How each people there lives, the largest first.",
+          "items": {
+            "properties": {
+              "adult": {
+                "description": "Age at which they count as grown up.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "ages": {
+                "description": "How many are of each age.",
+                "properties": {
+                  "children": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "grown": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "old": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "children",
+                  "grown",
+                  "old"
+                ],
+                "type": "object"
+              },
+              "children": {
+                "description": "Children that a couple raises, on average.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "elder": {
+                "description": "Age from which they are counted as old.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "households": {
+                "description": "Homes that people live in, with one family in each.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "people": {
+                "description": "As named in the ruleset.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "people",
+              "count",
+              "households",
+              "ages",
+              "adult",
+              "elder",
+              "children"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "god": {
+          "description": "The kind of god that they pray to, as in the ruleset.",
+          "type": "string"
+        },
+        "households": {
+          "description": "Homes that people live in, with one family in each.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "notable": {
+          "description": "The ruler and generals who live there. They have briefs of their own.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "occupations": {
+          "description": "What the grown-ups do, old and young. Those who serve an organisation or hide are among them.",
+          "items": {
+            "properties": {
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "occupation": {
+                "description": "As named in the ruleset.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "occupation",
+              "count"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "organisations": {
+          "description": "Those that are based there.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "population": {
+          "description": "People who live there.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "religion": {
+          "description": "What most of them believe.",
+          "type": "string"
+        },
+        "tensions": {
+          "description": "What divides people. Everybody there knows about it.",
+          "items": {
+            "properties": {
+              "kind": {
+                "description": "The relation of a local story, `foreign-rule` if its ruler took it by force, or `other-faith` if the capital believes something else.",
+                "type": "string"
+              },
+              "since": {
+                "description": "The event that began it.",
+                "type": "string"
+              },
+              "story": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "since"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "told": {
+          "description": "The rumours and legends that people tell there. They are accounts, with briefs of their own.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "values": {
+          "additionalProperties": false,
+          "properties": {
+            "freedom": {
+              "description": "Ruling themselves. Settlements break away more easily.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "glory": {
+              "description": "Winning fame in battle. It makes people bold and ambitious.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "honour": {
+              "description": "Keeping promises and sparing the weak. It makes people honourable.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "openness": {
+              "description": "Welcoming strangers and what they bring.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "tradition": {
+              "description": "Keeping to the old ways. It takes longer to change them, or to part from others.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            "wealth": {
+              "description": "Work, trade and good order. It makes people better stewards.",
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "honour",
+            "glory",
+            "wealth",
+            "tradition",
+            "openness",
+            "freedom"
+          ],
+          "type": "object"
+        },
+        "wealth": {
+          "description": "How rich it is, compared with the others. It is the average of two shares: the living settlements that trade less for each person, and those that have built less.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "population",
+        "households",
+        "wealth",
+        "culture",
+        "customs",
+        "values",
+        "religion",
+        "god",
+        "families",
+        "occupations",
+        "organisations",
+        "notable",
+        "tensions",
+        "told"
+      ],
+      "type": "object"
+    },
+    "names": {
+      "description": "The name of everything that the brief refers to and that has one, by id. They are the same as in `names/names.ndjson`.",
+      "patternProperties": {
+        "^.*$": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "secret": {
+      "description": "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
+      "items": {
+        "description": "Something that is true, and that others can know, write down or get wrong.",
+        "properties": {
+          "about": {
+            "description": "The person or other record that it is about.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Where it showed, as far as this source knows.",
+            "items": {
+              "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it says about them, such as `fighting`.",
+            "type": "string"
+          },
+          "value": {
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+            "type": "string"
+          },
+          "with": {
+            "description": "What else it is about, such as a battle, an artifact, a person or a site.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "kind",
+          "value",
+          "events"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "description": "The events behind it, in order.",
+      "items": {
+        "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "subject": {
+      "description": "The record that it describes.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "subject",
+    "must",
+    "may",
+    "hidden",
+    "secret",
+    "names",
+    "sources"
+  ],
+  "title": "Community brief",
+  "type": "object"
+}

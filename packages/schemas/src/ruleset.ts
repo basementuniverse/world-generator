@@ -904,6 +904,37 @@ export const StoryKind = Type.Object(
 );
 export type StoryKind = Type.Static<typeof StoryKind>;
 
+export const Occupation = Type.Object(
+  {
+    id: Name,
+    share: { ...Share, description: "Share of the grown-ups who do this." },
+    when: Type.Optional(
+      Type.Object(
+        {
+          people: AtLeast("People in the settlement."),
+          building: Type.Optional({ ...Name, description: "A building that it has to have." }),
+          character: Type.Optional(
+            Type.Enum(["port", "crossroads", "mining"], {
+              description: "What the settlement has to live from.",
+            }),
+          ),
+        },
+        { ...strict, description: "Where people do this. Leave it out for the work of all others." },
+      ),
+    ),
+    runs: Type.Optional({
+      ...Name,
+      description:
+        "A kind of place in a local story, such as `tavern`. Somebody does this for each one, wherever it is.",
+    }),
+  },
+  {
+    ...strict,
+    description: "What ordinary people do. The last one is for everyone who is left over.",
+  },
+);
+export type Occupation = Type.Static<typeof Occupation>;
+
 export const ArtifactKind = Type.Object(
   {
     id: Name,
@@ -1405,6 +1436,7 @@ export const Ruleset = Type.Object(
     artifacts: Type.Array(ArtifactKind),
     sites: Type.Array(SiteKind),
     stories: Type.Array(StoryKind),
+    occupations: Type.Array(Occupation, { minItems: 1 }),
     marks: Type.Array(Mark),
     weaknesses: Type.Array(Weakness),
     hauntings: Type.Array(HauntingKind),

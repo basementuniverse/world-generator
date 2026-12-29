@@ -1,6 +1,8 @@
 import type {
   AccountBrief,
+  AncientSiteBrief,
   Brief,
+  CommunityBrief,
   ArtifactBrief,
   Fact,
   HistoryDate,
@@ -8,6 +10,7 @@ import type {
   NamedThing,
   Person,
   PersonBrief,
+  SettlementBrief,
   SiteBrief,
   War,
   Ruleset,
@@ -19,6 +22,7 @@ import type { LandMap } from "../land/climate.ts";
 import type { Land } from "../land/land.ts";
 import { createFact, FIGHTS } from "./facts.ts";
 import type { Legacy } from "./legacy.ts";
+import { planTowns } from "./town-briefs.ts";
 
 /** Most events that a brief suggests to show or talk about. */
 const SUGGESTED = 5;
@@ -28,6 +32,9 @@ export interface Briefs {
   accounts: AccountBrief[];
   artifacts: ArtifactBrief[];
   people: PersonBrief[];
+  settlements: SettlementBrief[];
+  communities: CommunityBrief[];
+  ancientSites: AncientSiteBrief[];
 }
 
 /** Says what content about each thing that history left behind must be like, from its records. */
@@ -35,11 +42,14 @@ export function writeBriefs(
   seed: string,
   year: number,
   land: Land,
-  { settlements, wars, religions, powers, mines }: History,
-  { events, artifacts, persons, sites, accounts, stories }: Legacy,
+  history: History,
+  legacy: Legacy,
   names: readonly NamedThing[],
-  { weaknesses, styles }: Pick<Ruleset, "weaknesses" | "styles">,
+  ruleset: Ruleset,
 ): Briefs {
+  const { settlements, wars, religions, powers, mines, ancientSites, magic, tales } = history;
+  const { events, artifacts, persons, sites, accounts, stories } = legacy;
+  const { weaknesses, styles } = ruleset;
   const byId = new Map(events.map((event) => [event.id, event]));
   const own = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -50,7 +60,7 @@ export function writeBriefs(
     }
   }
   const eventsOf = (id: string) => own.get(id) ?? [];
-  const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  const townById = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const pits = new Map(mines.map((mine) => [mine.id, mine]));
   const conflicts = new Map(wars.map((war) => [war.id, war]));
   const nameOf = new Map(names.map(({ id, name }) => [id, name]));
@@ -110,7 +120,7 @@ export function writeBriefs(
   const lairs = new Set(sites.flatMap(({ id, lair }) => (lair ? [id] : [])));
   type Site = Legacy["sites"][number];
   const isAlive = (id: string | undefined) => {
-    const town = towns.get(id ?? "");
+    const town = townById.get(id ?? "");
     return town !== undefined && !town.abandoned;
   };
   const conditionOf = (site: Site): SiteBrief["must"]["condition"] => {
@@ -303,11 +313,55 @@ export function writeBriefs(
     }) as PersonBrief;
   };
 
+  const describeAncientSite = ({
+    id,
+    building,
+    ruining,
+    finding,
+    ...plan
+  }: History["ancientSites"][number]) => {
+    const about = new Set([id, ...plan.objects.map((object) => object.id)]);
+    const own = tales.filter((tale) => about.has(tale.about));
+    const past = [building, ...(ruining === undefined ? [] : [ruining])];
+    return withNames({
+      ...start(id),
+      kind: "ancient-site",
+      must: {
+        ...plan,
+        biome: nameAt(land.surface.biome, plan),
+        rock: nameAt(land.surface.rock, plan),
+        ...(plan.power !== undefined && { god: kindOfGod.get(plan.power)! }),
+        magic: magic.filter(({ sites }) => sites.includes(id)).map((source) => source.id),
+        tales: own.map((tale) => tale.id),
+      },
+      may: { depicts: past },
+      hidden: { tales: own.filter(({ secret }) => secret).map((tale) => tale.id) },
+      secret: [],
+      sources: [...past, ...(finding === undefined ? [] : [finding])],
+    } as const) satisfies AncientSiteBrief;
+  };
+
+  const towns = planTowns(seed, year, ruleset, land, history, legacy, eventsOf, (town) => ({
+    biome: nameAt(land.surface.biome, town),
+    rock: nameAt(land.surface.rock, town),
+  }));
+
   const crafters = new Set(
     artifacts.flatMap(({ maker, owners }) => [maker, ...owners.map(({ person }) => person)]),
   );
   return {
     sites: sites.map(describeSite),
+    settlements: towns.map(({ settlement }) =>
+      withNames({ ...start(settlement.subject), ...settlement }),
+    ),
+    // A settlement and its people are the same record, so the kind is part of the id.
+    communities: towns.map(({ community }) =>
+      withNames({
+        id: createId("brief", seed, { subject: community.subject, kind: "community" }),
+        ...community,
+      }),
+    ),
+    ancientSites: ancientSites.map(describeAncientSite),
     accounts: accounts.map(describeAccount),
     artifacts: artifacts.map(describeArtifact),
     people: persons
