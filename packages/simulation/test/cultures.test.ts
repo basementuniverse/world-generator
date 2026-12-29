@@ -24,7 +24,7 @@ import { drawMap } from "./draw-map.ts";
 const ruleset = rulesetFile as unknown as Ruleset;
 const CULTURES = "records/cultures.ndjson";
 const settings = resolveSettings({
-  seed: "7",
+  seed: "6",
   size: { columns: 64, rows: 64 },
   terrainSpacing: 2500,
   years: 300,

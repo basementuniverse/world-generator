@@ -29,6 +29,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     religions,
     disasters,
     diseases,
+    nudges,
   } = value;
   const problems: string[] = [];
 
@@ -78,6 +79,12 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   }
   checkNames("diseases", diseases);
   checkNames("disasters", disasters);
+  checkNames("nudges", nudges);
+  for (const { id, when } of nudges) {
+    if (when.above === undefined && when.below === undefined) {
+      problems.push(`the nudge "${id}" needs "above" or "below"`);
+    }
+  }
   for (const { id, where } of disasters) {
     for (const rock of where.rocks ?? []) {
       if (!rockNames.has(rock)) problems.push(`the disaster "${id}" needs a rock "${rock}"`);

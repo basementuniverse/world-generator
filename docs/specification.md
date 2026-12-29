@@ -305,17 +305,21 @@ A realm's influence spreads from its settlements and weakens with distance, diff
 
 The stronger side usually wins a battle, but not always. A surprise attack, a storm, sickness, a quarrel between allies, a last stand or a careless commander can let the weaker side win. The event log records which one it was, as a cause of the victory. A realm that is all but conquered can sometimes live on by paying tribute.
 
+Each realm has a unity, from 0 to 100%. Winning a war raises it, above all against a strong enemy, and so does having fought to be free. Losing a war or the capital lowers it. In years when nothing happens it fades towards what the ruler can keep together. A united realm reaches farther, fights better, keeps its people content and can absorb those who pay it tribute. That is how great realms arise. When their unity has faded, a large realm can collapse: it falls apart at once into several, and each settlement goes with the place nearest to it. Its last part keeps the name and can rise again.
+
 Wars must have causes in the simulation, such as land, resources, succession, religion or an old grievance. Every conquest, betrayal and broken treaty leaves a grievance that can outlast the people involved.
 
 ### 7.6 Eras without fixed ages
 
 There is no "iron age" switch. Developments appear when their conditions are met: steady food surplus allows towns, trade surplus allows roads and ports, and enough literate people allow books and written law. Knowledge spreads by contact, trade and migration, and can be lost, so regions can differ at the same time. The ruleset says what there is to know, where it is of use, how many people keep it alive, and what changes for those who know it.
 
-The generator identifies eras afterwards, by finding periods in the log that stand out.
+The generator identifies eras afterwards, by finding periods that stand out. Each is one of these: people settle the land, their number grows, one realm is the great power, there are many wars, there is peace, people die of hunger and disease, or many realms balance each other. In a large world the troubles of one place are lost among all the others, so a time is compared with the rest of its own history. An era lasts at least 30 years, and they cover the whole history without a gap. Each lists its most important events. Because they are how someone would look back, the last eras can be different if the history is simulated for longer.
 
 ### 7.7 Nudges
 
-A nudge is a named rule in the ruleset with a condition and a limited effect, such as making rebellion more likely when one realm has held most of the world for a century. Each can be switched off. Any event influenced by one is marked, so we can tell whether the simulation works by itself.
+A nudge is a named rule in the ruleset with a condition and a limited effect, such as making rebellion more likely when one realm has held most of the world for a long time. Each can be switched off. An event names the nudges without which it would not have happened, so we can tell whether the simulation works by itself.
+
+A condition compares one measure with a limit for a number of years. The measures are the share of all people in realms who live in the largest one, the number of realms, and the wars that began in a year. The effect multiplies the chance of unrest in the largest realm, or of war everywhere. The general fantasy ruleset has three: people grow weary of a realm that holds more than 55% for 60 years, a realm that has been alone for 100 years is harder to hold together, and 50 years of peace make rulers bolder. Fewer than one event in a hundred needs them.
 
 ### 7.8 The event log
 
@@ -346,7 +350,7 @@ The log is the most important output. Everything in stage 4 comes from it.
 - **H2.** An event caused by earlier events lists them. A cause never has a later date than its effect.
 - **H3.** The present state of every named thing agrees with its events. An automatic check replays the log and compares the two.
 - **H4.** Gradual changes in cells are not events. They are saved as map snapshots at a set interval, every 10 years by default.
-- **H5.** Minor events may be left out of the bundle, but never one that another record refers to.
+- **H5.** Minor events may be left out of the bundle, but never one that another record refers to. The same goes for people who died without having done anything and had no family of their own. A bundle of an earlier year can still have them, because they were alive then.
 - **H6.** The world can be exported as it stood in any simulated year. You could set a game just after a collapse, for example. It knows nothing of what came later, but everything has the same name as in the finished world.
 
 Year 0 is the start of the simulation, and day 0 is the spring equinox. Deep history uses negative years.
@@ -583,21 +587,21 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - how many peoples, cultures and religions survive, and how many people follow the largest religion
 - how common the commonest way of fighting is
 - how many events have a recorded cause, and how long the chains are
-- how often nudges were needed
+- the share of events that needed a nudge
 - how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet
 
-These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds. "Usual" leaves out the lowest and the highest tenth of the worlds.
+These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last two columns are for seeds 1 to 100. "Usual" leaves out the lowest and the highest tenth of the worlds.
 
-| Measure | Acceptable range | Seeds 1 to 100 in version 0.18.0 |
-| --- | --- | --- |
-| Realms at the end | usual within 4 to 20 | 8 to 17 |
-| Wars each century | usual within 2 to 20 | 6.3 to 16 |
-| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 |
-| Longest chain of causes, in events | usual at least 10 | 19 to 39 |
-| Share of all people in the largest realm | usual below 60% | 27 to 56% |
-| Wars won by the attackers | middle between 50 and 75% | 64% |
-| Years that a fallen realm lasted | middle at least 30 | 35 |
-| Worlds with only one realm after 200 years | below 5% of worlds | 2% |
+| Measure | Acceptable range | Version 0.18.0 | Version 0.31.0 |
+| --- | --- | --- | --- |
+| Realms at the end | usual within 4 to 20 | 8 to 17 | 8 to 16 |
+| Wars each century | usual within 2 to 20 | 6.3 to 16 | 5 to 14.7 |
+| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 | 0 to 2 |
+| Longest chain of causes, in events | usual at least 10 | 19 to 39 | 20 to 47 |
+| Share of all people in the largest realm | usual below 60% | 27 to 56% | 24 to 51% |
+| Wars won by the attackers | middle between 50 and 75% | 64% | 64% |
+| Years that a fallen realm lasted | middle at least 30 | 35 | 37 |
+| Worlds with only one realm after 200 years | below 5% of worlds | 2% | 1% |
 
 A change to the simulation that leaves these ranges says so, and either corrects it or proposes a new range. You remain the judge of whether the histories are worth reading.
 

@@ -23,6 +23,7 @@ import {
   type Realm,
   type Religion,
   type Road,
+  type Era,
   type Ruleset,
   type Settlement,
   type Organisation,
@@ -34,6 +35,8 @@ import {
 } from "@world-generator/schemas";
 import { type Bundle, decodeGrid, readLines } from "@world-generator/simulation";
 import {
+  colourOf,
+  describeEra,
   filterEvents,
   findSite,
   findTown,
@@ -102,6 +105,8 @@ const page = element("panel-page");
 const timeline = element("timeline");
 const yearChoice = element<HTMLInputElement>("year");
 const yearShown = element<HTMLOutputElement>("year-shown");
+const eraBand = element("eras");
+const eraShown = element("era-shown");
 const legend = element("legend");
 const mapArea = element("map-area");
 const pointed = element("pointed");
@@ -420,6 +425,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("records/magic.ndjson") as Magic[],
     lines("legacy/tales.ndjson") as Tale[],
     lines("records/mines.ndjson") as Mine[],
+    lines("legacy/eras.ndjson") as Era[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");
@@ -429,6 +435,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   year = length;
   yearChoice.max = String(length);
   timeline.hidden = !hasHistory;
+  showEras();
   showChoices();
   water = rivers.length + lakes.length > 0 ? drawWater(rivers, lakes) : undefined;
   showFacts(manifest);
@@ -478,12 +485,35 @@ function showYear(next: number): void {
   const isNew = yearShown.textContent !== `Year ${whole}`;
   yearChoice.value = String(whole);
   yearShown.textContent = `Year ${whole}`;
+  const era = past.eras.findLast(({ from }) => from <= whole);
+  eraShown.textContent = era ? `${describeEra(era, past)}, ${era.from} to ${era.to}` : "";
   if (currentLayer()?.changes) showLayer();
   showOverlay();
   // The lists only change with whole years.
   if (!isNew) return;
   showLegend();
   showOpenPanel();
+}
+
+/** Draws the eras above the timeline. Each of them leads to the year in which it began. */
+function showEras(): void {
+  eraBand.hidden = past.eras.length === 0;
+  eraShown.hidden = eraBand.hidden;
+  eraBand.replaceChildren(
+    ...past.eras.map((era) => {
+      const part = document.createElement("button");
+      part.type = "button";
+      part.style.flexGrow = String(era.to - era.from);
+      part.style.background = colourOf(era);
+      part.title = `${describeEra(era, past)}, ${era.from} to ${era.to}`;
+      part.setAttribute("aria-label", part.title);
+      part.addEventListener("click", () => {
+        stopPlaying();
+        showYear(era.from);
+      });
+      return part;
+    }),
+  );
 }
 
 function startPlaying(): void {
@@ -725,6 +755,7 @@ function showFailure(message: string): void {
   chosen = undefined;
   year = 0;
   timeline.hidden = true;
+  showEras();
   water = undefined;
   showOverlay();
   layerChoice.replaceChildren();

@@ -1183,6 +1183,86 @@
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "type": "string"
     },
+    "nudges": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A limited correction to the simulation. Every event that would not have happened without it is marked.",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "effect": {
+            "additionalProperties": false,
+            "properties": {
+              "on": {
+                "description": "Whether settlements break away from the largest realm, or realms begin wars.",
+                "enum": [
+                  "unrest",
+                  "war"
+                ]
+              },
+              "times": {
+                "description": "How much likelier.",
+                "exclusiveMinimum": 1,
+                "maximum": 10,
+                "type": "number"
+              }
+            },
+            "required": [
+              "on",
+              "times"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "off": {
+            "description": "Switches it off.",
+            "type": "boolean"
+          },
+          "when": {
+            "additionalProperties": false,
+            "description": "When the simulation has been stuck for so long that it needs help.",
+            "properties": {
+              "above": {
+                "type": "number"
+              },
+              "below": {
+                "type": "number"
+              },
+              "measure": {
+                "description": "The share of all people in realms who live in the largest one, in %, the number of realms, or the wars that began in the last year.",
+                "enum": [
+                  "largest-share",
+                  "realms",
+                  "wars"
+                ]
+              },
+              "years": {
+                "description": "How long it must have been so, without a break.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "measure",
+              "years"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "when",
+          "effect"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "organisations": {
       "items": {
         "additionalProperties": false,
@@ -2367,7 +2447,8 @@
     "tenets",
     "religions",
     "disasters",
-    "diseases"
+    "diseases",
+    "nudges"
   ],
   "title": "World generator ruleset",
   "type": "object"

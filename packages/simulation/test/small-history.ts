@@ -29,6 +29,8 @@ import { religionSystem } from "../src/history/religion-change.ts";
 import { Religions } from "../src/history/religions.ts";
 import { Relations } from "../src/history/relations.ts";
 import { diplomacySystem } from "../src/history/diplomacy.ts";
+import { nudgeSystem } from "../src/history/nudges.ts";
+import { unitySystem } from "../src/history/unity.ts";
 import { unrestSystem } from "../src/history/unrest.ts";
 import { Roads } from "../src/history/roads.ts";
 import { settlementSystem } from "../src/history/settlements.ts";
@@ -136,12 +138,14 @@ export function runSmall(
     log,
     streams.open("founders"),
   );
+  const nudges = nudgeSystem({ ...ruleset, nudges: [] }, realms, relations);
   const rulerPart = rulerSystem(realms, relations, persons, log, streams.open("rulers"));
   const systems = [
     populationSystem(map, peoples, weather, living, market, population),
     settlementPart,
     realmPart,
     rulerPart,
+    unitySystem(realms, persons, famines),
     unrestSystem(
       realms,
       relations,
@@ -149,6 +153,7 @@ export function runSmall(
       persons,
       famines,
       realmPart,
+      nudges,
       log,
       streams.open("unrest"),
     ),
@@ -187,6 +192,7 @@ export function runSmall(
       realmPart,
       rulerPart,
       settlementPart,
+      nudges,
       log,
       streams.open("wars"),
     ),

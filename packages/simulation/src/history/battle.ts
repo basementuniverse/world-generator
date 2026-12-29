@@ -11,16 +11,19 @@ import type { Realm, Realms } from "./realms.ts";
 import type { Side, War } from "./relations.ts";
 import { findRelatives } from "./rulers.ts";
 import { sizeOf, type Town } from "./towns.ts";
+import { byUnity } from "./unity.ts";
 
 /**
  * Share of a realm's people who can fight, and how much of what is missing returns each year. A realm
- * with this many settlements needs half of them to keep order at home.
+ * with this many settlements needs half of them to keep order at home, if it is divided or united.
  */
-const LEVY = { share: 0.045, returns: 0.35, guards: 14 };
+const LEVY = { share: 0.045, returns: 0.35, guards: [11, 32] } as const;
 /** How much a leader is worth, from no skill to the most. Without one, it is as if there was no skill. */
 const LEADER = { least: 0.75, most: 1.3 };
 /** How much better an army fights with animals or anything else that is of use in war. */
 const EQUIPPED = 0.15;
+/** How much better the people of a united realm fight than those of a divided one. */
+const UNITED = [0.85, 1.45] as const;
 /** How much of its land must have a resource for a settlement to be used to it, in %. */
 const COVERED = 15;
 /** Effort from its capital at which an army is only half as strong, in km of easy travel. */
@@ -81,8 +84,9 @@ export class Armies {
   }
 
   /** People who could fight if nobody had died in a war lately. */
-  levyOf({ strength, towns }: Realm): number {
-    return (strength * LEVY.share) / (1 + towns.length / LEVY.guards);
+  levyOf(realm: Realm): number {
+    const { strength, towns } = realm;
+    return (strength * LEVY.share) / (1 + towns.length / byUnity(realm, LEVY.guards));
   }
 
   menOf(realm: Realm): number {
@@ -111,7 +115,7 @@ export class Armies {
 
   /** What a realm could bring to a war near its own land. */
   powerOf(realm: Realm): number {
-    return this.menOf(realm) * this.qualityOf(realm);
+    return this.menOf(realm) * this.qualityOf(realm) * byUnity(realm, UNITED);
   }
 
   /** Brings what a side has to a place. */
@@ -122,7 +126,7 @@ export class Armies {
       const effort = this.#realms.effortsFrom(realm.capital.cell)[cell]!;
       const sent = realm === side.leader ? SENT.leader : SENT.ally;
       const men = (this.menOf(realm) * sent * share) / (1 + effort / SUPPLY);
-      return { realm, men, power: men * this.qualityOf(realm) * led };
+      return { realm, men, power: men * this.qualityOf(realm) * byUnity(realm, UNITED) * led };
     });
     const sum = (key: "men" | "power") => forces.reduce((total, force) => total + force[key], 0);
     return { side, forces, men: sum("men"), power: sum("power"), commander };

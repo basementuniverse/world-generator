@@ -340,6 +340,15 @@ export function createEventPage(
   return [
     create("h2", "", describeThen(event, history)),
     ...(outcome ? [create("p", "note", toSentence(outcome))] : []),
+    ...(event.nudges.length > 0
+      ? [
+          create(
+            "p",
+            "note",
+            `The simulation would not have done this by itself (${event.nudges.map(toSentence).join(", ")}).`,
+          ),
+        ]
+      : []),
     facts,
     ...(ruleset ? createTale(history.taleOf.get(id), ruleset, history) : []),
     create("h3", "", "Why?"),
@@ -357,6 +366,12 @@ export function createEventPage(
         ]
       : []),
   ];
+}
+
+function describeUnity(unity: number): string {
+  if (unity < 25) return "it could fall apart";
+  if (unity < 45) return "loosely held together";
+  return unity < 65 ? "it holds together well" : "its people stand as one";
 }
 
 /** Whether something has a page of its own. */
@@ -1210,6 +1225,7 @@ export function createRealmPage(
   if (now && isRealm(realm, year)) {
     rows.push(["Land", `${now.area.toLocaleString("en-GB")} square km`]);
     rows.push(["People", now.people.toLocaleString("en-GB")]);
+    if (now.unity !== undefined) rows.push(["Unity", `${now.unity}%, ${describeUnity(now.unity)}`]);
   }
   const towns = history.settlements
     .filter((town) => ownerIn(town, year) === id)

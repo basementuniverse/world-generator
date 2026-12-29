@@ -16,6 +16,7 @@ import type { Relations } from "./relations.ts";
 import type { System } from "./system.ts";
 import { mainPeople, sizeOf, type Town, type Towns } from "./towns.ts";
 import type { Travel } from "./travel.ts";
+import { byUnity, NEW } from "./unity.ts";
 
 /** How a settlement spreads the influence of its realm. Distances are in km of easy travel. */
 const INFLUENCE = {
@@ -25,8 +26,8 @@ const INFLUENCE = {
   least: 0.4,
   most: 2.5,
   reach: 75,
-  /** Distance from the capital at which a settlement passes on only half of its influence. */
-  authority: 150,
+  /** Distance from the capital at which half of its influence is left, in a divided and a united realm. */
+  authority: [125, 270],
   /** Influence over people who have nothing in common with the realm, compared with its own. */
   strangers: 0.45,
   /** Influence over a cell that the realm already holds, compared with one that it does not. */
@@ -35,7 +36,7 @@ const INFLUENCE = {
   border: 0.06,
   /** How much of its influence a realm keeps under the worst ruler, or a child, and the best one. */
   ruler: { worst: 0.82, best: 1.18 },
-};
+} as const;
 /** What an independent settlement needs to begin a realm, and its chance of doing so each year. */
 const FOUNDING = { people: 120, served: 1200, chance: 0.2 };
 /** Influence at which an independent settlement may join a realm, and its chance each year. */
@@ -63,6 +64,8 @@ export interface Realm {
   general: Figure | undefined;
   /** Those who became famous in its wars. */
   heroes: Figure[];
+  /** How well it holds together, from 0 to 1. */
+  unity: number;
 }
 
 /** Every realm, and what each of them holds. */
@@ -164,6 +167,7 @@ export interface RealmFounder {
       parent?: Realm;
       leader?: Figure | undefined;
       outcome?: HistoryEvent["outcome"];
+      nudges?: string[];
     },
   ) => Realm;
   /** Moves the capital to the largest settlement that is left, or ends the realm if there is none. */
@@ -197,14 +201,14 @@ export function realmSystem(
     const { ruler } = realm;
     const skill = persons.isAdult(ruler, date) ? ruler.traits.stewardship : 0;
     const effort = realms.effortsFrom(realm.capital.cell);
+    const distance = byUnity(realm, INFLUENCE.authority);
     for (const town of realm.towns) {
       const people = sizeOf(town) + town.served * INFLUENCE.land;
       const weight = Math.max(
         INFLUENCE.least,
         Math.min(INFLUENCE.most, Math.sqrt(people / INFLUENCE.people)),
       );
-      const authority =
-        (worst + (best - worst) * skill) / (1 + effort[town.cell]! / INFLUENCE.authority);
+      const authority = (worst + (best - worst) * skill) / (1 + effort[town.cell]! / distance);
       const reach = INFLUENCE.reach * Math.sqrt(weight);
       travel.visitAgain(town.cell, reach, (cell, distance) => {
         const near = 1 - distance / reach;
@@ -247,7 +251,7 @@ export function realmSystem(
   };
 
   const found: RealmFounder["found"] = (capital, members, season, why) => {
-    const { causes, parent, leader, outcome = {} } = why;
+    const { causes, parent, leader, outcome = {}, nudges = [] } = why;
     const date = dateOf(season);
     const { x, y, region } = capital.record;
     const people = mainPeople(capital);
@@ -284,6 +288,7 @@ export function realmSystem(
       peoples: [peoples[people]!.id],
       causes: [...causes],
       outcome,
+      nudges,
       significance: 0.7,
     });
     const realm: Realm = {
@@ -310,6 +315,7 @@ export function realmSystem(
       strength: 0,
       general: undefined,
       heroes: [],
+      unity: outcome["how"] === "rebellion" ? NEW.rebels : NEW.free,
     };
     realms.all.push(realm);
     realms.living.push(realm);
@@ -440,6 +446,7 @@ export function saveRealmSizes(
       settlements: realm.towns.length,
       area: Math.round(areas.get(realm)! * area),
       people: Math.round(counts.get(realm)! + inTowns),
+      unity: Math.round(realm.unity * 100),
     });
   }
 }

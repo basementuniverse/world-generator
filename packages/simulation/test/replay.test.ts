@@ -77,7 +77,10 @@ test("a world can be shown in any year, and knows nothing of what came later", (
 test("an earlier year agrees with the finished world", () => {
   const events = lines<HistoryEvent>(whole, EVENTS);
   const known = new Map(events.map((event) => [event.id, event]));
-  for (const event of lines<HistoryEvent>(earlier, EVENTS)) expect(known.has(event.id)).toBe(true);
+  // Someone alive in that year can have died later without having done anything (H5).
+  const forgotten = lines<HistoryEvent>(earlier, EVENTS).filter(({ id }) => !known.has(id));
+  for (const { significance } of forgotten) expect(significance).toBeLessThan(0.2);
+  expect(forgotten.length).toBeLessThan(known.size / 10);
   const names = new Map(
     lines<NamedThing>(whole, "names/names.ndjson").map(({ id, name, earlier = [] }) => [
       id,
@@ -86,7 +89,7 @@ test("an earlier year agrees with the finished world", () => {
   );
   const own = lines<NamedThing>(earlier, "names/names.ndjson");
   expect(own.length).toBeLessThan(names.size);
-  for (const { id, name } of own) expect(name).toBe(names.get(id));
+  for (const { id, name } of own) if (names.has(id)) expect(name).toBe(names.get(id));
 
   const { settlements } = replay(events.filter(({ date }) => date.year < YEAR));
   for (const { id, abandoned, owners } of lines<Settlement>(

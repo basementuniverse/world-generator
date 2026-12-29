@@ -10,6 +10,7 @@ import type {
 import { expect, test } from "vitest";
 import {
   cultureIn,
+  describeEra,
   describeEvent,
   describeOutcome,
   describeThen,
@@ -179,6 +180,30 @@ test("things have the names of the time that is shown", () => {
     "Oldwick is renamed Barhaven",
     "Town hall built in Barhaven",
   ]);
+});
+
+test("a realm that falls apart and the eras of a history are put in words", () => {
+  const names = new Map([["realm-a", "Kingdom of Westmark"]]);
+  const collapse = makeEvent("a", 700, {
+    type: "collapse",
+    participants: [{ id: "realm-a", role: "realm" }],
+    outcome: { reason: "size", parts: 4, settlements: 31, years: 117 },
+  });
+  expect(describeEvent(collapse, names)).toBe("The Kingdom of Westmark falls apart");
+  expect(describeOutcome(collapse)).toBe("into 4 parts after 117 years, the realm grew too large");
+  const era = {
+    id: "era-a",
+    kind: "great-power" as const,
+    from: 0,
+    to: 90,
+    realm: "realm-a",
+    people: { from: 1, to: 2 },
+    realms: { from: 1, to: 2 },
+    wars: 0,
+    events: [],
+  };
+  expect(describeEra(era, { names })).toBe("The Kingdom of Westmark is the great power");
+  expect(describeEra({ ...era, kind: "strife" }, { names })).toBe("A time of wars");
 });
 
 test("the history links settlements with their events", () => {

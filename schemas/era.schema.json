@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A part of the history that stands out, as somebody would see it who looks back from the end. Nothing in the simulation knows about it.",
+  "properties": {
+    "events": {
+      "description": "What mattered most, in the order that it happened.",
+      "items": {
+        "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "from": {
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "What stands out in it: people settle an empty land, there are many more of them, one realm holds a large part of the world, there are more or fewer wars than usual, hunger and disease kill more people than are born, or none of these.",
+      "enum": [
+        "settling",
+        "growth",
+        "great-power",
+        "strife",
+        "peace",
+        "dying",
+        "balance"
+      ]
+    },
+    "people": {
+      "description": "Everyone in the world.",
+      "properties": {
+        "from": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "to": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "realm": {
+      "description": "The realm of a `great-power`.",
+      "type": "string"
+    },
+    "realms": {
+      "description": "How many realms there were.",
+      "properties": {
+        "from": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "to": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "to": {
+      "description": "The year in which the next one begins, or the last year.",
+      "type": "integer"
+    },
+    "wars": {
+      "description": "Wars that began in it.",
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "from",
+    "to",
+    "people",
+    "realms",
+    "wars",
+    "events"
+  ],
+  "title": "Era",
+  "type": "object"
+}

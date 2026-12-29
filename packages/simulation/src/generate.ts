@@ -8,6 +8,7 @@ import { createHistoryMap } from "./history/history-map.ts";
 import { type History, type OnYear, simulate } from "./history/history.ts";
 import { writeBriefs } from "./legacy/briefs.ts";
 import { createLegacy, type Legacy } from "./legacy/legacy.ts";
+import { leaveOutMinor } from "./legacy/minor.ts";
 import { createLand, type Land } from "./land/land.ts";
 import { indexMaps } from "./maps/index-maps.ts";
 import { readMapSource } from "./maps/map-source.ts";
@@ -63,40 +64,49 @@ export function generateWorld(
     createLegacy(settings.seed, until, ruleset, land, from);
   const legacy = derive(history, shownYear);
   const wholeLegacy = history === whole ? legacy : derive(whole, years);
-  writer.addLines("history/events.ndjson", legacy.events);
   const later = findRecorded(whole);
   for (const id of findLeft(wholeLegacy)) later.add(id);
   for (const id of findRecorded(history)) later.delete(id);
   for (const id of findLeft(legacy)) later.delete(id);
   const named = createNames(ruleset, land, whole, wholeLegacy, settings.seed, streams);
-  const names = named.at(shownYear).filter(({ id }) => !later.has(id));
+  const allNames = named.at(shownYear).filter(({ id }) => !later.has(id));
   const languages = named.languages.filter(({ culture }) => !later.has(culture));
-  const briefs = writeBriefs(settings.seed, shownYear, land, history, legacy, names, ruleset);
-  writer.addLines("briefs/accounts.ndjson", briefs.accounts);
-  writer.addLines("briefs/artifacts.ndjson", briefs.artifacts);
-  writer.addLines("briefs/people.ndjson", briefs.people);
-  writer.addLines("briefs/sites.ndjson", briefs.sites);
-  writer.addLines("languages/languages.ndjson", languages);
-  writer.addLines("legacy/accounts.ndjson", legacy.accounts);
-  writer.addLines("legacy/grievances.ndjson", history.grievances);
-  writer.addLines("legacy/tales.ndjson", history.tales);
-  writer.addLines("names/names.ndjson", names);
-  writer.addLines("records/ancient-sites.ndjson", history.ancientSites);
-  writer.addLines("records/artifacts.ndjson", legacy.artifacts);
-  writer.addLines("records/cultures.ndjson", history.cultures);
-  writer.addLines("records/magic.ndjson", history.magic);
-  writer.addLines("records/mines.ndjson", history.mines);
-  writer.addLines("records/organisations.ndjson", legacy.organisations);
-  writer.addLines("records/people.ndjson", legacy.persons);
-  writer.addLines("records/powers.ndjson", history.powers);
-  writer.addLines("records/realms.ndjson", history.realms);
-  writer.addLines("records/religions.ndjson", history.religions);
-  writer.addLines("records/roads.ndjson", history.roads);
-  writer.addLines("records/routes.ndjson", history.routes);
-  writer.addLines("records/settlements.ndjson", history.settlements);
-  writer.addLines("records/sites.ndjson", legacy.sites);
-  writer.addLines("records/treaties.ndjson", history.treaties);
-  writer.addLines("records/wars.ndjson", history.wars);
+  const briefs = writeBriefs(settings.seed, shownYear, land, history, legacy, allNames, ruleset);
+  const records: Record<string, readonly unknown[]> = {
+    "briefs/accounts.ndjson": briefs.accounts,
+    "briefs/artifacts.ndjson": briefs.artifacts,
+    "briefs/people.ndjson": briefs.people,
+    "briefs/sites.ndjson": briefs.sites,
+    "languages/languages.ndjson": languages,
+    "legacy/accounts.ndjson": legacy.accounts,
+    "legacy/eras.ndjson": legacy.eras,
+    "legacy/grievances.ndjson": history.grievances,
+    "legacy/tales.ndjson": history.tales,
+    "records/ancient-sites.ndjson": history.ancientSites,
+    "records/artifacts.ndjson": legacy.artifacts,
+    "records/cultures.ndjson": history.cultures,
+    "records/magic.ndjson": history.magic,
+    "records/mines.ndjson": history.mines,
+    "records/organisations.ndjson": legacy.organisations,
+    "records/powers.ndjson": history.powers,
+    "records/realms.ndjson": history.realms,
+    "records/religions.ndjson": history.religions,
+    "records/roads.ndjson": history.roads,
+    "records/routes.ndjson": history.routes,
+    "records/settlements.ndjson": history.settlements,
+    "records/sites.ndjson": legacy.sites,
+    "records/treaties.ndjson": history.treaties,
+    "records/wars.ndjson": history.wars,
+  };
+  const { events, persons, left } = leaveOutMinor(
+    legacy.events,
+    legacy.persons,
+    Object.values(records),
+  );
+  records["history/events.ndjson"] = events;
+  records["records/people.ndjson"] = persons;
+  records["names/names.ndjson"] = allNames.filter(({ id }) => !left.has(id));
+  for (const [path, lines] of Object.entries(records)) writer.addLines(path, lines);
   const { files, grids } = writer.added;
   const source = readMapSource(files, grids);
   writer.addLines("maps/index.ndjson", indexMaps(settings.seed, source, shownYear));

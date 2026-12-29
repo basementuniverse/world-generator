@@ -42,6 +42,7 @@ import { migrationSystem } from "./migration.ts";
 import { createMarket, createPopulation, Living, populationSystem } from "./population.ts";
 import { buildingSystem } from "./building.ts";
 import { knowledgeSystem, Skills } from "./knowledge.ts";
+import { nudgeSystem } from "./nudges.ts";
 import { Network } from "./network.ts";
 import { Persons } from "./persons.ts";
 import { finishRealms, Realms, realmSystem, saveRealmSizes } from "./realms.ts";
@@ -50,6 +51,7 @@ import { Religions } from "./religions.ts";
 import { religionSystem } from "./religion-change.ts";
 import { Relations } from "./relations.ts";
 import { diplomacySystem } from "./diplomacy.ts";
+import { unitySystem } from "./unity.ts";
 import { unrestSystem } from "./unrest.ts";
 import { Roads } from "./roads.ts";
 import { settlementSystem } from "./settlements.ts";
@@ -213,6 +215,7 @@ export function simulate(
     log,
     streams.open("history/founders"),
   );
+  const nudges = nudgeSystem(ruleset, realms, relations);
   const rulerPart = rulerSystem(realms, relations, persons, log, streams.open("history/rulers"));
   const blows = new Blows(population, persons, realms, rulerPart);
   const artifacts = artifactSystem(
@@ -283,6 +286,8 @@ export function simulate(
     settlementPart,
     realmPart,
     rulerPart,
+    nudges,
+    unitySystem(realms, persons, famines),
     unrestSystem(
       realms,
       relations,
@@ -290,6 +295,7 @@ export function simulate(
       persons,
       famines,
       realmPart,
+      nudges,
       log,
       streams.open("history/unrest"),
     ),
@@ -356,6 +362,7 @@ export function simulate(
       realmPart,
       rulerPart,
       settlementPart,
+      nudges,
       log,
       streams.open("history/wars"),
     ),

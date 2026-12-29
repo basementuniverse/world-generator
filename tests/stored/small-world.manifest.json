@@ -1,99 +1,99 @@
 {
   "files": [
     {
-      "bytes": 65071,
+      "bytes": 79774,
       "path": "briefs/accounts.ndjson",
-      "sha256": "50940466579060948b2be320f5a557df4dae8a528ec3cb888c83e54fcbe013b7"
+      "sha256": "7d3cc0ef81436d5089481dc50687a5b633a9dda27581f546ccb9a4a626d792a6"
     },
     {
-      "bytes": 43900,
+      "bytes": 40781,
       "path": "briefs/artifacts.ndjson",
-      "sha256": "eaa7d5df0592fab793ab38218869ea5924a165642c001e7ad6ae3a572c873250"
+      "sha256": "77d23c83e1062f510f05adbebd761fdbf285e725ac111be10e37ee1275b4c649"
     },
     {
-      "bytes": 290891,
+      "bytes": 270078,
       "path": "briefs/people.ndjson",
-      "sha256": "2fe662158c4a6b0cf6a244358e232502678653fe9ccbc59a7b2a8b67e2f667fc"
+      "sha256": "eee2aa6e90eb0f0be2d8c4c55aed0b9af90226ec63902e32bf0378ced6e606d9"
     },
     {
-      "bytes": 56894,
+      "bytes": 50838,
       "path": "briefs/sites.ndjson",
-      "sha256": "ca5fb5912f6d507c01857a59f3ee026530e6e6465ea5c3dc1797731869f38121"
+      "sha256": "85883ed66c4fc11fe92ded67ebf8c3a5b9f8dfb1d65f7a9cd6a2f9fa3c2adbc7"
     },
     {
-      "bytes": 1131831,
+      "bytes": 1045089,
       "path": "history/events.ndjson",
-      "sha256": "a830677a83acf68686f331cca6fca89899cc9f65b7790ed887012418b1a2a0c6"
+      "sha256": "176cf033ff38fb524bd7acedc9b8c1f5cfc7ff969f4ef3d797286e38249b5432"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/control.bin",
-      "sha256": "920543f5f9e984b59fd4f960e58e2e3a5b067595d8924a13a77546058d86d1f6"
+      "sha256": "a409ece70822fd959a8a111ba387a49a8926d837dd49080a3b2e66fe9c4ed128"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/culture-dwarves.bin",
-      "sha256": "8ee06b13996e7e13438cd50e41a25131006f111a577e96e085862bb948819153"
+      "sha256": "9c495bffbc43c468d3634916aefdd2a2cad0b7b0916a35ffc2f78c655f0d4235"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/culture-humans.bin",
-      "sha256": "c38fb44b8fff2f247df69f5ea55090897f0108741db35478573e23f8cb2a3c1c"
+      "sha256": "8a39f57294909a9b5510c535aceabf3073e138661a6a5ea0fcd293971319a8b2"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/forest.bin",
-      "sha256": "287c9feeae1eb4c6e2687018b5a18203a9aef5752aa621b435a1ed54402d14b6"
+      "sha256": "f299aa6b5774a496e3f8a16ef83b2d7005d8058356ee786d4b041aefa262ca54"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/harvest.bin",
-      "sha256": "66e4ebfd874e789f54e1d6cbfcab28a450ed1db6172f9f9156f99efd50d33748"
+      "sha256": "381560d7f16a6399b1afafc6257464e3e6599dbf3638892327523679418c7cf3"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/hunger.bin",
-      "sha256": "6e64400c0ad81e80eb4de76bbcafb98fcb4251caf91c554973211280ce23acbf"
+      "sha256": "bbd7c6cd08f44363b804b31fc6d44f8f8ce0aedd58d92d6d58c10ae23864086a"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-farming.bin",
-      "sha256": "6f93b053f74c8ab089dedf54abb8a4dcf292bdd5a9894ed6287186db186add7c"
+      "sha256": "06c5769fd6cee477ff7499eb1f7ae6016233859ef590ca83909961ab581d49be"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-masonry.bin",
-      "sha256": "ec93723bcc0e6006685fd825e991aba4b01a824cdef6a2f44d98f6c38eaf2027"
+      "sha256": "6ddee3200faa0ba2875d28ec750f4e7f14f1b622d354330c8c88a833dad363f0"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-metalworking.bin",
-      "sha256": "36d118390637627f835ff8b4d8faf5c87d878563f3207ebe0f5e759ebb5af716"
+      "sha256": "9e6d7b4dbe450f7d0cf168d4469150c817ea5a2c73d45293c9d1d05f6d898820"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-seafaring.bin",
-      "sha256": "8cb9e3a4f1ab88271e6d6f57a026013887d0009cbd32077cd0a84fe2ea4a3b38"
+      "sha256": "59aebd80e629c36d3cd963f075e0d96cea814220fc1137d09efc2a82cdd51dd7"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-dwarves.bin",
-      "sha256": "bc6e8451ac4f8cf881e894d1399dcb86fd6850a58b12fe66db39fb6f2b2820a5"
+      "sha256": "4db3aae5b34bcd48ea80491d835e82e9f329eb88fab4229d061737fb10bf4b06"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-humans.bin",
-      "sha256": "e8656fdfa5a40791bc302a7cc3a00185ca8330da6462937a06420a54f20cc56e"
+      "sha256": "571fc50cf62b6f72e9b56c9740c9284d53eeefce582a1bd8f175c46737339068"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/religion-dwarves.bin",
-      "sha256": "111e12933a384aa93c3ec9ea400eaa6274c7f59647c0110399c58d79ee7da012"
+      "sha256": "c6d7a7cf7ace447762525f33dd017361f7522cbfd17c9d089a86ec5a7c48cc43"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/religion-humans.bin",
-      "sha256": "112615e0eddb12ec3710149dc4d14c74f15ed8c60fe548c2190ce2dcd627f477"
+      "sha256": "61c5a8e2db60da8ee04a210dc9010aabc82908d29f79bc4d297cadaae415dd9d"
     },
     {
       "bytes": 148706,
@@ -251,19 +251,24 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 37501,
+      "bytes": 35481,
       "path": "languages/languages.ndjson",
-      "sha256": "072c5a73151eac21df7e97dd57d065d6379a2ee4f3af4b084489e9b68240b8cc"
+      "sha256": "3ce6507c38ec2e3acff5fd7b9902e6e0c2c0944dab1cb10b6082c128e8f29536"
     },
     {
-      "bytes": 42731,
+      "bytes": 52278,
       "path": "legacy/accounts.ndjson",
-      "sha256": "a52fbce79e87cad9f96f40bc2d1d317c3a306b68f2b1bbdeb2a20de7c832861f"
+      "sha256": "4ef1748aaa64297f46db265fb663f48aab8ac1520abf9aef29416fa2d9e4a697"
     },
     {
-      "bytes": 27703,
+      "bytes": 524,
+      "path": "legacy/eras.ndjson",
+      "sha256": "92a4fc4355a84d2071047403de57ab9dac4daf5c4c44ca7739abf3e09e9d14f8"
+    },
+    {
+      "bytes": 27152,
       "path": "legacy/grievances.ndjson",
-      "sha256": "a694077d627b2cbcbbcbbd24341cc9357ea2f028dde1fe58317afd0e876ed392"
+      "sha256": "dd08fda032cd2eea8679fd8cdf943572ef41a221a28e826d73c223afc4b84eb2"
     },
     {
       "bytes": 0,
@@ -271,14 +276,14 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "bytes": 409896,
+      "bytes": 381826,
       "path": "maps/index.ndjson",
-      "sha256": "79bad5f6419990da828361b1df613562d2ce968bfb077d788f5c1d2726071fe5"
+      "sha256": "337702d3679320283a7a484c21e3c4912b1c6490b042cbb356160ee864e30c37"
     },
     {
-      "bytes": 161921,
+      "bytes": 151091,
       "path": "names/names.ndjson",
-      "sha256": "5e63fb9491467fcb651850c37b618be8935e6a2c994228babe1f9a68d1f1ad89"
+      "sha256": "6e4dec8c5b2289b3f9b6e1d5cbcbfeb22e0943b2c813041d8c40104832fdf8d3"
     },
     {
       "bytes": 0,
@@ -286,14 +291,14 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "bytes": 24289,
+      "bytes": 22013,
       "path": "records/artifacts.ndjson",
-      "sha256": "16967e2ab535b3ededeb9a9568df7719e0d64898390cdd2e19b737247a28a84f"
+      "sha256": "77a08bb395b0bbbfa5f7cdad21748a6890a594bba121484daf476af21e9e4361"
     },
     {
-      "bytes": 8043,
+      "bytes": 7654,
       "path": "records/cultures.ndjson",
-      "sha256": "c7280b6d26b78918386d4e2fcd6e279628f1d2c6c5e3414d7e734f94db8cace9"
+      "sha256": "60425e63779b578b0b6149b72b12c7e2b7a9f3b03216ff4ac610c94181ee8587"
     },
     {
       "bytes": 0,
@@ -301,73 +306,73 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "bytes": 1481,
+      "bytes": 1263,
       "path": "records/mines.ndjson",
-      "sha256": "c4d31d1ebe2cd7dcf9e32d7eea67d714d24ab2664d1f49884ec78fee14a4e8e1"
+      "sha256": "85821597959ebbfd46b99eedf89f3e4896338605b73370cab3602ce696141bef"
     },
     {
-      "bytes": 16933,
+      "bytes": 17971,
       "path": "records/organisations.ndjson",
-      "sha256": "83fad8f0846979f9a0c1f01917fe4cc4dfa1b044c3e99c7ca22990d87ec8333b"
+      "sha256": "b7f4c7b14e2d99d2bb9bddec59bf9b5e7605d32dad9a0a0cce0a2ef01bcd7085"
     },
     {
-      "bytes": 344771,
+      "bytes": 312506,
       "path": "records/people.ndjson",
-      "sha256": "27df2817ff85f284204803faedd9ace000c83431bbf6a51808ebbc65d00410e5"
+      "sha256": "3d1ffe2fc6fe8e0902438a17217264b01680ebba40d5facdf1b26ad0e94ac2ed"
     },
     {
-      "bytes": 416,
+      "bytes": 415,
       "path": "records/powers.ndjson",
-      "sha256": "cd8714cc0d1d98c53765ab19cd967a37e97c8a68ee0fb61d413b89b74c2ec6ae"
+      "sha256": "523b2dc4323e488057e8d0e626b79c7f2798afe00b5be0aa59368af5421717a5"
     },
     {
-      "bytes": 34483,
+      "bytes": 34046,
       "path": "records/realms.ndjson",
-      "sha256": "53d7ea191dccb376f24091cf5559f22c82d3048d20078220727374d4bddbc5d9"
+      "sha256": "8f52b4c49760068a49368a7f6770315e6b605a422446cfc5eebb5bcdaa47e599"
     },
     {
-      "bytes": 4558,
+      "bytes": 4015,
       "path": "records/religions.ndjson",
-      "sha256": "26d8b83933cf6ae370e591b8195fa7dccda49f2543113d2c2b737a1ddb22cefd"
+      "sha256": "0ef945163797c380c3e530a641bd7e1d63daf8d710068eda8709d5f3748634e4"
     },
     {
-      "bytes": 79302,
+      "bytes": 71416,
       "path": "records/roads.ndjson",
-      "sha256": "8ffafe66b736a45cfd4dc52d6aca6ad8031ec93eeb3238579e730fd695e111fa"
+      "sha256": "3ab02b390aad75022970159374849a15429d238fc918b673d8289ef50e1cc331"
     },
     {
-      "bytes": 173186,
+      "bytes": 156568,
       "path": "records/routes.ndjson",
-      "sha256": "4fe4a21b635d33e7ce5c50118268edff6d636ae01a488fe0e361217537151527"
+      "sha256": "4b233a3d32dec986f302b7142fd9219ebb8e04dcdbb4e32533917f4ba15cc067"
     },
     {
-      "bytes": 205898,
+      "bytes": 190138,
       "path": "records/settlements.ndjson",
-      "sha256": "4f602ef8a4a0e4327da788b6027a95de087d1d3ae4f035b8f9b669474e51b2ab"
+      "sha256": "443a11e3291244367ccc8b2dd6759e970e2074c81cee05a4e7ddd85f73f0c841"
     },
     {
-      "bytes": 31422,
+      "bytes": 26338,
       "path": "records/sites.ndjson",
-      "sha256": "98e2e35cb1aa63352ac5f2a62582d8a19b83a36b232d19f04d7f118a60cd9ec1"
+      "sha256": "6b2c863b8f26ed49e90e4ac3b29409adcd5657fac65dc015aeb640f4d7476eec"
     },
     {
-      "bytes": 11782,
+      "bytes": 9068,
       "path": "records/treaties.ndjson",
-      "sha256": "6a90b77811be320786fc518a1e7c3de71b76bc1b63de147528b40b1140f22c0b"
+      "sha256": "8702044094adcd4c4065d9e9f51d62142c0f7b5b2881bba70fd832d6d1291cd7"
     },
     {
-      "bytes": 17562,
+      "bytes": 21220,
       "path": "records/wars.ndjson",
-      "sha256": "2b15ba9d089dc5ff27dda84903da7052f32040785297fd04aa0a08c455ae2144"
+      "sha256": "0709c9b42789cfd9b608775a778c4217306425d9f2d989eb0075cef2fc5f3a68"
     },
     {
-      "bytes": 82885,
+      "bytes": 83819,
       "path": "ruleset.json",
-      "sha256": "238880a07ae75bf4ee7a86d96ad1da57909c691a2b34f6a0259d8b6957e6c774"
+      "sha256": "2dd303497b900b76ebfec3d19b1bbbe4148b61def6acf916a95e36ff09447a2f"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.30.0",
+  "generatorVersion": "0.31.0",
   "grids": [
     {
       "columns": 64,
@@ -1415,5 +1420,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-lcgi3vz5yq6"
+  "worldId": "world-x4xkh5yhcph"
 }
