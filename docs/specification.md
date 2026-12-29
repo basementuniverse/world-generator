@@ -177,7 +177,8 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Starting religions | One for each people: its god and its tenets |
 | Languages | Sounds, name stems, name structures and how languages change over time |
 | Places and features | Kinds of site and building, and what each can contain |
-| Tombs | Kinds of tomb, what each can contain. Each culture says which of them it builds |
+| Sites | Kinds of tomb, ruin, battlefield, monument, shrine, mine, old road and lair: why each comes about, how often, on which ground, and what each can contain. Each culture says which tombs it builds |
+| Dwellers | Who moves into places that people have left: which places, how soon, how many, and how dangerous they are |
 | Local stories | Patterns for small events within a settlement or site (section 8.2) |
 | Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
 | Deep history | Optional facts older than the simulation (section 6.2) |
@@ -254,7 +255,7 @@ Powers matter through the religions, sites and conflicts that surround them. The
 | Notable person | Birth, death, family, traits, deeds, offices, possessions, burial |
 | Route | Path, traffic by period, goods carried, road quality |
 | Artifact | Maker, materials, purpose, every owner, present location |
-| Site | Battlefield, mine, tomb, ruin, lair, monument |
+| Site | Battlefield, mine, tomb, ruin, lair, monument, shrine, old road |
 
 ### 7.2 Notable people
 
@@ -409,6 +410,25 @@ This stage turns the history into things a player might find, and describes them
 | Grudges, debts and claims | Unsettled grievances between families, realms and organisations |
 | Hooks | Unresolved tensions, missing artifacts, disputed land |
 
+**Sites.** A site is a place outside the settlements of today that somebody could visit. Each kind has a purpose, which every ruleset shares, and says what has to happen first:
+
+| Purpose | Comes from | What it is about |
+| --- | --- | --- |
+| Tomb | The burial of a hero, or of someone with an artifact | The person |
+| Ruin | A settlement that was abandoned or destroyed. It has every building that stood there | The settlement |
+| Battlefield | A battle or siege with enough soldiers, or any in which an artifact was lost. The artifact is still there | The war |
+| Monument | A victory, a heroic deed, an epidemic or a disaster, some years later | The war, person or settlement |
+| Shrine | A prophecy, a miracle or a hard time, some years later | The god |
+| Mine | A deposit that people dig for | The mine |
+| Old road | A road or track that nobody uses any more | Nothing |
+| Lair | A time that drives people into the wild, such as a famine or a lost war, or land that goes wild again | Nothing |
+
+Every site says how the land around it lies: how steep it is, which way it falls, which way its entrance faces, and what the nearest water is, how far away and in which direction. Apart from ruins, mines and old roads, which are where they are, sites are at least 2 km apart. A ruin that people build on, or a road that they use again, stays in the records with the date when it was gone.
+
+**Lairs.** Bandits, beasts and monsters move into ruins, battlefields, empty mines and old roads after some years, or make a lair of their own. A site says who came, when, how many they are and how dangerous one of them is. The event of their arrival has the event that emptied the place as its cause.
+
+**Legends.** A few sites become legends, which everybody has heard of: an armed ghost, a monster, a fallen capital, a huge battle, or a place where a god acted. After one legend, the ruleset lets no other begin for some years, 25 in the included one, so a history of 300 years has about four.
+
 **The dead who do not rest.** Someone who died by violence can haunt their tomb. They still fight as they did in life, so anybody who learns how they fought can work out their weakness. Most of their tombs also hold a named weapon, either their own or one made to be buried with them. The site records the weakness, and also the one fact that leads to it. That fact is what an account has to include.
 
 **Books about wars.** Within a few years after a war, chroniclers in one of its realms can write a book about it, more often on the winning side. The book says which events it is based on, whose side it takes, who has a copy, and which facts it must include: why the war began, who won, the heroic deeds, and how those who led it fought. A fact has the same id wherever it appears, so a game can find every book that gives away the weakness of a haunting. A copy is lost when its settlement is.
@@ -436,6 +456,8 @@ A **brief** is a set of instructions for one piece of content. It is how the gen
 - **sources:** the events behind it
 
 A brief repeats what its record says, and the names of what it refers to, so that a content generator rarely has to join files. Where it uses an id, that thing has a record, and often a brief too. A secret is a fact that the content must not tell, because a player has to find it out elsewhere. The tomb of someone who haunts it says how to beat them under `hidden`, lists every copy of the books that give a clue, and keeps the fact itself secret. The brief of that person keeps the same secret.
+
+**Sites.** The brief of a site says what it is and what it is about, how the land lies, what condition it is in, who lives there now, and which events it remembers. Its features are listed as for tombs. A ruin lists every building that stood there.
 
 **Tombs.** A tomb's brief lists its features from the outside in. Each says how large it is, how many there are, and which feature it is reached from. It also says what closes the way into it and how to get past, and what sets off a trap and what the trap does. This is still not a layout. Whoever haunts it has a strength from 0 to 1, and the artifact they fight with if they have one. Their weakness is a condition (who has to do what, and when) and its effect (how much of their attack, defence, speed, senses or hostility they lose). The ruleset explains every weakness in a sentence.
 
@@ -486,7 +508,7 @@ Features have ids of their own, so events, accounts and other briefs can refer t
 - **G3.** Every clue needed by a hook is required by at least one reachable account or person.
 - **G4.** Accounts state their differences from the truth as data.
 - **G5.** A brief is complete enough to use by itself, by following the ids it contains. It never depends on another content generator running first.
-- **G6.** The number of legendary items and sites is limited, so that they remain special.
+- **G6.** The number of legendary items and sites is limited, so that they remain special. Legends are at least as many years apart as the ruleset says.
 
 ### 8.4 Languages and names
 

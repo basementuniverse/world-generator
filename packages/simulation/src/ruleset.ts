@@ -22,6 +22,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     artifacts,
     sites,
     hauntings,
+    dwellers,
     organisations,
     alignment,
     gods,
@@ -174,23 +175,47 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   checkNames("organisations", organisations);
   for (const { id, building } of organisations) checkKnown(id, building, buildings, "building");
   checkNames("sites", sites);
-  for (const { id, material, features } of sites) {
+  for (const { id, purpose, material, features } of sites) {
     checkNames(`the site "${id}"`, features);
     if (material !== undefined && !resources.some(({ uses }) => uses.includes(material))) {
       problems.push(`the site "${id}" needs a resource that is used for "${material}"`);
     }
     const graves = features.filter(({ holdsGrave }) => holdsGrave);
-    if (graves.length !== 1 || graves[0]!.chance < 1) {
+    const [first, ...rest] = features.filter(({ place }) => place !== "open");
+    if (purpose === "tomb" && (graves.length !== 1 || graves[0]!.chance < 1)) {
       problems.push(`the site "${id}" needs one feature for the grave that is always there`);
     }
-    if (graves.some(({ place }) => place !== "way") || features[0]!.place !== "way") {
+    if (purpose !== "tomb" && graves.length > 0) {
+      problems.push(`the site "${id}" has a grave, but is not a tomb`);
+    }
+    if (graves.some(({ place }) => place !== "way") || (first && first.place !== "way")) {
       problems.push(`the site "${id}" needs a way from its first feature to the grave`);
+    }
+    if (first && first.chance < 1 && rest.length > 0) {
+      problems.push(`the site "${id}" needs its first way "${first.id}" to be always there`);
+    }
+    const lost = features.filter(({ holdsLost }) => holdsLost);
+    if (purpose === "battlefield" && (lost.length !== 1 || lost[0]!.chance < 1)) {
+      problems.push(`the site "${id}" needs one feature for what was lost that is always there`);
+    }
+    if (purpose === "lair" && !dwellers.some((own) => own.in.includes(id))) {
+      problems.push(`the site "${id}" needs somebody who can live there`);
+    }
+    if (features.every(({ chance }) => chance < 1)) {
+      problems.push(`the site "${id}" needs a feature that is always there`);
     }
     for (const { id: feature, count, closed = [], hides = [], trap = [] } of features) {
       const ranges = [count, ...[...closed, ...hides, ...trap].map(({ strength }) => strength)];
       if (ranges.some((range) => range && range.least > range.most)) {
         problems.push(`the site "${id}" has a "${feature}" with more at least than at most`);
       }
+    }
+  }
+  checkNames("dwellers", dwellers);
+  for (const { id, in: places, after, count, strength } of dwellers) {
+    for (const kind of places) checkKnown(id, kind, sites, "kind of site");
+    if ([after, count, strength].some(({ least, most }) => least > most)) {
+      problems.push(`the dwellers "${id}" have more at least than at most`);
     }
   }
   checkNames("artifacts", artifacts);
@@ -245,7 +270,8 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     for (const manner of Object.keys(fights)) {
       checkKnown(id, manner, fighting, "manner of fighting");
     }
-    for (const kind of Object.values(graves)) checkKnown(id, kind, sites, "kind of site");
+    const tombs = sites.filter(({ purpose }) => purpose === "tomb");
+    for (const kind of Object.values(graves)) checkKnown(id, kind, tombs, "kind of tomb");
     for (const kind of Object.keys(makes)) checkKnown(id, kind, artifacts, "kind of artifact");
     const kinds = customs.filter((custom) => own.includes(custom.id)).map(({ kind }) => kind);
     if (kinds.length !== customKinds.size || new Set(kinds).size !== customKinds.size) {

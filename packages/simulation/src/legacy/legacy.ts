@@ -15,16 +15,18 @@ import type { Land } from "../land/land.ts";
 import { writeAccounts } from "./accounts.ts";
 import { findEras } from "./eras.ts";
 import { findHauntings } from "./hauntings.ts";
+import { findLairs } from "./lairs.ts";
+import { findLegends } from "./legends.ts";
 import { createLibrary } from "./library.ts";
 import { writeLives } from "./lives.ts";
 import { foundOrganisations } from "./organisations.ts";
-import { buildTombs } from "./tombs.ts";
+import { buildSites } from "./sites.ts";
 
 /** What a history left behind. */
 export interface Legacy {
   /** Everything that happened, now with the small events that this stage adds. */
   events: HistoryEvent[];
-  /** As in the history, but those that are buried are in their tombs. */
+  /** As in the history, but those that are buried or lost are in their sites. */
   artifacts: Artifact[];
   persons: Person[];
   sites: Site[];
@@ -47,13 +49,23 @@ export function createLegacy(
 ): Legacy {
   // Each stage has its own streams, because one world can need the legacy of two different years.
   const streams = new RandomStreams(seed);
-  const { sites, events: built } = buildTombs(seed, ruleset, land, history, streams);
-  const haunted = findHauntings(seed, years, ruleset, history, sites, streams);
+  const { sites, events: built } = buildSites(seed, years, ruleset, land, history, streams);
+  const tombs = sites.filter(({ purpose }) => purpose === "tomb");
+  const haunted = findHauntings(seed, years, ruleset, history, tombs, streams);
+  const settled = findLairs(seed, years, ruleset, history, sites, streams);
+  const known = [...history.events, ...built, ...haunted, ...settled];
+  findLegends(ruleset, history, sites, new Map(known.map((event) => [event.id, event])));
   const { organisations, events: founded } = foundOrganisations(seed, ruleset, history);
   const library = createLibrary(seed, ruleset, history, organisations);
   const books = writeAccounts(seed, years, history, library, streams);
-  const lives = writeLives(seed, years, history, library, sites, books.accounts);
-  const graves = new Map(sites.map((site) => [site.person, site]));
+  const lives = writeLives(seed, years, history, library, tombs, books.accounts);
+  const graves = new Map(tombs.map((site) => [site.person, site]));
+  /** The site that each artifact is in. */
+  const holders = new Map(
+    sites.flatMap((site) =>
+      site.features.flatMap(({ holds }) => holds.map((held) => [held, site] as const)),
+    ),
+  );
   const spotOf = ({ id, x, y, region, settlement }: Site) => ({
     x,
     y,
@@ -66,12 +78,13 @@ export function createLegacy(
       ...built,
       ...founded,
       ...haunted,
+      ...settled,
       ...books.events,
       ...lives.events,
     ]),
     artifacts: history.artifacts.map((artifact) => {
       const { whereabouts } = artifact;
-      const site = graves.get(whereabouts.person ?? "");
+      const site = holders.get(artifact.id);
       return site
         ? { ...artifact, whereabouts: { ...whereabouts, place: spotOf(site) } }
         : artifact;

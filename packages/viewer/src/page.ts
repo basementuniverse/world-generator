@@ -20,6 +20,7 @@ import type {
 } from "@world-generator/schemas";
 import {
   describeDate,
+  describeEvent,
   describeThen,
   fillTale,
   nameAncient,
@@ -35,6 +36,9 @@ import {
   describeReason,
   generalIn,
   eventColours,
+  hasLair,
+  isLegend,
+  isThere,
   type History,
   capitalIn,
   isRealm,
@@ -225,9 +229,16 @@ export function createSettlementPage(
       }),
     ]);
   }
-  const tombs = history.sites.filter((site) => site.settlement === id && site.built.year <= year);
-  if (tombs.length > 0) {
-    rows.push(["Tombs", list(tombs, (tomb) => [linkTo(tomb.id), `, year ${tomb.built.year}`])]);
+  // Some were near a settlement that a later one was built on.
+  const nearby = history.sites.filter((site) => site.settlement === id && isThere(site, year));
+  if (nearby.length > 0) {
+    rows.push([
+      "Places nearby",
+      list(nearby, (site) => [
+        linkTo(site.id),
+        `, ${site.kind.replaceAll("-", " ")}, year ${site.built.year}`,
+      ]),
+    ]);
   }
   const seated = history.organisations.filter(
     ({ seat, founded }) => seat === id && founded.year <= year,
@@ -495,14 +506,15 @@ export function createPersonPage(
   ];
 }
 
-/** Everything that is known about a tomb. */
+/** Everything that is known about a site, such as a tomb. */
 export function createSitePage(
   site: Site,
   history: History,
   year: number,
   actions: Actions,
 ): Node[] {
-  const { id, kind, people, person, settlement, region, built, material, features } = site;
+  const { id, kind, people, person, settlement, region, built, ended, material, features } = site;
+  const { purpose, of, ground, lair, legend } = site;
   const linkTo = (other: string) =>
     createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
   const list = (items: readonly Child[][]) =>
@@ -510,36 +522,74 @@ export function createSitePage(
   const haunting = site.haunting && site.haunting.since.year <= year ? site.haunting : undefined;
   const state =
     built.year > year
-      ? `Not built until year ${built.year}`
-      : haunting
-        ? `Haunted since year ${haunting.since.year}`
-        : "Nothing stirs here";
+      ? `Not there until year ${built.year}`
+      : ended && ended.year <= year
+        ? `Gone since year ${ended.year}`
+        : haunting
+          ? `Haunted since year ${haunting.since.year}`
+          : hasLair(site, year)
+            ? `${toSentence(lair!.kind)} live here since year ${lair!.since.year}`
+            : "Nothing stirs here";
+  // Nobody builds a battlefield or a den.
+  const isBuilt = site.style !== undefined || person !== undefined;
   const rows: [string, Child][] = [
     ["Kind", `${toSentence(kind)}, in the way of ${people.replaceAll("-", " ")}`],
-    ["Built", describeDate(built)],
-    ["Grave of", linkTo(person)],
+    [isBuilt && purpose !== "ruin" ? "Built" : "Since", describeDate(built)],
+  ];
+  if (person !== undefined) rows.push(["Grave of", linkTo(person)]);
+  if (of !== undefined && history.names.has(of)) {
+    rows.push([purpose === "monument" || purpose === "shrine" ? "For" : "Of", linkTo(of)]);
+  }
+  if (legend && isLegend(site, year)) {
+    const event = history.eventById.get(legend.event)!;
+    rows.push([
+      "Legend",
+      create(
+        "span",
+        "",
+        `Everybody has heard of it since year ${legend.since.year}: `,
+        createLink(describeEvent(event, history.names), () => actions.open(event.id)),
+      ),
+    ]);
+  }
+  rows.push(
     ...createCultureRow(site, history, actions),
     ...createReligionRow(site, history, actions),
-  ];
+  );
   // Worlds from before there were cultures do not have it.
   if (site.style !== undefined) rows.push(["Style", toSentence(site.style)]);
-  if (settlement !== undefined) rows.push(["Near", linkTo(settlement)]);
+  if (settlement !== undefined && settlement !== of) rows.push(["Near", linkTo(settlement)]);
   const area = history.names.get(region);
   if (area !== undefined) rows.push(["Region", area]);
   rows.push(["Height", `${Math.round(site.height).toLocaleString("en-GB")} m`]);
-  rows.push([
-    "Material",
-    create(
-      "span",
-      "",
-      ...(material === undefined
-        ? ["Earth and loose stone"]
-        : [
-            toSentence(material.resource),
-            ...(material.from === undefined ? [] : [" from ", linkTo(material.from)]),
-          ]),
-    ),
-  ]);
+  // Worlds from before 0.35.0 do not have it.
+  if ((ground as Site["ground"] | undefined) !== undefined) {
+    const { slope, falls, faces, water } = ground;
+    const fall = falls ? `, down to the ${falls}` : "";
+    rows.push(["Slope", `${slope} m over 100 m${fall}`], ["Faces", toSentence(faces)]);
+    if (water) {
+      const { distance, towards } = water;
+      const far = distance < 1000 ? `${distance} m` : `${(distance / 1000).toFixed(1)} km`;
+      const where = towards ? `, ${far} to the ${towards}` : ", right here";
+      const name = history.names.get(water.id ?? "");
+      rows.push(["Nearest water", `${name ?? `A ${water.kind}`}${where}`]);
+    }
+  }
+  if (isBuilt) {
+    rows.push([
+      "Material",
+      create(
+        "span",
+        "",
+        ...(material === undefined
+          ? ["Earth and loose stone"]
+          : [
+              toSentence(material.resource),
+              ...(material.from === undefined ? [] : [" from ", linkTo(material.from)]),
+            ]),
+      ),
+    ]);
+  }
   rows.push([
     "Has",
     list(
@@ -551,6 +601,13 @@ export function createSitePage(
       ]),
     ),
   ]);
+  if (lair && lair.since.year <= year) {
+    const until = lair.until && lair.until.year <= year ? ` until year ${lair.until.year}` : "";
+    rows.push([
+      "Lair of",
+      `${lair.count} ${lair.kind.replaceAll("-", " ")}, from year ${lair.since.year}${until}`,
+    ]);
+  }
   if (haunting) {
     const { kind, weakness } = haunting;
     rows.push([
@@ -576,11 +633,18 @@ export function createSitePage(
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
   return [
-    create("h2", "", history.names.get(id) ?? "Tomb"),
+    create("h2", "", history.names.get(id) ?? toSentence(kind)),
     create("p", "note", state),
     facts,
-    ...createEventList(history.eventsOf.get(id) ?? [], history, actions),
+    ...createEventList(eventsOfSite(site, history), history, actions),
   ];
+}
+
+/** What happened at a site. The event that made it can be an older one, such as a battle. */
+function eventsOfSite({ id, building }: Site, { eventsOf, eventById }: History): HistoryEvent[] {
+  const own = eventsOf.get(id) ?? [];
+  const first = eventById.get(building);
+  return first && !own.includes(first) ? [first, ...own] : [...own];
 }
 
 /** Everything that is known about an organisation. */
@@ -802,11 +866,11 @@ function createCultureRow(
 
 /** The same for what someone believed. */
 function createReligionRow(
-  { religion }: { religion: string },
+  { religion }: { religion?: string },
   { names, religionById }: History,
   actions: Actions,
 ): [string, Child][] {
-  if (!religionById.has(religion)) return [];
+  if (religion === undefined || !religionById.has(religion)) return [];
   return [["Religion", createLink(names.get(religion) ?? "unnamed", () => actions.open(religion))]];
 }
 

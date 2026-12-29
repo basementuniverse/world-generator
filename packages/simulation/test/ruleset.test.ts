@@ -90,7 +90,7 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
   [
     "a culture with an unknown grave",
     ({ cultures }) => (cultures[0]!.graves.home = "pyramid"),
-    `needs a kind of site "pyramid"`,
+    `needs a kind of tomb "pyramid"`,
   ],
   [
     "a people without a culture",
@@ -164,6 +164,24 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     "fewer at most than at least",
     ({ sites }) => (sites[1]!.features[2]!.count = { least: 3, most: 2 }),
     "more at least than at most",
+  ],
+  [
+    "a lair that nobody lives in",
+    ({ dwellers }) => {
+      for (const own of dwellers) own.in = own.in.filter((kind) => kind !== "beast-den");
+    },
+    "beast-den",
+  ],
+  [
+    "someone living in an unknown kind of site",
+    ({ dwellers }) => dwellers[0]!.in.push("castle"),
+    `needs a kind of site "castle"`,
+  ],
+  [
+    "a ruin with a grave",
+    ({ sites }) =>
+      (sites.find(({ purpose }) => purpose === "ruin")!.features[0]!.holdsGrave = true),
+    "grave",
   ],
   ["no way to fight", (ruleset) => (ruleset.manners = []), "needs one of fighting"],
   ["a resource called food", ({ resources }) => (resources[0]!.id = "food"), "can be called"],

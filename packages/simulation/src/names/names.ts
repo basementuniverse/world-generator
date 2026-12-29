@@ -316,8 +316,26 @@ export function createNames(
     );
   }
   for (const { id, kind, culture } of artifacts) add(id, culture, [kind, "artifact"]);
-  for (const { id, kind, culture, person, built } of sites) {
-    nameAfter(id, culture, [kind, "grave"], person, built);
+  for (const { id, kind, purpose, culture, person, of, building, built, settlement } of sites) {
+    // Dens in the wild are not named after anything.
+    if (purpose === "lair") {
+      add(id, culture, [kind, purpose]);
+      continue;
+    }
+    const { place } = eventById.get(building) ?? {};
+    const isForWar = purpose === "monument" && wars.some((war) => war.id === of);
+    const bases = {
+      tomb: [person],
+      ruin: [of],
+      battlefield: [place?.settlement, place?.region],
+      // Those who won a war put it near their own capital.
+      monument: isForWar ? [] : [of],
+      shrine: [of],
+      mine: [],
+      "old-road": [],
+    }[purpose];
+    const base = [...bases, settlement].find((base) => base !== undefined && names.has(base))!;
+    nameAfter(id, culture, [kind, purpose === "tomb" ? "grave" : purpose], base, built);
   }
   const waysOf = (settlement: string, date: HistoryDate) => cultureAt(byId.get(settlement)!, date);
   for (const { id, kind, seat, founded, religion } of organisations) {

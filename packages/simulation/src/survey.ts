@@ -50,6 +50,12 @@ export const measures = {
   owners: "owners that an artifact had",
   tombs: "tombs",
   hauntings: "haunted tombs",
+  battlefields: "battlefields",
+  monuments: "monuments and shrines",
+  mines: "mines",
+  oldRoads: "old roads",
+  lairs: "places that something moved into",
+  legends: "legendary sites",
   accounts: "books about wars",
   lives: "lives of the dead who haunt their tombs",
   famines: "famines, each century",
@@ -95,6 +101,8 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   const artifacts = read<Artifact>("records/artifacts.ndjson");
   const sites = read<Site>("records/sites.ndjson");
   const accounts = read<Account>("legacy/accounts.ndjson");
+  const count = (purpose: Site["purpose"]) =>
+    sites.filter((site) => site.purpose === purpose).length;
   /** Haunted tombs of those who fought in a war, with something in them that is worth finding. */
   const haunted = sites.filter(
     ({ haunting, features }) =>
@@ -214,8 +222,14 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       ),
       artifacts: artifacts.length,
       owners: average(artifacts.map(({ owners }) => owners.length)),
-      tombs: sites.length,
+      tombs: count("tomb"),
       hauntings: sites.filter(({ haunting }) => haunting).length,
+      battlefields: count("battlefield"),
+      monuments: count("monument") + count("shrine"),
+      mines: count("mine"),
+      oldRoads: count("old-road"),
+      lairs: sites.filter(({ lair }) => lair).length,
+      legends: sites.filter(({ legend }) => legend).length,
       accounts: accounts.filter(({ kind }) => kind === "book").length,
       lives: accounts.filter(({ kind }) => kind === "life").length,
       famines: each("famine"),

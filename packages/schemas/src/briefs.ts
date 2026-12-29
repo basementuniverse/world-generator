@@ -1,7 +1,7 @@
 import Type, { type TProperties } from "typebox";
 import { Id } from "./common.ts";
 import { Artifact, HistoryDate, Person } from "./history.ts";
-import { Account, Fact, Haunting, Site } from "./legacy.ts";
+import { Account, Fact, Haunting, Lair, Site } from "./legacy.ts";
 import { BuildingStyle, Weakness } from "./ruleset.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
@@ -46,7 +46,7 @@ const Cause = Type.String({
   description: "What they died of, such as `battle` or `old-age`.",
 });
 
-const { id: _site, building: _building, haunting: _haunting, ...sitePlan } = Site.properties;
+const { id: _site, building: _building, haunting: _haunting, lair: _lair, ...sitePlan } = Site.properties;
 
 const { id: _weakness, description: _description, ...weaknessRule } = Weakness.properties;
 
@@ -57,28 +57,41 @@ export const SiteBrief = createBrief(
   "What a generator of tombs, dungeons and other places has to build.",
   {
     ...sitePlan,
-    purpose: Type.String({ description: "What it was built for. For now it is always `tomb`." }),
-    look: Type.Object(
-      { stonework, ornaments },
-      { description: "What is typical of the way in which it was built." },
+    look: Type.Optional(
+      Type.Object(
+        { stonework, ornaments },
+        { description: "What is typical of the way in which it was built, if somebody built it." },
+      ),
     ),
-    god: Type.String({
-      description: "The kind of god that the dead believed in, as in the ruleset.",
-    }),
+    god: Type.Optional(
+      Type.String({
+        description:
+          "The kind of god that the dead or the builders believed in, as in the ruleset.",
+      }),
+    ),
     age: Type.Integer({ minimum: 0, description: "Years since it was built." }),
-    condition: Type.Enum(["tended", "avoided", "forgotten"], {
+    condition: Type.Enum(["tended", "worked", "avoided", "occupied", "forgotten", "gone"], {
       description:
-        "`avoided` is for a haunted place, and `forgotten` is for one with no living settlement near it.",
+        "`worked` is for a mine where people dig, `avoided` for a haunted place, `occupied` for one where somebody dangerous lives, `gone` for one that others built over, and `forgotten` for one that nobody looks after.",
     }),
     biome: Type.String({ description: "What grows around it." }),
     rock: Type.String({ description: "The rock that lies below it." }),
-    died: HistoryDate,
-    cause: Cause,
+    died: Type.Optional({ ...HistoryDate, description: "When the one who is buried there died." }),
+    cause: Type.Optional({
+      ...Cause,
+      description: "What they died of, such as `battle`. For a ruin, why people left, such as `hunger`.",
+    }),
+    remembers: Type.Array(Id, {
+      description:
+        "The events that led to it, such as a battle, or what a monument is for. The first one matters most.",
+    }),
     occupants: Type.Array(
       Type.Object({
-        kind: Haunting.properties.kind,
-        person: Haunting.properties.person,
+        kind: Type.String({ description: "As named in the ruleset, under `hauntings` or `dwellers`." }),
+        sort: Type.Enum(["haunting", "people", "beast", "monster"]),
+        person: Type.Optional(Haunting.properties.person),
         since: HistoryDate,
+        count: Lair.properties.count,
         strength: Haunting.properties.strength,
         wields: Haunting.properties.wields,
       }),
@@ -87,7 +100,11 @@ export const SiteBrief = createBrief(
   },
   {
     placement: Type.Array(
-      Type.Object({ person: Type.String(), near: Type.String({ description: "A feature." }) }),
+      Type.Object({
+        kind: Type.String({ description: "The kind of occupant." }),
+        person: Type.Optional(Type.String()),
+        near: Type.String({ description: "A feature." }),
+      }),
       { description: "Where occupants can be found." },
     ),
     depicts: Type.Array(Id, {

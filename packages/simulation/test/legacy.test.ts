@@ -1,4 +1,15 @@
-import type { Artifact, HistoryEvent, Person, Site, SiteKind } from "@world-generator/schemas";
+import type {
+  Area,
+  Artifact,
+  DwellerKind,
+  HistoryEvent,
+  Lake,
+  Person,
+  River,
+  Settlement,
+  Site,
+  SiteKind,
+} from "@world-generator/schemas";
 import { beforeAll, expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
 import {
@@ -25,7 +36,9 @@ let bundle: Bundle;
 let earlier: Bundle;
 let events: Map<string, HistoryEvent>;
 let people: Map<string, Person>;
-let sites: Site[];
+let all: Site[];
+/** Only the tombs. */
+let sites: (Site & { person: string })[];
 beforeAll(() => {
   bundle = generateWorld(settings, rulesetFile);
   earlier = generateWorld(settings, rulesetFile, { year: YEAR });
@@ -33,7 +46,8 @@ beforeAll(() => {
     new Map(items.map((item) => [item.id, item]));
   events = byId(linesOf<HistoryEvent>(bundle, "history/events.ndjson"));
   people = byId(linesOf<Person>(bundle, "records/people.ndjson"));
-  sites = linesOf(bundle, SITES);
+  all = linesOf(bundle, SITES);
+  sites = all.filter((site): site is Site & { person: string } => site.person !== undefined);
 });
 
 test("tombs stand on dry land, near where someone was buried", () => {
@@ -52,9 +66,10 @@ test("tombs stand on dry land, near where someone was buried", () => {
     spots.add(`${x} ${y}`);
   }
   expect(spots.size).toBe(sites.length);
-  // A game can bring places closer together, so tombs are never next to each other.
-  sites.forEach(({ x, y }, i) => {
-    for (const other of sites.slice(i + 1)) {
+  // A game can bring places closer together, so what is built or found is never next to another.
+  const free = all.filter(({ purpose }) => !["ruin", "mine", "old-road"].includes(purpose));
+  free.forEach(({ x, y }, i) => {
+    for (const other of free.slice(i + 1)) {
       expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThanOrEqual(2000);
     }
   });
@@ -122,21 +137,111 @@ test("those who haunt their tombs died by violence, and fight as they did in lif
   years.slice(1).forEach((year, i) => expect(year - years[i]!).toBeGreaterThanOrEqual(kind!.apart));
 });
 
-test("an earlier year has the same tombs, but nothing that came later", () => {
+test("an earlier year has the same sites, but nothing that came later", () => {
   expect(validateBundle(earlier).problems).toEqual([]);
-  const expected = sites
+  const expected = all
     .filter(({ built }) => built.year < YEAR)
-    .map(({ haunting, ...site }) =>
-      haunting && haunting.since.year < YEAR ? { ...site, haunting } : site,
-    );
-  expect(expected.length).toBeGreaterThan(0);
+    .map(({ haunting, lair, legend, ended, ...site }) => {
+      const { until, ...own } = lair ?? {};
+      return {
+        ...site,
+        ...(ended && ended.year < YEAR && { ended }),
+        ...(haunting && haunting.since.year < YEAR && { haunting }),
+        ...(lair &&
+          lair.since.year < YEAR && {
+            lair: { ...own, ...(until && until.year < YEAR && { until }) },
+          }),
+        ...(legend && legend.since.year < YEAR && { legend }),
+      };
+    });
+  expect(expected.length).toBeGreaterThan(sites.length);
   expect(linesOf(earlier, SITES)).toEqual(expected);
 });
 
+test("ruins, battlefields and what people built come from what happened there", () => {
+  const settlements = new Map(
+    linesOf<Settlement>(bundle, "records/settlements.ndjson").map((town) => [town.id, town]),
+  );
+  const purposes = new Set(all.map(({ purpose }) => purpose));
+  for (const purpose of ["ruin", "battlefield", "monument", "shrine", "mine", "lair"] as const) {
+    expect(purposes).toContain(purpose);
+  }
+  for (const { purpose, of, x, y, built, building, features } of all) {
+    const { type, causes, place } = events.get(building)!;
+    if (purpose === "ruin") {
+      const town = settlements.get(of!)!;
+      expect(town).toMatchObject({ x, y, abandoned: built });
+      const kinds = features.map(({ kind }) => kind);
+      for (const { kind } of town.buildings) expect(kinds).toContain(kind);
+    } else if (purpose === "battlefield") {
+      expect(["battle", "siege"]).toContain(type);
+      expect(Math.hypot(place.x - x, place.y - y)).toBeLessThan(35_000);
+    } else if (purpose === "monument" || purpose === "shrine") {
+      expect(causes).toHaveLength(1);
+      expect(events.get(causes[0]!)!.date.year).toBeLessThan(built.year);
+      expect(of).toBeDefined();
+    }
+  }
+});
+
+test("a site says how the land around it lies", () => {
+  const { grids } = validateBundle(bundle).manifest!;
+  const info = grids.find(({ layer }) => layer === "height")!;
+  const height = decodeGrid(info, bundle.get(info.path)!);
+  const waters = new Set([
+    ...linesOf<River>(bundle, "land/rivers.ndjson").map(({ id }) => id),
+    ...linesOf<Lake>(bundle, "land/lakes.ndjson").map(({ id }) => id),
+    ...linesOf<Area>(bundle, "land/areas.ndjson").map(({ id }) => id),
+  ]);
+  const kinds = new Set<string>();
+  for (const { ground, ...site } of all) {
+    const { slope, falls, faces, water } = ground;
+    const [column, row] = [site.x, site.y].map((metres) => Math.floor(metres / info.spacing));
+    const at = (c: number, r: number) => Math.max(0, height[r * info.columns + c]!);
+    // Land that falls to the north is lower there than to the south.
+    const lower = at(column!, row! - 1) < at(column!, row! + 1);
+    if (falls === "north") expect(lower).toBe(true);
+    if (falls === "south") expect(lower).toBe(false);
+    // The slope is rounded, so one of 0.5 can go either way.
+    if (slope !== 0.5) expect(falls === undefined).toBe(slope < 0.5);
+    if (slope >= 3.1) expect(faces).toBe(falls);
+    if (!water) continue;
+    kinds.add(water.kind);
+    expect(waters).toContain(water.id);
+    expect(water.distance).toBeLessThanOrEqual(15_000);
+    expect(water.towards === undefined).toBe(water.distance === 0);
+  }
+  expect(kinds.size).toBeGreaterThan(1);
+});
+
+test("something moves into places that are empty, and few places become legends", () => {
+  const rules = new Map((rulesetFile.dwellers as DwellerKind[]).map((own) => [own.id, own]));
+  const occupied = all.filter(({ lair }) => lair);
+  expect(occupied.some(({ purpose }) => purpose !== "lair")).toBe(true);
+  for (const { kind, built, ended, lair, purpose } of occupied) {
+    const { count, in: places, sort } = rules.get(lair!.kind)!;
+    expect(places).toContain(kind);
+    expect(lair!.sort).toBe(sort);
+    expect(lair!.count).toBeGreaterThanOrEqual(count.least);
+    expect(lair!.count).toBeLessThanOrEqual(count.most);
+    expect(events.get(lair!.event)!.causes.length).toBeGreaterThan(0);
+    if (purpose !== "lair") expect(lair!.since.year).toBeGreaterThan(built.year);
+    if (ended) expect(lair!.until).toEqual(ended);
+  }
+  const years = all.flatMap(({ legend }) => legend?.since.year ?? []).sort((a, b) => a - b);
+  expect(years.length).toBeGreaterThan(0);
+  for (const [i, year] of years.slice(1).entries()) {
+    expect(year - years[i]!).toBeGreaterThanOrEqual(rulesetFile.legends.apart);
+  }
+});
+
 test("sites that disagree with the rest are reported", () => {
-  const problemsWith = (change: (site: Site) => void) => {
-    const changed = structuredClone(sites);
-    change(changed.find(({ haunting }) => haunting)!);
+  const problemsWith = (
+    change: (site: Site) => void,
+    find = ({ haunting }: Site) => haunting !== undefined,
+  ) => {
+    const changed = structuredClone(all);
+    change(changed.find(find)!);
     const files = new Map(bundle).set(SITES, new TextEncoder().encode(formatNdjson(changed)));
     return checkRequirements(files, validateBundle(bundle).manifest!)
       .map(({ message }) => message)
@@ -155,4 +260,11 @@ test("sites that disagree with the rest are reported", () => {
   expect(problemsWith((site) => site.features[0]!.holds.push("artifact-x"))).toContain(
     "which is not in",
   );
+  const inRuin = ({ purpose }: Site) => purpose === "ruin";
+  expect(problemsWith((site) => (site.x += 1), inRuin)).toContain("is somewhere else");
+  expect(problemsWith((site) => (site.ended = site.built), inRuin)).toContain("who built on it");
+  const isOccupied = ({ lair }: Site) => lair !== undefined;
+  expect(problemsWith((site) => site.lair!.since.year++, isOccupied)).toContain("its lair");
+  const isKnown = ({ legend }: Site) => legend !== undefined;
+  expect(problemsWith((site) => site.legend!.since.year++, isKnown)).toContain("its legend");
 });

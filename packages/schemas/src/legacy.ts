@@ -1,7 +1,7 @@
 import Type from "typebox";
 import { Id, Point } from "./common.ts";
 import { HistoryDate } from "./history.ts";
-import { Closure, featurePlaces, featureSizes, TrapKind } from "./ruleset.ts";
+import { Closure, DwellerKind, featurePlaces, featureSizes, sitePurposes, TrapKind } from "./ruleset.ts";
 
 /** Something that is true in the world, which content can be required to say. */
 export const Fact = Type.Object(
@@ -54,24 +54,112 @@ export const Haunting = Type.Object(
 );
 export type Haunting = Type.Static<typeof Haunting>;
 
+export const compass = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"] as const;
+const Direction = (description: string) => Type.Enum([...compass], { description });
+
+/** What the land around a place is like, as far as the maps of the bundle can tell. */
+export const Ground = Type.Object(
+  {
+    slope: Type.Number({
+      minimum: 0,
+      description:
+        "Metres that the ground rises or falls over 100 metres, on average within about 2 km. The place itself can be levelled.",
+    }),
+    falls: Type.Optional(
+      Direction("The way downhill. If this is left out, the land is as good as level."),
+    ),
+    faces: Direction("The way that its entrance or front faces."),
+    water: Type.Optional(
+      Type.Object(
+        {
+          kind: Type.Enum(["river", "lake", "sea"]),
+          id: Type.Optional(Type.String({ description: "The river, lake or sea." })),
+          distance: Type.Integer({ minimum: 0, description: "Metres." }),
+          towards: Type.Optional(
+            Direction(
+              "Where it is, as seen from the place. If this is left out, the place is right on it.",
+            ),
+          ),
+        },
+        { description: "The nearest water. If this is left out, there is none within 15 km." },
+      ),
+    ),
+  },
+  { description: "The land around it. Finer ground is up to each game." },
+);
+export type Ground = Type.Static<typeof Ground>;
+
+export const Lair = Type.Object(
+  {
+    kind: Type.String({ description: "Who lives there, as named in the ruleset, such as `bandits`." }),
+    sort: DwellerKind.properties.sort,
+    since: HistoryDate,
+    event: Type.String({ description: "The event in which they came, whose causes say why." }),
+    until: Type.Optional({
+      ...HistoryDate,
+      description: "When they were gone again, because people came back to the place.",
+    }),
+    count: Type.Integer({ minimum: 1, description: "How many there are." }),
+    strength: { ...Strength, description: "How dangerous one of them is. 1 is the most." },
+  },
+  { description: "Those who moved in after others had left." },
+);
+export type Lair = Type.Static<typeof Lair>;
+
 export const Site = Type.Object(
   {
     id: Id,
     kind: Type.String({ description: "As named in the ruleset, such as `barrow`." }),
+    purpose: Type.Enum([...sitePurposes], {
+      description:
+        "What it is: a `tomb`, the `ruin` of a settlement, a `battlefield`, a `monument` or `shrine` that people built to remember something, a `mine`, a place on an `old-road` that nobody uses any more, or a `lair` in the wild.",
+    }),
+    of: Type.Optional(
+      Type.String({
+        description:
+          "What it is about: the settlement of a `ruin`, the war of a `battlefield`, the record of a `mine`, the person, war or settlement that a `monument` is for, or the god of a `shrine`.",
+      }),
+    ),
     x: Point.properties.x,
     y: Point.properties.y,
     height: Type.Number({ description: "Metres above the sea." }),
     region: Type.String({ description: "The region that it is in." }),
+    ground: Ground,
     settlement: Type.Optional(
-      Type.String({ description: "The settlement that it was built near, if there was one." }),
+      Type.String({
+        description:
+          "The settlement that it belongs to or is near, if there was one. For a ruin, it is the one that was there.",
+      }),
     ),
-    built: HistoryDate,
-    building: Type.String({ description: "The event in which it was built." }),
-    people: Type.String({ description: "The people of the one who is buried there." }),
-    culture: Type.String({ description: "The culture whose way of building it shows." }),
-    religion: Type.String({ description: "The religion of the one who is buried there." }),
-    style: Type.String({ description: "The way in which it was built, as in the ruleset." }),
-    person: Type.String({ description: "Who is buried there." }),
+    built: {
+      ...HistoryDate,
+      description: "When it was built, or became what it is, such as the day of the battle.",
+    },
+    building: Type.String({ description: "The event in which that happened." }),
+    ended: Type.Optional({
+      ...HistoryDate,
+      description:
+        "When it was gone, because people built on a ruin or used an old road again. Nothing is left to find there.",
+    }),
+    people: Type.String({
+      description: "The people of those who built it, of whoever is buried there, or of those who named it.",
+    }),
+    culture: Type.String({
+      description:
+        "The culture whose way of building it shows. If nobody built it, it is that of the people who named it.",
+    }),
+    religion: Type.Optional(
+      Type.String({
+        description: "The religion of the one who is buried there, or of those who built it.",
+      }),
+    ),
+    style: Type.Optional(
+      Type.String({
+        description:
+          "The way in which it was built, as in the ruleset. If this is left out, nobody built it.",
+      }),
+    ),
+    person: Type.Optional(Type.String({ description: "Who is buried there, in a tomb." })),
     material: Type.Optional(
       Type.Object(
         {
@@ -91,11 +179,12 @@ export const Site = Type.Object(
         id: Id,
         kind: Type.String({ description: "As named in the ruleset, such as `burial-chamber`." }),
         holds: Type.Array(Type.String(), {
-          description: "The person who lies there, and the artifacts that are with them.",
+          description:
+            "The person who lies there, and the artifacts that are with them. On a battlefield, artifacts that were lost there.",
         }),
         place: Type.Enum([...featurePlaces], {
           description:
-            "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room.",
+            "`open` stands in the open, `way` is on the way to the grave or to the innermost place, `side` is a dead end beside it, and `inside` is a thing that stands in a room.",
         }),
         from: Type.Optional(
           Type.String({
@@ -135,6 +224,16 @@ export const Site = Type.Object(
       { minItems: 1, description: "What it has, from the outside in. It is not a layout." },
     ),
     haunting: Type.Optional(Haunting),
+    lair: Type.Optional(Lair),
+    legend: Type.Optional(
+      Type.Object(
+        {
+          since: HistoryDate,
+          event: Type.String({ description: "What made it famous." }),
+        },
+        { description: "For the few places that everybody has heard of." },
+      ),
+    ),
   },
   { title: "Site", description: "A place other than a settlement that history left behind." },
 );

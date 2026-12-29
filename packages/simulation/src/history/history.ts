@@ -53,7 +53,7 @@ import { Relations } from "./relations.ts";
 import { diplomacySystem } from "./diplomacy.ts";
 import { unitySystem } from "./unity.ts";
 import { unrestSystem } from "./unrest.ts";
-import { Roads } from "./roads.ts";
+import { type LostRoad, Roads } from "./roads.ts";
 import { settlementSystem } from "./settlements.ts";
 import { createTowns, finishRecords, saveSizes } from "./towns.ts";
 import { createEconomy } from "./trade.ts";
@@ -83,6 +83,8 @@ export interface History {
   mines: Mine[];
   routes: TradeLeg[];
   roads: Road[];
+  /** What nobody used any more, in the order that it was lost. */
+  lostRoads: LostRoad[];
 }
 
 /** Called at the start of each year, to show how far the simulation has come. */
@@ -472,6 +474,7 @@ export function simulate(
     mines: economy.mines.records(),
     routes: network.records(),
     roads: network.roads.records(settings.seed, settings.snapshotYears),
+    lostRoads: network.roads.lost,
   });
   let shown: History | undefined;
   for (const season of seasonsOf(settings)) {

@@ -10,14 +10,14 @@ const DARING = 0.3;
 
 /**
  * Lets some of the dead haunt their tombs, before the end of the history. It adds what it finds to the
- * sites, and returns the events in which it began.
+ * tombs, and returns the events in which it began.
  */
 export function findHauntings(
   seed: string,
   years: number,
   { hauntings: kinds, manners }: Ruleset,
   { events, persons, artifacts }: History,
-  sites: readonly Site[],
+  tombs: readonly Site[],
   streams: RandomStreams,
 ): HistoryEvent[] {
   const people = new Map(persons.map((person) => [person.id, person]));
@@ -25,8 +25,8 @@ export function findHauntings(
   const byId = new Map(events.map((event) => [event.id, event]));
   const weaknesses = new Map(manners.map(({ id, weakness }) => [id, weakness]));
 
-  const candidates = sites.flatMap((site) => {
-    const { manner, death } = people.get(site.person)!;
+  const candidates = tombs.flatMap((site) => {
+    const { manner, death } = people.get(site.person!)!;
     const reason = String(byId.get(death!)!.outcome["reason"]);
     const random = streams.open(`legacy/${site.id}/haunting`);
     const kind = kinds.find(({ deaths }) => deaths.includes(reason));
@@ -44,7 +44,7 @@ export function findHauntings(
   for (const { site, kind, weakness, since } of candidates) {
     if (since.year - (last.get(kind.id) ?? -Infinity) < kind.apart) continue;
     last.set(kind.id, since.year);
-    const { id, manner, death, traits } = people.get(site.person)!;
+    const { id, manner, death, traits } = people.get(site.person!)!;
     // The last that they got is the one that they died with.
     const wields = site.features
       .flatMap(({ holds }) => holds)

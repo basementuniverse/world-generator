@@ -5,6 +5,7 @@ import type {
   Realm,
   Ruleset,
   Settlement,
+  Site,
   Tale,
 } from "@world-generator/schemas";
 import { expect, test } from "vitest";
@@ -18,7 +19,11 @@ import {
   describeValues,
   fillTale,
   filterEvents,
+  findSite,
   findTown,
+  hasLair,
+  isLegend,
+  isThere,
   isInUse,
   isRealm,
   isRuin,
@@ -409,4 +414,46 @@ test("tales use the names that people know, and describe what has none", () => {
     "The Lord of Mud fell. Grum saw the Lord of Mud.",
   );
   expect(describeThen(event, history)).toBe("The Great Splash");
+});
+
+test("sites are there until people build on them, and lairs until people come back", () => {
+  const at = (year: number) => ({ year, day: 0 });
+  const site = (id: string, x: number, more: Partial<Site>): Site => ({
+    id,
+    kind: "old-inn",
+    purpose: "old-road",
+    x,
+    y: 0,
+    height: 10,
+    region: "region-a",
+    ground: { slope: 0, faces: "north" },
+    built: at(20),
+    building: "event-a",
+    people: "hill-giants",
+    culture: "culture-a",
+    features: [],
+    ...more,
+  });
+  const lair = {
+    kind: "bandits",
+    sort: "people" as const,
+    event: "event-b",
+    count: 9,
+    strength: 0.3,
+  };
+  const inn = site("inn", 0, {
+    ended: at(60),
+    lair: { ...lair, since: at(30), until: at(60) },
+    legend: { since: at(40), event: "event-b" },
+  });
+  const ruin = site("ruin", 5000, { purpose: "ruin" });
+  const years = [19, 20, 30, 40, 60];
+  expect(years.map((year) => isThere(inn, year))).toEqual([false, true, true, true, false]);
+  expect(years.map((year) => hasLair(inn, year))).toEqual([false, false, true, true, false]);
+  expect(years.map((year) => isLegend(inn, year))).toEqual([false, false, false, true, true]);
+  const past = { ...readHistory(100, [], [], [], []), sites: [inn, ruin] };
+  expect(findSite(past, 30, { x: 100, y: 0 }, 100)?.id).toBe("inn");
+  expect(findSite(past, 70, { x: 100, y: 0 }, 100)).toBeUndefined();
+  // Its settlement is chosen instead, and that page links to the ruin.
+  expect(findSite(past, 30, { x: 5000, y: 0 }, 100)).toBeUndefined();
 });
