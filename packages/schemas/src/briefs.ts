@@ -1,7 +1,7 @@
 import Type, { type TProperties } from "typebox";
 import { Id } from "./common.ts";
 import { Artifact, HistoryDate, Person } from "./history.ts";
-import { Account, Fact, Haunting, Lair, Site } from "./legacy.ts";
+import { Account, Claim, Fact, Haunting, Lair, Site } from "./legacy.ts";
 import { BuildingStyle, Weakness } from "./ruleset.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
@@ -85,6 +85,15 @@ export const SiteBrief = createBrief(
       description:
         "The events that led to it, such as a battle, or what a monument is for. The first one matters most.",
     }),
+    shows: Type.Array(
+      Type.Object({
+        feature: Type.String({ description: "Where it is." }),
+        account: Type.String({
+          description: "The inscription or mural, whose own brief says what is on it.",
+        }),
+      }),
+      { description: "What is written or painted there." },
+    ),
     occupants: Type.Array(
       Type.Object({
         kind: Type.String({ description: "As named in the ruleset, under `hauntings` or `dwellers`." }),
@@ -138,19 +147,25 @@ export const SiteBrief = createBrief(
 );
 export type SiteBrief = Type.Static<typeof SiteBrief>;
 
-const { id: _account, writing: _writing, ...accountPlan } = Account.properties;
+const { id: _account, writing: _writing, errors, omits, ...accountPlan } = Account.properties;
 
 export const AccountBrief = createBrief(
   "account",
   "What a generator of books and other texts has to write.",
-  accountPlan,
   {
-    tone: Type.Enum(["proud", "bitter", "weary", "fearful"], {
+    ...accountPlan,
+    claims: Type.Array(Claim, {
       description:
-        "How its side would tell it, after a victory, a defeat, or a war nobody won. `fearful` is for the life of someone who does not rest.",
+        "What it must also say, although it is wrong. Nothing in it shows that this is not true.",
     }),
   },
-  {},
+  {
+    tone: Type.Enum(["proud", "bitter", "weary", "fearful", "mournful", "devout", "wondering"], {
+      description:
+        "How its side would tell it: `proud` of a victory or a hero, `bitter` after a defeat, `weary` after a war nobody won, `fearful` of someone or something dangerous, `mournful` for the dead, `devout` about a god, and `wondering` about something old.",
+    }),
+  },
+  { errors, omits },
 );
 export type AccountBrief = Type.Static<typeof AccountBrief>;
 

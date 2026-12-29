@@ -40,6 +40,23 @@
       "description": "The event in which it was made, whose cause is why.",
       "type": "string"
     },
+    "mark": {
+      "description": "What sets it apart from others of its kind, so that people know it by sight.",
+      "properties": {
+        "kind": {
+          "description": "As named in the ruleset, which also describes it.",
+          "type": "string"
+        },
+        "names": {
+          "description": "Whoever is named in it, if it is an inscription.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
     "materials": {
       "items": {
         "properties": {

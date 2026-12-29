@@ -28,6 +28,7 @@ import type {
   Settlement,
   Site,
   TradeLeg,
+  Fact,
   Grievance,
   Treaty,
 } from "@world-generator/schemas";
@@ -190,8 +191,20 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && settlements && organisations
       ? checkOrganisations(events, settlements, organisations)
       : []),
-    ...(events && people && wars && organisations && accounts
-      ? checkAccounts(events, people, wars, organisations, accounts)
+    ...(events && people && wars && organisations && accounts && settlements && artifacts && sites
+      ? checkAccounts(
+          {
+            events: mapOf(events),
+            people: mapOf(people),
+            wars: mapOf(wars),
+            settlements: mapOf(settlements),
+            artifacts: mapOf(artifacts),
+            sites: mapOf(sites),
+          },
+          organisations,
+          accounts,
+          new Set((powers ?? []).map(({ id }) => id)),
+        )
       : []),
     ...(events && people && artifacts && sites && accounts && names && bundle.has(BRIEFS.site)
       ? checkBriefs(
@@ -207,6 +220,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             ...(lakes ?? []),
             ...(mines ?? []),
             ...(powers ?? []),
+            ...accounts,
           ].map(({ id }) => id),
           names,
         )
@@ -237,7 +251,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
           ...(artifacts ?? []),
           ...(sites ?? []),
           ...(organisations ?? []),
-          ...(accounts ?? []),
+          ...(accounts ?? []).filter(({ author }) => author !== undefined),
         ])
       : []),
   ];
@@ -1015,58 +1029,195 @@ function checkOrganisations(
   return problems;
 }
 
-/** Accounts are written by those who could know, and everything that they must say is true. */
+function mapOf<T extends { id: string }>(records: readonly T[]): Map<string, T> {
+  return new Map(records.map((record) => [record.id, record]));
+}
+
+/** What accounts are checked against. */
+interface Truth {
+  events: ReadonlyMap<string, HistoryEvent>;
+  people: ReadonlyMap<string, Person>;
+  wars: ReadonlyMap<string, War>;
+  settlements: ReadonlyMap<string, Settlement>;
+  artifacts: ReadonlyMap<string, Artifact>;
+  sites: ReadonlyMap<string, Site>;
+}
+
+/** Whether a fact is what the records say. */
+function isTrue(
+  { about, kind, value, with: other, events: shown }: Fact,
+  { events, people, wars, settlements, artifacts, sites }: Truth,
+): boolean {
+  const war = wars.get(about);
+  const site = sites.get(about);
+  const outcomes = (name: string) => shown.map((event) => events.get(event)?.outcome[name]);
+  const say = (...values: unknown[]) => values.some((own) => String(own) === value);
+  switch (kind) {
+    case "reason":
+      return say(war?.reason);
+    case "winner":
+      return say(war?.winner, ...(war ? outcomes("winner") : []));
+    case "deaths": {
+      const fallen = shown.map((event) => {
+        const { outcome = {} } = events.get(event) ?? {};
+        return Number(outcome["attackers-lost"]) + Number(outcome["defenders-lost"]);
+      });
+      return say(...outcomes("deaths"), war && war.lost.attackers + war.lost.defenders, ...fallen);
+    }
+    case "fighting":
+      return say(people.get(about)?.manner.fighting);
+    case "deed":
+      return shown.some(
+        (event) =>
+          say(events.get(event)?.outcome["deed"]) &&
+          events.get(event)!.participants.some(({ id, role }) => id === about && role === "hero"),
+      );
+    case "remembered": {
+      const artifact = artifacts.get(other ?? "");
+      if (artifact)
+        return value === "weapon" && artifact.owners.some((own) => own.person === about);
+      const battle = events.get(other ?? "");
+      if (!battle || value === "weapon") return false;
+      const role = battle.participants.find(
+        ({ id, role }) => id === about && role.endsWith("-commander"),
+      )?.role;
+      const side = role?.startsWith("attacking") ? "attackers" : "defenders";
+      return role !== undefined && (battle.outcome["winner"] === side) === (value === "victory");
+    }
+    case "mark":
+      return say(artifacts.get(about)?.mark?.kind);
+    case "place": {
+      const { state, place } = artifacts.get(about)?.whereabouts ?? {};
+      return value === state && place?.site === other;
+    }
+    case "haunted":
+      return say(site?.haunting?.kind) && site?.haunting?.person === other;
+    case "dwellers":
+      return say(site?.lair?.kind);
+    case "count":
+      return say(site?.lair?.count);
+    case "fall":
+      return settlements.has(about) && say(...outcomes("reason"));
+    case "people":
+      return settlements.has(about) && say(...outcomes("peak"));
+    case "cause":
+      return shown.includes(people.get(about)?.death ?? "") && say(...outcomes("reason"));
+    case "act":
+      return say(...outcomes("special"), ...shown.map((event) => events.get(event)?.type));
+    default:
+      return false;
+  }
+}
+
+/**
+ * G4: accounts are written or told by those who could know, everything that they must say is true, and
+ * whatever they get wrong or leave out is known.
+ */
 function checkAccounts(
-  events: readonly HistoryEvent[],
-  people: readonly Person[],
-  wars: readonly War[],
+  truth: Truth,
   organisations: readonly Organisation[],
   accounts: readonly Account[],
+  gods: ReadonlySet<string>,
 ): Problem[] {
   const problems: Problem[] = [];
-  const byId = new Map(events.map((event) => [event.id, event]));
-  const persons = new Map(people.map((person) => [person.id, person]));
-  const subjects = new Map(wars.map((war) => [war.id, war]));
+  const { events: byId, people, wars, settlements, artifacts, sites } = truth;
   const writers = new Map(organisations.map((organisation) => [organisation.id, organisation]));
+  const subjects: { has(id: string): boolean }[] = [
+    wars,
+    people,
+    settlements,
+    artifacts,
+    sites,
+    gods,
+  ];
   for (const account of accounts) {
-    const { id, about, written, writing, author, viewpoint, facts, copies } = account;
+    const { id, kind, about, written, writing, author, viewpoint, facts, copies } = account;
+    // Bundles from before 0.36.0 do not have them.
+    const { errors = [], omits = [], scenes = [] } = account as Partial<Account>;
     const report = (message: string) =>
       problems.push({ path: ACCOUNTS, message: `${id} ${message}` });
-    if (!agrees(byId.get(writing), "writing", id, written))
+    if (!subjects.some((records) => records.has(about))) {
+      report(`is about ${about}, which does not exist`);
+    }
+    const isBook = kind === "book" || kind === "life";
+    if (isBook !== (author !== undefined)) report("has the wrong kind of author");
+    if (isBook && !agrees(byId.get(writing ?? ""), "writing", id, written)) {
       report("does not agree with its writing");
-    const war = subjects.get(about);
-    if (!war && !persons.has(about)) report(`is about ${about}, which does not exist`);
-    if (war && ![...war.attackers, ...war.defenders].some(({ realm }) => realm === viewpoint)) {
+    }
+    const war = wars.get(about);
+    if (
+      war &&
+      isBook &&
+      ![...war.attackers, ...war.defenders].some(({ realm }) => realm === viewpoint)
+    ) {
       report(`takes the side of ${viewpoint}, which was not in ${about}`);
     }
     for (const organisation of [author, ...copies.map((copy) => copy.organisation)]) {
+      if (organisation === undefined) continue;
       const { founded, ended } = writers.get(organisation) ?? {};
       if (!founded || isBefore(written, founded) || (ended && !isBefore(written, ended))) {
         report(`belongs to ${organisation}, which was not there`);
       }
     }
-    for (const { organisation, settlement, lost } of copies) {
-      const { seat, ended } = writers.get(organisation) ?? {};
-      if (seat !== settlement || !isSameDate(lost, ended)) {
-        report(`has a copy that is not with ${organisation}`);
+    for (const { organisation, settlement, site: place, feature, lost } of copies) {
+      if (isBook) {
+        const { seat, ended } = writers.get(organisation ?? "") ?? {};
+        if (seat !== settlement || !isSameDate(lost, ended)) {
+          report(`has a copy that is not with ${organisation}`);
+        }
+      } else if (kind === "inscription" || kind === "mural") {
+        const site = sites.get(place ?? "");
+        if (!site?.features.some((own) => own.id === feature)) {
+          report(`is at ${feature}, which does not exist`);
+        }
+        if (site?.building !== writing || !isSameDate(site?.built, written)) {
+          report("is not as old as its site");
+        }
+      } else {
+        const { founded, abandoned } = settlements.get(settlement ?? "") ?? {};
+        const isThere = founded && !isBefore(written, founded);
+        const isLeft = abandoned && (!lost || isBefore(abandoned, lost));
+        if (!isThere || isLeft || (lost && !isBefore(written, lost))) {
+          report(`is told in ${settlement}, where nobody could`);
+        }
       }
     }
     const known = new Set(account.events);
     for (const event of known) {
       const { date } = byId.get(event) ?? {};
-      if (!date || !isBefore(date, written)) report(`tells of ${event} before it happened`);
+      if (!date || isBefore(written, date) || (isBook && !isBefore(date, written))) {
+        report(`tells of ${event} before it happened`);
+      }
     }
-    for (const { about: subject, kind, value, events: shown } of facts) {
+    const told = new Set(facts.map((fact) => fact.id));
+    const others = [...errors.map(({ truth }) => truth), ...omits.map(({ fact }) => fact)];
+    for (const fact of [...facts, ...others]) {
+      const { about: subject, kind, events: shown } = fact;
       if (shown.length === 0 || !shown.every((event) => known.has(event))) {
         report(`does not say how it knows the ${kind} of ${subject}`);
       }
-      const truths: Record<string, unknown[]> = {
-        reason: subject === about ? [war?.reason] : [],
-        winner: subject === about ? [war?.winner] : [],
-        fighting: [persons.get(subject)?.manner.fighting],
-        deed: shown.map((event) => byId.get(event)?.outcome["deed"]),
-      };
-      if (!truths[kind]?.includes(value)) report(`is wrong about the ${kind} of ${subject}`);
+      if (!isTrue(fact, truth)) report(`is wrong about the ${kind} of ${subject}`);
+    }
+    for (const { id: fact } of others) {
+      if (told.has(fact)) report(`says ${fact}, but also does not`);
+    }
+    for (const { truth: fact, says } of errors) {
+      if (isTrue({ ...fact, ...says }, truth) && says.about === fact.about) {
+        report(`is right about the ${says.kind} of ${says.about}, which should be wrong`);
+      }
+    }
+    if ((kind === "mural") !== scenes.length > 0) report("is not a mural, or shows nothing");
+    for (const { event, figures } of scenes) {
+      // A heroic deed is shown together with the battle that it was part of.
+      const { participants = [], causes = [] } = byId.get(event) ?? {};
+      const present = [
+        ...participants,
+        ...causes.flatMap((cause) => byId.get(cause)?.participants ?? []),
+      ];
+      if (!known.has(event)) report(`shows ${event}, which it does not know`);
+      if (!figures.every(({ id }) => present.some((other) => other.id === id))) {
+        report(`shows someone who was not in ${event}`);
+      }
     }
   }
   return problems;

@@ -2,8 +2,8 @@ import type {
   Account,
   AncientSite,
   Brief,
+  Claim,
   Culture,
-  Fact,
   Organisation,
   Artifact,
   HistoryEvent,
@@ -240,6 +240,10 @@ export function createSettlementPage(
       ]),
     ]);
   }
+  const isTalk = ({ kind, copies }: Account) =>
+    (kind === "rumour" || kind === "legend") &&
+    copies.some(({ settlement, lost }) => settlement === id && !(lost && lost.year <= year));
+  rows.push(...createToldRow(isTalk, history, year, actions));
   const seated = history.organisations.filter(
     ({ seat, founded }) => seat === id && founded.year <= year,
   );
@@ -601,6 +605,9 @@ export function createSitePage(
       ]),
     ),
   ]);
+  const isAboutIt = ({ about, copies }: Account) =>
+    about === id || copies.some((copy) => copy.site === id);
+  rows.push(...createToldRow(isAboutIt, history, year, actions));
   if (lair && lair.since.year <= year) {
     const until = lair.until && lair.until.year <= year ? ` until year ${lair.until.year}` : "";
     rows.push([
@@ -704,45 +711,113 @@ export function createOrganisationPage(
   ];
 }
 
-/** Everything that is known about a book. */
+/** What an account is called. What is on a wall or only told has no title. */
+export function nameAccount({ id, kind, about }: Account, { names }: History): string {
+  return names.get(id) ?? `${toSentence(kind)} about ${names.get(about) ?? "something"}`;
+}
+
+/** What people wrote and tell about something, for its page. */
+function createToldRow(
+  about: (account: Account) => boolean,
+  history: History,
+  year: number,
+  actions: Actions,
+): [string, Child][] {
+  const told = history.accounts.filter(
+    ({ written, ...own }) => written.year <= year && about({ written, ...own }),
+  );
+  if (told.length === 0) return [];
+  const items = told.map((account) =>
+    create(
+      "li",
+      "",
+      createLink(nameAccount(account, history), () => actions.open(account.id)),
+      `, year ${account.written.year}`,
+    ),
+  );
+  return [["What people say", create("ul", "plain", ...items)]];
+}
+
+/** Everything that is known about a book, an inscription or a rumour. */
 export function createAccountPage(
   account: Account,
   history: History,
   year: number,
   actions: Actions,
 ): Node[] {
-  const { id, kind, about, written, author, viewpoint, copies, facts: told, events } = account;
+  const { kind, about, written, author, viewpoint, copies, facts: told, events } = account;
+  // Worlds from before 0.36.0 do not have these.
+  const { errors = [], omits = [], scenes = [] } = account as Partial<Account>;
   const linkTo = (other: string) =>
     createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
+  const linkToEvent = (id: string) => {
+    const event = history.eventById.get(id);
+    return createLink(event ? describeEvent(event, history.names) : "something", () =>
+      actions.open(id),
+    );
+  };
+  const describe = (fact: Claim) => describeFact(fact, linkTo, linkToEvent);
   const list = (items: readonly Child[][]) =>
     create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
-  const state =
-    written.year > year
-      ? `Not written until year ${written.year}`
-      : `Written in year ${written.year}`;
+  const isTold = kind === "rumour" || kind === "legend";
+  const [done, doing] = isTold ? ["Told since", "Not told"] : ["Written in", "Not written"];
   const rows: [string, Child][] = [
     ["Kind", toSentence(kind)],
     ["About", linkTo(about)],
-    ["Written by", linkTo(author)],
+    ...(author === undefined ? [] : [["Written by", linkTo(author)] satisfies [string, Child]]),
     ...(viewpoint === undefined
       ? []
       : [["On the side of", linkTo(viewpoint)] satisfies [string, Child]]),
     [
-      "Copies",
+      isTold ? "Told in" : author === undefined ? "Where" : "Copies",
       list(
-        copies.map(({ organisation, lost }) => [
-          linkTo(organisation),
-          lost && lost.year <= year ? `, lost in year ${lost.year}` : "",
+        copies.map(({ organisation, settlement, site, lost }) => [
+          linkTo(organisation ?? site ?? settlement!),
+          lost && lost.year <= year ? `, ${isTold ? "until" : "lost in"} year ${lost.year}` : "",
         ]),
       ),
     ],
-    ["Must say", list(told.map((fact) => describeFact(fact, linkTo)))],
   ];
+  if (told.length > 0) rows.push(["Says", list(told.map(describe))]);
+  if (errors.length > 0) {
+    rows.push([
+      "Gets wrong",
+      list(
+        errors.map(({ truth, says, because }) => [
+          ...describe(says),
+          ` (${reasonsToErr[because]}). The truth: `,
+          ...describe(truth),
+        ]),
+      ),
+    ]);
+  }
+  if (omits.length > 0) {
+    rows.push([
+      "Leaves out",
+      list(omits.map(({ fact, because }) => [...describe(fact), ` (${reasonsToErr[because]})`])),
+    ]);
+  }
+  if (scenes.length > 0) {
+    rows.push([
+      "Shows",
+      list(
+        scenes.map(({ event, figures, things }) => [
+          linkToEvent(event),
+          ...figures.flatMap(({ id }, i) => [i === 0 ? ": " : ", ", linkTo(id)]),
+          ...things.flatMap(({ kind, id }, i) => [
+            i === 0 && figures.length === 0 ? ": " : ", ",
+            kind === "army" ? "the army of " : kind === "settlement" ? "" : `the ${toWords(kind)} `,
+            linkTo(id),
+          ]),
+        ]),
+      ),
+    ]);
+  }
   const facts = create("dl", "");
   for (const [name, value] of rows) facts.append(create("dt", "", name), create("dd", "", value));
   return [
-    create("h2", "", history.names.get(id) ?? "Book"),
-    create("p", "note", state),
+    create("h2", "", nameAccount(account, history)),
+    create("p", "note", `${written.year > year ? `${doing} until` : done} year ${written.year}`),
     facts,
     create("h3", "", "What it is based on"),
     create(
@@ -752,6 +827,13 @@ export function createAccountPage(
     ),
   ];
 }
+
+const reasonsToErr: Record<Account["omits"][number]["because"], string> = {
+  loyalty: "out of loyalty",
+  pride: "out of pride",
+  fear: "out of fear",
+  hearsay: "nobody checked",
+};
 
 /** The brief for a content generator, just as it is in the bundle. */
 export function createBriefView(brief: Brief): HTMLElement {
@@ -763,16 +845,51 @@ export function createBriefView(brief: Brief): HTMLElement {
   );
 }
 
-/** One thing that a book has to say. */
-function describeFact({ about, kind, value }: Fact, linkTo: (id: string) => HTMLElement): Child[] {
-  const words = value.replaceAll("-", " ");
-  if (kind === "reason") return [`Why the war began: ${words}`];
-  if (kind === "winner") return [value === "nobody" ? "That nobody won" : `That the ${words} won`];
-  return [
-    kind === "fighting" ? "How " : "What ",
-    linkTo(about),
-    kind === "fighting" ? ` fought: ${words}` : ` did: ${words}`,
-  ];
+/** One thing that an account says. */
+function describeFact(
+  { about, kind, value, with: other }: Claim,
+  linkTo: (id: string) => HTMLElement,
+  linkToEvent: (id: string) => HTMLElement,
+): Child[] {
+  const words = toWords(value);
+  const it = linkTo(about);
+  const number = Number(value).toLocaleString("en-GB");
+  switch (kind) {
+    case "reason":
+      return [`Why the war began: ${words}`];
+    case "winner":
+      return [value === "nobody" ? "Nobody won" : `The ${words} won`];
+    case "deaths":
+      return [`${number} died in `, it];
+    case "fighting":
+      return ["How ", it, ` fought: ${words}`];
+    case "deed":
+      return ["What ", it, ` did: ${words}`];
+    case "remembered":
+      return value === "weapon"
+        ? [it, " carried ", linkTo(other!)]
+        : [it, value === "victory" ? " won: " : " lost: ", linkToEvent(other!)];
+    case "mark":
+      return ["What people know ", it, ` by: ${words}`];
+    case "place":
+      return [it, value === "buried" ? " is in the grave at " : " was lost at ", linkTo(other!)];
+    case "haunted":
+      return ["The dead ", linkTo(other!), ` walks at `, it, `, as a ${words}`];
+    case "dwellers":
+      return [`${toSentence(value)} live at `, it];
+    case "count":
+      return [`There are ${number} of them`];
+    case "fall":
+      return ["Why ", it, ` fell: ${words}`];
+    case "people":
+      return [`${number} people once lived in `, it];
+    case "cause":
+      return ["What ", it, ` died of: ${words}`];
+    case "act":
+      return ["What people thank or fear ", it, ` for: ${words}`];
+    default:
+      return [`${toSentence(kind)} of `, it, `: ${words}`];
+  }
 }
 
 const gained: Record<Artifact["owners"][number]["how"], string> = {
@@ -806,6 +923,9 @@ export function createArtifactPage(
     ["Kind", `${toSentence(kind)}, in the way of ${people.replaceAll("-", " ")}`],
     ["Made", describeDate(made)],
     ["Maker", linkTo(maker)],
+    ...(artifact.mark
+      ? [["Known by", toSentence(artifact.mark.kind)] satisfies [string, Child]]
+      : []),
     ["Made in", linkTo(settlement)],
     ...createCultureRow(artifact, history, actions),
     [

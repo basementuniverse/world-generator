@@ -1310,6 +1310,47 @@
       },
       "type": "array"
     },
+    "marks": {
+      "items": {
+        "additionalProperties": false,
+        "description": "Something that people know an artifact by. Two of the same kind only share one when all are in use.",
+        "properties": {
+          "description": {
+            "description": "What it looks like, in one sentence.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "names": {
+            "description": "For an inscription: whether it names the first owner or the maker.",
+            "enum": [
+              "owner",
+              "maker"
+            ]
+          },
+          "on": {
+            "description": "The kinds of artifact that can have it.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "on"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "name": {
       "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
       "type": "string"
@@ -2239,6 +2280,13 @@
                     "open"
                   ]
                 },
+                "shows": {
+                  "description": "Whether it has words or pictures of what happened. Only `tomb`, `monument` and `shrine` can have them.",
+                  "enum": [
+                    "inscription",
+                    "mural"
+                  ]
+                },
                 "size": {
                   "enum": [
                     "small",
@@ -2926,6 +2974,7 @@
     "buildings",
     "artifacts",
     "sites",
+    "marks",
     "weaknesses",
     "hauntings",
     "dwellers",

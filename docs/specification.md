@@ -178,6 +178,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Languages | Sounds, name stems, name structures and how languages change over time |
 | Places and features | Kinds of site and building, and what each can contain |
 | Sites | Kinds of tomb, ruin, battlefield, monument, shrine, mine, old road and lair: why each comes about, how often, on which ground, and what each can contain. Each culture says which tombs it builds |
+| Marks | What people know an artifact by, such as a red stone or the name of its maker, and which kinds of artifact can have it |
 | Dwellers | Who moves into places that people have left: which places, how soon, how many, and how dangerous they are |
 | Local stories | Patterns for small events within a settlement or site (section 8.2) |
 | Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
@@ -431,9 +432,24 @@ Every site says how the land around it lies: how steep it is, which way it falls
 
 **The dead who do not rest.** Someone who died by violence can haunt their tomb. They still fight as they did in life, so anybody who learns how they fought can work out their weakness. Most of their tombs also hold a named weapon, either their own or one made to be buried with them. The site records the weakness, and also the one fact that leads to it. That fact is what an account has to include.
 
-**Books about wars.** Within a few years after a war, chroniclers in one of its realms can write a book about it, more often on the winning side. The book says which events it is based on, whose side it takes, who has a copy, and which facts it must include: why the war began, who won, the heroic deeds, and how those who led it fought. A fact has the same id wherever it appears, so a game can find every book that gives away the weakness of a haunting. A copy is lost when its settlement is.
+**Accounts.** Whatever people wrote, painted or tell about the past is an account. There are six kinds:
+
+| Kind | About | Where it is |
+| --- | --- | --- |
+| Book | A war | In the libraries of organisations |
+| Life | Someone who haunts their tomb | The same |
+| Inscription | Whoever or whatever a tomb, monument or shrine is for | On a feature of that site |
+| Mural | The same, as up to three scenes. Each lists the figures and things in it | The same |
+| Rumour | Who moved into an empty place, which of the dead walk, or where an artifact was lost | Told in the three nearest settlements |
+| Legend | A site that everybody has heard of | Told in the eight nearest settlements |
+
+**What accounts get wrong.** An account has `facts`, which are true, `errors`, which hold the truth together with what it says instead, and `omits`, which it leaves out. Each error and omission has a reason: loyalty, pride, fear or hearsay. A book leaves out the deeds of an enemy, or gives them to somebody on its own side. The losers say that nobody won. A grave hides a defeat, and a rumour turns nine bandits into twenty. One thing is never wrong in any account: how somebody fought. Whoever finds that fact can rely on it.
+
+**Books about wars.** Within a few years after a war, chroniclers in one of its realms can write a book about it, more often on the winning side. Sometimes the other side answers with one of its own, so two books can disagree. A book says which events it is based on, whose side it takes, who has a copy, and which facts it must include: why the war began, who won, how many died, the heroic deeds, and how those who led it fought. It also sets each of them apart by what they are remembered for: a deed, a named weapon and what people know it by, or the largest battle that they won or lost. A fact has the same id wherever it appears, so a game can find every book that gives away the weakness of a haunting. A copy is lost when its settlement is.
 
 **Lives of the dead.** When a haunting begins and no book that is left tells how that person fought, the nearest chroniclers write a book about their life. If every such book is lost later, somebody writes another. A haunting therefore always has a clue, as long as anybody writes at all. If nobody does, the tomb's brief lists no clues, and the game has to place one itself.
+
+**Rumours.** A rumour begins within two years of what it is about, and ends when whoever moved in is gone. One about the dead says who walks where, but leaves out how to beat them, because nobody who tells it knows.
 
 **Truth and accounts are kept apart.** The event log is always true. An account may be wrong, and the bundle records exactly how. A game can therefore let a player discover that two books disagree, and know which is right.
 
@@ -458,6 +474,8 @@ A **brief** is a set of instructions for one piece of content. It is how the gen
 A brief repeats what its record says, and the names of what it refers to, so that a content generator rarely has to join files. Where it uses an id, that thing has a record, and often a brief too. A secret is a fact that the content must not tell, because a player has to find it out elsewhere. The tomb of someone who haunts it says how to beat them under `hidden`, lists every copy of the books that give a clue, and keeps the fact itself secret. The brief of that person keeps the same secret.
 
 **Sites.** The brief of a site says what it is and what it is about, how the land lies, what condition it is in, who lives there now, and which events it remembers. Its features are listed as for tombs. A ruin lists every building that stood there.
+
+**Accounts.** The brief of an account lists what it must say under `facts`, if it is true, and under `claims`, if it is not. The content must not show which is which. The game finds the errors and omissions under `hidden`, and the facts behind them are secret. The brief of a site lists its inscriptions and murals, and those have briefs of their own.
 
 **Tombs.** A tomb's brief lists its features from the outside in. Each says how large it is, how many there are, and which feature it is reached from. It also says what closes the way into it and how to get past, and what sets off a trap and what the trap does. This is still not a layout. Whoever haunts it has a strength from 0 to 1, and the artifact they fight with if they have one. Their weakness is a condition (who has to do what, and when) and its effect (how much of their attack, defence, speed, senses or hostility they lose). The ruleset explains every weakness in a sentence.
 

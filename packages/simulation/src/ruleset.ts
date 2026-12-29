@@ -23,6 +23,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     sites,
     hauntings,
     dwellers,
+    marks,
     organisations,
     alignment,
     gods,
@@ -198,6 +199,10 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     if (purpose === "battlefield" && (lost.length !== 1 || lost[0]!.chance < 1)) {
       problems.push(`the site "${id}" needs one feature for what was lost that is always there`);
     }
+    const canShow = purpose === "tomb" || purpose === "monument" || purpose === "shrine";
+    if (!canShow && features.some(({ shows }) => shows)) {
+      problems.push(`the site "${id}" cannot have inscriptions or murals`);
+    }
     if (purpose === "lair" && !dwellers.some((own) => own.in.includes(id))) {
       problems.push(`the site "${id}" needs somebody who can live there`);
     }
@@ -217,6 +222,10 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     if ([after, count, strength].some(({ least, most }) => least > most)) {
       problems.push(`the dwellers "${id}" have more at least than at most`);
     }
+  }
+  checkNames("marks", marks);
+  for (const { id, on } of marks) {
+    for (const kind of on) checkKnown(id, kind, artifacts, "kind of artifact");
   }
   checkNames("artifacts", artifacts);
   for (const { id, material } of artifacts) {

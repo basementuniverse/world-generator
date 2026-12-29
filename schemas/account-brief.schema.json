@@ -4,7 +4,166 @@
   "properties": {
     "hidden": {
       "description": "What the game needs to know, but the content must not tell. It can show it in what happens.",
-      "properties": {},
+      "properties": {
+        "errors": {
+          "description": "What it gets wrong: what is true, and what it says instead.",
+          "items": {
+            "properties": {
+              "because": {
+                "description": "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked.",
+                "enum": [
+                  "loyalty",
+                  "pride",
+                  "fear",
+                  "hearsay"
+                ]
+              },
+              "says": {
+                "description": "Something that is said, but is not true. It is written like a fact.",
+                "properties": {
+                  "about": {
+                    "description": "The person or other record that it is about.",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "What it says about them, such as `fighting`.",
+                    "type": "string"
+                  },
+                  "value": {
+                    "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+                    "type": "string"
+                  },
+                  "with": {
+                    "description": "What else it is about, such as a battle, an artifact, a person or a site.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "about",
+                  "kind",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "truth": {
+                "description": "Something that is true, and that others can know, write down or get wrong.",
+                "properties": {
+                  "about": {
+                    "description": "The person or other record that it is about.",
+                    "type": "string"
+                  },
+                  "events": {
+                    "description": "Where it showed, as far as this source knows.",
+                    "items": {
+                      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "What it says about them, such as `fighting`.",
+                    "type": "string"
+                  },
+                  "value": {
+                    "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+                    "type": "string"
+                  },
+                  "with": {
+                    "description": "What else it is about, such as a battle, an artifact, a person or a site.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "about",
+                  "kind",
+                  "value",
+                  "events"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "truth",
+              "says",
+              "because"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "omits": {
+          "description": "What it leaves out, although it belongs to what it tells.",
+          "items": {
+            "properties": {
+              "because": {
+                "description": "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked.",
+                "enum": [
+                  "loyalty",
+                  "pride",
+                  "fear",
+                  "hearsay"
+                ]
+              },
+              "fact": {
+                "description": "Something that is true, and that others can know, write down or get wrong.",
+                "properties": {
+                  "about": {
+                    "description": "The person or other record that it is about.",
+                    "type": "string"
+                  },
+                  "events": {
+                    "description": "Where it showed, as far as this source knows.",
+                    "items": {
+                      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "id": {
+                    "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "description": "What it says about them, such as `fighting`.",
+                    "type": "string"
+                  },
+                  "value": {
+                    "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+                    "type": "string"
+                  },
+                  "with": {
+                    "description": "What else it is about, such as a battle, an artifact, a person or a site.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "about",
+                  "kind",
+                  "value",
+                  "events"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "fact",
+              "because"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "errors",
+        "omits"
+      ],
       "type": "object"
     },
     "id": {
@@ -19,12 +178,15 @@
       "description": "Suggestions, which can be ignored.",
       "properties": {
         "tone": {
-          "description": "How its side would tell it, after a victory, a defeat, or a war nobody won. `fearful` is for the life of someone who does not rest.",
+          "description": "How its side would tell it: `proud` of a victory or a hero, `bitter` after a defeat, `weary` after a war nobody won, `fearful` of someone or something dangerous, `mournful` for the dead, `devout` about a god, and `wondering` about something old.",
           "enum": [
             "proud",
             "bitter",
             "weary",
-            "fearful"
+            "fearful",
+            "mournful",
+            "devout",
+            "wondering"
           ]
         }
       },
@@ -37,19 +199,54 @@
       "description": "What the content has to have, show or say.",
       "properties": {
         "about": {
-          "description": "The war or person that it is about.",
+          "description": "The war, person, settlement, god, site or artifact that it is about.",
           "type": "string"
         },
         "author": {
-          "description": "The organisation that wrote it.",
+          "description": "The organisation that wrote it. Only a `book` or a `life` has one.",
           "type": "string"
+        },
+        "claims": {
+          "description": "What it must also say, although it is wrong. Nothing in it shows that this is not true.",
+          "items": {
+            "description": "Something that is said, but is not true. It is written like a fact.",
+            "properties": {
+              "about": {
+                "description": "The person or other record that it is about.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "What it says about them, such as `fighting`.",
+                "type": "string"
+              },
+              "value": {
+                "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+                "type": "string"
+              },
+              "with": {
+                "description": "What else it is about, such as a battle, an artifact, a person or a site.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "about",
+              "kind",
+              "value"
+            ],
+            "type": "object"
+          },
+          "type": "array"
         },
         "copies": {
           "description": "Where it can be found.",
           "items": {
             "properties": {
+              "feature": {
+                "description": "Where it is in the site.",
+                "type": "string"
+              },
               "lost": {
-                "description": "When it was lost, together with the settlement.",
+                "description": "When it was lost, together with the settlement, or when people stopped telling it.",
                 "properties": {
                   "day": {
                     "description": "Day 0 is the spring equinox.",
@@ -72,13 +269,14 @@
                 "type": "string"
               },
               "settlement": {
+                "description": "Where that is, or where people tell it.",
+                "type": "string"
+              },
+              "site": {
+                "description": "The site that it is part of.",
                 "type": "string"
               }
             },
-            "required": [
-              "organisation",
-              "settlement"
-            ],
             "type": "object"
           },
           "minItems": 1,
@@ -119,7 +317,11 @@
                 "type": "string"
               },
               "value": {
-                "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+                "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+                "type": "string"
+              },
+              "with": {
+                "description": "What else it is about, such as a battle, an artifact, a person or a site.",
                 "type": "string"
               }
             },
@@ -135,18 +337,88 @@
           "type": "array"
         },
         "kind": {
-          "description": "`book` is about a war, and `life` is about someone who haunts their tomb. More will be added.",
-          "type": "string"
+          "description": "A `book` is about a war, and a `life` about someone who haunts their tomb. An `inscription` or a `mural` is part of a site. People tell each other a `rumour`, which few have heard, and a `legend`, which everybody has.",
+          "enum": [
+            "book",
+            "life",
+            "inscription",
+            "mural",
+            "rumour",
+            "legend"
+          ]
         },
         "people": {
-          "description": "The people whose way of writing it shows.",
+          "description": "The people whose way of writing or telling it shows.",
           "type": "string"
+        },
+        "scenes": {
+          "description": "Who and what can be seen on a `mural`.",
+          "items": {
+            "properties": {
+              "event": {
+                "description": "What it shows.",
+                "type": "string"
+              },
+              "figures": {
+                "items": {
+                  "properties": {
+                    "id": {
+                      "description": "A person or a god.",
+                      "type": "string"
+                    },
+                    "role": {
+                      "description": "Their part in the event, such as `hero`.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "role"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "things": {
+                "items": {
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "description": "An `army` of a realm, a `settlement`, or the kind of an artifact, such as `sword`.",
+                      "type": "string"
+                    },
+                    "of": {
+                      "description": "The figure who carries it.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "event",
+              "figures",
+              "things"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
         },
         "viewpoint": {
           "description": "The realm on whose side it is. If this is left out, its author belonged to none.",
           "type": "string"
         },
         "written": {
+          "description": "When it was written, made or first told.",
           "properties": {
             "day": {
               "description": "Day 0 is the spring equinox.",
@@ -169,11 +441,11 @@
         "kind",
         "about",
         "written",
-        "author",
         "people",
         "events",
         "facts",
-        "copies"
+        "copies",
+        "claims"
       ],
       "type": "object"
     },
@@ -212,7 +484,11 @@
             "type": "string"
           },
           "value": {
-            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+            "type": "string"
+          },
+          "with": {
+            "description": "What else it is about, such as a battle, an artifact, a person or a site.",
             "type": "string"
           }
         },

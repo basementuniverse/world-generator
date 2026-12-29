@@ -19,8 +19,11 @@ import { findLairs } from "./lairs.ts";
 import { findLegends } from "./legends.ts";
 import { createLibrary } from "./library.ts";
 import { writeLives } from "./lives.ts";
+import { markArtifacts } from "./marks.ts";
 import { foundOrganisations } from "./organisations.ts";
+import { spreadRumours } from "./rumours.ts";
 import { buildSites } from "./sites.ts";
+import { writeOnWalls } from "./walls.ts";
 
 /** What a history left behind. */
 export interface Legacy {
@@ -45,20 +48,33 @@ export function createLegacy(
   years: number,
   ruleset: Ruleset,
   land: Land,
-  history: History,
+  { artifacts: plain, ...rest }: History,
 ): Legacy {
   // Each stage has its own streams, because one world can need the legacy of two different years.
   const streams = new RandomStreams(seed);
+  const history: History = { ...rest, artifacts: markArtifacts(ruleset, plain, streams) };
   const { sites, events: built } = buildSites(seed, years, ruleset, land, history, streams);
   const tombs = sites.filter(({ purpose }) => purpose === "tomb");
   const haunted = findHauntings(seed, years, ruleset, history, tombs, streams);
   const settled = findLairs(seed, years, ruleset, history, sites, streams);
   const known = [...history.events, ...built, ...haunted, ...settled];
-  findLegends(ruleset, history, sites, new Map(known.map((event) => [event.id, event])));
+  const byId = new Map(known.map((event) => [event.id, event]));
+  findLegends(ruleset, history, sites, byId);
   const { organisations, events: founded } = foundOrganisations(seed, ruleset, history);
   const library = createLibrary(seed, ruleset, history, organisations);
   const books = writeAccounts(seed, years, history, library, streams);
   const lives = writeLives(seed, years, history, library, tombs, books.accounts);
+  const walls = writeOnWalls(seed, ruleset, history, sites, built, streams);
+  const told = spreadRumours(
+    seed,
+    years,
+    ruleset,
+    history,
+    history.artifacts,
+    sites,
+    byId,
+    streams,
+  );
   const graves = new Map(tombs.map((site) => [site.person, site]));
   /** The site that each artifact is in. */
   const holders = new Map(
@@ -97,7 +113,7 @@ export function createLegacy(
     }),
     sites,
     organisations,
-    accounts: [...books.accounts, ...lives.accounts],
+    accounts: [...books.accounts, ...lives.accounts, ...walls, ...told],
     eras: findEras(seed, years, history),
   };
 }

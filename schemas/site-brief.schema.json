@@ -670,6 +670,27 @@
           "description": "The settlement that it belongs to or is near, if there was one. For a ruin, it is the one that was there.",
           "type": "string"
         },
+        "shows": {
+          "description": "What is written or painted there.",
+          "items": {
+            "properties": {
+              "account": {
+                "description": "The inscription or mural, whose own brief says what is on it.",
+                "type": "string"
+              },
+              "feature": {
+                "description": "Where it is.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "feature",
+              "account"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
         "style": {
           "description": "The way in which it was built, as in the ruleset. If this is left out, nobody built it.",
           "type": "string"
@@ -700,6 +721,7 @@
         "biome",
         "rock",
         "remembers",
+        "shows",
         "occupants"
       ],
       "type": "object"
@@ -739,7 +761,11 @@
             "type": "string"
           },
           "value": {
-            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+            "type": "string"
+          },
+          "with": {
+            "description": "What else it is about, such as a battle, an artifact, a person or a site.",
             "type": "string"
           }
         },

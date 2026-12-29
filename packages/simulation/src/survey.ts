@@ -57,6 +57,10 @@ export const measures = {
   lairs: "places that something moved into",
   legends: "legendary sites",
   accounts: "books about wars",
+  disagreeing: "wars that both sides wrote about",
+  walls: "inscriptions and murals",
+  rumours: "rumours and legends",
+  wrong: "% of accounts that get something wrong",
   lives: "lives of the dead who haunt their tombs",
   famines: "famines, each century",
   events: "events",
@@ -101,6 +105,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   const artifacts = read<Artifact>("records/artifacts.ndjson");
   const sites = read<Site>("records/sites.ndjson");
   const accounts = read<Account>("legacy/accounts.ndjson");
+  const books = accounts.filter(({ kind }) => kind === "book");
   const count = (purpose: Site["purpose"]) =>
     sites.filter((site) => site.purpose === purpose).length;
   /** Haunted tombs of those who fought in a war, with something in them that is worth finding. */
@@ -230,7 +235,11 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       oldRoads: count("old-road"),
       lairs: sites.filter(({ lair }) => lair).length,
       legends: sites.filter(({ legend }) => legend).length,
-      accounts: accounts.filter(({ kind }) => kind === "book").length,
+      accounts: books.length,
+      disagreeing: books.length - new Set(books.map(({ about }) => about)).size,
+      walls: accounts.filter(({ kind }) => kind === "inscription" || kind === "mural").length,
+      rumours: accounts.filter(({ kind }) => kind === "rumour" || kind === "legend").length,
+      wrong: percent(accounts.filter(({ errors }) => errors.length > 0).length, accounts.length),
       lives: accounts.filter(({ kind }) => kind === "life").length,
       famines: each("famine"),
       events: events.length,

@@ -358,6 +358,8 @@ export function createNames(
     nameAfter(id, waysOf(seat, founded), [kind, "organisation"], seat, founded);
   }
   for (const { id, kind, about, author, written } of accounts) {
+    // What is on a wall or only told has no title.
+    if (author === undefined) continue;
     nameAfter(id, waysOf(seats.get(author)!, written), [kind], about, written);
   }
 
