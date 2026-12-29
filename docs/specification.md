@@ -186,7 +186,12 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 
 A people is a species or race. A culture is a way of life. They are separate, so one culture can include several peoples, and one people can have many cultures.
 
-The code must not mention any particular people, resource or biome. The included ruleset starts with two contrasting peoples, humans and dwarves, and grows once the simulation is balanced.
+The code must not mention any particular people, resource or biome. The included ruleset has six peoples: humans, dwarves, elves, orcs, goblins and halflings. The last four were added as data alone, once the simulation was balanced for the first two. To add a people, a ruleset needs:
+
+- the people: the land that suits them, how long they live, how they choose rulers, what they are usually like, how fast they grow, and how many there are at the beginning
+- one culture, one language and one religion to begin with, which can use customs, building styles, gods and tenets that others use too
+
+Everyone shares the land, so a ruleset with more peoples should begin with fewer of each. If each of the six began with as many as the first two once did, there would be three times as many wars.
 
 ## 6. Before history begins
 
@@ -623,18 +628,18 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - the share of events that needed a nudge, how many special events there were, and in how many of them a god took part
 - how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet
 
-These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last two columns are for seeds 1 to 100. "Usual" leaves out the lowest and the highest tenth of the worlds.
+These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last three columns are for seeds 1 to 100. The first two of them had two peoples, and the last has six. "Usual" leaves out the lowest and the highest tenth of the worlds.
 
-| Measure | Acceptable range | Version 0.18.0 | Version 0.31.0 |
-| --- | --- | --- | --- |
-| Realms at the end | usual within 4 to 20 | 8 to 17 | 8 to 16 |
-| Wars each century | usual within 2 to 20 | 6.3 to 16 | 5 to 14.7 |
-| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 | 0 to 2 |
-| Longest chain of causes, in events | usual at least 10 | 19 to 39 | 20 to 47 |
-| Share of all people in the largest realm | usual below 60% | 27 to 56% | 24 to 51% |
-| Wars won by the attackers | middle between 50 and 75% | 64% | 64% |
-| Years that a fallen realm lasted | middle at least 30 | 35 | 37 |
-| Worlds with only one realm after 200 years | below 5% of worlds | 2% | 1% |
+| Measure | Acceptable range | Version 0.18.0 | Version 0.31.0 | Version 0.33.0 |
+| --- | --- | --- | --- | --- |
+| Realms at the end | usual within 4 to 20 | 8 to 17 | 8 to 16 | 6 to 16 |
+| Wars each century | usual within 2 to 20 | 6.3 to 16 | 5 to 14.7 | 8.3 to 18 |
+| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 | 0 to 2 | 0 to 3 |
+| Longest chain of causes, in events | usual at least 10 | 19 to 39 | 20 to 47 | 21 to 50 |
+| Share of all people in the largest realm | usual below 60% | 27 to 56% | 24 to 51% | 21 to 50% |
+| Wars won by the attackers | middle between 50 and 75% | 64% | 64% | 57% |
+| Years that a fallen realm lasted | middle at least 30 | 35 | 37 | 41 |
+| Worlds with only one realm after 200 years | below 5% of worlds | 2% | 1% | 1% |
 
 A change to the simulation that leaves these ranges says so, and either corrects it or proposes a new range. You remain the judge of whether the histories are worth reading.
 
@@ -657,6 +662,6 @@ A change to the simulation that leaves these ranges says so, and either corrects
 - steering a history while it runs, saved as a scenario file so the result can be repeated
 - a simulated history of the gods, and gods or magic that act during history
 - a readable guide to the world for tabletop games, made from a bundle
-- more peoples and alternative rulesets
+- alternative rulesets, and more peoples
 
 The [roadmap](roadmap.md) gives the order of work.

@@ -175,7 +175,7 @@ test("two diseases never begin in one place at one time", () => {
 });
 
 const settings = resolveSettings({
-  seed: "8",
+  seed: "3",
   size: { columns: 64, rows: 64 },
   terrainSpacing: 2500,
   years: 300,

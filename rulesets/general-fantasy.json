@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -691,12 +691,12 @@
         "warcraft": 0.5,
         "stewardship": 0.5
       },
-      "growth": 0.016,
-      "density": 8,
+      "growth": 0.014,
+      "density": 7.5,
       "knows": ["farming"],
       "restlessness": 0.6,
       "start": {
-        "people": 9000,
+        "people": 3200,
         "reach": 60
       }
     },
@@ -737,13 +737,193 @@
         "warcraft": 0.55,
         "stewardship": 0.55
       },
-      "growth": 0.012,
-      "density": 4,
+      "growth": 0.0105,
+      "density": 3.6,
       "knows": ["masonry"],
       "restlessness": 0.25,
       "start": {
-        "people": 7000,
+        "people": 2600,
         "reach": 160
+      }
+    },
+    {
+      "id": "elves",
+      "colour": "#2f8f6b",
+      "home": {
+        "biomes": {
+          "broadleaf-forest": 1,
+          "mixed-forest": 1,
+          "temperate-rainforest": 1,
+          "boreal-forest": 0.9,
+          "rainforest": 0.9,
+          "dry-woodland": 0.7,
+          "mountain-meadow": 0.6,
+          "grassland": 0.6,
+          "marsh": 0.5,
+          "savanna": 0.4,
+          "steppe": 0.4,
+          "scrubland": 0.3,
+          "tundra": 0.2
+        },
+        "soil": 0.25,
+        "mountains": 0,
+        "least": 4
+      },
+      "life": {
+        "adult": 45,
+        "old": 420,
+        "children": 2.2
+      },
+      "succession": "eldest",
+      "temperament": {
+        "ambition": 0.35,
+        "boldness": 0.45,
+        "honour": 0.65,
+        "warcraft": 0.55,
+        "stewardship": 0.5
+      },
+      "growth": 0.0105,
+      "density": 4.8,
+      "restlessness": 0.2,
+      "start": {
+        "people": 2400,
+        "reach": 120
+      }
+    },
+    {
+      "id": "orcs",
+      "colour": "#8a2f3a",
+      "home": {
+        "biomes": {
+          "steppe": 1,
+          "scrubland": 1,
+          "savanna": 1,
+          "tundra": 0.9,
+          "dry-woodland": 0.9,
+          "bare-mountain": 0.8,
+          "mountain-meadow": 0.8,
+          "grassland": 0.8,
+          "boreal-forest": 0.7,
+          "mixed-forest": 0.6,
+          "broadleaf-forest": 0.6,
+          "desert": 0.5,
+          "rainforest": 0.5,
+          "temperate-rainforest": 0.5,
+          "marsh": 0.5
+        },
+        "soil": 0.2,
+        "mountains": 0,
+        "least": 4
+      },
+      "life": {
+        "adult": 14,
+        "old": 52,
+        "children": 3.2
+      },
+      "succession": "chosen",
+      "temperament": {
+        "ambition": 0.65,
+        "boldness": 0.7,
+        "honour": 0.4,
+        "warcraft": 0.6,
+        "stewardship": 0.35
+      },
+      "growth": 0.0145,
+      "density": 4.5,
+      "restlessness": 0.7,
+      "start": {
+        "people": 2200,
+        "reach": 100
+      }
+    },
+    {
+      "id": "goblins",
+      "colour": "#b5a42a",
+      "home": {
+        "biomes": {
+          "marsh": 1,
+          "boreal-forest": 1,
+          "bare-mountain": 1,
+          "mountain-meadow": 0.8,
+          "mixed-forest": 0.8,
+          "temperate-rainforest": 0.8,
+          "rainforest": 0.8,
+          "tundra": 0.7,
+          "scrubland": 0.7,
+          "broadleaf-forest": 0.7,
+          "dry-woodland": 0.6,
+          "steppe": 0.5,
+          "grassland": 0.5,
+          "savanna": 0.5,
+          "desert": 0.2
+        },
+        "soil": 0.1,
+        "mountains": 0.3,
+        "least": 4
+      },
+      "life": {
+        "adult": 11,
+        "old": 42,
+        "children": 3.6
+      },
+      "succession": "chosen",
+      "temperament": {
+        "ambition": 0.55,
+        "boldness": 0.35,
+        "honour": 0.25,
+        "warcraft": 0.45,
+        "stewardship": 0.45
+      },
+      "growth": 0.015,
+      "density": 4.2,
+      "restlessness": 0.65,
+      "start": {
+        "people": 2000,
+        "reach": 100
+      }
+    },
+    {
+      "id": "halflings",
+      "colour": "#d58fae",
+      "home": {
+        "biomes": {
+          "grassland": 1,
+          "broadleaf-forest": 1,
+          "mixed-forest": 0.9,
+          "dry-woodland": 0.9,
+          "savanna": 0.7,
+          "mountain-meadow": 0.7,
+          "temperate-rainforest": 0.6,
+          "steppe": 0.6,
+          "rainforest": 0.4,
+          "scrubland": 0.4,
+          "boreal-forest": 0.4,
+          "marsh": 0.3
+        },
+        "soil": 0.6,
+        "mountains": 0,
+        "least": 4
+      },
+      "life": {
+        "adult": 25,
+        "old": 95,
+        "children": 3
+      },
+      "succession": "eldest",
+      "temperament": {
+        "ambition": 0.25,
+        "boldness": 0.35,
+        "honour": 0.6,
+        "warcraft": 0.35,
+        "stewardship": 0.7
+      },
+      "growth": 0.012,
+      "density": 8,
+      "knows": ["farming"],
+      "restlessness": 0.15,
+      "start": {
+        "people": 1800,
+        "reach": 50
       }
     }
   ],
@@ -825,6 +1005,160 @@
         "battlefield": "cairn"
       },
       "language": "deep-speech"
+    },
+    {
+      "id": "forest-courts",
+      "people": "elves",
+      "values": {
+        "honour": 0.6,
+        "glory": 0.45,
+        "wealth": 0.35,
+        "tradition": 0.7,
+        "openness": 0.35,
+        "freedom": 0.55
+      },
+      "customs": [
+        "bow-and-name",
+        "night-of-masks",
+        "songs-of-truth",
+        "chosen-name",
+        "news-for-supper",
+        "oath-before-elders"
+      ],
+      "style": "tall-stone",
+      "fights": {
+        "clever-tricks": 1.5,
+        "spares-the-defeated": 1.3,
+        "ambush-and-raid": 1.2,
+        "burns-the-land": 0.3,
+        "patient-siege": 0.8
+      },
+      "makes": {
+        "bow": 1,
+        "sword": 0.6,
+        "spear": 0.5
+      },
+      "graves": {
+        "home": "chamber-tomb",
+        "battlefield": "barrow"
+      },
+      "language": "woodland-speech"
+    },
+    {
+      "id": "war-camps",
+      "people": "orcs",
+      "values": {
+        "honour": 0.4,
+        "glory": 0.75,
+        "wealth": 0.45,
+        "tradition": 0.45,
+        "openness": 0.4,
+        "freedom": 0.6
+      },
+      "customs": [
+        "clasped-arms",
+        "victory-feast",
+        "weapon-on-the-door",
+        "first-hunt",
+        "guest-at-the-gate",
+        "trial-by-combat"
+      ],
+      "style": "spiked-timber",
+      "fights": {
+        "leads-the-charge": 1.6,
+        "single-combat": 1.4,
+        "burns-the-land": 1.3,
+        "strict-drill": 0.8,
+        "strong-defence": 0.6,
+        "spares-the-defeated": 0.5
+      },
+      "makes": {
+        "axe": 1,
+        "spear": 0.6,
+        "warhammer": 0.4
+      },
+      "graves": {
+        "home": "barrow",
+        "battlefield": "cairn"
+      },
+      "language": "steppe-speech"
+    },
+    {
+      "id": "burrow-gangs",
+      "people": "goblins",
+      "values": {
+        "honour": 0.3,
+        "glory": 0.4,
+        "wealth": 0.7,
+        "tradition": 0.35,
+        "openness": 0.35,
+        "freedom": 0.65
+      },
+      "customs": [
+        "silent-nod",
+        "market-feast",
+        "mourning-year",
+        "first-work",
+        "news-for-supper",
+        "payment-for-harm"
+      ],
+      "style": "ringed-stone",
+      "fights": {
+        "ambush-and-raid": 1.7,
+        "clever-tricks": 1.5,
+        "burns-the-land": 1.2,
+        "leads-the-charge": 0.5,
+        "single-combat": 0.4,
+        "strict-drill": 0.7
+      },
+      "makes": {
+        "dagger": 1,
+        "bow": 0.5,
+        "spear": 0.4
+      },
+      "graves": {
+        "home": "cairn",
+        "battlefield": "cairn"
+      },
+      "language": "under-speech"
+    },
+    {
+      "id": "green-hills",
+      "people": "halflings",
+      "values": {
+        "honour": 0.6,
+        "glory": 0.25,
+        "wealth": 0.5,
+        "tradition": 0.6,
+        "openness": 0.65,
+        "freedom": 0.55
+      },
+      "customs": [
+        "shared-cup",
+        "harvest-feast",
+        "gifts-to-strangers",
+        "first-work",
+        "open-door",
+        "payment-for-harm"
+      ],
+      "style": "under-turf",
+      "fights": {
+        "strong-defence": 1.5,
+        "clever-tricks": 1.3,
+        "spares-the-defeated": 1.4,
+        "leads-the-charge": 0.5,
+        "burns-the-land": 0.3
+      },
+      "makes": {
+        "dagger": 0.7,
+        "bow": 0.7,
+        "spear": 0.5
+      },
+      "graves": {
+        "home": "barrow",
+        "battlefield": "barrow"
+      },
+      "language": "hill-speech"
     }
   ],
   "languages": [
@@ -1851,6 +2185,1778 @@
           "when": "low"
         }
       ]
+    },
+    {
+      "id": "woodland-speech",
+      "stems": [
+        {
+          "form": "Ael",
+          "meaning": "star"
+        },
+        {
+          "form": "Aru",
+          "meaning": "dawn"
+        },
+        {
+          "form": "Bel",
+          "meaning": "great"
+        },
+        {
+          "form": "Cael",
+          "meaning": "sky"
+        },
+        {
+          "form": "Cel",
+          "meaning": "song"
+        },
+        {
+          "form": "Cor",
+          "meaning": "ring"
+        },
+        {
+          "form": "Dae",
+          "meaning": "shadow"
+        },
+        {
+          "form": "Del",
+          "meaning": "fern"
+        },
+        {
+          "form": "Elu",
+          "meaning": "dew"
+        },
+        {
+          "form": "Ena",
+          "meaning": "first"
+        },
+        {
+          "form": "Era",
+          "meaning": "grass"
+        },
+        {
+          "form": "Fae",
+          "meaning": "spirit"
+        },
+        {
+          "form": "Fal",
+          "meaning": "wave"
+        },
+        {
+          "form": "Fin",
+          "meaning": "hair"
+        },
+        {
+          "form": "Gala",
+          "meaning": "light through leaves"
+        },
+        {
+          "form": "Hele",
+          "meaning": "ice"
+        },
+        {
+          "form": "Ila",
+          "meaning": "whisper"
+        },
+        {
+          "form": "Ima",
+          "meaning": "now"
+        },
+        {
+          "form": "Isil",
+          "meaning": "frost"
+        },
+        {
+          "form": "Ithe",
+          "meaning": "pale"
+        },
+        {
+          "form": "Lae",
+          "meaning": "leaf"
+        },
+        {
+          "form": "Lau",
+          "meaning": "warm"
+        },
+        {
+          "form": "Lia",
+          "meaning": "thread"
+        },
+        {
+          "form": "Lore",
+          "meaning": "golden"
+        },
+        {
+          "form": "Lu",
+          "meaning": "night"
+        },
+        {
+          "form": "Mae",
+          "meaning": "good"
+        },
+        {
+          "form": "Mela",
+          "meaning": "dear"
+        },
+        {
+          "form": "Mira",
+          "meaning": "jewel"
+        },
+        {
+          "form": "Nae",
+          "meaning": "lament"
+        },
+        {
+          "form": "Nela",
+          "meaning": "bell"
+        },
+        {
+          "form": "Nia",
+          "meaning": "tear"
+        },
+        {
+          "form": "Nole",
+          "meaning": "knowledge"
+        },
+        {
+          "form": "Oma",
+          "meaning": "voice"
+        },
+        {
+          "form": "Ore",
+          "meaning": "heart"
+        },
+        {
+          "form": "Pela",
+          "meaning": "field"
+        },
+        {
+          "form": "Quel",
+          "meaning": "swan"
+        },
+        {
+          "form": "Rae",
+          "meaning": "net"
+        },
+        {
+          "form": "Rila",
+          "meaning": "glitter"
+        },
+        {
+          "form": "Ro",
+          "meaning": "foam"
+        },
+        {
+          "form": "Sae",
+          "meaning": "silver"
+        },
+        {
+          "form": "Sela",
+          "meaning": "stream"
+        },
+        {
+          "form": "Sere",
+          "meaning": "rest"
+        },
+        {
+          "form": "Sila",
+          "meaning": "shining"
+        },
+        {
+          "form": "Sora",
+          "meaning": "eagle"
+        },
+        {
+          "form": "Tae",
+          "meaning": "roof"
+        },
+        {
+          "form": "Tela",
+          "meaning": "end"
+        },
+        {
+          "form": "Thae",
+          "meaning": "oath"
+        },
+        {
+          "form": "Tiri",
+          "meaning": "watch"
+        },
+        {
+          "form": "Tule",
+          "meaning": "spring"
+        },
+        {
+          "form": "Una",
+          "meaning": "alone"
+        },
+        {
+          "form": "Vae",
+          "meaning": "wind"
+        },
+        {
+          "form": "Vale",
+          "meaning": "power"
+        },
+        {
+          "form": "Vela",
+          "meaning": "sail"
+        },
+        {
+          "form": "Vire",
+          "meaning": "green"
+        },
+        {
+          "form": "Yara",
+          "meaning": "ancient"
+        },
+        {
+          "form": "Ylle",
+          "meaning": "willow"
+        },
+        {
+          "form": "Ysa",
+          "meaning": "beech"
+        },
+        {
+          "form": "Zele",
+          "meaning": "reed"
+        }
+      ],
+      "forms": {
+        "settlement": ["{}lond", "{}thil", "{}ras", "{}dorel", "{}nost", "{}mir", "{}loth"],
+        "harbour": ["{}lonn", "{}quay"],
+        "river-mouth": ["{}thir", "{}lonn"],
+        "confluence": ["{}weth", "{}mir"],
+        "ford": ["{}thrad"],
+        "hill": ["{}dun", "{}mon"],
+        "pass": ["{}crist", "{}rend"],
+        "renewed": ["{} Again"],
+        "region": ["{}rien", "{}nor", "{}lin"],
+        "continent": ["{}ndor", "{}rand"],
+        "island": ["{}tol", "{}nen"],
+        "sea": ["{}lear", "{} Waters"],
+        "mountain-range": ["{}rin Peaks", "{}ged", "{} Heights"],
+        "forest": ["{}taur", "{}wood", "{} Shade"],
+        "grassland": ["{}lant", "{} Meadows"],
+        "desert": ["{}rang"],
+        "tundra": ["{}thol Wilds"],
+        "marsh": ["{}lin Mere"],
+        "glacier": ["{}helk"],
+        "river": ["{}duin", "{}sir"],
+        "lake": ["{}lin", "{}nen"],
+        "other": ["{}"],
+        "chroniclers": ["Singers of {}", "Memory of {}"],
+        "book": ["Lay of the {}", "Remembrance of the {}"],
+        "life": ["Song of {}", "Years of {}"],
+        "grave": ["Rest of {}", "Sleep of {}"],
+        "barrow": ["Green Mound of {}"],
+        "artifact": ["{}dil", "{}lith", "{}'s Promise", "{}ril"],
+        "sword": ["{}rist", "{}glin"],
+        "spear": ["{}neth", "{}thorn"],
+        "bow": ["{}song", "{}ling", "{}string"],
+        "war": ["Sorrow of {}", "{} War"],
+        "realm": ["Court of {}", "Crown of {}", "Boughs of {}"],
+        "family": ["{}nis", "{}wen", "{}thir", "{}las", "{}rion"],
+        "culture": ["{} Kindred", "People of {}", "{} Courts"],
+        "ancient-site": ["{} Before", "Silent {}", "{} of the Elder Days"],
+        "god": ["{}ne", "{}riel", "{}nwe", "{}los"],
+        "religion": ["Path of {}", "Light of {}", "Vigil of {}"],
+        "priesthood": ["Listeners of {} at []", "Lamps of {} at []"],
+        "wardens": ["Wardens of {}", "Unsleeping of {}"],
+        "merchants": ["Exchange of {}", "Silver Leaves of {}"]
+      },
+      "persons": {
+        "female": [
+          "Aelis",
+          "Amariel",
+          "Anwen",
+          "Arethil",
+          "Caelia",
+          "Celise",
+          "Daeris",
+          "Elaria",
+          "Elowen",
+          "Enariel",
+          "Eriane",
+          "Faelin",
+          "Galia",
+          "Helis",
+          "Ilaria",
+          "Imriel",
+          "Isara",
+          "Laerin",
+          "Liriel",
+          "Loriane",
+          "Lunae",
+          "Maeris",
+          "Meliane",
+          "Miriel",
+          "Naela",
+          "Neris",
+          "Niamis",
+          "Oriel",
+          "Quelia",
+          "Raenis",
+          "Saelis",
+          "Selene",
+          "Sirella",
+          "Taeris",
+          "Thaelin",
+          "Tirael",
+          "Vaelis",
+          "Velanna",
+          "Yavanis",
+          "Ysella"
+        ],
+        "male": [
+          "Aeramir",
+          "Aelon",
+          "Arandir",
+          "Belion",
+          "Caeron",
+          "Calen",
+          "Corin",
+          "Daeron",
+          "Elandor",
+          "Erevan",
+          "Faelar",
+          "Finnar",
+          "Galan",
+          "Halion",
+          "Ilvar",
+          "Ithil",
+          "Kelin",
+          "Laeron",
+          "Lethar",
+          "Lucan",
+          "Maeron",
+          "Merion",
+          "Naeris",
+          "Nolan",
+          "Orion",
+          "Paelis",
+          "Quelor",
+          "Raelin",
+          "Saeron",
+          "Silvan",
+          "Soren",
+          "Taelor",
+          "Thalan",
+          "Theren",
+          "Tirian",
+          "Uvaren",
+          "Vaeron",
+          "Valen",
+          "Yarin",
+          "Ysandir"
+        ]
+      },
+      "address": {
+        "stranger": "guest of the leaves",
+        "friend": "leaf-friend",
+        "elder": "one who remembers",
+        "ruler": "lady or lord of the boughs"
+      },
+      "sayings": [
+        {
+          "text": "The tree does not hurry the seed."
+        },
+        {
+          "text": "Listen twice before the wood answers."
+        },
+        {
+          "text": "Rain finds every root."
+        },
+        {
+          "text": "A promise is older than the one who made it.",
+          "value": "honour",
+          "when": "high"
+        },
+        {
+          "text": "Leaves turn, and so do words.",
+          "value": "honour",
+          "when": "low"
+        },
+        {
+          "text": "Be the star that others steer by.",
+          "value": "glory",
+          "when": "high"
+        },
+        {
+          "text": "The nightingale sings from cover.",
+          "value": "glory",
+          "when": "low"
+        },
+        {
+          "text": "A silver bowl still needs water.",
+          "value": "wealth",
+          "when": "high"
+        },
+        {
+          "text": "No one ever carried gold to sleep.",
+          "value": "wealth",
+          "when": "low"
+        },
+        {
+          "text": "The oldest ring holds up the tree.",
+          "value": "tradition",
+          "when": "high"
+        },
+        {
+          "text": "Every spring is the first.",
+          "value": "tradition",
+          "when": "low"
+        },
+        {
+          "text": "A path is made by two who meet.",
+          "value": "openness",
+          "when": "high"
+        },
+        {
+          "text": "Not every light in the wood is a friend.",
+          "value": "openness",
+          "when": "low"
+        },
+        {
+          "text": "Do not cage what sings.",
+          "value": "freedom",
+          "when": "high"
+        },
+        {
+          "text": "A branch that leaves the tree is firewood.",
+          "value": "freedom",
+          "when": "low"
+        }
+      ]
+    },
+    {
+      "id": "steppe-speech",
+      "stems": [
+        {
+          "form": "Agh",
+          "meaning": "fire"
+        },
+        {
+          "form": "Azg",
+          "meaning": "blade"
+        },
+        {
+          "form": "Bagr",
+          "meaning": "red"
+        },
+        {
+          "form": "Bolg",
+          "meaning": "belly"
+        },
+        {
+          "form": "Brug",
+          "meaning": "bull"
+        },
+        {
+          "form": "Dakh",
+          "meaning": "sky"
+        },
+        {
+          "form": "Drog",
+          "meaning": "storm"
+        },
+        {
+          "form": "Durz",
+          "meaning": "dark"
+        },
+        {
+          "form": "Gash",
+          "meaning": "wound"
+        },
+        {
+          "form": "Ghaz",
+          "meaning": "dust"
+        },
+        {
+          "form": "Ghul",
+          "meaning": "ghost"
+        },
+        {
+          "form": "Gorz",
+          "meaning": "high ground"
+        },
+        {
+          "form": "Grakh",
+          "meaning": "raven"
+        },
+        {
+          "form": "Grom",
+          "meaning": "thunder"
+        },
+        {
+          "form": "Gruk",
+          "meaning": "boar"
+        },
+        {
+          "form": "Hakk",
+          "meaning": "chop"
+        },
+        {
+          "form": "Hurz",
+          "meaning": "horde"
+        },
+        {
+          "form": "Kaz",
+          "meaning": "skull"
+        },
+        {
+          "form": "Khar",
+          "meaning": "black"
+        },
+        {
+          "form": "Krag",
+          "meaning": "crag"
+        },
+        {
+          "form": "Krol",
+          "meaning": "jaw"
+        },
+        {
+          "form": "Krum",
+          "meaning": "fist"
+        },
+        {
+          "form": "Lagz",
+          "meaning": "grass"
+        },
+        {
+          "form": "Lurg",
+          "meaning": "wolf"
+        },
+        {
+          "form": "Marg",
+          "meaning": "marrow"
+        },
+        {
+          "form": "Mazg",
+          "meaning": "war"
+        },
+        {
+          "form": "Mokh",
+          "meaning": "smoke"
+        },
+        {
+          "form": "Murg",
+          "meaning": "mud"
+        },
+        {
+          "form": "Nagr",
+          "meaning": "claw"
+        },
+        {
+          "form": "Nuzg",
+          "meaning": "night"
+        },
+        {
+          "form": "Ogr",
+          "meaning": "giant"
+        },
+        {
+          "form": "Rag",
+          "meaning": "rage"
+        },
+        {
+          "form": "Rakh",
+          "meaning": "raid"
+        },
+        {
+          "form": "Rogz",
+          "meaning": "horn"
+        },
+        {
+          "form": "Rukz",
+          "meaning": "bone"
+        },
+        {
+          "form": "Shag",
+          "meaning": "hide"
+        },
+        {
+          "form": "Shurz",
+          "meaning": "spear"
+        },
+        {
+          "form": "Skarg",
+          "meaning": "scar"
+        },
+        {
+          "form": "Snag",
+          "meaning": "hook"
+        },
+        {
+          "form": "Tarz",
+          "meaning": "tent"
+        },
+        {
+          "form": "Thruk",
+          "meaning": "drum"
+        },
+        {
+          "form": "Tolg",
+          "meaning": "tusk"
+        },
+        {
+          "form": "Ugr",
+          "meaning": "oath"
+        },
+        {
+          "form": "Urz",
+          "meaning": "blood"
+        },
+        {
+          "form": "Uzk",
+          "meaning": "hearth"
+        },
+        {
+          "form": "Vark",
+          "meaning": "vulture"
+        },
+        {
+          "form": "Vrag",
+          "meaning": "enemy"
+        },
+        {
+          "form": "Vulg",
+          "meaning": "hunger"
+        },
+        {
+          "form": "Yag",
+          "meaning": "ice"
+        },
+        {
+          "form": "Yurg",
+          "meaning": "old"
+        },
+        {
+          "form": "Zag",
+          "meaning": "tooth"
+        },
+        {
+          "form": "Zhar",
+          "meaning": "ember"
+        },
+        {
+          "form": "Zog",
+          "meaning": "chief"
+        },
+        {
+          "form": "Zurk",
+          "meaning": "chain"
+        }
+      ],
+      "forms": {
+        "settlement": ["{}ash", "{}ul", "{}dum", "{}rok", "{}gath", "{}ar", "{}mok"],
+        "harbour": ["{}bay", "{}olk"],
+        "river-mouth": ["{}uzh", "{}olk"],
+        "confluence": ["{}moot"],
+        "ford": ["{}wade", "{}odd"],
+        "hill": ["{}or", "{}top"],
+        "pass": ["{}maw", "{}teeth"],
+        "renewed": ["Risen {}"],
+        "region": ["{}an", "{} Range", "{}uk"],
+        "continent": ["{}ush", "{}and"],
+        "island": ["{}ok", "{} Rock"],
+        "sea": ["{} Bitter Water", "{}uth"],
+        "mountain-range": ["{} Fangs", "{} Tusks", "{} Spine"],
+        "forest": ["{} Tangle", "{}wood"],
+        "grassland": ["{} Steppe", "{} Ride"],
+        "desert": ["{} Burning", "{}ash Sands"],
+        "tundra": ["{} White Land"],
+        "marsh": ["{} Sink"],
+        "glacier": ["{} White Fang"],
+        "river": ["{}uz", "{} Run"],
+        "lake": ["{} Eye", "{}ul Water"],
+        "other": ["{}"],
+        "chroniclers": ["Drummers of {}", "Scar-Tellers of {}"],
+        "book": ["Boasts of the {}", "Tally of the {}"],
+        "life": ["Scars of {}", "Boast of {}"],
+        "grave": ["Bones of {}", "Last Camp of {}"],
+        "barrow": ["Mound of {}"],
+        "cairn": ["Skull-Pile of {}"],
+        "artifact": ["{}gor", "{}nak", "{}'s Fury", "{}ur"],
+        "axe": ["{}hak", "{}splitter"],
+        "spear": ["{}gut", "{}prong"],
+        "warhammer": ["{}crusher", "{}maul"],
+        "war": ["Red Days of {}", "{} War"],
+        "realm": ["Horde of {}", "Banner of {}", "Great Camp of {}"],
+        "family": ["{}ak", "{}tusk", "{}fist", "{}uk", "{}hide"],
+        "culture": ["{} Horde", "Sons and Daughters of {}", "{} Riders"],
+        "ancient-site": ["Dead {}", "Cursed {}", "{} That Fell"],
+        "god": ["{}oth", "{}un", "{}akh", "{}mar"],
+        "religion": ["Cry of {}", "Blood of {}", "Drums of {}"],
+        "priesthood": ["Howlers of {} at []", "Red Hands of {} at []"],
+        "wardens": ["Dogs of {}", "Spears of {}"],
+        "merchants": ["Traders of {}", "Wagon Lords of {}"]
+      },
+      "persons": {
+        "female": [
+          "Agra",
+          "Baghra",
+          "Borza",
+          "Bula",
+          "Dagra",
+          "Dura",
+          "Emgha",
+          "Garza",
+          "Ghorza",
+          "Grisha",
+          "Hagra",
+          "Ilgra",
+          "Karga",
+          "Kazha",
+          "Krogha",
+          "Lagra",
+          "Lurza",
+          "Magda",
+          "Morga",
+          "Murza",
+          "Nagra",
+          "Noghra",
+          "Orga",
+          "Ragha",
+          "Rukha",
+          "Shaga",
+          "Sharka",
+          "Shura",
+          "Snagha",
+          "Tarka",
+          "Ugra",
+          "Urzha",
+          "Varga",
+          "Vorka",
+          "Yagha",
+          "Yazga",
+          "Zagra",
+          "Zurgha"
+        ],
+        "male": [
+          "Agzur",
+          "Azgor",
+          "Balgur",
+          "Bolrak",
+          "Brugash",
+          "Dargol",
+          "Drogan",
+          "Durzak",
+          "Gashnar",
+          "Ghazrok",
+          "Golmak",
+          "Gorbul",
+          "Grakan",
+          "Grishnul",
+          "Gruzdol",
+          "Hurgan",
+          "Karzug",
+          "Khargol",
+          "Kruldak",
+          "Kurgash",
+          "Lugrok",
+          "Lurtan",
+          "Mazgur",
+          "Mogrul",
+          "Muzgar",
+          "Nargol",
+          "Ogrim",
+          "Orgul",
+          "Ragnur",
+          "Rogdul",
+          "Shakul",
+          "Skargan",
+          "Snagrol",
+          "Tarzuk",
+          "Thrugal",
+          "Ulgar",
+          "Uruzak",
+          "Vargash",
+          "Yurgol",
+          "Zogrun"
+        ]
+      },
+      "address": {
+        "stranger": "soft-foot",
+        "friend": "blood-kin",
+        "elder": "many-scars",
+        "ruler": "great fist"
+      },
+      "sayings": [
+        {
+          "text": "Feed the wolf before the war."
+        },
+        {
+          "text": "Grass grows on every grave."
+        },
+        {
+          "text": "The slow horse sees more road."
+        },
+        {
+          "text": "Break a blade before your word.",
+          "value": "honour",
+          "when": "high"
+        },
+        {
+          "text": "Swear with one hand and hold the knife with the other.",
+          "value": "honour",
+          "when": "low"
+        },
+        {
+          "text": "Die loud.",
+          "value": "glory",
+          "when": "high"
+        },
+        {
+          "text": "The loud one is shot first.",
+          "value": "glory",
+          "when": "low"
+        },
+        {
+          "text": "A fat herd makes a strong camp.",
+          "value": "wealth",
+          "when": "high"
+        },
+        {
+          "text": "What you cannot carry owns you.",
+          "value": "wealth",
+          "when": "low"
+        },
+        {
+          "text": "Ride where your mother rode.",
+          "value": "tradition",
+          "when": "high"
+        },
+        {
+          "text": "Old camps smell.",
+          "value": "tradition",
+          "when": "low"
+        },
+        {
+          "text": "An open tent gets news first.",
+          "value": "openness",
+          "when": "high"
+        },
+        {
+          "text": "Count the knives of your guests.",
+          "value": "openness",
+          "when": "low"
+        },
+        {
+          "text": "No rope holds a storm.",
+          "value": "freedom",
+          "when": "high"
+        },
+        {
+          "text": "A hundred riders need one drum.",
+          "value": "freedom",
+          "when": "low"
+        }
+      ]
+    },
+    {
+      "id": "under-speech",
+      "stems": [
+        {
+          "form": "Bik",
+          "meaning": "small"
+        },
+        {
+          "form": "Blit",
+          "meaning": "spark"
+        },
+        {
+          "form": "Bog",
+          "meaning": "bog"
+        },
+        {
+          "form": "Chik",
+          "meaning": "quick"
+        },
+        {
+          "form": "Chub",
+          "meaning": "grub"
+        },
+        {
+          "form": "Dink",
+          "meaning": "coin"
+        },
+        {
+          "form": "Dreb",
+          "meaning": "drip"
+        },
+        {
+          "form": "Fizz",
+          "meaning": "fuse"
+        },
+        {
+          "form": "Flik",
+          "meaning": "flea"
+        },
+        {
+          "form": "Frit",
+          "meaning": "fear"
+        },
+        {
+          "form": "Glim",
+          "meaning": "glimmer"
+        },
+        {
+          "form": "Glub",
+          "meaning": "puddle"
+        },
+        {
+          "form": "Gnash",
+          "meaning": "bite"
+        },
+        {
+          "form": "Grik",
+          "meaning": "grit"
+        },
+        {
+          "form": "Grub",
+          "meaning": "root"
+        },
+        {
+          "form": "Hik",
+          "meaning": "hiccup"
+        },
+        {
+          "form": "Hob",
+          "meaning": "hob"
+        },
+        {
+          "form": "Hush",
+          "meaning": "hush"
+        },
+        {
+          "form": "Ik",
+          "meaning": "itch"
+        },
+        {
+          "form": "Jab",
+          "meaning": "jab"
+        },
+        {
+          "form": "Jink",
+          "meaning": "trick"
+        },
+        {
+          "form": "Kik",
+          "meaning": "beetle"
+        },
+        {
+          "form": "Klag",
+          "meaning": "clog"
+        },
+        {
+          "form": "Krik",
+          "meaning": "cricket"
+        },
+        {
+          "form": "Lik",
+          "meaning": "lick"
+        },
+        {
+          "form": "Lug",
+          "meaning": "ear"
+        },
+        {
+          "form": "Mig",
+          "meaning": "midge"
+        },
+        {
+          "form": "Mirk",
+          "meaning": "murk"
+        },
+        {
+          "form": "Mug",
+          "meaning": "fog"
+        },
+        {
+          "form": "Nab",
+          "meaning": "snatch"
+        },
+        {
+          "form": "Nik",
+          "meaning": "notch"
+        },
+        {
+          "form": "Nub",
+          "meaning": "stub"
+        },
+        {
+          "form": "Ooz",
+          "meaning": "ooze"
+        },
+        {
+          "form": "Pik",
+          "meaning": "pick"
+        },
+        {
+          "form": "Plug",
+          "meaning": "plug"
+        },
+        {
+          "form": "Puk",
+          "meaning": "toad"
+        },
+        {
+          "form": "Rat",
+          "meaning": "rat"
+        },
+        {
+          "form": "Rik",
+          "meaning": "rung"
+        },
+        {
+          "form": "Rust",
+          "meaning": "rust"
+        },
+        {
+          "form": "Scab",
+          "meaning": "scab"
+        },
+        {
+          "form": "Skit",
+          "meaning": "scuttle"
+        },
+        {
+          "form": "Skul",
+          "meaning": "lurk"
+        },
+        {
+          "form": "Slag",
+          "meaning": "slag"
+        },
+        {
+          "form": "Slik",
+          "meaning": "slick"
+        },
+        {
+          "form": "Smok",
+          "meaning": "smoke"
+        },
+        {
+          "form": "Snik",
+          "meaning": "snip"
+        },
+        {
+          "form": "Snot",
+          "meaning": "slime"
+        },
+        {
+          "form": "Spik",
+          "meaning": "spike"
+        },
+        {
+          "form": "Splug",
+          "meaning": "spit"
+        },
+        {
+          "form": "Squib",
+          "meaning": "squib"
+        },
+        {
+          "form": "Stub",
+          "meaning": "stump"
+        },
+        {
+          "form": "Tik",
+          "meaning": "tick"
+        },
+        {
+          "form": "Tink",
+          "meaning": "tinker"
+        },
+        {
+          "form": "Trog",
+          "meaning": "trough"
+        },
+        {
+          "form": "Tunk",
+          "meaning": "thump"
+        },
+        {
+          "form": "Twig",
+          "meaning": "twig"
+        },
+        {
+          "form": "Vex",
+          "meaning": "vex"
+        },
+        {
+          "form": "Wig",
+          "meaning": "wriggle"
+        },
+        {
+          "form": "Yap",
+          "meaning": "yap"
+        },
+        {
+          "form": "Zik",
+          "meaning": "zigzag"
+        }
+      ],
+      "forms": {
+        "settlement": ["{}hole", "{}nest", "{}warren", "{}it", "{}bolg", "{}den", "{}heap"],
+        "harbour": ["{}raft", "{}hook"],
+        "river-mouth": ["{}gob", "{}raft"],
+        "confluence": ["{}knot"],
+        "ford": ["{}plank", "{}hop"],
+        "hill": ["{}hump", "{}lump"],
+        "pass": ["{}crack", "{}squeeze"],
+        "renewed": ["Other {}"],
+        "region": ["{}ery", "{} Diggings", "{}ish"],
+        "continent": ["{}ia", "Big {}"],
+        "island": ["{}ey", "{} Bump"],
+        "sea": ["{} Big Wet", "{} Swallow"],
+        "mountain-range": ["{} Spikes", "{} Heaps"],
+        "forest": ["{} Snag", "{}thicket"],
+        "grassland": ["{} Flats", "{} Open"],
+        "desert": ["{} Grit"],
+        "tundra": ["{} Bare"],
+        "marsh": ["{} Bog", "{}mire"],
+        "glacier": ["{} Slide"],
+        "river": ["{}dribble", "{}wash"],
+        "lake": ["{} Pool", "{}sump"],
+        "other": ["{}"],
+        "chroniclers": ["Rememberers of {}", "Scratchers of {}"],
+        "book": ["Scratchings of the {}", "Mostly True Tale of the {}"],
+        "life": ["Tricks of {}", "What {} Did"],
+        "grave": ["Hole of {}", "Last Hole of {}"],
+        "cairn": ["Heap of {}"],
+        "barrow": ["Hump of {}"],
+        "artifact": ["{}er", "{}wit", "{}'s Luck", "Lucky {}"],
+        "dagger": ["{}prick", "{}nip", "{}tooth"],
+        "bow": ["{}twang", "{}zip"],
+        "spear": ["{}poke", "{}long"],
+        "war": ["Trouble at {}", "{} War"],
+        "realm": ["Burrows of {}", "Bosses of {}", "Under-Realm of {}"],
+        "family": ["{}snout", "{}ear", "{}finger", "{}kin", "{}toe"],
+        "culture": ["{} Gangs", "{} Lot", "Diggers of {}"],
+        "ancient-site": ["Creepy {}", "Old Dark {}", "{} Nobody Dug"],
+        "god": ["{}ibub", "{}us", "{}amog", "{}oo"],
+        "religion": ["Whispers of {}", "Secret of {}", "Bargain of {}"],
+        "priesthood": ["Mutterers of {} at []", "Nodders of {} at []"],
+        "wardens": ["Peepers of {}", "Lookouts of {}"],
+        "merchants": ["Swappers of {}", "Pockets of {}"]
+      },
+      "persons": {
+        "female": [
+          "Aggi",
+          "Bibbi",
+          "Bixa",
+          "Blikka",
+          "Brikki",
+          "Chekka",
+          "Dibbi",
+          "Drizza",
+          "Eeka",
+          "Fitza",
+          "Fliss",
+          "Gikka",
+          "Gleeba",
+          "Grizzi",
+          "Hexi",
+          "Ikka",
+          "Jibba",
+          "Jinxa",
+          "Kekki",
+          "Klikka",
+          "Lixi",
+          "Mibbi",
+          "Mogga",
+          "Nakka",
+          "Nibbi",
+          "Nixa",
+          "Pikka",
+          "Pezza",
+          "Quilla",
+          "Rizza",
+          "Skrixa",
+          "Snikka",
+          "Sprikka",
+          "Tibbi",
+          "Tekka",
+          "Trixa",
+          "Vikka",
+          "Wizza",
+          "Yikka",
+          "Zikka"
+        ],
+        "male": [
+          "Bagit",
+          "Blix",
+          "Bodrik",
+          "Bozzik",
+          "Chug",
+          "Crikkit",
+          "Dakkit",
+          "Dribnik",
+          "Fizzik",
+          "Gabnok",
+          "Glub",
+          "Gnikkit",
+          "Grizzik",
+          "Gubnik",
+          "Hobnok",
+          "Iggit",
+          "Jaggit",
+          "Jibnik",
+          "Kluk",
+          "Krizzik",
+          "Lugnik",
+          "Mudnik",
+          "Muggit",
+          "Nabbit",
+          "Nikkit",
+          "Oggit",
+          "Pockit",
+          "Quizzik",
+          "Raggit",
+          "Rotnik",
+          "Skabbit",
+          "Skizzik",
+          "Snaggit",
+          "Snorrik",
+          "Spugnik",
+          "Tognik",
+          "Twikkit",
+          "Uggit",
+          "Wartnik",
+          "Zaggit"
+        ]
+      },
+      "address": {
+        "stranger": "big-boots",
+        "friend": "burrow-mate",
+        "elder": "still-alive",
+        "ruler": "biggest boss"
+      },
+      "sayings": [
+        {
+          "text": "Two holes are better than one."
+        },
+        {
+          "text": "If it is quiet, run."
+        },
+        {
+          "text": "Someone dropped it, so it is yours."
+        },
+        {
+          "text": "Cheat strangers, never the burrow.",
+          "value": "honour",
+          "when": "high"
+        },
+        {
+          "text": "A promise is only air with teeth in it.",
+          "value": "honour",
+          "when": "low"
+        },
+        {
+          "text": "Everybody remembers who lit the fuse.",
+          "value": "glory",
+          "when": "high"
+        },
+        {
+          "text": "Heroes make good shields.",
+          "value": "glory",
+          "when": "low"
+        },
+        {
+          "text": "Shiny first, supper second.",
+          "value": "wealth",
+          "when": "high"
+        },
+        {
+          "text": "A full pocket jingles in the dark.",
+          "value": "wealth",
+          "when": "low"
+        },
+        {
+          "text": "Grandmother dug it here for a reason.",
+          "value": "tradition",
+          "when": "high"
+        },
+        {
+          "text": "Old tunnels fall in.",
+          "value": "tradition",
+          "when": "low"
+        },
+        {
+          "text": "Strangers have pockets too.",
+          "value": "openness",
+          "when": "high"
+        },
+        {
+          "text": "Keep your smile outside and your door shut.",
+          "value": "openness",
+          "when": "low"
+        },
+        {
+          "text": "Nobody is boss of a wriggly rat.",
+          "value": "freedom",
+          "when": "high"
+        },
+        {
+          "text": "Follow the big one, and stand behind him.",
+          "value": "freedom",
+          "when": "low"
+        }
+      ]
+    },
+    {
+      "id": "hill-speech",
+      "stems": [
+        {
+          "form": "Acorn",
+          "meaning": "acorn"
+        },
+        {
+          "form": "Bean",
+          "meaning": "bean"
+        },
+        {
+          "form": "Berry",
+          "meaning": "berry"
+        },
+        {
+          "form": "Bilber",
+          "meaning": "bilberry"
+        },
+        {
+          "form": "Bram",
+          "meaning": "bramble"
+        },
+        {
+          "form": "Brock",
+          "meaning": "badger"
+        },
+        {
+          "form": "Butter",
+          "meaning": "butter"
+        },
+        {
+          "form": "Button",
+          "meaning": "button"
+        },
+        {
+          "form": "Cherry",
+          "meaning": "cherry"
+        },
+        {
+          "form": "Clover",
+          "meaning": "clover"
+        },
+        {
+          "form": "Cob",
+          "meaning": "round loaf"
+        },
+        {
+          "form": "Cosy",
+          "meaning": "cosy"
+        },
+        {
+          "form": "Crumb",
+          "meaning": "crumb"
+        },
+        {
+          "form": "Daisy",
+          "meaning": "daisy"
+        },
+        {
+          "form": "Dibble",
+          "meaning": "planting stick"
+        },
+        {
+          "form": "Dimple",
+          "meaning": "small hollow"
+        },
+        {
+          "form": "Dumble",
+          "meaning": "wooded dell"
+        },
+        {
+          "form": "Elder",
+          "meaning": "elder bush"
+        },
+        {
+          "form": "Fallow",
+          "meaning": "resting field"
+        },
+        {
+          "form": "Fiddle",
+          "meaning": "fiddle"
+        },
+        {
+          "form": "Furrow",
+          "meaning": "furrow"
+        },
+        {
+          "form": "Gorse",
+          "meaning": "gorse"
+        },
+        {
+          "form": "Goose",
+          "meaning": "goose"
+        },
+        {
+          "form": "Hay",
+          "meaning": "hay"
+        },
+        {
+          "form": "Hedge",
+          "meaning": "hedge"
+        },
+        {
+          "form": "Hop",
+          "meaning": "hops"
+        },
+        {
+          "form": "Humble",
+          "meaning": "bumblebee"
+        },
+        {
+          "form": "Juniper",
+          "meaning": "juniper"
+        },
+        {
+          "form": "Kettle",
+          "meaning": "kettle"
+        },
+        {
+          "form": "Larder",
+          "meaning": "larder"
+        },
+        {
+          "form": "Lark",
+          "meaning": "lark"
+        },
+        {
+          "form": "Leek",
+          "meaning": "leek"
+        },
+        {
+          "form": "Lintel",
+          "meaning": "door beam"
+        },
+        {
+          "form": "Mallow",
+          "meaning": "mallow"
+        },
+        {
+          "form": "Mead",
+          "meaning": "mead"
+        },
+        {
+          "form": "Mole",
+          "meaning": "mole"
+        },
+        {
+          "form": "Mulberry",
+          "meaning": "mulberry"
+        },
+        {
+          "form": "Nettle",
+          "meaning": "nettle"
+        },
+        {
+          "form": "Nut",
+          "meaning": "nut"
+        },
+        {
+          "form": "Otter",
+          "meaning": "otter"
+        },
+        {
+          "form": "Parsley",
+          "meaning": "parsley"
+        },
+        {
+          "form": "Pear",
+          "meaning": "pear"
+        },
+        {
+          "form": "Pippin",
+          "meaning": "apple seed"
+        },
+        {
+          "form": "Plum",
+          "meaning": "plum"
+        },
+        {
+          "form": "Poppy",
+          "meaning": "poppy"
+        },
+        {
+          "form": "Puddle",
+          "meaning": "puddle"
+        },
+        {
+          "form": "Quill",
+          "meaning": "quill"
+        },
+        {
+          "form": "Robin",
+          "meaning": "robin"
+        },
+        {
+          "form": "Rose",
+          "meaning": "rose"
+        },
+        {
+          "form": "Sorrel",
+          "meaning": "sorrel"
+        },
+        {
+          "form": "Spindle",
+          "meaning": "spindle"
+        },
+        {
+          "form": "Tansy",
+          "meaning": "tansy"
+        },
+        {
+          "form": "Thatch",
+          "meaning": "thatch"
+        },
+        {
+          "form": "Thimble",
+          "meaning": "thimble"
+        },
+        {
+          "form": "Thistle",
+          "meaning": "thistle"
+        },
+        {
+          "form": "Tumble",
+          "meaning": "tumble"
+        },
+        {
+          "form": "Turnip",
+          "meaning": "turnip"
+        },
+        {
+          "form": "Wattle",
+          "meaning": "wattle fence"
+        },
+        {
+          "form": "Willow",
+          "meaning": "willow"
+        },
+        {
+          "form": "Wren",
+          "meaning": "wren"
+        }
+      ],
+      "forms": {
+        "settlement": ["{}bottom", "{}hollow", "{}cot", "{}nook", "{}stow", "{}garth", "{}end"],
+        "harbour": ["{}landing", "{}staithe"],
+        "river-mouth": ["{}landing", "{}bar"],
+        "confluence": ["{}meeting"],
+        "ford": ["{}stones", "{}splash"],
+        "hill": ["{}knoll", "{}top"],
+        "pass": ["{}stile", "{}lane"],
+        "renewed": ["Little {}"],
+        "region": ["{}shire", "{} Farthing", "{}side"],
+        "continent": ["{}land", "{}ria"],
+        "island": ["{}eyot", "{} Isle"],
+        "sea": ["{} Water", "{} Sound"],
+        "mountain-range": ["{} Tops", "{} Ridges"],
+        "forest": ["{}wood", "{} Copse"],
+        "grassland": ["{} Leas", "{} Meadows"],
+        "desert": ["{} Dry"],
+        "tundra": ["{} Chill"],
+        "marsh": ["{} Marsh", "{}slade"],
+        "glacier": ["{} Cold"],
+        "river": ["{}brook", "{}bourne"],
+        "lake": ["{}pool", "{}mere"],
+        "other": ["{}"],
+        "chroniclers": ["Record Book of {}", "Grandmothers of {}"],
+        "book": ["Goings-On of the {}", "Full and Proper Account of the {}"],
+        "life": ["Life and Suppers of {}", "Doings of {}"],
+        "grave": ["Garden of {}", "Quiet Place of {}"],
+        "barrow": ["Green Bed of {}"],
+        "artifact": ["{}bright", "{}wink", "{}'s Comfort", "Good Old {}"],
+        "dagger": ["{}needle", "{}pin"],
+        "bow": ["{}twig", "{}flight"],
+        "spear": ["{}fork", "{}pole"],
+        "war": ["{} War", "Bad Business at {}"],
+        "realm": ["Shires of {}", "Moot of {}", "Hearths of {}"],
+        "family": ["{}foot", "{}burrow", "{}apple", "{}pot", "{}bottom"],
+        "culture": ["{} Folk", "Neighbours of {}", "{} Families"],
+        "ancient-site": ["Old {}", "Queer {}", "{} Best Left Alone"],
+        "god": ["{}a", "Good {}", "{}wen", "{}ella"],
+        "religion": ["Table of {}", "Kindness of {}", "Garden of {}"],
+        "priesthood": ["Kitchen of {} at []", "Friends of {} at []"],
+        "wardens": ["Hedge-Watch of {}", "Bounders of {}"],
+        "merchants": ["Market Cross of {}", "Carters of {}"]
+      },
+      "persons": {
+        "female": [
+          "Amaryl",
+          "Bell",
+          "Bettony",
+          "Blossom",
+          "Camellia",
+          "Clementine",
+          "Cora",
+          "Dahlia",
+          "Della",
+          "Edwina",
+          "Elsie",
+          "Esme",
+          "Fern",
+          "Flora",
+          "Goldie",
+          "Hattie",
+          "Hyacinth",
+          "Iris",
+          "Ivy",
+          "Jessamy",
+          "Lavender",
+          "Lila",
+          "Lettice",
+          "Marigold",
+          "May",
+          "Myrtle",
+          "Nell",
+          "Olive",
+          "Pansy",
+          "Pearl",
+          "Peony",
+          "Petunia",
+          "Posy",
+          "Primula",
+          "Prisca",
+          "Rosie",
+          "Saffron",
+          "Tilly",
+          "Verbena",
+          "Violet"
+        ],
+        "male": [
+          "Adalbert",
+          "Alton",
+          "Barnaby",
+          "Basil",
+          "Binny",
+          "Boddy",
+          "Bram",
+          "Cade",
+          "Corbin",
+          "Dudley",
+          "Eldon",
+          "Falco",
+          "Filbert",
+          "Garth",
+          "Gilly",
+          "Hamlin",
+          "Hob",
+          "Humphrey",
+          "Isen",
+          "Jasper",
+          "Larkin",
+          "Linus",
+          "Lyle",
+          "Milo",
+          "Mungo",
+          "Ned",
+          "Nob",
+          "Odo",
+          "Otto",
+          "Perrin",
+          "Polo",
+          "Rollo",
+          "Rufus",
+          "Sandy",
+          "Tam",
+          "Toby",
+          "Tobin",
+          "Wendel",
+          "Wilf",
+          "Wilcome"
+        ]
+      },
+      "address": {
+        "stranger": "friend from away",
+        "friend": "neighbour",
+        "elder": "gammer or gaffer",
+        "ruler": "your honour"
+      },
+      "sayings": [
+        {
+          "text": "There is always room for one more potato."
+        },
+        {
+          "text": "Bad news keeps until after breakfast."
+        },
+        {
+          "text": "A short walk is best with a long rest."
+        },
+        {
+          "text": "Give back the pan cleaner than it came.",
+          "value": "honour",
+          "when": "high"
+        },
+        {
+          "text": "It is only a fib if someone checks.",
+          "value": "honour",
+          "when": "low"
+        },
+        {
+          "text": "One good tale is worth a sore foot.",
+          "value": "glory",
+          "when": "high"
+        },
+        {
+          "text": "Adventures make you late for dinner.",
+          "value": "glory",
+          "when": "low"
+        },
+        {
+          "text": "Mend it while it is small, and sell it while it is new.",
+          "value": "wealth",
+          "when": "high"
+        },
+        {
+          "text": "Nobody was ever hugged by a purse.",
+          "value": "wealth",
+          "when": "low"
+        },
+        {
+          "text": "Plant beans when your grandmother did.",
+          "value": "tradition",
+          "when": "high"
+        },
+        {
+          "text": "Even grandmother tried a new recipe once.",
+          "value": "tradition",
+          "when": "low"
+        },
+        {
+          "text": "A stranger is a guest who has not sat down.",
+          "value": "openness",
+          "when": "high"
+        },
+        {
+          "text": "Folk from over the river are odd.",
+          "value": "openness",
+          "when": "low"
+        },
+        {
+          "text": "My gate, my garden.",
+          "value": "freedom",
+          "when": "high"
+        },
+        {
+          "text": "A hedge is only as good as its gaps.",
+          "value": "freedom",
+          "when": "low"
+        }
+      ]
     }
   ],
   "soundChanges": [
@@ -2361,6 +4467,44 @@
       },
       "shapes": ["round-house", "ring-wall", "standing-stones"],
       "ornaments": ["spirals", "carved-names"]
+    },
+    {
+      "id": "spiked-timber",
+      "description": "Halls of rough logs behind a fence of sharpened stakes, hung with hides and horns.",
+      "method": "stacked-logs",
+      "stonework": "rough-stones",
+      "materials": {
+        "pine": 4,
+        "oak": 3,
+        "hardwood": 3,
+        "cedar": 2,
+        "granite": 1,
+        "sandstone": 1,
+        "limestone": 0.8,
+        "marble": 0.2,
+        "clay": 0.5
+      },
+      "shapes": ["long-hall", "stake-fence", "watch-platform"],
+      "ornaments": ["horns-and-hides", "painted-hands"]
+    },
+    {
+      "id": "under-turf",
+      "description": "Low, round rooms that are dug into a hillside, under a roof of living grass.",
+      "method": "timber-frame",
+      "stonework": "rough-stones",
+      "materials": {
+        "oak": 3,
+        "hardwood": 2,
+        "pine": 2,
+        "cedar": 2,
+        "clay": 3,
+        "limestone": 1,
+        "sandstone": 1,
+        "granite": 0.6,
+        "marble": 0.2
+      },
+      "shapes": ["round-doorway", "turf-roof", "low-hall"],
+      "ornaments": ["painted-beams", "carved-leaves"]
     }
   ],
   "buildings": [
@@ -2472,6 +4616,16 @@
     },
     {
       "id": "warhammer",
+      "purpose": "weapon",
+      "material": "weapons"
+    },
+    {
+      "id": "bow",
+      "purpose": "weapon",
+      "material": "weapons"
+    },
+    {
+      "id": "dagger",
       "purpose": "weapon",
       "material": "weapons"
     }
@@ -3440,6 +5594,54 @@
         "nothing-remains",
         "born-to-it"
       ]
+    },
+    {
+      "id": "path-of-the-moon",
+      "people": "elves",
+      "god": "lady-of-the-moon",
+      "tenets": [
+        "open-sky",
+        "trust-yourself",
+        "all-gods-are-honoured",
+        "the-soul-travels",
+        "chosen-by-elders"
+      ]
+    },
+    {
+      "id": "cry-of-battle",
+      "people": "orcs",
+      "god": "battle-lord",
+      "tenets": [
+        "open-sky",
+        "strength-is-right",
+        "others-are-lost",
+        "the-dead-watch",
+        "tested-by-ordeal"
+      ]
+    },
+    {
+      "id": "whispered-bargain",
+      "people": "goblins",
+      "god": "whisperer",
+      "tenets": [
+        "gifts-in-the-ground",
+        "trust-yourself",
+        "others-are-lost",
+        "the-dead-are-judged",
+        "anyone-may-lead"
+      ]
+    },
+    {
+      "id": "good-neighbours",
+      "people": "halflings",
+      "god": "wanderer",
+      "tenets": [
+        "household-shrines",
+        "feed-the-hungry",
+        "all-gods-are-honoured",
+        "the-dead-watch",
+        "anyone-may-lead"
+      ]
     }
   ],
   "disasters": [
@@ -3713,7 +5915,7 @@
           }
         }
       },
-      "chance": 0.5,
+      "chance": 0.12,
       "apart": 300,
       "effects": {
         "unity": 1,

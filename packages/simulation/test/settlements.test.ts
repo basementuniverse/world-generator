@@ -108,13 +108,13 @@ beforeAll(() => {
   manifest = result.manifest!;
 });
 
-test("a whole history has settlements, ruins and both peoples", () => {
+test("a whole history has settlements, ruins and every people", () => {
   const { peoples, settlements, characters, trade, events } = summariseHistory(bundle, manifest);
   for (const { people } of peoples) expect(people).toBeGreaterThan(5000);
   expect(settlements.living).toBeGreaterThan(20);
   expect(settlements.ruined).toBe(events["abandonment"]);
   expect(settlements.living + settlements.ruined).toBe(events["founding"]);
-  expect(events["arrival"]).toBe(2);
+  expect(events["arrival"]).toBe(rulesetFile.peoples.length);
   expect(trade.routes).toBeGreaterThan(20);
   expect(trade.tracks).toBeGreaterThan(100);
   expect(characters.port + characters.crossroads + characters.mining).toBeGreaterThan(0);

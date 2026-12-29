@@ -24,7 +24,7 @@ import { runSmall } from "./small-history.ts";
 const ruleset = rulesetFile as unknown as Ruleset;
 const RELIGIONS = "records/religions.ndjson";
 const settings = resolveSettings({
-  seed: "7",
+  seed: "8",
   size: { columns: 64, rows: 64 },
   terrainSpacing: 2500,
   years: 300,

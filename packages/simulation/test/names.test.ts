@@ -26,11 +26,11 @@ test("a settlement on a ruin takes its name, but only once", () => {
   expect(name(["settlement"], ["Asham", "New Asham"], "New Asham")).toBe("Millham");
 });
 
-test("a world has a name for every settlement, from both peoples", () => {
+test("a world has a name for every settlement, from every people", () => {
   const settings = resolveSettings({
     size: { columns: 64, rows: 64 },
     terrainSpacing: 2500,
-    years: 60,
+    years: 120,
   });
   const read = <T>(path: string) =>
     [...readLines(generateWorld(settings, rulesetFile).get(path)!)] as T[];
@@ -40,5 +40,5 @@ test("a world has a name for every settlement, from both peoples", () => {
   expect(settlements.length).toBeGreaterThan(5);
   for (const { id } of settlements) expect(byId.has(id)).toBe(true);
   expect(new Set(names.map(({ name }) => name)).size).toBe(names.length);
-  expect(new Set(names.map(({ people }) => people)).size).toBe(2);
+  expect(new Set(names.map(({ people }) => people)).size).toBe(rulesetFile.peoples.length);
 });
