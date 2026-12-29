@@ -1,10 +1,12 @@
 import type {
   Account,
+  Artifact,
   HistoryEvent,
   Organisation,
   Person,
   Ruleset,
   Site,
+  SiteKind,
   War,
 } from "@world-generator/schemas";
 import { beforeAll, describe, expect, test } from "vitest";
@@ -36,6 +38,8 @@ let bundle: Bundle;
 let earlier: Bundle;
 let events: Map<string, HistoryEvent>;
 let accounts: Account[];
+/** Those that an organisation wrote. */
+let written: Account[];
 /** Those about wars. */
 let books: Account[];
 let organisations: Organisation[];
@@ -45,14 +49,19 @@ beforeAll(() => {
   const log = linesOf<HistoryEvent>(bundle, "history/events.ndjson");
   events = new Map(log.map((event) => [event.id, event]));
   accounts = linesOf(bundle, ACCOUNTS);
+  written = accounts.filter(({ author }) => author !== undefined);
   books = accounts.filter(({ kind }) => kind === "book");
   organisations = linesOf(bundle, ORGANISATIONS);
 });
 
-test("a war has at most one book, which is written after it ended", () => {
+test("a war has at most one book from each side, which is written after it ended", () => {
   expect(books.length).toBeGreaterThan(3);
-  expect(new Set(books.map(({ about }) => about)).size).toBe(books.length);
   const wars = new Map(linesOf<War>(bundle, "records/wars.ndjson").map((war) => [war.id, war]));
+  const sides = books.map(({ about, viewpoint }) => {
+    const isAttacker = wars.get(about)!.attackers.some(({ realm }) => realm === viewpoint);
+    return `${about} ${isAttacker}`;
+  });
+  expect(new Set(sides).size).toBe(books.length);
   for (const { about, written, events: told } of books) {
     const { beginning, ending, ended } = wars.get(about)!;
     expect(told).toEqual(expect.arrayContaining([beginning, ending]));
@@ -61,7 +70,7 @@ test("a war has at most one book, which is written after it ended", () => {
 });
 
 test("whoever wrote a book keeps the first copy", () => {
-  for (const { author, copies } of accounts) {
+  for (const { author, copies } of written) {
     expect(copies[0]!.organisation).toBe(author);
     expect(new Set(copies.map(({ organisation }) => organisation)).size).toBe(copies.length);
   }
@@ -70,7 +79,7 @@ test("whoever wrote a book keeps the first copy", () => {
 test("a book tells how those who led in the war fought, if they were known for it", () => {
   const people = linesOf<Person>(bundle, "records/people.ndjson");
   const manners = new Map(people.map(({ id, manner }) => [id, manner.fighting]));
-  for (const { events: told, facts } of accounts) {
+  for (const { events: told, facts } of written) {
     const leaders = told
       .flatMap((id) => events.get(id)!.participants)
       .filter(({ role }) => role.endsWith("-commander"))
@@ -95,6 +104,84 @@ test("for every haunting, a book that is left holds the fact that beats it", () 
   }
 });
 
+test("a book says what sets apart each of those who led", () => {
+  const artifacts = new Map(
+    linesOf<Artifact>(bundle, "records/artifacts.ndjson").map((own) => [own.id, own]),
+  );
+  let weapons = 0;
+  for (const { facts, omits, errors } of books) {
+    const all = [...facts, ...errors.map(({ truth }) => truth), ...omits.map(({ fact }) => fact)];
+    const known = all.filter(({ kind }) => kind === "remembered" || kind === "deed");
+    for (const { about } of facts.filter(({ kind }) => kind === "fighting")) {
+      expect(known.some((fact) => fact.about === about)).toBe(true);
+    }
+    const apart = known.map(({ value, with: other, events }) => `${value} ${other} ${events}`);
+    expect(new Set(apart).size).toBe(apart.length);
+    for (const { value, with: artifact } of known.filter(({ value }) => value === "weapon")) {
+      weapons++;
+      const mark = facts.find(({ about, kind }) => about === artifact && kind === "mark");
+      expect(mark?.value, value).toBe(artifacts.get(artifact!)!.mark!.kind);
+    }
+  }
+  expect(weapons).toBeGreaterThan(0);
+});
+
+test("each kind of account gets things wrong, or leaves them out, in ways that are known", () => {
+  const kinds = new Map<string, number>();
+  for (const { kind, facts, errors, omits } of accounts) {
+    kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
+    const told = new Set(facts.map(({ id }) => id));
+    for (const { truth, says } of errors) {
+      expect(told).not.toContain(truth.id);
+      expect(says).not.toMatchObject({
+        about: truth.about,
+        value: truth.value,
+        ...(truth.with && { with: truth.with }),
+      });
+      // Whoever reads only this has to be able to trust how someone fought.
+      expect(says.kind).not.toBe("fighting");
+    }
+    for (const { fact } of omits) expect(told).not.toContain(fact.id);
+  }
+  for (const kind of ["book", "inscription", "mural", "rumour", "legend"]) {
+    expect(kinds.get(kind), kind).toBeGreaterThan(0);
+  }
+  expect(accounts.some(({ errors }) => errors.length > 0)).toBe(true);
+  expect(accounts.some(({ omits }) => omits.length > 0)).toBe(true);
+});
+
+test("inscriptions and murals are where the ruleset has them, and murals show who was there", () => {
+  const surfaces = new Map(
+    (rulesetFile.sites as SiteKind[]).map(({ id, features }) => [
+      id,
+      features.filter(({ shows }) => shows).map(({ id }) => id),
+    ]),
+  );
+  const found = new Set(accounts.flatMap(({ copies }) => copies.map(({ feature }) => feature)));
+  for (const { kind, features } of linesOf<Site>(bundle, "records/sites.ndjson")) {
+    for (const feature of features) {
+      expect(found.has(feature.id)).toBe(surfaces.get(kind)!.includes(feature.kind));
+    }
+  }
+  const scenes = accounts.flatMap(({ scenes }) => scenes ?? []);
+  expect(scenes.some(({ things }) => things.some(({ kind }) => kind === "army"))).toBe(true);
+  expect(scenes.some(({ figures }) => figures.length > 1)).toBe(true);
+});
+
+test("a rumour about one of the dead does not say how to beat them", () => {
+  const haunted = linesOf<Site>(bundle, "records/sites.ndjson").filter(({ haunting }) => haunting);
+  const rumours = accounts.filter(({ kind }) => kind === "rumour" || kind === "legend");
+  let told = 0;
+  for (const { id, haunting } of haunted) {
+    for (const { facts, omits } of rumours.filter(({ about }) => about === id)) {
+      told++;
+      expect(facts.map(({ kind }) => kind)).toContain("haunted");
+      expect(omits.map(({ fact }) => fact.id)).toEqual([haunting!.weakness.fact.id]);
+    }
+  }
+  expect(told).toBeGreaterThan(0);
+});
+
 describe("the life of someone who haunts their tomb", () => {
   const year = (year: number) => ({ year, day: 0 });
   const fact = {
@@ -111,9 +198,20 @@ describe("the life of someone who haunts their tomb", () => {
   } as unknown as Site;
   const history = {
     events: [
-      { id: "event-a", type: "battle", scope: "world", participants: [{ id: "person-a" }] },
-      { id: "event-c", type: "birth", scope: "world", participants: [{ id: "person-a" }] },
+      {
+        id: "event-a",
+        type: "battle",
+        scope: "world",
+        participants: [{ id: "person-a", role: "soldier" }],
+      },
+      {
+        id: "event-c",
+        type: "birth",
+        scope: "world",
+        participants: [{ id: "person-a", role: "soldier" }],
+      },
     ],
+    artifacts: [],
     settlements: ["near", "middle", "far"].map((id, x) => ({ id, x, y: 0, owners: [] })),
   } as unknown as History;
   const ruleset = { organisations: [{ id: "scribes", writes: true }] } as unknown as Ruleset;
@@ -206,7 +304,7 @@ test("a ruleset without writers has no books", () => {
     organisations: rulesetFile.organisations.map(({ writes: _, ...kind }) => kind),
   });
   expect(validateBundle(silent).problems).toEqual([]);
-  expect(linesOf(silent, ACCOUNTS)).toEqual([]);
+  expect(linesOf<Account>(silent, ACCOUNTS).filter(({ author }) => author)).toEqual([]);
   expect(linesOf(silent, ORGANISATIONS).length).toBe(organisations.length);
 });
 
@@ -222,12 +320,29 @@ test("books and organisations that disagree with the rest are reported", () => {
   };
   const inBook = (change: (account: Account) => void) => problemsWith(ACCOUNTS, accounts, change);
   expect(inBook(() => {})).toBe("");
+  const inWrong = (change: (error: Account["errors"][number]) => void) =>
+    problemsWith(
+      ACCOUNTS,
+      [...accounts].sort((a, b) => b.errors.length - a.errors.length),
+      (own) => change(own.errors[0]!),
+    );
+  expect(inWrong((error) => (error.says = { ...error.truth }))).toContain("which should be wrong");
+  expect(inWrong(({ truth }) => (truth.value = "a-song"))).toContain("is wrong about");
+  const ofKind = (kind: Account["kind"], change: (account: Account) => void) =>
+    problemsWith(
+      ACCOUNTS,
+      [...accounts].sort((a) => (a.kind === kind ? -1 : 1)),
+      change,
+    );
+  expect(ofKind("mural", (own) => delete own.scenes)).toContain("shows nothing");
+  expect(ofKind("mural", (own) => (own.copies[0]!.feature = "x"))).toContain("does not exist");
+  expect(ofKind("rumour", (own) => (own.copies[0]!.settlement = "x"))).toContain("nobody could");
   expect(inBook((book) => book.written.year++)).toContain("its writing");
   expect(inBook((book) => (book.about = "war-x"))).toContain("which does not exist");
   expect(inBook((book) => (book.viewpoint = "realm-x"))).toContain("takes the side of");
   expect(inBook((book) => (book.author = "organisation-x"))).toContain("which was not there");
   expect(inBook((book) => (book.copies[0]!.settlement = "x"))).toContain("a copy that is not with");
-  expect(inBook((book) => (book.events = [book.writing]))).toContain("before it happened");
+  expect(inBook((book) => (book.events = [book.writing!]))).toContain("before it happened");
   expect(inBook((book) => (book.facts[0]!.value = "a-song"))).toContain("is wrong about");
   expect(inBook((book) => (book.facts[0]!.events = []))).toContain("how it knows");
   const inHouse = (change: (own: Organisation) => void) =>

@@ -470,6 +470,17 @@ export const Artifact = Type.Object(
       }),
       { minItems: 1 },
     ),
+    mark: Type.Optional(
+      Type.Object(
+        {
+          kind: Type.String({ description: "As named in the ruleset, which also describes it." }),
+          names: Type.Optional(
+            Type.String({ description: "Whoever is named in it, if it is an inscription." }),
+          ),
+        },
+        { description: "What sets it apart from others of its kind, so that people know it by sight." },
+      ),
+    ),
     owners: Type.Array(
       Type.Object({
         person: Type.String(),

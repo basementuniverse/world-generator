@@ -572,6 +572,12 @@ export const SiteKind = Type.Object(
               description: "Whether an artifact that was lost there can be found in it. For a `battlefield`.",
             }),
           ),
+          shows: Type.Optional(
+            Type.Enum(["inscription", "mural"], {
+              description:
+                "Whether it has words or pictures of what happened. Only `tomb`, `monument` and `shrine` can have them.",
+            }),
+          ),
           place: Type.Enum([...featurePlaces], {
             description:
               "`open` stands in the open. `way` is on the way to the grave or to the innermost place, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
@@ -815,6 +821,29 @@ export const ArtifactKind = Type.Object(
   },
 );
 export type ArtifactKind = Type.Static<typeof ArtifactKind>;
+
+export const Mark = Type.Object(
+  {
+    id: Name,
+    description: Type.String({ minLength: 1, description: "What it looks like, in one sentence." }),
+    on: Type.Array(Name, {
+      minItems: 1,
+      uniqueItems: true,
+      description: "The kinds of artifact that can have it.",
+    }),
+    names: Type.Optional(
+      Type.Enum(["owner", "maker"], {
+        description: "For an inscription: whether it names the first owner or the maker.",
+      }),
+    ),
+  },
+  {
+    ...strict,
+    description:
+      "Something that people know an artifact by. Two of the same kind only share one when all are in use.",
+  },
+);
+export type Mark = Type.Static<typeof Mark>;
 
 const Makes = Type.Record(Name, Share, {
   description: "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
@@ -1276,6 +1305,7 @@ export const Ruleset = Type.Object(
     buildings: Type.Array(Building),
     artifacts: Type.Array(ArtifactKind),
     sites: Type.Array(SiteKind),
+    marks: Type.Array(Mark),
     weaknesses: Type.Array(Weakness),
     hauntings: Type.Array(HauntingKind),
     dwellers: Type.Array(DwellerKind, { description: "Each site gets the first of them that comes." }),

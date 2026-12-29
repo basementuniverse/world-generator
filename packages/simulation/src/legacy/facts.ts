@@ -6,8 +6,9 @@ export const FIGHTS = new Set(["battle", "siege", "heroic-deed"]);
 
 /** States something that is true. The same fact has the same id, wherever it is known. */
 export function createFact(seed: string, fact: Omit<Fact, "id">): Fact {
-  const { about, kind, value } = fact;
-  return { id: createId("fact", seed, { about, kind, value }), ...fact };
+  const { about, kind, value, with: other } = fact;
+  const key = { about, kind, value, ...(other !== undefined && { with: other }) };
+  return { id: createId("fact", seed, key), ...fact };
 }
 
 /** How someone fought, as far as some events show it. */

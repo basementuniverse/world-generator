@@ -14,7 +14,8 @@ import { isActive } from "./organisations.ts";
 const COPIES = 2;
 
 /** What a book is, apart from who has it and the event in which it was written. */
-type Draft = Pick<Account, "id" | "kind" | "about" | "written" | "events" | "facts">;
+type Draft = Pick<Account, "id" | "kind" | "about" | "written" | "events" | "facts"> &
+  Partial<Pick<Account, "errors" | "omits">>;
 
 /** Those who write books, and keep them. */
 export interface Library {
@@ -88,6 +89,8 @@ export function createLibrary(
         ...(viewpoint !== undefined && { viewpoint }),
         events: draft.events,
         facts: draft.facts,
+        errors: draft.errors ?? [],
+        omits: draft.omits ?? [],
         copies: holders.map(({ id: organisation, seat, ended: lost }) => ({
           organisation,
           settlement: seat,

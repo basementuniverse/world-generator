@@ -3,6 +3,7 @@ import { createId } from "../basics/ids.ts";
 import { isBefore } from "../history/event-log.ts";
 import type { History } from "../history/history.ts";
 import { createFact, FIGHTS } from "./facts.ts";
+import { battlesOf, weaponOf } from "./telling.ts";
 import type { Library } from "./library.ts";
 
 /**
@@ -13,7 +14,7 @@ import type { Library } from "./library.ts";
 export function writeLives(
   seed: string,
   years: number,
-  { events }: History,
+  { events, artifacts }: History,
   library: Library,
   sites: readonly Site[],
   books: readonly Account[],
@@ -42,6 +43,9 @@ export function writeLives(
           ]
         : [],
     );
+    const { victory, defeat } = battlesOf(seed, own, person);
+    const { weapon, mark } = weaponOf(seed, own, artifacts, person);
+    const others = [victory ?? defeat, weapon, mark].filter((fact) => fact !== undefined);
     let causes = [beginning];
     let date: HistoryDate | undefined = since;
     while (date && date.year < years) {
@@ -75,7 +79,11 @@ export function writeLives(
           written: now,
           events: own.map(({ id }) => id),
           // Someone can do the same thing twice.
-          facts: [...new Map([weakness.fact, ...deeds].map((fact) => [fact.id, fact])).values()],
+          facts: [
+            ...new Map(
+              [weakness.fact, ...deeds, ...others].map((fact) => [fact.id, fact]),
+            ).values(),
+          ],
         },
         author,
         causes,

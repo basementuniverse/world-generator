@@ -10,13 +10,35 @@ export const Fact = Type.Object(
     about: Type.String({ description: "The person or other record that it is about." }),
     kind: Type.String({ description: "What it says about them, such as `fighting`." }),
     value: Type.String({
-      description: "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+      description: "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
     }),
+    with: Type.Optional(
+      Type.String({
+        description: "What else it is about, such as a battle, an artifact, a person or a site.",
+      }),
+    ),
     events: Type.Array(Id, { description: "Where it showed, as far as this source knows." }),
   },
   { description: "Something that is true, and that others can know, write down or get wrong." },
 );
 export type Fact = Type.Static<typeof Fact>;
+
+const { about: _about, kind: _kind, value: _value, with: _with } = Fact.properties;
+
+/** Something that an account says, although it is not true. */
+export const Claim = Type.Object(
+  { about: _about, kind: _kind, value: _value, with: _with },
+  { description: "Something that is said, but is not true. It is written like a fact." },
+);
+export type Claim = Type.Static<typeof Claim>;
+
+const Because = Type.Enum(["loyalty", "pride", "fear", "hearsay"], {
+  description:
+    "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked.",
+});
+
+/** The kinds of account that somebody wrote or made, and that people only tell. */
+export const accountKinds = ["book", "life", "inscription", "mural", "rumour", "legend"] as const;
 
 const Strength = Type.Number({
   minimum: 0,
@@ -287,12 +309,12 @@ export type Organisation = Type.Static<typeof Organisation>;
 export const Account = Type.Object(
   {
     id: Id,
-    kind: Type.String({ description: "`book` is about a war, and `life` is about someone who haunts their tomb. More will be added." }),
-    about: Type.String({ description: "The war or person that it is about." }),
-    written: HistoryDate,
-    writing: Type.String({ description: "The event in which it was written." }),
-    author: Type.String({ description: "The organisation that wrote it." }),
-    people: Type.String({ description: "The people whose way of writing it shows." }),
+    kind: Type.Enum([...accountKinds], { description: "A `book` is about a war, and a `life` about someone who haunts their tomb. An `inscription` or a `mural` is part of a site. People tell each other a `rumour`, which few have heard, and a `legend`, which everybody has." }),
+    about: Type.String({ description: "The war, person, settlement, god, site or artifact that it is about." }),
+    written: { ...HistoryDate, description: "When it was written, made or first told." },
+    writing: Type.Optional(Type.String({ description: "The event in which it was written or made. If this is left out, people only tell it." })),
+    author: Type.Optional(Type.String({ description: "The organisation that wrote it. Only a `book` or a `life` has one." })),
+    people: Type.String({ description: "The people whose way of writing or telling it shows." }),
     viewpoint: Type.Optional(
       Type.String({
         description:
@@ -304,20 +326,55 @@ export const Account = Type.Object(
       description: "What it is based on, in the order that it happened.",
     }),
     facts: Type.Array(Fact, { description: "What it must say. All of it is true." }),
+    errors: Type.Array(
+      Type.Object({ truth: Fact, says: Claim, because: Because }),
+      { description: "What it gets wrong: what is true, and what it says instead." },
+    ),
+    omits: Type.Array(Type.Object({ fact: Fact, because: Because }), {
+      description: "What it leaves out, although it belongs to what it tells.",
+    }),
+    scenes: Type.Optional(
+      Type.Array(
+        Type.Object({
+          event: Type.String({ description: "What it shows." }),
+          figures: Type.Array(
+            Type.Object({
+              id: Type.String({ description: "A person or a god." }),
+              role: Type.String({ description: "Their part in the event, such as `hero`." }),
+            }),
+          ),
+          things: Type.Array(
+            Type.Object({
+              kind: Type.String({
+                description:
+                  "An `army` of a realm, a `settlement`, or the kind of an artifact, such as `sword`.",
+              }),
+              id: Type.String(),
+              of: Type.Optional(Type.String({ description: "The figure who carries it." })),
+            }),
+          ),
+        }),
+        { minItems: 1, description: "Who and what can be seen on a `mural`." },
+      ),
+    ),
     copies: Type.Array(
       Type.Object({
-        organisation: Type.String({ description: "Whose library it is in." }),
-        settlement: Type.String(),
+        organisation: Type.Optional(Type.String({ description: "Whose library it is in." })),
+        settlement: Type.Optional(
+          Type.String({ description: "Where that is, or where people tell it." }),
+        ),
+        site: Type.Optional(Type.String({ description: "The site that it is part of." })),
+        feature: Type.Optional(Type.String({ description: "Where it is in the site." })),
         lost: Type.Optional(
           Type.Object(HistoryDate.properties, {
-            description: "When it was lost, together with the settlement.",
+            description: "When it was lost, together with the settlement, or when people stopped telling it.",
           }),
         ),
       }),
       { minItems: 1, description: "Where it can be found." },
     ),
   },
-  { title: "Account", description: "What somebody wrote about something that happened." },
+  { title: "Account", description: "What somebody wrote, painted or tells about something that happened. It can be wrong." },
 );
 export type Account = Type.Static<typeof Account>;
 

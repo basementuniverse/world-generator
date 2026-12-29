@@ -183,6 +183,16 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
       (sites.find(({ purpose }) => purpose === "ruin")!.features[0]!.holdsGrave = true),
     "grave",
   ],
+  [
+    "a mark on an unknown artifact",
+    ({ marks }) => (marks[0]!.on = ["teapot"]),
+    `needs a kind of artifact "teapot"`,
+  ],
+  [
+    "a ruin with a mural",
+    ({ sites }) => (sites.find(({ purpose }) => purpose === "ruin")!.features[0]!.shows = "mural"),
+    "cannot have inscriptions or murals",
+  ],
   ["no way to fight", (ruleset) => (ruleset.manners = []), "needs one of fighting"],
   ["a resource called food", ({ resources }) => (resources[0]!.id = "food"), "can be called"],
   [

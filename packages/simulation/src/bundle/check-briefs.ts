@@ -58,7 +58,8 @@ export function checkBriefs(
       }
       for (const text of findTexts([must, may])) if (facts.has(text)) report(`tells ${text}`);
       // The value itself would give it away too.
-      const values = new Set(secret.map(({ value }) => value));
+      // An account can say the same about somebody else.
+      const values = new Set(kind === "account" ? [] : secret.map(({ value }) => value));
       for (const text of findTexts([must, may])) if (values.has(text)) report(`tells ${text}`);
       for (const [other, name] of Object.entries(own)) {
         if (nameOf.get(other) !== name) report(`has another name for ${other}`);

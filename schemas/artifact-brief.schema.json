@@ -73,6 +73,23 @@
           "description": "The person who made it.",
           "type": "string"
         },
+        "mark": {
+          "description": "What sets it apart from others of its kind, so that people know it by sight.",
+          "properties": {
+            "kind": {
+              "description": "As named in the ruleset, which also describes it.",
+              "type": "string"
+            },
+            "names": {
+              "description": "Whoever is named in it, if it is an inscription.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
         "materials": {
           "items": {
             "properties": {
@@ -279,7 +296,11 @@
             "type": "string"
           },
           "value": {
-            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `deed`, `reason` and `winner`, it is what the event or war says.",
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+            "type": "string"
+          },
+          "with": {
+            "description": "What else it is about, such as a battle, an artifact, a person or a site.",
             "type": "string"
           }
         },

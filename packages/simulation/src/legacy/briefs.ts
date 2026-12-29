@@ -73,10 +73,20 @@ export function writeBriefs(
     accounts
       .filter(({ facts }) => facts.some(({ id }) => id === fact))
       .flatMap(({ id: account, copies }) =>
-        copies
-          .filter(({ lost }) => !lost)
-          .map(({ organisation, settlement }) => ({ account, organisation, settlement })),
+        copies.flatMap(({ organisation, settlement, lost }) =>
+          lost || organisation === undefined || settlement === undefined
+            ? []
+            : [{ account, organisation, settlement }],
+        ),
       );
+  /** What is written or painted at each site. */
+  const shownAt = new Map<string, SiteBrief["must"]["shows"]>();
+  for (const { id: account, copies } of accounts) {
+    for (const { site, feature } of copies) {
+      if (site === undefined || feature === undefined) continue;
+      shownAt.set(site, [...(shownAt.get(site) ?? []), { feature, account }]);
+    }
+  }
   /** Adds the names of everything that a brief refers to. */
   const withNames = <T extends Omit<Brief, "names">>(brief: T): T & Pick<Brief, "names"> => {
     const own: Record<string, string> = {};
@@ -97,6 +107,7 @@ export function writeBriefs(
       .sort((a, b) => (isBefore(a.date, b.date) ? -1 : isBefore(b.date, a.date) ? 1 : 0))
       .map(({ id }) => id);
 
+  const lairs = new Set(sites.flatMap(({ id, lair }) => (lair ? [id] : [])));
   type Site = Legacy["sites"][number];
   const isAlive = (id: string | undefined) => {
     const town = towns.get(id ?? "");
@@ -160,6 +171,7 @@ export function writeBriefs(
         ...(dead && { died: dead.died!, cause: causeOf(dead) }),
         ...(plan.purpose === "ruin" && { cause: String(origin.outcome["reason"]) }),
         remembers,
+        shows: shownAt.get(id) ?? [],
         occupants,
       },
       may: {
@@ -191,21 +203,31 @@ export function writeBriefs(
     }) satisfies SiteBrief;
   };
 
-  const describeAccount = ({ id, writing, ...plan }: Legacy["accounts"][number]) => {
+  const describeAccount = ({ id, writing, errors, omits, ...plan }: Legacy["accounts"][number]) => {
     const findTone = ({ winner, attackers }: War) => {
       const isAttacker = attackers.some(({ realm }) => realm === plan.viewpoint);
       if (winner === "nobody") return "weary";
       return winner === (isAttacker ? "attackers" : "defenders") ? "proud" : "bitter";
     };
+    const toneOf = ({ kind, about, facts }: Pick<typeof plan, "kind" | "about" | "facts">) => {
+      if (kind === "life") return "fearful";
+      if (kind === "inscription" || kind === "mural") {
+        if (facts.some(({ kind }) => kind === "deed")) return "proud";
+        return kindOfGod.has(about) ? "devout" : "mournful";
+      }
+      return facts.some(({ kind }) => kind === "haunted") || lairs.has(about)
+        ? "fearful"
+        : "wondering";
+    };
     const war = conflicts.get(plan.about);
     return withNames({
       ...start(id),
       kind: "account",
-      must: plan,
-      may: { tone: war ? findTone(war) : "fearful" },
-      hidden: {},
-      secret: [],
-      sources: [...plan.events, writing],
+      must: { ...plan, claims: errors.map(({ says }) => says) },
+      may: { tone: war ? findTone(war) : toneOf(plan) },
+      hidden: { errors, omits },
+      secret: [...errors.map(({ truth }) => truth), ...omits.map(({ fact }) => fact)],
+      sources: [...new Set([...plan.events, ...(writing === undefined ? [] : [writing])])],
     } as const) satisfies AccountBrief;
   };
 

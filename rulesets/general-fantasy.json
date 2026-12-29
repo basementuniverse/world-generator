@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -4708,13 +4708,15 @@
               },
               "weight": 1
             }
-          ]
+          ],
+          "shows": "inscription"
         },
         {
           "id": "antechamber",
           "chance": 1,
           "place": "way",
-          "size": "medium"
+          "size": "medium",
+          "shows": "mural"
         },
         {
           "id": "offering-room",
@@ -4783,7 +4785,8 @@
           "id": "stone-passage",
           "chance": 1,
           "place": "way",
-          "size": "small"
+          "size": "small",
+          "shows": "inscription"
         },
         {
           "id": "side-cell",
@@ -4833,13 +4836,15 @@
               },
               "weight": 1
             }
-          ]
+          ],
+          "shows": "inscription"
         },
         {
           "id": "hall-of-deeds",
           "chance": 1,
           "place": "way",
-          "size": "large"
+          "size": "large",
+          "shows": "mural"
         },
         {
           "id": "forge-shrine",
@@ -5264,13 +5269,15 @@
           "id": "column",
           "chance": 1,
           "place": "open",
-          "size": "large"
+          "size": "large",
+          "shows": "inscription"
         },
         {
           "id": "carved-victory",
           "chance": 0.8,
           "place": "open",
-          "size": "medium"
+          "size": "medium",
+          "shows": "mural"
         },
         {
           "id": "captured-shields",
@@ -5304,7 +5311,8 @@
           "id": "inscribed-base",
           "chance": 1,
           "place": "open",
-          "size": "small"
+          "size": "small",
+          "shows": "inscription"
         },
         {
           "id": "offerings",
@@ -5338,7 +5346,8 @@
           "id": "tally-of-the-dead",
           "chance": 0.7,
           "place": "open",
-          "size": "small"
+          "size": "small",
+          "shows": "inscription"
         },
         {
           "id": "burial-pit",
@@ -5368,7 +5377,8 @@
           "id": "carved-names",
           "chance": 0.6,
           "place": "open",
-          "size": "small"
+          "size": "small",
+          "shows": "inscription"
         }
       ]
     },
@@ -5390,7 +5400,8 @@
           "id": "altar",
           "chance": 1,
           "place": "open",
-          "size": "large"
+          "size": "large",
+          "shows": "mural"
         },
         {
           "id": "everburning-lamp",
@@ -5429,7 +5440,8 @@
           "id": "speaking-stone",
           "chance": 1,
           "place": "open",
-          "size": "large"
+          "size": "large",
+          "shows": "inscription"
         },
         {
           "id": "ring-of-seats",
@@ -5479,7 +5491,8 @@
           "id": "carved-prayer",
           "chance": 0.6,
           "place": "open",
-          "size": "small"
+          "size": "small",
+          "shows": "inscription"
         },
         {
           "id": "offering-bowl",
@@ -5787,6 +5800,130 @@
           "size": "large"
         }
       ]
+    }
+  ],
+  "marks": [
+    {
+      "id": "red-stone",
+      "description": "A dark red stone is set where the hand holds it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "blue-stone",
+      "description": "A clear blue stone is set where the hand holds it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "green-stone",
+      "description": "A green stone the size of an eye is set near the hand.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "ring-of-pearls",
+      "description": "Small pearls run in a ring around the grip.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "river-amber",
+      "description": "A drop of amber with a fly in it is set near the hand.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "owner-inscription",
+      "description": "The name of its first owner runs along it in deep letters.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"],
+      "names": "owner"
+    },
+    {
+      "id": "maker-inscription",
+      "description": "The name of its maker is cut where the hand covers it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"],
+      "names": "maker"
+    },
+    {
+      "id": "silver-vines",
+      "description": "Vines of silver wire are laid into it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "gold-band",
+      "description": "One broad band of gold goes around it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "running-wolves",
+      "description": "A pack of running wolves is engraved along it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "coiled-serpent",
+      "description": "A serpent winds around the grip, and its head rests on the end.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "raven-wings",
+      "description": "The guard or head is shaped like a pair of spread wings.",
+      "on": ["sword", "axe", "warhammer", "dagger", "spear"]
+    },
+    {
+      "id": "stag-antlers",
+      "description": "A crown of antlers is carved into it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "black-metal",
+      "description": "Its metal is black, and never shines.",
+      "on": ["sword", "spear", "axe", "warhammer", "dagger"]
+    },
+    {
+      "id": "blue-sheen",
+      "description": "Its metal has a blue sheen when it catches the light.",
+      "on": ["sword", "spear", "axe", "warhammer", "dagger"]
+    },
+    {
+      "id": "wave-pattern",
+      "description": "Pale and dark lines run through its metal like waves.",
+      "on": ["sword", "spear", "axe", "dagger"]
+    },
+    {
+      "id": "notched-edge",
+      "description": "One deep notch in its edge was never ground out.",
+      "on": ["sword", "axe", "dagger"]
+    },
+    {
+      "id": "scorched-grip",
+      "description": "The grip is burnt dark, as if it had been pulled from a fire.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "white-bone",
+      "description": "Its grip is of white bone, worn smooth.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "red-cord",
+      "description": "A red cord is wound around it, and has been renewed many times.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "row-of-stars",
+      "description": "A row of small stars is punched into it, no two alike.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "broken-and-mended",
+      "description": "It was broken once, and a bright seam shows where it was mended.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
+    },
+    {
+      "id": "horse-hair",
+      "description": "A tail of grey horse hair hangs from it.",
+      "on": ["spear", "axe", "bow", "warhammer"]
+    },
+    {
+      "id": "open-hand",
+      "description": "An open hand is stamped into it.",
+      "on": ["sword", "spear", "axe", "warhammer", "bow", "dagger"]
     }
   ],
   "weaknesses": [
