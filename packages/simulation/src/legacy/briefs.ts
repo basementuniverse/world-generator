@@ -35,7 +35,7 @@ export function writeBriefs(
   seed: string,
   year: number,
   land: Land,
-  { settlements, wars, religions, powers }: History,
+  { settlements, wars, religions, powers, mines }: History,
   { events, artifacts, persons, sites, accounts }: Legacy,
   names: readonly NamedThing[],
   { weaknesses, styles }: Pick<Ruleset, "weaknesses" | "styles">,
@@ -51,6 +51,7 @@ export function writeBriefs(
   }
   const eventsOf = (id: string) => own.get(id) ?? [];
   const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  const pits = new Map(mines.map((mine) => [mine.id, mine]));
   const conflicts = new Map(wars.map((war) => [war.id, war]));
   const nameOf = new Map(names.map(({ id, name }) => [id, name]));
   const people = new Map(persons.map((person) => [person.id, person]));
@@ -77,7 +78,7 @@ export function writeBriefs(
           .map(({ organisation, settlement }) => ({ account, organisation, settlement })),
       );
   /** Adds the names of everything that a brief refers to. */
-  const withNames = <T extends Omit<Brief, "names">>(brief: T) => {
+  const withNames = <T extends Omit<Brief, "names">>(brief: T): T & Pick<Brief, "names"> => {
     const own: Record<string, string> = {};
     for (const text of findTexts([brief.subject, brief.must, brief.may, brief.hidden])) {
       const name = nameOf.get(text);
@@ -96,43 +97,82 @@ export function writeBriefs(
       .sort((a, b) => (isBefore(a.date, b.date) ? -1 : isBefore(b.date, a.date) ? 1 : 0))
       .map(({ id }) => id);
 
-  const describeSite = ({ id, building: _, haunting, ...plan }: Legacy["sites"][number]) => {
-    const town = towns.get(plan.settlement ?? "");
-    const grave = plan.features.find(({ holds }) => holds.includes(plan.person))!;
-    const occupants = haunting
-      ? [
-          {
-            kind: haunting.kind,
-            person: haunting.person,
-            since: haunting.since,
-            strength: haunting.strength,
-            ...(haunting.wields !== undefined && { wields: haunting.wields }),
-          },
-        ]
-      : [];
-    const dead = people.get(plan.person)!;
-    const { stonework, ornaments } = styles.find(({ id }) => id === plan.style)!;
+  type Site = Legacy["sites"][number];
+  const isAlive = (id: string | undefined) => {
+    const town = towns.get(id ?? "");
+    return town !== undefined && !town.abandoned;
+  };
+  const conditionOf = (site: Site): SiteBrief["must"]["condition"] => {
+    const { purpose, of, ended, haunting, lair, settlement } = site;
+    if (ended) return "gone";
+    if (haunting) return "avoided";
+    if (lair && !lair.until) return "occupied";
+    if (purpose === "mine") {
+      const { exhausted, settlements: diggers } = pits.get(of!)!;
+      const isEmpty = exhausted.length > 0 && !exhausted.at(-1)!.to;
+      return !isEmpty && diggers.some(isAlive) ? "worked" : "forgotten";
+    }
+    const isKept = purpose === "tomb" || purpose === "monument" || purpose === "shrine";
+    return isKept && isAlive(settlement) ? "tended" : "forgotten";
+  };
+
+  const describeSite = (site: Site) => {
+    const { id, building, haunting, lair, ...plan } = site;
+    const dead = people.get(plan.person ?? "");
+    const origin = byId.get(building)!;
+    // Whoever is in a place is in its innermost part, and one of the dead is in their grave.
+    const inside =
+      plan.features.find(({ holds }) => dead && holds.includes(dead.id)) ??
+      plan.features.findLast(({ place }) => place === "way") ??
+      plan.features.at(-1)!;
+    const occupants: SiteBrief["must"]["occupants"] = [];
+    if (haunting) {
+      const { kind, person, since, strength, wields } = haunting;
+      occupants.push({
+        kind,
+        sort: "haunting",
+        person,
+        since,
+        count: 1,
+        strength,
+        ...(wields !== undefined && { wields }),
+      });
+    }
+    if (lair && !lair.until) {
+      const { kind, sort, since, count, strength } = lair;
+      occupants.push({ kind, sort, since, count, strength });
+    }
+    const style = styles.find(({ id }) => id === plan.style);
+    const isShown = (event: string) => !isBefore(plan.built, byId.get(event)!.date);
+    const remembers =
+      origin.scope === "world" ? [building] : origin.causes.filter((cause) => byId.has(cause));
     return withNames({
       ...start(id),
-      kind: "site",
+      kind: "site" as const,
       must: {
         ...plan,
-        purpose: "tomb",
-        look: { stonework, ornaments },
-        god: godOf.get(plan.religion)!,
+        ...(style && { look: { stonework: style.stonework, ornaments: style.ornaments } }),
+        ...(plan.religion !== undefined && { god: godOf.get(plan.religion)! }),
         age: year - plan.built.year,
-        condition: haunting ? "avoided" : town && !town.abandoned ? "tended" : "forgotten",
+        condition: conditionOf(site),
         biome: nameAt(land.surface.biome, plan),
         rock: nameAt(land.surface.rock, plan),
-        died: dead.died!,
-        cause: causeOf(dead),
+        ...(dead && { died: dead.died!, cause: causeOf(dead) }),
+        ...(plan.purpose === "ruin" && { cause: String(origin.outcome["reason"]) }),
+        remembers,
         occupants,
       },
       may: {
-        placement: occupants.map(({ person }) => ({ person, near: grave.id })),
-        depicts: greatest(plan.person).filter(
-          (event) => !isBefore(plan.built, byId.get(event)!.date),
-        ),
+        placement: occupants.map(({ kind, person }) => ({
+          kind,
+          ...(person !== undefined && { person }),
+          near: inside.id,
+        })),
+        depicts: dead
+          ? greatest(dead.id).filter(isShown)
+          : ["monument", "shrine"].includes(plan.purpose)
+            ? remembers
+            : [],
       },
       hidden: {
         occupants: haunting
@@ -147,8 +187,8 @@ export function writeBriefs(
           : [],
       },
       secret: haunting ? [haunting.weakness.fact] : [],
-      sources: eventsOf(id).map((event) => event.id),
-    } as const) satisfies SiteBrief;
+      sources: [...new Set([building, ...eventsOf(id).map((event) => event.id)])],
+    }) satisfies SiteBrief;
   };
 
   const describeAccount = ({ id, writing, ...plan }: Legacy["accounts"][number]) => {

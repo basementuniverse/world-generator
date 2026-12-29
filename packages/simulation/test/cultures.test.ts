@@ -75,10 +75,10 @@ test("people, settlements and what they build follow a culture that exists at th
     }
   }
   const dead = new Map(people.map((person) => [person.id, person]));
-  const sites = linesOf<Site>(bundle, "records/sites.ndjson");
+  const sites = linesOf<Site>(bundle, "records/sites.ndjson").filter(({ person }) => person);
   expect(sites.length).toBeGreaterThan(0);
   for (const { kind, culture, style, person } of sites) {
-    expect(culture).toBe(dead.get(person)!.culture);
+    expect(culture).toBe(dead.get(person!)!.culture);
     const { graves, style: own } = byId.get(culture)!;
     expect(Object.values(graves)).toContain(kind);
     expect(style).toBe(own);

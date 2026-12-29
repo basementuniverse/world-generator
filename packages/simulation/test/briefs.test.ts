@@ -46,7 +46,10 @@ test("every site, account and artifact has a brief, and so does everyone in them
   expect(subjects(accounts)).toEqual(idsIn("legacy/accounts.ndjson"));
   expect(subjects(artifacts)).toEqual(idsIn("records/artifacts.ndjson"));
   const known = new Set(subjects(people));
-  for (const { must } of sites) expect(known).toContain(must.person);
+  for (const { must } of sites) {
+    if (must.purpose === "tomb") expect(known).toContain(must.person);
+    else expect(must.person).toBeUndefined();
+  }
   for (const { must } of artifacts) {
     for (const person of [must.maker, ...must.owners.map((owner) => owner.person)]) {
       expect(known).toContain(person);
@@ -60,7 +63,7 @@ test("every site, account and artifact has a brief, and so does everyone in them
 
 test("a haunted tomb says what is in it and how to beat it, but keeps the clue secret", () => {
   const records = new Map(linesOf<Site>("records/sites.ndjson").map((site) => [site.id, site]));
-  const haunted = sites.filter(({ must }) => must.occupants.length > 0);
+  const haunted = sites.filter(({ hidden }) => hidden.occupants.length > 0);
   expect(haunted.length).toBeGreaterThan(0);
   for (const { subject, must, may, hidden, secret } of haunted) {
     const { weakness, since } = records.get(subject)!.haunting!;
@@ -100,6 +103,27 @@ test("a haunted tomb says what is in it and how to beat it, but keeps the clue s
     expect(must.age).toBe(YEARS - must.built.year);
     if (must.occupants.length === 0) expect(secret).toEqual([]);
   }
+});
+
+test("the brief of a site has everything that its record says about the place", () => {
+  const records = new Map(linesOf<Site>("records/sites.ndjson").map((site) => [site.id, site]));
+  const purposes = new Set<string>();
+  for (const { subject, must, may } of sites) {
+    const { purpose, of, ground, lair, legend, haunting } = records.get(subject)!;
+    purposes.add(purpose);
+    expect(must).toMatchObject({ purpose, ground });
+    expect(must.of).toBe(of);
+    expect(must.legend).toEqual(legend);
+    if (haunting) continue;
+    const living = lair && !lair.until ? [lair] : [];
+    expect(must.occupants.map(({ kind, count }) => ({ kind, count }))).toEqual(
+      living.map(({ kind, count }) => ({ kind, count })),
+    );
+    if (living.length === 0) continue;
+    expect(must.condition).toBe("occupied");
+    expect(may.placement.map(({ kind }) => kind)).toContain(lair!.kind);
+  }
+  expect(purposes.size).toBeGreaterThan(4);
 });
 
 test("a haunted tomb lists every copy of the books that give its secret away", () => {
@@ -160,9 +184,9 @@ test("briefs that disagree with the rest are reported", () => {
   expect(inSite((brief) => (brief.subject = "site-x"))).toContain("has no brief for");
   expect(inSite(({ must }) => (must.biome = "A dark wood."))).toContain("has text in it");
   expect(inSite(({ sources }) => sources.push("event-00000000000"))).toContain("refers to");
-  expect(inSite(({ must, secret }) => (must.purpose = secret[0]!.value))).toContain("tells ");
-  expect(inSite(({ names, must }) => (names[must.person] = "Nobody"))).toContain("another name");
-  expect(inSite(({ names, must }) => delete names[must.person])).toContain("does not name");
+  expect(inSite(({ must, secret }) => (must.kind = secret[0]!.value))).toContain("tells ");
+  expect(inSite(({ names, must }) => (names[must.person!] = "Nobody"))).toContain("another name");
+  expect(inSite(({ names, must }) => delete names[must.person!])).toContain("does not name");
   expect(inSite(({ may, secret }) => (may.depicts[0] = secret[0]!.id))).toContain("tells fact-");
   const inBook = (change: (brief: AccountBrief) => void) =>
     problemsWith("briefs/accounts.ndjson", accounts, change);

@@ -14,6 +14,9 @@ const COLOURS = {
   town: "#8c2f1b",
   tomb: "#3d3a4a",
   haunted: "#7b3fd0",
+  site: "#6b5a52",
+  battlefield: "#8c1c1c",
+  lair: "#b3262e",
   ink: "#1d2226",
   border: "#5b2333",
 };
@@ -128,12 +131,19 @@ export function drawMap(atlas: Atlas, entry: MapEntry, year: number): string {
   const records = new Map(source.sites.map((site) => [site.id, site]));
   const sites = [...entry.sites].sort((a, b) => b.importance - a.importance);
   for (const site of [...sites].reverse()) {
-    const { haunting } = records.get(site.id)!;
+    const { haunting, purpose, lair } = records.get(site.id)!;
+    if (purpose !== "tomb") {
+      const isLair = lair !== undefined && lair.since.year <= year;
+      const colour =
+        purpose === "battlefield" ? COLOURS.battlefield : isLair ? COLOURS.lair : COLOURS.site;
+      marks.push(diamond(place(site), 4, colour));
+      continue;
+    }
     const isHaunted = haunting !== undefined && haunting.since.year <= year;
     marks.push(arch(place(site), isHaunted ? 5 : 3.5, isHaunted ? COLOURS.haunted : COLOURS.tomb));
   }
   for (const { id, spot, radius } of dots) label(names.get(id) ?? "", spot, radius + 3, 13);
-  // On a map of the world, there are too many tombs to name.
+  // On a map of the world, there are too many sites to name.
   if (entry.kind === "region" || entry.kind === "realm") {
     for (const site of sites)
       label(names.get(site.id) ?? "", place(site), 8, 11, ' font-style="italic"');
@@ -247,6 +257,11 @@ function line(path: string, colour: string, width: number, more = ""): string {
 function circle({ x, y }: Point, radius: number, colour: string, hasEdge = true): string {
   const edge = hasEdge ? ' stroke="white" stroke-width="1.2"' : "";
   return `<circle cx="${round(x)}" cy="${round(y)}" r="${round(radius)}" fill="${colour}"${edge}/>`;
+}
+
+/** A site that is not a tomb. */
+function diamond({ x, y }: Point, size: number, colour: string): string {
+  return `<path d="M${round(x)} ${round(y - size)}l${size} ${size}l${-size} ${size}l${-size} ${-size}z" fill="${colour}" stroke="white"/>`;
 }
 
 /** A small tomb. */

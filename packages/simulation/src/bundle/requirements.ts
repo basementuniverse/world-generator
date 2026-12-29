@@ -146,7 +146,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
                 ...buildings.flatMap(({ religion }) => religion ?? []),
               ]),
               ...people.map(({ religion }) => religion),
-              ...(sites ?? []).map(({ religion }) => religion),
+              ...(sites ?? []).flatMap(({ religion }) => religion ?? []),
               ...(organisations ?? []).flatMap(({ religion }) => religion ?? []),
               ...powers.flatMap(({ religion }) => religion ?? []),
             ],
@@ -184,7 +184,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && settlements && people && artifacts
       ? checkArtifacts(events, settlements, people, artifacts)
       : []),
-    ...(events && people && artifacts && sites ? checkSites(events, people, artifacts, sites) : []),
+    ...(events && settlements && people && artifacts && sites && mines
+      ? checkSites(events, settlements, people, artifacts, sites, mines)
+      : []),
     ...(events && settlements && organisations
       ? checkOrganisations(events, settlements, organisations)
       : []),
@@ -197,7 +199,15 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             Object.entries(BRIEFS).map(([kind, path]) => [kind, read<Brief>(path) ?? []]),
           ),
           { site: sites, account: accounts, artifact: artifacts, person: people },
-          [...events, ...names, ...sites.flatMap(({ features }) => features)].map(({ id }) => id),
+          [
+            ...events,
+            ...names,
+            ...sites.flatMap(({ features }) => features),
+            ...(rivers ?? []),
+            ...(lakes ?? []),
+            ...(mines ?? []),
+            ...(powers ?? []),
+          ].map(({ id }) => id),
           names,
         )
       : []),
@@ -854,12 +864,26 @@ function checkArtifacts(
   return problems;
 }
 
+/** The events in which each kind of site comes about. */
+const SITE_EVENTS: Record<Site["purpose"], readonly string[]> = {
+  tomb: ["tomb-building"],
+  ruin: ["abandonment"],
+  battlefield: ["battle", "siege"],
+  monument: ["monument-building"],
+  shrine: ["shrine-building"],
+  mine: ["mine-opening"],
+  "old-road": ["road-loss"],
+  lair: ["lair"],
+};
+
 /** Sites agree with the events that they come from, and with the people and artifacts in them. */
 function checkSites(
   events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
   people: readonly Person[],
   artifacts: readonly Artifact[],
   sites: readonly Site[],
+  mines: readonly Mine[],
 ): Problem[] {
   const problems: Problem[] = [];
   const byId = new Map(events.map((event) => [event.id, event]));
@@ -871,32 +895,72 @@ function checkSites(
       problems.push({ path: EVENTS, message: `${id} has no record for ${place.site}` });
     }
   }
-  for (const { id, x, y, person, built, building, features, haunting } of sites) {
+  const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
+  const pits = new Map(mines.map((mine) => [mine.id, mine]));
+  for (const site of sites) {
+    const { id, x, y, purpose, of, settlement, person, built, building, ended } = site;
+    const { features, haunting, lair, legend } = site;
     const report = (message: string) => problems.push({ path: SITES, message: `${id} ${message}` });
-    /** Whether an event of a type happened at the site on a date. */
-    const isFrom = (event: string, type: string, date: HistoryDate) => {
-      const { type: own, date: other, place } = byId.get(event) ?? {};
-      return own === type && place?.site === id && isSameDate(other, date);
+    /** Whether an event of a type happened on a date, and at the site unless it is older than that. */
+    const isFrom = (event: string, types: readonly string[], date: HistoryDate, isHere = true) => {
+      const { type, date: other, place } = byId.get(event) ?? {};
+      return (
+        types.includes(type ?? "") && (!isHere || place?.site === id) && isSameDate(other, date)
+      );
     };
-    if (!isFrom(building, "tomb-building", built)) report("does not agree with its building");
-    const { burial, manner } = persons.get(person) ?? {};
-    if (burial?.site !== id || burial.x !== x || burial.y !== y) {
-      report(`is the grave of ${person}, who is not buried there`);
+    const isOlder = purpose === "ruin" || purpose === "battlefield";
+    if (!isFrom(building, SITE_EVENTS[purpose], built, !isOlder)) {
+      report("does not agree with its building");
+    }
+    if (ended && isBefore(ended, built)) report("was gone before it was there");
+    if (settlement !== undefined && !towns.has(settlement)) report(`is near ${settlement}`);
+    if (purpose === "ruin") {
+      const town = towns.get(of ?? "");
+      const later = settlements.find(({ previous }) => previous === of);
+      if (town?.abandonment !== building || town.x !== x || town.y !== y) {
+        report(`is the ruin of ${of}, which is somewhere else`);
+      }
+      if (!isSameDate(ended, later?.founded)) report("does not agree with who built on it");
+    }
+    if (purpose === "mine") {
+      const mine = pits.get(of ?? "");
+      if (mine?.x !== x || mine.y !== y) report(`is the mine ${of}, which is somewhere else`);
     }
     const held = features.flatMap(({ holds }) => holds);
-    if (!held.includes(person)) report("has no place for its dead");
     for (const other of held) if (other !== person) inside.add(`${other} ${id}`);
     const before = new Set<string>();
     for (const { id: feature, place, from } of features) {
-      if (from !== undefined ? !before.has(from) : before.size > 0) {
-        report(`has no way to ${feature}`);
-      }
+      const isReached =
+        place === "open"
+          ? from === undefined
+          : from !== undefined
+            ? before.has(from)
+            : before.size === 0 && place === "way";
+      if (!isReached) report(`has no way to ${feature}`);
       if (place === "way") before.add(feature);
     }
+    if (lair) {
+      const { since, until, event } = lair;
+      if (!isFrom(event, ["lair"], since)) report("does not agree with its lair");
+      if (until && !isBefore(since, until)) report("was left before anybody came");
+      if (ended && !until) report("has a lair, although it is gone");
+    }
+    if (legend && !isSameDate(byId.get(legend.event)?.date, legend.since)) {
+      report("does not agree with its legend");
+    }
+    if (purpose !== "tomb") {
+      if (haunting || person !== undefined) report("is a grave, but not a tomb");
+      continue;
+    }
+    const { burial, manner } = persons.get(person ?? "") ?? {};
+    if (person === undefined || burial?.site !== id || burial.x !== x || burial.y !== y) {
+      report(`is the grave of ${person}, who is not buried there`);
+    }
+    if (!held.includes(person!)) report("has no place for its dead");
     if (!haunting) continue;
     const { person: ghost, since, event, weakness, wields } = haunting;
     if (wields !== undefined && !held.includes(wields)) report(`does not hold ${wields}`);
-    if (!isFrom(event, "haunting", since)) report("does not agree with its haunting");
+    if (!isFrom(event, ["haunting"], since)) report("does not agree with its haunting");
     if (!byId.get(event)?.causes.length) report("is haunted for no reason");
     const { about, value, events: shown } = weakness.fact;
     if (ghost !== person || about !== ghost || value !== manner?.fighting) {

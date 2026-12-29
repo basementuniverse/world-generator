@@ -739,6 +739,117 @@
       },
       "type": "array"
     },
+    "dwellers": {
+      "description": "Each site gets the first of them that comes.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Those who live in places that others have left, and make them dangerous.",
+        "properties": {
+          "after": {
+            "additionalProperties": false,
+            "description": "Years until they come, after people have left.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "apart": {
+            "description": "Fewest years between two groups of this kind in one world.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "How often such a site gets them.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "count": {
+            "additionalProperties": false,
+            "description": "How many there are.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "in": {
+            "description": "The kinds of site where they can live. A mine has to be empty first.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "sort": {
+            "enum": [
+              "people",
+              "beast",
+              "monster"
+            ]
+          },
+          "strength": {
+            "additionalProperties": false,
+            "description": "How strong it can be, compared with others in the same world.",
+            "properties": {
+              "least": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "most": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "sort",
+          "in",
+          "chance",
+          "after",
+          "count",
+          "strength",
+          "apart"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "gods": {
       "items": {
         "additionalProperties": false,
@@ -1135,6 +1246,21 @@
         "type": "object"
       },
       "type": "array"
+    },
+    "legends": {
+      "additionalProperties": false,
+      "description": "Limits how many places everybody has heard of.",
+      "properties": {
+        "apart": {
+          "description": "Fewest years between two sites that become legendary.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "apart"
+      ],
+      "type": "object"
     },
     "manners": {
       "items": {
@@ -1935,10 +2061,21 @@
     "sites": {
       "items": {
         "additionalProperties": false,
-        "description": "A kind of tomb. Content generators decide what it looks like.",
+        "description": "A kind of place that history leaves behind. Content generators decide what it looks like.",
         "properties": {
+          "apart": {
+            "description": "Fewest years between two of this kind in one world, so that they stay special. Not for tombs.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "How often it is there when it fits. If this is left out, it always is. Not for tombs.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
           "features": {
-            "description": "What it can have, from the outside in. One must hold the grave.",
+            "description": "What it can have, from the outside in. In a tomb, one must hold the grave.",
             "items": {
               "additionalProperties": false,
               "properties": {
@@ -2081,7 +2218,12 @@
                 },
                 "holdsGrave": {
                   "const": true,
-                  "description": "Whether the dead and what they own lie there.",
+                  "description": "Whether the dead and what they own lie there. Only tombs have it.",
+                  "type": "boolean"
+                },
+                "holdsLost": {
+                  "const": true,
+                  "description": "Whether an artifact that was lost there can be found in it. For a `battlefield`.",
                   "type": "boolean"
                 },
                 "id": {
@@ -2089,11 +2231,12 @@
                   "type": "string"
                 },
                 "place": {
-                  "description": "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
+                  "description": "`open` stands in the open. `way` is on the way to the grave or to the innermost place, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
                   "enum": [
                     "way",
                     "side",
-                    "inside"
+                    "inside",
+                    "open"
                   ]
                 },
                 "size": {
@@ -2176,10 +2319,59 @@
             "description": "The use that its material must have, such as `building`. Leave it out for something made of earth and loose stone.",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
             "type": "string"
+          },
+          "purpose": {
+            "description": "What it is. Cultures choose their own kinds of `tomb`. For all others, the kinds are looked at in the order of the ruleset, and the first one that fits is used.",
+            "enum": [
+              "tomb",
+              "ruin",
+              "battlefield",
+              "monument",
+              "shrine",
+              "mine",
+              "old-road",
+              "lair"
+            ]
+          },
+          "ruined": {
+            "const": true,
+            "description": "For a `ruin`: what is left of every building of the settlement is one of its features.",
+            "type": "boolean"
+          },
+          "stands": {
+            "description": "Which ground it is on, if it can be anywhere near: where it can be seen from afar, where it is level, or in a hollow. Tombs stand high.",
+            "enum": [
+              "high",
+              "level",
+              "low"
+            ]
+          },
+          "when": {
+            "additionalProperties": false,
+            "description": "Not for tombs. If this is left out, it always fits.",
+            "minProperties": 1,
+            "properties": {
+              "because": {
+                "description": "What it can come from. For a `ruin`, it is why people left, such as `hunger`. For a `mine`, it is the resource, and for an `old-road`, it is `track` or `road`. For others, it is a type of event, such as `siege`, or the name of a special event. If this is left out, anything fits.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "least": {
+                "description": "The least size. For a `ruin`, it is the most people that it ever had, for a `battlefield` the soldiers who fought, for an `old-road` its length in km, and for others how many died.",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
           }
         },
         "required": [
           "id",
+          "purpose",
           "features"
         ],
         "type": "object"
@@ -2736,6 +2928,8 @@
     "sites",
     "weaknesses",
     "hauntings",
+    "dwellers",
+    "legends",
     "organisations",
     "alignment",
     "gods",

@@ -407,6 +407,21 @@ export function findTown(
   return best;
 }
 
+/** Whether a site is there in a year. Some are built on or used again. */
+export function isThere({ built, ended }: Site, year: number): boolean {
+  return built.year <= year && !(ended && ended.year <= year);
+}
+
+/** Whether something has moved into a site by a year, and is still there. */
+export function hasLair({ lair }: Site, year: number): boolean {
+  return lair !== undefined && lair.since.year <= year && !(lair.until && lair.until.year <= year);
+}
+
+/** Whether everybody has heard of a site by a year. */
+export function isLegend({ legend }: Site, year: number): boolean {
+  return legend !== undefined && legend.since.year <= year;
+}
+
 /** The site at a place on the map, if one that was already there is near enough. */
 export function findSite(
   { sites, ancientSites }: History,
@@ -416,8 +431,10 @@ export function findSite(
 ): Site | AncientSite | undefined {
   const distance = (site: Site | AncientSite) =>
     Math.hypot(site.x - x, site.y - y) / metresPerPixel;
-  return [...sites, ...ancientSites]
-    .filter((site) => site.built.year <= year && distance(site) <= 8)
+  // The page of a ruin links to its site.
+  const shown = sites.filter((site) => site.purpose !== "ruin" && isThere(site, year));
+  return [...shown, ...ancientSites.filter(({ built }) => built.year <= year)]
+    .filter((site) => distance(site) <= 8)
     .sort((a, b) => distance(a) - distance(b))[0];
 }
 
@@ -468,6 +485,11 @@ export const eventColours: Record<string, string> = {
   burial: "#5a5148",
   "tomb-building": "#74685a",
   haunting: "#6a3fb5",
+  "monument-building": "#8f8a78",
+  "shrine-building": "#2f7f86",
+  "mine-opening": "#6b5a52",
+  "road-loss": "#a88a5c",
+  lair: "#b3262e",
   "organisation-founding": "#2f7f86",
   writing: "#4a6b8a",
   "culture-split": "#a0522d",
@@ -602,6 +624,16 @@ export function describeEvent(event: HistoryEvent, names: Names): string {
     }
     case "tomb-building":
       return `${nameIn("site", "A tomb")} is built`;
+    case "monument-building":
+      return `${nameIn("site", "A monument")} is built`;
+    case "shrine-building":
+      return `${nameIn("site", "A shrine")} is built`;
+    case "mine-opening":
+      return `${nameIn("site", "A mine")} is opened`;
+    case "road-loss":
+      return `${nameIn("site", "A road")} is no longer used`;
+    case "lair":
+      return `${toSentence(outcome["kind"])} move into ${nameIn("site", "an empty place")}`;
     case "haunting":
       return `${nameIn("person", "Someone")} begins to haunt their tomb`;
     case "organisation-founding":
@@ -827,7 +859,8 @@ export function describeEra({ kind, realm }: Era, { names }: Pick<History, "name
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
   // Its label says it all.
-  if (["discovery", "turn-of-fortune", "ancient", "special"].includes(type)) return "";
+  if (["discovery", "turn-of-fortune", "ancient", "special", "lair", "road-loss"].includes(type))
+    return "";
   if (type === "ancient-site-found") return `ancient ${toWords(outcome["found"])}`;
   if (type === "alliance" && outcome["reason"] === "family") return "between related families";
   const count = (name: string) => Number(outcome[name] ?? 0).toLocaleString("en-GB");
@@ -865,8 +898,11 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
   if (type === "war" && outcome["reason"] === "rebellion") return "to win back those who rebelled";
   if (type === "making")
     return `${toWords(outcome["made"])}, mainly ${toWords(outcome["material"])}`;
-  if (type === "tomb-building" || type === "haunting") {
-    return toWords(outcome["built"] ?? outcome["kind"]);
+  if (["tomb-building", "monument-building", "shrine-building", "mine-opening"].includes(type)) {
+    return toWords(outcome["built"]);
+  }
+  if (type === "haunting") {
+    return toWords(outcome["kind"]);
   }
   if (type === "persecution") {
     const result = outcome["result"] === "converted" ? "give in" : "keep their religion";
@@ -917,7 +953,7 @@ function toWords(name: unknown): string {
   return String(name).replaceAll("-", " ");
 }
 
-export function toSentence(name: string): string {
+export function toSentence(name: unknown): string {
   return capitalise(toWords(name));
 }
 

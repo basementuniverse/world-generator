@@ -487,12 +487,71 @@ export const TrapKind = Type.Object(
   strict,
 );
 
-export const featurePlaces = ["way", "side", "inside"] as const;
+export const featurePlaces = ["way", "side", "inside", "open"] as const;
 export const featureSizes = ["small", "medium", "large"] as const;
+
+/** What a site is. The code knows how each of these comes about, and the ruleset which kinds there are. */
+export const sitePurposes = [
+  "tomb",
+  "ruin",
+  "battlefield",
+  "monument",
+  "shrine",
+  "mine",
+  "old-road",
+  "lair",
+] as const;
+export type SitePurpose = (typeof sitePurposes)[number];
 
 export const SiteKind = Type.Object(
   {
     id: Name,
+    purpose: Type.Enum([...sitePurposes], {
+      description:
+        "What it is. Cultures choose their own kinds of `tomb`. For all others, the kinds are looked at in the order of the ruleset, and the first one that fits is used.",
+    }),
+    when: Type.Optional(
+      Type.Object(
+        {
+          because: Type.Optional(
+            Type.Array(Name, {
+              minItems: 1,
+              description:
+                "What it can come from. For a `ruin`, it is why people left, such as `hunger`. For a `mine`, it is the resource, and for an `old-road`, it is `track` or `road`. For others, it is a type of event, such as `siege`, or the name of a special event. If this is left out, anything fits.",
+            }),
+          ),
+          least: Type.Optional(
+            Type.Number({
+              minimum: 0,
+              description:
+                "The least size. For a `ruin`, it is the most people that it ever had, for a `battlefield` the soldiers who fought, for an `old-road` its length in km, and for others how many died.",
+            }),
+          ),
+        },
+        { ...strict, minProperties: 1, description: "Not for tombs. If this is left out, it always fits." },
+      ),
+    ),
+    chance: Type.Optional({
+      ...Share,
+      description: "How often it is there when it fits. If this is left out, it always is. Not for tombs.",
+    }),
+    apart: Type.Optional(
+      Type.Integer({
+        minimum: 0,
+        description: "Fewest years between two of this kind in one world, so that they stay special. Not for tombs.",
+      }),
+    ),
+    stands: Type.Optional(
+      Type.Enum(["high", "level", "low"], {
+        description:
+          "Which ground it is on, if it can be anywhere near: where it can be seen from afar, where it is level, or in a hollow. Tombs stand high.",
+      }),
+    ),
+    ruined: Type.Optional(
+      Type.Literal(true, {
+        description: "For a `ruin`: what is left of every building of the settlement is one of its features.",
+      }),
+    ),
     material: Type.Optional({
       ...Name,
       description:
@@ -504,11 +563,18 @@ export const SiteKind = Type.Object(
           id: Name,
           chance: { ...Share, description: "How often it is there. At 1, it always is." },
           holdsGrave: Type.Optional(
-            Type.Literal(true, { description: "Whether the dead and what they own lie there." }),
+            Type.Literal(true, {
+              description: "Whether the dead and what they own lie there. Only tombs have it.",
+            }),
+          ),
+          holdsLost: Type.Optional(
+            Type.Literal(true, {
+              description: "Whether an artifact that was lost there can be found in it. For a `battlefield`.",
+            }),
           ),
           place: Type.Enum([...featurePlaces], {
             description:
-              "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
+              "`open` stands in the open. `way` is on the way to the grave or to the innermost place, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
           }),
           size: Type.Enum([...featureSizes]),
           count: Type.Optional(
@@ -532,10 +598,10 @@ export const SiteKind = Type.Object(
         },
         strict,
       ),
-      { minItems: 1, description: "What it can have, from the outside in. One must hold the grave." },
+      { minItems: 1, description: "What it can have, from the outside in. In a tomb, one must hold the grave." },
     ),
   },
-  { ...strict, description: "A kind of tomb. Content generators decide what it looks like." },
+  { ...strict, description: "A kind of place that history leaves behind. Content generators decide what it looks like." },
 );
 export type SiteKind = Type.Static<typeof SiteKind>;
 
@@ -702,6 +768,36 @@ export const HauntingKind = Type.Object(
   },
 );
 export type HauntingKind = Type.Static<typeof HauntingKind>;
+
+const Count = (description: string) =>
+  Type.Object(
+    { least: Type.Integer({ minimum: 0 }), most: Type.Integer({ minimum: 0 }) },
+    { ...strict, description },
+  );
+
+export const DwellerKind = Type.Object(
+  {
+    id: Name,
+    sort: Type.Enum(["people", "beast", "monster"]),
+    in: Type.Array(Name, {
+      minItems: 1,
+      description: "The kinds of site where they can live. A mine has to be empty first.",
+    }),
+    chance: { ...Share, description: "How often such a site gets them." },
+    after: Count("Years until they come, after people have left."),
+    count: Count("How many there are."),
+    strength: Strengths,
+    apart: Type.Integer({
+      minimum: 0,
+      description: "Fewest years between two groups of this kind in one world.",
+    }),
+  },
+  {
+    ...strict,
+    description: "Those who live in places that others have left, and make them dangerous.",
+  },
+);
+export type DwellerKind = Type.Static<typeof DwellerKind>;
 
 export const ArtifactKind = Type.Object(
   {
@@ -1182,6 +1278,16 @@ export const Ruleset = Type.Object(
     sites: Type.Array(SiteKind),
     weaknesses: Type.Array(Weakness),
     hauntings: Type.Array(HauntingKind),
+    dwellers: Type.Array(DwellerKind, { description: "Each site gets the first of them that comes." }),
+    legends: Type.Object(
+      {
+        apart: Type.Integer({
+          minimum: 1,
+          description: "Fewest years between two sites that become legendary.",
+        }),
+      },
+      { ...strict, description: "Limits how many places everybody has heard of." },
+    ),
     organisations: Type.Array(OrganisationKind),
     alignment: Type.Array(AlignmentAxis),
     gods: Type.Array(God),

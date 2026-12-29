@@ -37,6 +37,20 @@ interface Edge {
   lost: number | undefined;
 }
 
+/** A stretch of track or road that nobody used any more from some year on. */
+export interface LostRoad {
+  /** The last year in which it was there. */
+  year: number;
+  quality: Road["quality"];
+  /** How long it is, in metres. */
+  length: number;
+  /** Where its middle is. */
+  x: number;
+  y: number;
+  /** The year in which people used its middle again, if they did. */
+  until?: number;
+}
+
 /** Finds ways over the map, and turns those that are used into tracks and roads. */
 export class Roads {
   readonly map: RouteMap;
@@ -55,6 +69,7 @@ export class Roads {
   /** What kind of step each of those is. */
   readonly #kinds: Uint8Array;
   readonly #queue = new LowestFirst();
+  readonly #losses: { edge: Edge; road: LostRoad }[] = [];
   #run = 0;
 
   constructor(map: RouteMap) {
@@ -213,19 +228,82 @@ export class Roads {
 
   /** Improves what was used in the last year, and lets the rest decay. */
   update(year: number): void {
+    const lost: Edge[] = [];
     for (const edge of this.#edges.values()) {
       edge.average = edge.average * MEMORY + edge.use * (1 - MEMORY);
       edge.use = 0;
       if (edge.level < 2 && edge.average >= WEAR[edge.level]!) {
-        if (edge.level === 0) edge.built = year;
+        if (edge.level === 0) {
+          edge.built = year;
+          for (const { edge: other, road } of this.#losses) {
+            if (other === edge && road.until === undefined) road.until = year;
+          }
+        }
         edge.level++;
         edge.best = Math.max(edge.best, edge.level);
         edge.lost = undefined;
         this.#hasRoad[edge.from] = this.#hasRoad[edge.to] = 1;
       } else if (edge.level > 0 && edge.average < WEAR[edge.level - 1]! * LOST) {
         edge.level--;
-        if (edge.level === 0) edge.lost = year;
+        if (edge.level === 0) {
+          edge.lost = year;
+          lost.push(edge);
+        }
       }
+    }
+    if (lost.length > 0) this.#remember(lost, year);
+  }
+
+  /** Every stretch that was lost, in order. An earlier year has the same ones, up to then. */
+  get lost(): LostRoad[] {
+    return this.#losses.map(({ road }) => ({ ...road }));
+  }
+
+  /** Joins what was lost in one year into stretches. */
+  #remember(lost: readonly Edge[], year: number): void {
+    const { columns, spacing } = this.map;
+    const at = new Map<number, Edge[]>();
+    for (const edge of lost) {
+      for (const point of [edge.from, edge.to]) at.set(point, [...(at.get(point) ?? []), edge]);
+    }
+    const used = new Set<Edge>();
+    for (const first of lost) {
+      if (used.has(first)) continue;
+      used.add(first);
+      const stretch = [first];
+      for (const edge of stretch) {
+        for (const next of [...at.get(edge.from)!, ...at.get(edge.to)!]) {
+          if (used.has(next)) continue;
+          used.add(next);
+          stretch.push(next);
+        }
+      }
+      const place = (point: number) => ({
+        x: ((point % columns) + 0.5) * spacing,
+        y: (Math.floor(point / columns) + 0.5) * spacing,
+      });
+      const ends = stretch.map(({ from, to }) => [place(from), place(to)] as const);
+      const middle = {
+        x: ends.reduce((sum, [a, b]) => sum + a.x + b.x, 0) / (2 * ends.length),
+        y: ends.reduce((sum, [a, b]) => sum + a.y + b.y, 0) / (2 * ends.length),
+      };
+      const away = (i: number) => {
+        const { x, y } = ends[i]![0];
+        return (x - middle.x) * (x - middle.x) + (y - middle.y) * (y - middle.y);
+      };
+      const nearest = ends.reduce((best, _, i) => (away(i) < away(best) ? i : best), 0);
+      this.#losses.push({
+        edge: stretch[nearest]!,
+        road: {
+          year,
+          quality: stretch.some(({ best }) => best === 2) ? "road" : "track",
+          length: ends.reduce(
+            (sum, [a, b]) => sum + (a.x !== b.x && a.y !== b.y ? spacing * Math.SQRT2 : spacing),
+            0,
+          ),
+          ...ends[nearest]![0],
+        },
+      });
     }
   }
 

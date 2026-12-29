@@ -1,6 +1,6 @@
 # World generator roadmap
 
-**Status:** approved, 25 December 2026. Milestones 0 to 4 are finished, and both checkpoints are passed. Milestone 5 is in progress.
+**Status:** approved, 25 December 2026. Milestones 0 to 5 are finished, and both checkpoints are passed. Milestone 6 is in progress.
 
 This is the order of work for version 1 of the world generator, as described in the [specification](specification.md). Codes such as L1 or H3 refer to its requirements.
 

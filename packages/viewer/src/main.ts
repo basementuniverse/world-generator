@@ -43,7 +43,10 @@ import {
   type History,
   capitalIn,
   isRealm,
+  hasLair,
+  isLegend,
   isRuin,
+  isThere,
   populationIn,
   readHistory,
 } from "./history.ts";
@@ -76,7 +79,7 @@ import {
   createWarPage,
 } from "./page.ts";
 import { drawRoads, drawRoutes, ROAD, ROUTE } from "./roads.ts";
-import { ANCIENT, drawSites, HAUNTED, TOMB, UNKNOWN } from "./sites.ts";
+import { ANCIENT, drawSites, HAUNTED, LAIR, LEGEND, PURPOSES, UNKNOWN } from "./sites.ts";
 import { drawTowns, RUIN, TOWN } from "./towns.ts";
 import { drawWater } from "./water.ts";
 import type { Reply, Request } from "./worker.ts";
@@ -692,10 +695,22 @@ function showLegend(): void {
     rows.push({ colour: RUIN, label: `Ruins: ${ruins}` });
   }
   if (sitesChoice.checked && past.sites.length > 0) {
-    const tombs = past.sites.filter(({ built }) => built.year <= year);
-    const haunted = tombs.filter(({ haunting }) => haunting && haunting.since.year <= year).length;
-    rows.push({ colour: TOMB, label: `Tombs: ${tombs.length - haunted}` });
-    rows.push({ colour: HAUNTED, label: `Haunted tombs: ${haunted}` });
+    const sites = past.sites.filter((site) => isThere(site, year));
+    const haunted = sites.filter(({ haunting }) => haunting && haunting.since.year <= year).length;
+    for (const [purpose, { colour, label }] of Object.entries(PURPOSES)) {
+      const own = sites.filter((site) => site.purpose === purpose).length;
+      const count = purpose === "tomb" ? own - haunted : own;
+      if (count > 0) rows.push({ colour, label: `${label}: ${count}` });
+    }
+    if (haunted > 0) rows.push({ colour: HAUNTED, label: `Haunted tombs: ${haunted}` });
+    const occupied = sites.filter((site) => site.purpose !== "lair" && hasLair(site, year)).length;
+    if (occupied > 0) {
+      rows.push({ colour: LAIR, label: `Dot: something moved in: ${occupied}` });
+    }
+    const legends = sites.filter((site) => isLegend(site, year)).length;
+    if (legends > 0) {
+      rows.push({ colour: LEGEND, label: `Ring: everybody has heard of it: ${legends}` });
+    }
   }
   if (sitesChoice.checked && past.ancientSites.length > 0) {
     const known = past.ancientSites.filter(({ found }) => found && found.year <= year).length;

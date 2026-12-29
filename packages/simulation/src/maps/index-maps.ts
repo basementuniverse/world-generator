@@ -13,8 +13,19 @@ import { type Ring, traceOutlines } from "../land/outline.ts";
 import { areaAt, type Division, followLine } from "./crossings.ts";
 import { type MapSource, pickYear } from "./map-source.ts";
 
-/** How important a tomb is, from what is in it. */
-const SITES = { haunted: 1, withArtifact: 0.7, other: 0.4 };
+/** How important a site is. */
+const SITES = {
+  legend: 1,
+  haunted: 0.9,
+  withArtifact: 0.7,
+  tomb: 0.4,
+  lair: 0.4,
+  battlefield: 0.35,
+  shrine: 0.35,
+  monument: 0.3,
+  mine: 0.3,
+  "old-road": 0.2,
+};
 
 /** One thing that a map can show, and where it is among all of them. */
 interface Shown {
@@ -47,8 +58,8 @@ export function indexMaps(seed: string, source: MapSource, year: number): MapEnt
   const content = {
     settlements: living.map((town) => mark(town, peopleIn(town, year) / largest)),
     sites: sites
-      .filter(({ built }) => built.year < year)
-      .map((site) => mark(site, weigh(site, year))),
+      .filter(({ built, ended }) => built.year < year && !(ended && ended.year < year))
+      .map((site) => mark(site, weigh(site, year, ruins, greatest))),
     features: [
       ...areas.map(({ id, kind, centre, area }) => ({
         kind,
@@ -174,11 +185,20 @@ function peakOf({ populations }: Settlement): number {
   return Math.max(...populations.map(({ population }) => population));
 }
 
-function weigh({ haunting, features }: Site, year: number): number {
+function weigh(
+  { haunting, features, legend, purpose, person, of }: Site,
+  year: number,
+  ruins: readonly Settlement[],
+  greatest: number,
+): number {
+  if (legend && legend.since.year < year) return SITES.legend;
   if (haunting && haunting.since.year < year) return SITES.haunted;
-  // The dead are one of those that it holds.
-  const held = features.reduce((sum, { holds }) => sum + holds.length, 0);
-  return held > 1 ? SITES.withArtifact : SITES.other;
+  if (features.some(({ holds }) => holds.some((held) => held !== person))) {
+    return SITES.withArtifact;
+  }
+  if (purpose !== "ruin") return SITES[purpose];
+  const town = ruins.find(({ id }) => id === of);
+  return town ? peakOf(town) / greatest / 2 : 0;
 }
 
 function mark({ id, x, y }: Point & { id: string }, importance: number) {

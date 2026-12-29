@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -1557,7 +1557,15 @@
         "religion": ["Faith of {}", "Way of {}", "Church of {}"],
         "priesthood": ["Priests of {} at []", "Servants of {} at []"],
         "wardens": ["Wardens of {}", "Watch of {}"],
-        "merchants": ["Merchants of {}", "Guild of {}"]
+        "merchants": ["Merchants of {}", "Guild of {}"],
+        "ruin": ["Ruins of {}", "Fallen {}"],
+        "battlefield": ["Field of {}", "{} Field"],
+        "siege-works": ["{} Trenches", "Siege Camp of {}"],
+        "monument": ["{} Stone", "Memorial of {}"],
+        "shrine": ["Shrine of {}", "{}'s Well"],
+        "mine": ["{} Mine", "{} Pits"],
+        "old-road": ["Old {} Road", "{} Way"],
+        "lair": ["{} Hollow", "{} Den"]
       },
       "persons": {
         "female": [
@@ -2028,7 +2036,15 @@
         "religion": ["Law of {}", "Oath of {}", "Hearth of {}"],
         "priesthood": ["Hallowers of {} at []", "Voices of {} at []"],
         "wardens": ["Shields of {}", "Gatekeepers of {}"],
-        "merchants": ["Weighers of {}", "Counting House of {}"]
+        "merchants": ["Weighers of {}", "Counting House of {}"],
+        "ruin": ["Broken {}", "{} Unlit"],
+        "battlefield": ["Anvil of {}", "{} Field"],
+        "siege-works": ["Siege Halls of {}"],
+        "monument": ["Pillar of {}", "Rune-Stone of {}"],
+        "shrine": ["Forge-Altar of {}", "{}'s Hearth"],
+        "mine": ["Delvings of {}", "{} Deep"],
+        "old-road": ["{} Under-Way", "Old {} Road"],
+        "lair": ["{}hol", "{} Cleft"]
       },
       "persons": {
         "female": [
@@ -2463,7 +2479,15 @@
         "religion": ["Path of {}", "Light of {}", "Vigil of {}"],
         "priesthood": ["Listeners of {} at []", "Lamps of {} at []"],
         "wardens": ["Wardens of {}", "Unsleeping of {}"],
-        "merchants": ["Exchange of {}", "Silver Leaves of {}"]
+        "merchants": ["Exchange of {}", "Silver Leaves of {}"],
+        "ruin": ["Fading {}", "{} Unsung"],
+        "battlefield": ["Field of {}", "{} Glade of Sorrow"],
+        "siege-works": ["Scarred Ground of {}"],
+        "monument": ["Remembrance of {}", "White Stone of {}"],
+        "shrine": ["Lamp of {}", "{}'s Pool"],
+        "mine": ["Wound of {}", "{} Digging"],
+        "old-road": ["Lost Path of {}", "{} Path"],
+        "lair": ["{} Dark", "{} Thicket"]
       },
       "persons": {
         "female": [
@@ -2891,7 +2915,15 @@
         "religion": ["Cry of {}", "Blood of {}", "Drums of {}"],
         "priesthood": ["Howlers of {} at []", "Red Hands of {} at []"],
         "wardens": ["Dogs of {}", "Spears of {}"],
-        "merchants": ["Traders of {}", "Wagon Lords of {}"]
+        "merchants": ["Traders of {}", "Wagon Lords of {}"],
+        "ruin": ["Bones of {}", "Ash of {}"],
+        "battlefield": ["Red Ground of {}", "{} Slaughter"],
+        "siege-works": ["Broken Teeth of {}"],
+        "monument": ["High Pole of {}", "Boast-Stone of {}"],
+        "shrine": ["Blood Stone of {}", "{}'s Fire"],
+        "mine": ["Gut of {}", "{} Hole"],
+        "old-road": ["Dead Trail of {}", "{} Trail"],
+        "lair": ["{} Maw", "{} Lair"]
       },
       "persons": {
         "female": [
@@ -3341,7 +3373,15 @@
         "religion": ["Whispers of {}", "Secret of {}", "Bargain of {}"],
         "priesthood": ["Mutterers of {} at []", "Nodders of {} at []"],
         "wardens": ["Peepers of {}", "Lookouts of {}"],
-        "merchants": ["Swappers of {}", "Pockets of {}"]
+        "merchants": ["Swappers of {}", "Pockets of {}"],
+        "ruin": ["Empty {}", "{} Gone Quiet"],
+        "battlefield": ["Big Mess of {}", "{} Squash"],
+        "siege-works": ["Holes Round {}"],
+        "monument": ["Big Rock of {}", "Lump for {}"],
+        "shrine": ["Mutter Stone of {}", "{}'s Corner"],
+        "mine": ["Shinies of {}", "{} Scrabble"],
+        "old-road": ["No-Go Road of {}", "{} Sneak"],
+        "lair": ["{} Bad Hole", "{} Stink"]
       },
       "persons": {
         "female": [
@@ -3792,7 +3832,15 @@
         "religion": ["Table of {}", "Kindness of {}", "Garden of {}"],
         "priesthood": ["Kitchen of {} at []", "Friends of {} at []"],
         "wardens": ["Hedge-Watch of {}", "Bounders of {}"],
-        "merchants": ["Market Cross of {}", "Carters of {}"]
+        "merchants": ["Market Cross of {}", "Carters of {}"],
+        "ruin": ["Poor Old {}", "{} That Was"],
+        "battlefield": ["{} Sad Field", "Trampled Leas of {}"],
+        "siege-works": ["{} Ditches"],
+        "monument": ["{} Marker", "Kind Memory of {}"],
+        "shrine": ["Little Altar of {}", "{}'s Table"],
+        "mine": ["{} Diggings", "{} Quarry"],
+        "old-road": ["Old {} Lane", "{} Cart Track"],
+        "lair": ["{} Nasty Hole", "{} Bramble"]
       },
       "persons": {
         "female": [
@@ -4633,6 +4681,7 @@
   "sites": [
     {
       "id": "chamber-tomb",
+      "purpose": "tomb",
       "material": "monuments",
       "features": [
         {
@@ -4711,6 +4760,7 @@
     },
     {
       "id": "barrow",
+      "purpose": "tomb",
       "features": [
         {
           "id": "low-entrance",
@@ -4756,6 +4806,7 @@
     },
     {
       "id": "rock-hall",
+      "purpose": "tomb",
       "material": "monuments",
       "features": [
         {
@@ -4842,6 +4893,7 @@
     },
     {
       "id": "cairn",
+      "purpose": "tomb",
       "features": [
         {
           "id": "blocked-entrance",
@@ -4882,6 +4934,857 @@
             "least": 8,
             "most": 20
           }
+        }
+      ]
+    },
+    {
+      "id": "ruined-city",
+      "purpose": "ruin",
+      "when": {
+        "least": 1500
+      },
+      "ruined": true,
+      "material": "building",
+      "features": [
+        {
+          "id": "broken-streets",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "dry-fountain",
+          "chance": 0.5,
+          "place": "open",
+          "size": "medium"
+        },
+        {
+          "id": "collapsed-houses",
+          "chance": 1,
+          "place": "open",
+          "size": "medium",
+          "count": {
+            "least": 20,
+            "most": 60
+          }
+        },
+        {
+          "id": "cellar-stair",
+          "chance": 1,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "fallen-stones",
+              "opens": "force",
+              "strength": {
+                "least": 0.2,
+                "most": 0.7
+              },
+              "weight": 2
+            },
+            {
+              "with": "rotten-hatch",
+              "opens": "search",
+              "strength": {
+                "least": 0.2,
+                "most": 0.6
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "vaults",
+          "chance": 1,
+          "place": "way",
+          "size": "large"
+        },
+        {
+          "id": "flooded-room",
+          "chance": 0.4,
+          "place": "side",
+          "size": "medium"
+        },
+        {
+          "id": "old-drains",
+          "chance": 0.6,
+          "place": "way",
+          "size": "small",
+          "trap": [
+            {
+              "trigger": "weak-floor",
+              "does": "fall",
+              "strength": {
+                "least": 0.3,
+                "most": 0.7
+              },
+              "weight": 1
+            },
+            {
+              "trigger": "weak-ceiling",
+              "does": "falling-stones",
+              "strength": {
+                "least": 0.3,
+                "most": 0.8
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "hidden-store",
+          "chance": 0.5,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "false-wall",
+              "opens": "search",
+              "strength": {
+                "least": 0.4,
+                "most": 0.9
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "burnt-village",
+      "purpose": "ruin",
+      "when": {
+        "because": ["destroyed"]
+      },
+      "ruined": true,
+      "material": "building",
+      "features": [
+        {
+          "id": "charred-houses",
+          "chance": 1,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 6,
+            "most": 20
+          }
+        },
+        {
+          "id": "mass-grave",
+          "chance": 0.7,
+          "place": "open",
+          "size": "medium"
+        },
+        {
+          "id": "well",
+          "chance": 0.8,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "cellar",
+          "chance": 1,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "charred-beams",
+              "opens": "force",
+              "strength": {
+                "least": 0.1,
+                "most": 0.5
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deserted-village",
+      "purpose": "ruin",
+      "when": {
+        "least": 60
+      },
+      "ruined": true,
+      "material": "building",
+      "features": [
+        {
+          "id": "empty-houses",
+          "chance": 1,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 5,
+            "most": 18
+          }
+        },
+        {
+          "id": "well",
+          "chance": 0.8,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "overgrown-fields",
+          "chance": 0.8,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "cellar",
+          "chance": 0.6,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "rotten-hatch",
+              "opens": "search",
+              "strength": {
+                "least": 0.1,
+                "most": 0.4
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "siege-works",
+      "purpose": "battlefield",
+      "when": {
+        "because": ["siege"],
+        "least": 500
+      },
+      "chance": 0.6,
+      "apart": 8,
+      "features": [
+        {
+          "id": "old-ditch",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "camp-mounds",
+          "chance": 1,
+          "place": "open",
+          "size": "medium",
+          "count": {
+            "least": 3,
+            "most": 9
+          }
+        },
+        {
+          "id": "broken-engine",
+          "chance": 0.4,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "grave-pit",
+          "chance": 0.6,
+          "place": "open",
+          "size": "medium",
+          "count": {
+            "least": 1,
+            "most": 4
+          }
+        },
+        {
+          "id": "lost-gear",
+          "chance": 1,
+          "place": "open",
+          "size": "small",
+          "holdsLost": true
+        }
+      ]
+    },
+    {
+      "id": "field-of-bones",
+      "purpose": "battlefield",
+      "when": {
+        "because": ["battle"],
+        "least": 300
+      },
+      "features": [
+        {
+          "id": "grave-mounds",
+          "chance": 1,
+          "place": "open",
+          "size": "medium",
+          "count": {
+            "least": 1,
+            "most": 6
+          }
+        },
+        {
+          "id": "rusted-weapons",
+          "chance": 1,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 5,
+            "most": 30
+          }
+        },
+        {
+          "id": "standing-spears",
+          "chance": 0.3,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 3,
+            "most": 12
+          }
+        },
+        {
+          "id": "lost-gear",
+          "chance": 1,
+          "place": "open",
+          "size": "small",
+          "holdsLost": true
+        }
+      ]
+    },
+    {
+      "id": "victory-column",
+      "purpose": "monument",
+      "when": {
+        "because": ["peace"],
+        "least": 400
+      },
+      "chance": 0.4,
+      "apart": 15,
+      "material": "monuments",
+      "features": [
+        {
+          "id": "column",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "carved-victory",
+          "chance": 0.8,
+          "place": "open",
+          "size": "medium"
+        },
+        {
+          "id": "captured-shields",
+          "chance": 0.4,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 2,
+            "most": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "hero-statue",
+      "purpose": "monument",
+      "when": {
+        "because": ["heroic-deed"]
+      },
+      "chance": 0.4,
+      "apart": 15,
+      "material": "monuments",
+      "features": [
+        {
+          "id": "statue",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "inscribed-base",
+          "chance": 1,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "offerings",
+          "chance": 0.4,
+          "place": "open",
+          "size": "small"
+        }
+      ]
+    },
+    {
+      "id": "plague-stones",
+      "purpose": "monument",
+      "when": {
+        "because": ["epidemic"],
+        "least": 300
+      },
+      "chance": 0.5,
+      "apart": 25,
+      "features": [
+        {
+          "id": "ring-of-stones",
+          "chance": 1,
+          "place": "open",
+          "size": "medium",
+          "count": {
+            "least": 5,
+            "most": 13
+          }
+        },
+        {
+          "id": "tally-of-the-dead",
+          "chance": 0.7,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "burial-pit",
+          "chance": 0.6,
+          "place": "open",
+          "size": "large"
+        }
+      ]
+    },
+    {
+      "id": "memorial-cairn",
+      "purpose": "monument",
+      "when": {
+        "because": ["disaster", "famine"],
+        "least": 200
+      },
+      "chance": 0.3,
+      "apart": 20,
+      "features": [
+        {
+          "id": "heap-of-stones",
+          "chance": 1,
+          "place": "open",
+          "size": "medium"
+        },
+        {
+          "id": "carved-names",
+          "chance": 0.6,
+          "place": "open",
+          "size": "small"
+        }
+      ]
+    },
+    {
+      "id": "place-of-wonder",
+      "purpose": "shrine",
+      "when": {
+        "because": ["miracle", "divine-help", "hero-returns"]
+      },
+      "material": "monuments",
+      "features": [
+        {
+          "id": "pilgrim-steps",
+          "chance": 1,
+          "place": "open",
+          "size": "medium"
+        },
+        {
+          "id": "altar",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "everburning-lamp",
+          "chance": 0.5,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "votive-gifts",
+          "chance": 0.8,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 5,
+            "most": 40
+          }
+        },
+        {
+          "id": "holy-spring",
+          "chance": 0.3,
+          "place": "open",
+          "size": "medium"
+        }
+      ]
+    },
+    {
+      "id": "prophet-stone",
+      "purpose": "shrine",
+      "when": {
+        "because": ["prophecy"]
+      },
+      "chance": 0.7,
+      "apart": 10,
+      "features": [
+        {
+          "id": "speaking-stone",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "ring-of-seats",
+          "chance": 0.6,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 6,
+            "most": 20
+          }
+        },
+        {
+          "id": "votive-gifts",
+          "chance": 0.5,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 2,
+            "most": 12
+          }
+        }
+      ]
+    },
+    {
+      "id": "wayside-shrine",
+      "purpose": "shrine",
+      "when": {
+        "because": ["famine", "epidemic", "disaster"]
+      },
+      "chance": 0.3,
+      "apart": 12,
+      "material": "building",
+      "features": [
+        {
+          "id": "small-altar",
+          "chance": 1,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "roofed-niche",
+          "chance": 0.7,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "carved-prayer",
+          "chance": 0.6,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "offering-bowl",
+          "chance": 0.8,
+          "place": "open",
+          "size": "small"
+        }
+      ]
+    },
+    {
+      "id": "deep-mine",
+      "purpose": "mine",
+      "when": {
+        "because": ["iron", "coal", "copper", "tin", "silver", "gold", "gems"]
+      },
+      "material": "building",
+      "features": [
+        {
+          "id": "spoil-heaps",
+          "chance": 1,
+          "place": "open",
+          "size": "large",
+          "count": {
+            "least": 1,
+            "most": 5
+          }
+        },
+        {
+          "id": "winding-gear",
+          "chance": 0.7,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "mine-mouth",
+          "chance": 1,
+          "place": "way",
+          "size": "medium"
+        },
+        {
+          "id": "main-gallery",
+          "chance": 1,
+          "place": "way",
+          "size": "medium"
+        },
+        {
+          "id": "side-tunnel",
+          "chance": 0.9,
+          "place": "side",
+          "size": "small",
+          "count": {
+            "least": 2,
+            "most": 6
+          }
+        },
+        {
+          "id": "ore-carts",
+          "chance": 0.7,
+          "place": "inside",
+          "size": "medium",
+          "count": {
+            "least": 1,
+            "most": 4
+          }
+        },
+        {
+          "id": "deep-shaft",
+          "chance": 0.7,
+          "place": "way",
+          "size": "medium"
+        },
+        {
+          "id": "lower-gallery",
+          "chance": 0.6,
+          "place": "way",
+          "size": "medium",
+          "trap": [
+            {
+              "trigger": "weak-ceiling",
+              "does": "falling-stones",
+              "strength": {
+                "least": 0.3,
+                "most": 0.9
+              },
+              "weight": 1
+            },
+            {
+              "trigger": "weak-floor",
+              "does": "fall",
+              "strength": {
+                "least": 0.4,
+                "most": 0.9
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "working-face",
+          "chance": 1,
+          "place": "way",
+          "size": "medium"
+        }
+      ]
+    },
+    {
+      "id": "open-pit",
+      "purpose": "mine",
+      "features": [
+        {
+          "id": "terraced-pit",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "spoil-heaps",
+          "chance": 1,
+          "place": "open",
+          "size": "medium",
+          "count": {
+            "least": 1,
+            "most": 4
+          }
+        },
+        {
+          "id": "workers-sheds",
+          "chance": 0.8,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 1,
+            "most": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "ruined-waystation",
+      "purpose": "old-road",
+      "when": {
+        "because": ["road"]
+      },
+      "chance": 0.8,
+      "apart": 6,
+      "material": "building",
+      "features": [
+        {
+          "id": "roofless-inn",
+          "chance": 1,
+          "place": "open",
+          "size": "medium"
+        },
+        {
+          "id": "empty-stables",
+          "chance": 0.7,
+          "place": "open",
+          "size": "medium"
+        },
+        {
+          "id": "milestone",
+          "chance": 0.8,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "cellar",
+          "chance": 0.6,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "rotten-hatch",
+              "opens": "search",
+              "strength": {
+                "least": 0.1,
+                "most": 0.5
+              },
+              "weight": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lost-waymarks",
+      "purpose": "old-road",
+      "when": {
+        "least": 12
+      },
+      "chance": 0.4,
+      "apart": 15,
+      "features": [
+        {
+          "id": "waymarks",
+          "chance": 1,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 3,
+            "most": 9
+          }
+        },
+        {
+          "id": "sunken-track",
+          "chance": 1,
+          "place": "open",
+          "size": "large"
+        },
+        {
+          "id": "fallen-bridge",
+          "chance": 0.3,
+          "place": "open",
+          "size": "medium"
+        }
+      ]
+    },
+    {
+      "id": "outlaw-camp",
+      "purpose": "lair",
+      "when": {
+        "because": ["famine", "plunder", "conquest", "peace", "persecution"]
+      },
+      "chance": 0.12,
+      "apart": 12,
+      "features": [
+        {
+          "id": "lookout",
+          "chance": 0.7,
+          "place": "open",
+          "size": "small"
+        },
+        {
+          "id": "hidden-path",
+          "chance": 1,
+          "place": "way",
+          "size": "small",
+          "closed": [
+            {
+              "with": "thorn-hedge",
+              "opens": "search",
+              "strength": {
+                "least": 0.3,
+                "most": 0.8
+              },
+              "weight": 1
+            }
+          ]
+        },
+        {
+          "id": "tents",
+          "chance": 1,
+          "place": "way",
+          "size": "medium"
+        },
+        {
+          "id": "store-pit",
+          "chance": 0.6,
+          "place": "side",
+          "size": "small"
+        },
+        {
+          "id": "chief-hut",
+          "chance": 0.7,
+          "place": "way",
+          "size": "small"
+        }
+      ]
+    },
+    {
+      "id": "beast-den",
+      "purpose": "lair",
+      "when": {
+        "because": ["forest-return", "battle"]
+      },
+      "chance": 0.3,
+      "apart": 15,
+      "features": [
+        {
+          "id": "gnawed-bones",
+          "chance": 1,
+          "place": "open",
+          "size": "small",
+          "count": {
+            "least": 4,
+            "most": 20
+          }
+        },
+        {
+          "id": "cave-mouth",
+          "chance": 1,
+          "place": "way",
+          "size": "medium"
+        },
+        {
+          "id": "narrow-passage",
+          "chance": 0.6,
+          "place": "way",
+          "size": "small"
+        },
+        {
+          "id": "den",
+          "chance": 1,
+          "place": "way",
+          "size": "large"
         }
       ]
     }
@@ -4998,6 +5901,132 @@
       "wields": "weapon"
     }
   ],
+  "dwellers": [
+    {
+      "id": "drake",
+      "sort": "monster",
+      "in": ["ruined-city", "deep-mine", "beast-den"],
+      "chance": 0.08,
+      "after": {
+        "least": 20,
+        "most": 80
+      },
+      "count": {
+        "least": 1,
+        "most": 1
+      },
+      "strength": {
+        "least": 0.85,
+        "most": 1
+      },
+      "apart": 150
+    },
+    {
+      "id": "ghouls",
+      "sort": "monster",
+      "in": ["burnt-village", "field-of-bones", "siege-works", "ruined-city"],
+      "chance": 0.2,
+      "after": {
+        "least": 5,
+        "most": 40
+      },
+      "count": {
+        "least": 3,
+        "most": 9
+      },
+      "strength": {
+        "least": 0.35,
+        "most": 0.6
+      },
+      "apart": 40
+    },
+    {
+      "id": "trolls",
+      "sort": "monster",
+      "in": ["deep-mine", "ruined-waystation", "beast-den"],
+      "chance": 0.15,
+      "after": {
+        "least": 5,
+        "most": 40
+      },
+      "count": {
+        "least": 1,
+        "most": 3
+      },
+      "strength": {
+        "least": 0.6,
+        "most": 0.85
+      },
+      "apart": 50
+    },
+    {
+      "id": "bandits",
+      "sort": "people",
+      "in": [
+        "outlaw-camp",
+        "ruined-waystation",
+        "burnt-village",
+        "deserted-village",
+        "ruined-city",
+        "deep-mine"
+      ],
+      "chance": 0.3,
+      "after": {
+        "least": 1,
+        "most": 15
+      },
+      "count": {
+        "least": 6,
+        "most": 25
+      },
+      "strength": {
+        "least": 0.15,
+        "most": 0.45
+      },
+      "apart": 8
+    },
+    {
+      "id": "giant-spiders",
+      "sort": "beast",
+      "in": ["deep-mine", "ruined-city", "beast-den", "deserted-village"],
+      "chance": 0.12,
+      "after": {
+        "least": 10,
+        "most": 50
+      },
+      "count": {
+        "least": 4,
+        "most": 14
+      },
+      "strength": {
+        "least": 0.2,
+        "most": 0.5
+      },
+      "apart": 30
+    },
+    {
+      "id": "wolves",
+      "sort": "beast",
+      "in": ["beast-den", "deserted-village", "burnt-village"],
+      "chance": 0.25,
+      "after": {
+        "least": 2,
+        "most": 20
+      },
+      "count": {
+        "least": 5,
+        "most": 16
+      },
+      "strength": {
+        "least": 0.1,
+        "most": 0.3
+      },
+      "apart": 15
+    }
+  ],
+  "legends": {
+    "apart": 25
+  },
   "organisations": [
     {
       "id": "chroniclers",

@@ -3,10 +3,11 @@
   "description": "A place other than a settlement that history left behind.",
   "properties": {
     "building": {
-      "description": "The event in which it was built.",
+      "description": "The event in which that happened.",
       "type": "string"
     },
     "built": {
+      "description": "When it was built, or became what it is, such as the day of the battle.",
       "properties": {
         "day": {
           "description": "Day 0 is the spring equinox.",
@@ -25,8 +26,27 @@
       "type": "object"
     },
     "culture": {
-      "description": "The culture whose way of building it shows.",
+      "description": "The culture whose way of building it shows. If nobody built it, it is that of the people who named it.",
       "type": "string"
+    },
+    "ended": {
+      "description": "When it was gone, because people built on a ruin or used an old road again. Nothing is left to find there.",
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
     },
     "features": {
       "description": "What it has, from the outside in. It is not a layout.",
@@ -72,7 +92,7 @@
             "type": "string"
           },
           "holds": {
-            "description": "The person who lies there, and the artifacts that are with them.",
+            "description": "The person who lies there, and the artifacts that are with them. On a battlefield, artifacts that were lost there.",
             "items": {
               "type": "string"
             },
@@ -87,11 +107,12 @@
             "type": "string"
           },
           "place": {
-            "description": "`way` is on the way to the grave, `side` is a dead end beside it, and `inside` is a thing that stands in a room.",
+            "description": "`open` stands in the open, `way` is on the way to the grave or to the innermost place, `side` is a dead end beside it, and `inside` is a thing that stands in a room.",
             "enum": [
               "way",
               "side",
-              "inside"
+              "inside",
+              "open"
             ]
           },
           "size": {
@@ -142,6 +163,86 @@
       },
       "minItems": 1,
       "type": "array"
+    },
+    "ground": {
+      "description": "The land around it. Finer ground is up to each game.",
+      "properties": {
+        "faces": {
+          "description": "The way that its entrance or front faces.",
+          "enum": [
+            "north",
+            "north-east",
+            "east",
+            "south-east",
+            "south",
+            "south-west",
+            "west",
+            "north-west"
+          ]
+        },
+        "falls": {
+          "description": "The way downhill. If this is left out, the land is as good as level.",
+          "enum": [
+            "north",
+            "north-east",
+            "east",
+            "south-east",
+            "south",
+            "south-west",
+            "west",
+            "north-west"
+          ]
+        },
+        "slope": {
+          "description": "Metres that the ground rises or falls over 100 metres, on average within about 2 km. The place itself can be levelled.",
+          "minimum": 0,
+          "type": "number"
+        },
+        "water": {
+          "description": "The nearest water. If this is left out, there is none within 15 km.",
+          "properties": {
+            "distance": {
+              "description": "Metres.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "id": {
+              "description": "The river, lake or sea.",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "river",
+                "lake",
+                "sea"
+              ]
+            },
+            "towards": {
+              "description": "Where it is, as seen from the place. If this is left out, the place is right on it.",
+              "enum": [
+                "north",
+                "north-east",
+                "east",
+                "south-east",
+                "south",
+                "south-west",
+                "west",
+                "north-west"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "distance"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "slope",
+        "faces"
+      ],
+      "type": "object"
     },
     "haunting": {
       "description": "One of the dead who does not rest.",
@@ -260,6 +361,115 @@
       "description": "As named in the ruleset, such as `barrow`.",
       "type": "string"
     },
+    "lair": {
+      "description": "Those who moved in after others had left.",
+      "properties": {
+        "count": {
+          "description": "How many there are.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "event": {
+          "description": "The event in which they came, whose causes say why.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Who lives there, as named in the ruleset, such as `bandits`.",
+          "type": "string"
+        },
+        "since": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        },
+        "sort": {
+          "enum": [
+            "people",
+            "beast",
+            "monster"
+          ]
+        },
+        "strength": {
+          "description": "How dangerous one of them is. 1 is the most.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "until": {
+          "description": "When they were gone again, because people came back to the place.",
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "sort",
+        "since",
+        "event",
+        "count",
+        "strength"
+      ],
+      "type": "object"
+    },
+    "legend": {
+      "description": "For the few places that everybody has heard of.",
+      "properties": {
+        "event": {
+          "description": "What made it famous.",
+          "type": "string"
+        },
+        "since": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "since",
+        "event"
+      ],
+      "type": "object"
+    },
     "material": {
       "description": "What it is built of. If this is left out, it is only earth and loose stone.",
       "properties": {
@@ -276,28 +486,45 @@
       ],
       "type": "object"
     },
+    "of": {
+      "description": "What it is about: the settlement of a `ruin`, the war of a `battlefield`, the record of a `mine`, the person, war or settlement that a `monument` is for, or the god of a `shrine`.",
+      "type": "string"
+    },
     "people": {
-      "description": "The people of the one who is buried there.",
+      "description": "The people of those who built it, of whoever is buried there, or of those who named it.",
       "type": "string"
     },
     "person": {
-      "description": "Who is buried there.",
+      "description": "Who is buried there, in a tomb.",
       "type": "string"
+    },
+    "purpose": {
+      "description": "What it is: a `tomb`, the `ruin` of a settlement, a `battlefield`, a `monument` or `shrine` that people built to remember something, a `mine`, a place on an `old-road` that nobody uses any more, or a `lair` in the wild.",
+      "enum": [
+        "tomb",
+        "ruin",
+        "battlefield",
+        "monument",
+        "shrine",
+        "mine",
+        "old-road",
+        "lair"
+      ]
     },
     "region": {
       "description": "The region that it is in.",
       "type": "string"
     },
     "religion": {
-      "description": "The religion of the one who is buried there.",
+      "description": "The religion of the one who is buried there, or of those who built it.",
       "type": "string"
     },
     "settlement": {
-      "description": "The settlement that it was built near, if there was one.",
+      "description": "The settlement that it belongs to or is near, if there was one. For a ruin, it is the one that was there.",
       "type": "string"
     },
     "style": {
-      "description": "The way in which it was built, as in the ruleset.",
+      "description": "The way in which it was built, as in the ruleset. If this is left out, nobody built it.",
       "type": "string"
     },
     "x": {
@@ -312,17 +539,16 @@
   "required": [
     "id",
     "kind",
+    "purpose",
     "x",
     "y",
     "height",
     "region",
+    "ground",
     "built",
     "building",
     "people",
     "culture",
-    "religion",
-    "style",
-    "person",
     "features"
   ],
   "title": "Site",
