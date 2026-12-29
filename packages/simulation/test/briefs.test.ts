@@ -1,10 +1,17 @@
 import type {
   AccountBrief,
+  AncientSite,
+  AncientSiteBrief,
   ArtifactBrief,
+  CommunityBrief,
   HistoryEvent,
   PersonBrief,
+  Settlement,
+  SettlementBrief,
   Site,
   SiteBrief,
+  Story,
+  Tale,
 } from "@world-generator/schemas";
 import { beforeAll, expect, test } from "vitest";
 import rulesetFile from "../../../rulesets/general-fantasy.json" with { type: "json" };
@@ -16,6 +23,7 @@ import {
   resolveSettings,
   validateBundle,
 } from "../src/index.ts";
+import deepHistoryFile from "../../../deep-histories/general-fantasy.json" with { type: "json" };
 import { checkRequirements } from "../src/bundle/requirements.ts";
 
 const YEARS = 300;
@@ -165,6 +173,67 @@ test("the fights of an artifact are those of whoever owned it at the time", () =
   }
 });
 
+test("every settlement where people live has a brief for its buildings and one for its people", () => {
+  const towns = new Map(
+    linesOf<Settlement>("records/settlements.ndjson")
+      .filter(({ abandoned }) => !abandoned)
+      .map((town) => [town.id, town]),
+  );
+  const settlements = linesOf<SettlementBrief>("briefs/settlements.ndjson");
+  const communities = linesOf<CommunityBrief>("briefs/communities.ndjson");
+  const stories = linesOf<Story>("legacy/stories.ndjson");
+  expect(settlements.map(({ subject }) => subject)).toEqual([...towns.keys()]);
+  expect(communities.map(({ subject }) => subject)).toEqual([...towns.keys()]);
+  const ids = [...settlements, ...communities].map(({ id }) => id);
+  expect(new Set(ids).size).toBe(ids.length);
+  let relations = 0;
+  settlements.forEach(({ subject, must, may, hidden }, i) => {
+    const town = towns.get(subject)!;
+    const { must: people } = communities[i]!;
+    const own = stories.filter(({ settlement, site }) => settlement === subject && !site);
+    expect(must.features).toHaveLength(
+      town.buildings.length + own.flatMap(({ features }) => features).length,
+    );
+    const going = own.filter(({ ended }) => !ended);
+    expect(must.relations).toHaveLength(going.filter(({ relation }) => relation).length);
+    relations += must.relations.length;
+    // Everybody who hides does so in a hidden place, and only the game knows.
+    for (const { feature } of hidden.groups) {
+      expect(must.features.find(({ id }) => id === feature)!.hidden).toBe(true);
+    }
+    expect(may.placement.map(({ feature }) => feature)).toEqual(must.features.map(({ id }) => id));
+    expect(people.wealth).toBe(must.wealth);
+    const innkeepers = people.occupations.find(({ occupation }) => occupation === "innkeeper");
+    const taverns = must.features.filter(({ kind }) => kind === "tavern").length;
+    expect(innkeepers?.count ?? 0).toBeGreaterThanOrEqual(taverns);
+    const { length } = must.districts;
+    expect(must.districts.map(({ since }) => since)).toEqual(
+      must.districts.map(({ since }) => since).sort((a, b) => a - b),
+    );
+    expect(length).toBeGreaterThan(0);
+  });
+  expect(relations).toBeGreaterThan(0);
+  const wealth = settlements.map(({ must }) => must.wealth);
+  expect(Math.max(...wealth) - Math.min(...wealth)).toBeGreaterThan(0.5);
+});
+
+test("a place older than the history has a brief that says which truths nobody knows", () => {
+  const world = generateWorld(resolveSettings({ ...settings, years: 40 }), rulesetFile, {
+    deepHistory: deepHistoryFile,
+  });
+  expect(validateBundle(world).problems).toEqual([]);
+  const read = <T>(path: string) => [...readLines(world.get(path)!)] as T[];
+  const briefs = read<AncientSiteBrief>("briefs/ancient-sites.ndjson");
+  const secret = new Map(read<Tale>("legacy/tales.ndjson").map((tale) => [tale.id, tale.secret]));
+  const known = read<AncientSite>("records/ancient-sites.ndjson");
+  expect(briefs.map(({ subject }) => subject)).toEqual(known.map(({ id }) => id));
+  expect(briefs.length).toBeGreaterThan(0);
+  for (const { must, hidden } of briefs) {
+    expect(hidden.tales).toEqual(must.tales.filter((tale) => secret.get(tale)));
+  }
+  expect(briefs.some(({ must }) => must.magic.length > 0)).toBe(true);
+});
+
 test("briefs that disagree with the rest are reported", () => {
   const { manifest } = validateBundle(bundle);
   const problemsWith = <T>(path: string, briefs: T[], change: (brief: T) => void) => {
@@ -188,6 +257,21 @@ test("briefs that disagree with the rest are reported", () => {
   expect(inSite(({ names, must }) => (names[must.person!] = "Nobody"))).toContain("another name");
   expect(inSite(({ names, must }) => delete names[must.person!])).toContain("does not name");
   expect(inSite(({ may, secret }) => (may.depicts[0] = secret[0]!.id))).toContain("tells fact-");
+  const settlements = linesOf<SettlementBrief>("briefs/settlements.ndjson").sort(
+    (a, b) => b.must.relations.length - a.must.relations.length,
+  );
+  const inTown = (change: (brief: SettlementBrief) => void) =>
+    problemsWith("briefs/settlements.ndjson", settlements, change);
+  expect(inTown(() => {})).toBe("");
+  expect(inTown(({ must }) => must.population++)).toContain("another number of people");
+  expect(inTown(({ must }) => (must.features = []))).toContain("has no ");
+  expect(inTown(({ must }) => (must.features = []))).toContain("leaves out feature-");
+  expect(inTown(({ must }) => (must.districts = []))).toContain("too few homes");
+  expect(inTown(({ must }) => must.households++)).toContain("the brief of its people");
+  const communities = linesOf<CommunityBrief>("briefs/communities.ndjson");
+  expect(
+    problemsWith("briefs/communities.ndjson", communities, ({ must }) => must.occupations.pop()),
+  ).toContain("at work");
   const inBook = (change: (brief: AccountBrief) => void) =>
     problemsWith("briefs/accounts.ndjson", accounts, change);
   expect(inBook(({ must }) => must.facts.pop())).toContain("has another facts");

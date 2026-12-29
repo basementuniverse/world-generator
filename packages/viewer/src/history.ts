@@ -75,8 +75,8 @@ export interface History {
   organisationById: ReadonlyMap<string, Organisation>;
   accounts: readonly Account[];
   accountById: ReadonlyMap<string, Account>;
-  /** The brief for content about each thing that has one. */
-  briefOf: ReadonlyMap<string, Brief>;
+  /** The briefs for content about each thing. A settlement has one for itself and one for its people. */
+  briefsOf: ReadonlyMap<string, readonly Brief[]>;
   roads: readonly Road[];
   routes: readonly TradeLeg[];
   placeById: ReadonlyMap<string, Place>;
@@ -188,6 +188,10 @@ export function readHistory(
       else effectsOf.set(cause, [event]);
     }
   }
+  const briefsOf = new Map<string, Brief[]>();
+  for (const brief of briefs) {
+    briefsOf.set(brief.subject, [...(briefsOf.get(brief.subject) ?? []), brief]);
+  }
   const byId = <T extends { id: string }>(items: readonly T[]) =>
     new Map(items.map((item) => [item.id, item]));
   return {
@@ -225,7 +229,7 @@ export function readHistory(
     organisationById: byId(organisations),
     accounts,
     accountById: byId(accounts),
-    briefOf: new Map(briefs.map((brief) => [brief.subject, brief])),
+    briefsOf,
     roads,
     routes,
     placeById: byId(places),

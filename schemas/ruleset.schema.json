@@ -1435,6 +1435,61 @@
       },
       "type": "array"
     },
+    "occupations": {
+      "items": {
+        "additionalProperties": false,
+        "description": "What ordinary people do. The last one is for everyone who is left over.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "runs": {
+            "description": "A kind of place in a local story, such as `tavern`. Somebody does this for each one, wherever it is.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "share": {
+            "description": "Share of the grown-ups who do this.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "when": {
+            "additionalProperties": false,
+            "description": "Where people do this. Leave it out for the work of all others.",
+            "properties": {
+              "building": {
+                "description": "A building that it has to have.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "character": {
+                "description": "What the settlement has to live from.",
+                "enum": [
+                  "port",
+                  "crossroads",
+                  "mining"
+                ]
+              },
+              "people": {
+                "description": "People in the settlement.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "share"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
     "organisations": {
       "items": {
         "additionalProperties": false,
@@ -3319,6 +3374,7 @@
     "artifacts",
     "sites",
     "stories",
+    "occupations",
     "marks",
     "weaknesses",
     "hauntings",

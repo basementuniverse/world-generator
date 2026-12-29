@@ -887,7 +887,7 @@ export function createBriefView(brief: Brief): HTMLElement {
   return create(
     "details",
     "brief",
-    create("summary", "", "Brief for a content generator"),
+    create("summary", "", `Brief for a content generator (${brief.kind.replace("-", " ")})`),
     create("pre", "", JSON.stringify(brief, undefined, 2)),
   );
 }

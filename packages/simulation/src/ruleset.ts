@@ -24,6 +24,7 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     hauntings,
     dwellers,
     stories,
+    occupations,
     marks,
     organisations,
     alignment,
@@ -269,6 +270,13 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     if (begins === "crime" && groups.length === 0) {
       problems.push(`the story "${id}" needs somebody who did it`);
     }
+  }
+  checkNames("occupations", occupations);
+  checkList("occupations", occupations);
+  const added = stories.flatMap(({ features }) => features.map(({ kind }) => ({ id: kind })));
+  for (const { id, when, runs } of occupations) {
+    if (when?.building !== undefined) checkKnown(id, when.building, buildings, "building");
+    if (runs !== undefined) checkKnown(id, runs, added, "place in a story called");
   }
   checkNames("marks", marks);
   for (const { id, on } of marks) {

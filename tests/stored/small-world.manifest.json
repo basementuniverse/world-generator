@@ -6,14 +6,29 @@
       "sha256": "a0e8fe063c91351c07205f138087f8e020381aa930bc41be49a591e01f059230"
     },
     {
+      "bytes": 0,
+      "path": "briefs/ancient-sites.ndjson",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
       "bytes": 42761,
       "path": "briefs/artifacts.ndjson",
       "sha256": "5e7e90d8f2ba505c6c0654a25aea93387c51cd74a50fd21eb3780bbcfba30f9e"
     },
     {
+      "bytes": 135350,
+      "path": "briefs/communities.ndjson",
+      "sha256": "48413f76dd7e727b10e0bfe24ee0ca7048fb45be3e73b25b47e02c2509913793"
+    },
+    {
       "bytes": 254414,
       "path": "briefs/people.ndjson",
       "sha256": "a17becd370ddb0aa937c232a05bd3887336bf2f4640806f42464ceca97abc9d0"
+    },
+    {
+      "bytes": 193777,
+      "path": "briefs/settlements.ndjson",
+      "sha256": "402a55513c09a1dc8bd1f230287da60c6a839abb3a86bd97433ecced83c25a7d"
     },
     {
       "bytes": 191327,
@@ -451,13 +466,13 @@
       "sha256": "ac0e4818a7f01d2c9d6770da4b87eb9f9b05896303ff0fd49d71cfc6c4688ce1"
     },
     {
-      "bytes": 189454,
+      "bytes": 191783,
       "path": "ruleset.json",
-      "sha256": "61b0b1da2ce9fcd67a7a729990f9ae6abceb3c911aba5611511494e8298905a5"
+      "sha256": "4830df87dc3afc69222af31b6bdcf3890a83acb46e86af147ee0d9780421dd8d"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.37.0",
+  "generatorVersion": "0.38.0",
   "grids": [
     {
       "columns": 64,
@@ -2109,5 +2124,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-1uwb70adgpk"
+  "worldId": "world-pyugtrf5jx8"
 }

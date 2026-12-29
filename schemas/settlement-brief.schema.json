@@ -1,0 +1,793 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What a generator of towns and villages has to build. There is one for every settlement where people live. A ruin has the brief of a site.",
+  "properties": {
+    "hidden": {
+      "description": "What the game needs to know, but the content must not tell. It can show it in what happens.",
+      "properties": {
+        "groups": {
+          "description": "People who hide in one of its features.",
+          "items": {
+            "properties": {
+              "count": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "feature": {
+                "description": "The feature where they are.",
+                "type": "string"
+              },
+              "kind": {
+                "description": "As named in the ruleset, such as `bandits`.",
+                "type": "string"
+              },
+              "religion": {
+                "description": "The religion that they keep in secret.",
+                "type": "string"
+              },
+              "story": {
+                "description": "The local story that they belong to.",
+                "type": "string"
+              },
+              "strength": {
+                "description": "Compared with others in the same world, where 1 is the strongest.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wanted": {
+                "description": "Why they hide. If this is left out, nobody looks for them.",
+                "properties": {
+                  "by": {
+                    "description": "The realm or the settlement that looks for them.",
+                    "type": "string"
+                  },
+                  "for": {
+                    "description": "The event that says what they did.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "by",
+                  "for"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "story",
+              "kind",
+              "feature",
+              "count",
+              "strength"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "groups"
+      ],
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "const": "settlement",
+      "type": "string"
+    },
+    "may": {
+      "description": "Suggestions, which can be ignored.",
+      "properties": {
+        "mood": {
+          "description": "How it could feel to a visitor, from what happened there lately.",
+          "items": {
+            "enum": [
+              "proud",
+              "busy",
+              "fading",
+              "grieving",
+              "wary-of-strangers",
+              "divided",
+              "secretive"
+            ]
+          },
+          "type": "array"
+        },
+        "placement": {
+          "description": "Where features could be.",
+          "items": {
+            "properties": {
+              "feature": {
+                "type": "string"
+              },
+              "near": {
+                "description": "Another feature, or a district.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "feature",
+              "near"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "mood",
+        "placement"
+      ],
+      "type": "object"
+    },
+    "must": {
+      "description": "What the content has to have, show or say.",
+      "properties": {
+        "biome": {
+          "description": "What grows around it.",
+          "type": "string"
+        },
+        "buys": {
+          "description": "What it buys, the most first.",
+          "items": {
+            "properties": {
+              "good": {
+                "description": "A resource in the ruleset, or `food`.",
+                "type": "string"
+              },
+              "loads": {
+                "description": "Loads in the last year.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "good",
+              "loads"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "capital": {
+          "description": "Whether its realm is ruled from here.",
+          "type": "boolean"
+        },
+        "character": {
+          "description": "What it lived from at the end, or when it was abandoned: ships, travellers or mines. Many settlements have none of these. It is worked out from trade, and never decides anything.",
+          "items": {
+            "enum": [
+              "port",
+              "crossroads",
+              "mining"
+            ]
+          },
+          "type": "array"
+        },
+        "culture": {
+          "type": "string"
+        },
+        "districts": {
+          "description": "The parts in which it grew, from the oldest to the newest.",
+          "items": {
+            "properties": {
+              "id": {
+                "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                "type": "string"
+              },
+              "room": {
+                "description": "People that it was built for. All of them together are the most that ever lived there, so some homes can be empty now.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "since": {
+                "description": "The year in which it was needed.",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "since",
+              "room"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "features": {
+          "description": "What it has to have, in order. It has homes and other ordinary places as well, which are up to the generator.",
+          "items": {
+            "properties": {
+              "damaged": {
+                "description": "When it was damaged, and then repaired.",
+                "items": {
+                  "properties": {
+                    "date": {
+                      "properties": {
+                        "day": {
+                          "description": "Day 0 is the spring equinox.",
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "year": {
+                          "description": "Year 0 is the start of the simulation.",
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "year",
+                        "day"
+                      ],
+                      "type": "object"
+                    },
+                    "event": {
+                      "description": "The disaster that did it.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "event"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "event": {
+                "description": "The event that says why it is there.",
+                "type": "string"
+              },
+              "founded": {
+                "description": "When it was built or began.",
+                "properties": {
+                  "day": {
+                    "description": "Day 0 is the spring equinox.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "Year 0 is the start of the simulation.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "day"
+                ],
+                "type": "object"
+              },
+              "from": {
+                "description": "The settlement that supplied the material. If this is left out, it came from the land around.",
+                "type": "string"
+              },
+              "hidden": {
+                "const": true,
+                "description": "Whether most people do not know that it is there.",
+                "type": "boolean"
+              },
+              "id": {
+                "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+                "type": "string"
+              },
+              "kind": {
+                "description": "A building or a place in a local story, as named in the ruleset.",
+                "type": "string"
+              },
+              "material": {
+                "description": "The resource that it is mainly made of.",
+                "type": "string"
+              },
+              "organisations": {
+                "description": "Who uses it.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "reached": {
+                "description": "The feature that it is reached from.",
+                "type": "string"
+              },
+              "religion": {
+                "description": "The religion that it was built for, if it is sacred.",
+                "type": "string"
+              },
+              "size": {
+                "enum": [
+                  "small",
+                  "medium",
+                  "large"
+                ]
+              },
+              "story": {
+                "description": "The local story that it belongs to.",
+                "type": "string"
+              },
+              "style": {
+                "description": "The way in which it was built, as in the ruleset.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "founded",
+              "event",
+              "organisations"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "founded": {
+          "properties": {
+            "day": {
+              "description": "Day 0 is the spring equinox.",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "description": "Year 0 is the start of the simulation.",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "day"
+          ],
+          "type": "object"
+        },
+        "ground": {
+          "description": "The land around it. Finer ground is up to each game.",
+          "properties": {
+            "falls": {
+              "description": "The way downhill. If this is left out, the land is as good as level.",
+              "enum": [
+                "north",
+                "north-east",
+                "east",
+                "south-east",
+                "south",
+                "south-west",
+                "west",
+                "north-west"
+              ]
+            },
+            "slope": {
+              "description": "Metres that the ground rises or falls over 100 metres, on average within about 2 km. The place itself can be levelled.",
+              "minimum": 0,
+              "type": "number"
+            },
+            "water": {
+              "description": "The nearest water. If this is left out, there is none within 15 km.",
+              "properties": {
+                "distance": {
+                  "description": "Metres.",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "id": {
+                  "description": "The river, lake or sea.",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "river",
+                    "lake",
+                    "sea"
+                  ]
+                },
+                "towards": {
+                  "description": "Where it is, as seen from the place. If this is left out, the place is right on it.",
+                  "enum": [
+                    "north",
+                    "north-east",
+                    "east",
+                    "south-east",
+                    "south",
+                    "south-west",
+                    "west",
+                    "north-west"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "distance"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "slope"
+          ],
+          "type": "object"
+        },
+        "height": {
+          "description": "Metres above the sea.",
+          "type": "number"
+        },
+        "households": {
+          "description": "Homes that people live in, with one family in each.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "look": {
+          "description": "What is typical of the way in which its people build now.",
+          "properties": {
+            "ornaments": {
+              "description": "How they decorate what they build.",
+              "items": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "stonework": {
+              "description": "How they work stone, such as `cut-into-rock`, `dressed-blocks` or `rough-stones`. It also holds for the tombs of those who build of something else.",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "style": {
+              "description": "The way in which it was built, as in the ruleset.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "style",
+            "stonework",
+            "ornaments"
+          ],
+          "type": "object"
+        },
+        "peak": {
+          "description": "When it was largest.",
+          "properties": {
+            "population": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "year": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "year",
+            "population"
+          ],
+          "type": "object"
+        },
+        "peoples": {
+          "description": "How many of each people lived in it at the end of the history.",
+          "patternProperties": {
+            "^.*$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "place": {
+          "description": "The natural place that it was built at, such as a harbour.",
+          "type": "string"
+        },
+        "population": {
+          "description": "People who live there.",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "previous": {
+          "description": "The ruined settlement that this one was built on.",
+          "type": "string"
+        },
+        "purposes": {
+          "description": "What it was for, in order, if a special event decided that.",
+          "items": {
+            "properties": {
+              "event": {
+                "description": "The special event that gave it this purpose.",
+                "type": "string"
+              },
+              "from": {
+                "properties": {
+                  "day": {
+                    "description": "Day 0 is the spring equinox.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "year": {
+                    "description": "Year 0 is the start of the simulation.",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "year",
+                  "day"
+                ],
+                "type": "object"
+              },
+              "purpose": {
+                "description": "As named in the ruleset, such as `fortress`.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "purpose",
+              "from",
+              "event"
+            ],
+            "type": "object"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "realm": {
+          "description": "Who rules it. If this is left out, it is independent.",
+          "type": "string"
+        },
+        "region": {
+          "description": "The region that it is in.",
+          "type": "string"
+        },
+        "relations": {
+          "description": "What is still going on between them.",
+          "items": {
+            "properties": {
+              "between": {
+                "description": "Features.",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "kind": {
+                "description": "Such as `rivalry`, as in the ruleset.",
+                "type": "string"
+              },
+              "since": {
+                "description": "The event that began it.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "between",
+              "since"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "religion": {
+          "description": "What most people there believe.",
+          "type": "string"
+        },
+        "roads": {
+          "description": "The roads that leave it, and which way each of them goes.",
+          "items": {
+            "properties": {
+              "quality": {
+                "enum": [
+                  "track",
+                  "road"
+                ]
+              },
+              "road": {
+                "type": "string"
+              },
+              "towards": {
+                "description": "The way there from the middle of the settlement.",
+                "enum": [
+                  "north",
+                  "north-east",
+                  "east",
+                  "south-east",
+                  "south",
+                  "south-west",
+                  "west",
+                  "north-west"
+                ]
+              }
+            },
+            "required": [
+              "road",
+              "quality",
+              "towards"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "rock": {
+          "description": "The rock that lies below it.",
+          "type": "string"
+        },
+        "sells": {
+          "description": "What it sells, the most first.",
+          "items": {
+            "properties": {
+              "good": {
+                "description": "A resource in the ruleset, or `food`.",
+                "type": "string"
+              },
+              "loads": {
+                "description": "Loads in the last year.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "good",
+              "loads"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "sites": {
+          "description": "The tombs and other places that belong to it, which have briefs of their own.",
+          "items": {
+            "properties": {
+              "distance": {
+                "description": "Metres.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "site": {
+                "type": "string"
+              },
+              "towards": {
+                "description": "The way there from the middle of the settlement.",
+                "enum": [
+                  "north",
+                  "north-east",
+                  "east",
+                  "south-east",
+                  "south",
+                  "south-west",
+                  "west",
+                  "north-west"
+                ]
+              }
+            },
+            "required": [
+              "site",
+              "distance",
+              "towards"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "wealth": {
+          "description": "How rich it is, compared with the others. It is the average of two shares: the living settlements that trade less for each person, and those that have built less.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "x": {
+          "description": "Metres east of the world's north-west corner.",
+          "type": "number"
+        },
+        "y": {
+          "description": "Metres south of the world's north-west corner.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "height",
+        "region",
+        "founded",
+        "character",
+        "peoples",
+        "peak",
+        "population",
+        "households",
+        "wealth",
+        "ground",
+        "biome",
+        "rock",
+        "capital",
+        "culture",
+        "religion",
+        "districts",
+        "features",
+        "relations",
+        "roads",
+        "sites",
+        "buys",
+        "sells"
+      ],
+      "type": "object"
+    },
+    "names": {
+      "description": "The name of everything that the brief refers to and that has one, by id. They are the same as in `names/names.ndjson`.",
+      "patternProperties": {
+        "^.*$": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "secret": {
+      "description": "What the content must not tell, although it is true. Someone has to find it out elsewhere.",
+      "items": {
+        "description": "Something that is true, and that others can know, write down or get wrong.",
+        "properties": {
+          "about": {
+            "description": "The person or other record that it is about.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Where it showed, as far as this source knows.",
+            "items": {
+              "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it says about them, such as `fighting`.",
+            "type": "string"
+          },
+          "value": {
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+            "type": "string"
+          },
+          "with": {
+            "description": "What else it is about, such as a battle, an artifact, a person or a site.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "kind",
+          "value",
+          "events"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sources": {
+      "description": "The events behind it, in order.",
+      "items": {
+        "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "subject": {
+      "description": "The record that it describes.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "subject",
+    "must",
+    "may",
+    "hidden",
+    "secret",
+    "names",
+    "sources"
+  ],
+  "title": "Settlement brief",
+  "type": "object"
+}

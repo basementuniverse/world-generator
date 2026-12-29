@@ -1,5 +1,5 @@
 import type { TSchema } from "typebox";
-import { AccountBrief, ArtifactBrief, PersonBrief, SiteBrief } from "./briefs.ts";
+import { AccountBrief, AncientSiteBrief, ArtifactBrief, CommunityBrief, PersonBrief, SettlementBrief, SiteBrief } from "./briefs.ts";
 import { Artifact, Culture, Grievance, HistoryEvent, Mine, Person, Power, Realm, Religion, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
 import { Account, Era, Organisation, Site, Story } from "./legacy.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
@@ -47,6 +47,9 @@ export const publishedSchemas: Record<string, TSchema> = {
   "settings.schema.json": SettingsFile,
   "settlement.schema.json": Settlement,
   "site-brief.schema.json": SiteBrief,
+  "settlement-brief.schema.json": SettlementBrief,
+  "community-brief.schema.json": CommunityBrief,
+  "ancient-site-brief.schema.json": AncientSiteBrief,
   "site.schema.json": Site,
   "tale.schema.json": Tale,
   "treaty.schema.json": Treaty,
@@ -66,6 +69,9 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "briefs/artifacts.ndjson": ArtifactBrief,
   "briefs/people.ndjson": PersonBrief,
   "briefs/sites.ndjson": SiteBrief,
+  "briefs/settlements.ndjson": SettlementBrief,
+  "briefs/communities.ndjson": CommunityBrief,
+  "briefs/ancient-sites.ndjson": AncientSiteBrief,
   "history/events.ndjson": HistoryEvent,
   "land/areas.ndjson": Area,
   "land/deposits.ndjson": Deposit,

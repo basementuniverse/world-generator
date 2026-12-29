@@ -10,6 +10,7 @@ import type {
   War,
   Area,
   Brief,
+  CommunityBrief,
   MapEntry,
   Road,
   Deposit,
@@ -27,13 +28,14 @@ import type {
   Religion,
   River,
   Settlement,
+  SettlementBrief,
   Site,
   TradeLeg,
   Fact,
   Grievance,
   Treaty,
 } from "@world-generator/schemas";
-import { BRIEFS, checkBriefs } from "./check-briefs.ts";
+import { BRIEFS, checkBriefs, checkTowns } from "./check-briefs.ts";
 import { checkMaps, MAPS } from "./check-maps.ts";
 import { checkReplay } from "./replay.ts";
 import { NAMES as NAMES_IN_TEXT } from "../deep-history/check.ts";
@@ -110,6 +112,12 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const tales = read<Tale>(TALES);
   const eras = read<Era>(ERAS);
   const stories = read<Story>(STORIES);
+  const settlementBriefs = read<SettlementBrief>(BRIEFS.settlement);
+  const communityBriefs = read<CommunityBrief>(BRIEFS.community);
+  /** Those that have briefs of their own. A ruin is a site. */
+  const living = (settlements ?? []).filter(
+    ({ abandoned, peoples }) => !abandoned && Object.values(peoples).some((count) => count > 0),
+  );
   const magic = read<Magic>(MAGIC);
   const places = read<{ id: string }>(PLACES);
   return [
@@ -217,7 +225,15 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
           Object.fromEntries(
             Object.entries(BRIEFS).map(([kind, path]) => [kind, read<Brief>(path) ?? []]),
           ),
-          { site: sites, account: accounts, artifact: artifacts, person: people },
+          {
+            site: sites,
+            account: accounts,
+            artifact: artifacts,
+            person: people,
+            settlement: living,
+            community: living,
+            "ancient-site": ancientSites ?? [],
+          },
           [
             ...events,
             ...names,
@@ -227,10 +243,20 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             ...(mines ?? []),
             ...(powers ?? []),
             ...(stories ?? []),
+            ...(settlementBriefs ?? []).flatMap(({ must }) => [
+              ...must.districts,
+              ...must.features,
+            ]),
+            ...(ancientSites ?? []).flatMap((site) => [site, ...site.objects]),
+            ...(magic ?? []),
+            ...(tales ?? []),
             ...accounts,
           ].map(({ id }) => id),
           names,
         )
+      : []),
+    ...(settlementBriefs && communityBriefs && settlements && stories
+      ? checkTowns(settlementBriefs, communityBriefs, settlements, stories)
       : []),
     ...(maps && areas && realms
       ? checkMaps(

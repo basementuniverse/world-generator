@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -6616,6 +6616,161 @@
         "kind": "distrust",
         "between": ["accusers", "healer"]
       }
+    }
+  ],
+  "occupations": [
+    {
+      "id": "miner",
+      "share": 0.3,
+      "when": {
+        "character": "mining"
+      }
+    },
+    {
+      "id": "fisher",
+      "share": 0.12,
+      "when": {
+        "character": "port"
+      }
+    },
+    {
+      "id": "sailor",
+      "share": 0.08,
+      "when": {
+        "building": "quay"
+      }
+    },
+    {
+      "id": "dock-worker",
+      "share": 0.05,
+      "when": {
+        "building": "quay"
+      }
+    },
+    {
+      "id": "carter",
+      "share": 0.05,
+      "when": {
+        "character": "crossroads"
+      }
+    },
+    {
+      "id": "trader",
+      "share": 0.03,
+      "when": {
+        "building": "market"
+      }
+    },
+    {
+      "id": "herder",
+      "share": 0.1,
+      "when": {
+        "people": 1
+      }
+    },
+    {
+      "id": "hunter",
+      "share": 0.03,
+      "when": {
+        "people": 1
+      }
+    },
+    {
+      "id": "woodcutter",
+      "share": 0.03,
+      "when": {
+        "people": 1
+      }
+    },
+    {
+      "id": "smith",
+      "share": 0.015,
+      "when": {
+        "people": 60
+      }
+    },
+    {
+      "id": "carpenter",
+      "share": 0.02,
+      "when": {
+        "people": 60
+      }
+    },
+    {
+      "id": "weaver",
+      "share": 0.03,
+      "when": {
+        "people": 60
+      }
+    },
+    {
+      "id": "mason",
+      "share": 0.012,
+      "when": {
+        "people": 150
+      }
+    },
+    {
+      "id": "potter",
+      "share": 0.01,
+      "when": {
+        "people": 150
+      }
+    },
+    {
+      "id": "miller",
+      "share": 0.008,
+      "when": {
+        "people": 150
+      }
+    },
+    {
+      "id": "baker",
+      "share": 0.01,
+      "when": {
+        "people": 250
+      }
+    },
+    {
+      "id": "brewer",
+      "share": 0.008,
+      "when": {
+        "people": 250
+      }
+    },
+    {
+      "id": "leatherworker",
+      "share": 0.012,
+      "when": {
+        "people": 250
+      }
+    },
+    {
+      "id": "innkeeper",
+      "share": 0.006,
+      "when": {
+        "people": 150
+      },
+      "runs": "tavern"
+    },
+    {
+      "id": "healer",
+      "share": 0.004,
+      "when": {
+        "people": 120
+      },
+      "runs": "healers-hut"
+    },
+    {
+      "id": "teacher",
+      "share": 0.003,
+      "when": {
+        "people": 600
+      }
+    },
+    {
+      "id": "farmer",
+      "share": 1
     }
   ],
   "legends": {

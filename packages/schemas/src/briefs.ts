@@ -1,7 +1,8 @@
 import Type, { type TProperties } from "typebox";
 import { Id } from "./common.ts";
-import { Artifact, HistoryDate, Person } from "./history.ts";
-import { Account, Claim, Fact, Haunting, Lair, Site, Story } from "./legacy.ts";
+import { AncientSite } from "./deep-history.ts";
+import { Artifact, Culture, HistoryDate, Person, Settlement } from "./history.ts";
+import { Account, Claim, Fact, Ground, Haunting, Lair, Site, Story } from "./legacy.ts";
 import { BuildingStyle, Weakness } from "./ruleset.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
@@ -38,7 +39,7 @@ function createBrief<
       }),
       sources: Type.Array(Id, { minItems: 1, description: "The events behind it, in order." }),
     },
-    { title: `${kind[0]!.toUpperCase()}${kind.slice(1)} brief`, description },
+    { title: `${kind[0]!.toUpperCase()}${kind.slice(1).replace("-", " ")} brief`, description },
   );
 }
 
@@ -219,4 +220,273 @@ export const PersonBrief = createBrief(
 );
 export type PersonBrief = Type.Static<typeof PersonBrief>;
 
-export type Brief = SiteBrief | AccountBrief | ArtifactBrief | PersonBrief;
+const { x, y, height, region, place, founded, previous, peoples, character, peak, purposes } =
+  Settlement.properties;
+const building = Settlement.properties.buildings.items.properties;
+const { faces, ...ground } = Ground.properties;
+const Towards = { ...faces, description: "The way there from the middle of the settlement." };
+
+const Goods = (description: string) =>
+  Type.Array(
+    Type.Object({
+      good: Type.String({ description: "A resource in the ruleset, or `food`." }),
+      loads: Type.Integer({ minimum: 1, description: "Loads in the last year." }),
+    }),
+    { description },
+  );
+
+const Population = Type.Integer({ minimum: 1, description: "People who live there." });
+const Households = Type.Integer({
+  minimum: 1,
+  description: "Homes that people live in, with one family in each.",
+});
+const Wealth = Type.Number({
+  minimum: 0,
+  maximum: 1,
+  description:
+    "How rich it is, compared with the others. It is the average of two shares: the living settlements that trade less for each person, and those that have built less.",
+});
+/** Where those who hide are, which only the game should know. */
+const Hiding = {
+  groups: Type.Array(
+    Type.Object({
+      story: Type.String({ description: "The local story that they belong to." }),
+      ...Story.properties.groups.items.properties,
+    }),
+    { description: "People who hide in one of its features." },
+  ),
+};
+
+export const SettlementBrief = createBrief(
+  "settlement",
+  "What a generator of towns and villages has to build. There is one for every settlement where people live. A ruin has the brief of a site.",
+  {
+    x,
+    y,
+    height,
+    region,
+    place,
+    founded,
+    previous,
+    character,
+    purposes,
+    peoples,
+    peak,
+    population: Population,
+    households: Households,
+    wealth: Wealth,
+    ground: Type.Object(ground, {
+      description: "The land around it. Finer ground is up to each game.",
+    }),
+    biome: Type.String({ description: "What grows around it." }),
+    rock: Type.String({ description: "The rock that lies below it." }),
+    realm: Type.Optional(
+      Type.String({ description: "Who rules it. If this is left out, it is independent." }),
+    ),
+    capital: Type.Boolean({ description: "Whether its realm is ruled from here." }),
+    culture: Type.String(),
+    religion: Type.String({ description: "What most people there believe." }),
+    look: Type.Optional(
+      Type.Object(
+        { style: building.style, stonework, ornaments },
+        { description: "What is typical of the way in which its people build now." },
+      ),
+    ),
+    districts: Type.Array(
+      Type.Object({
+        id: Id,
+        since: Type.Integer({ description: "The year in which it was needed." }),
+        room: Type.Integer({
+          minimum: 1,
+          description: "People that it was built for. All of them together are the most that ever lived there, so some homes can be empty now.",
+        }),
+      }),
+      { minItems: 1, description: "The parts in which it grew, from the oldest to the newest." },
+    ),
+    features: Type.Array(
+      Type.Object({
+        id: Id,
+        kind: Type.String({
+          description: "A building or a place in a local story, as named in the ruleset.",
+        }),
+        founded: { ...HistoryDate, description: "When it was built or began." },
+        event: Type.String({ description: "The event that says why it is there." }),
+        style: Type.Optional(building.style),
+        material: Type.Optional(building.material),
+        from: building.from,
+        religion: building.religion,
+        damaged: building.damaged,
+        size: Type.Optional(Story.properties.features.items.properties.size),
+        hidden: Story.properties.features.items.properties.hidden,
+        reached: Type.Optional(
+          Type.String({ description: "The feature that it is reached from." }),
+        ),
+        organisations: Type.Array(Type.String(), { description: "Who uses it." }),
+        story: Type.Optional(Type.String({ description: "The local story that it belongs to." })),
+      }),
+      {
+        description:
+          "What it has to have, in order. It has homes and other ordinary places as well, which are up to the generator.",
+      },
+    ),
+    relations: Type.Array(
+      Type.Object({
+        kind: Type.String({ description: "Such as `rivalry`, as in the ruleset." }),
+        between: Type.Array(Type.String(), { minItems: 2, maxItems: 2, description: "Features." }),
+        since: Type.String({ description: "The event that began it." }),
+      }),
+      { description: "What is still going on between them." },
+    ),
+    roads: Type.Array(
+      Type.Object({
+        road: Type.String(),
+        quality: Type.Enum(["track", "road"]),
+        towards: Towards,
+      }),
+      { description: "The roads that leave it, and which way each of them goes." },
+    ),
+    sites: Type.Array(
+      Type.Object({
+        site: Type.String(),
+        distance: Type.Integer({ minimum: 0, description: "Metres." }),
+        towards: Towards,
+      }),
+      { description: "The tombs and other places that belong to it, which have briefs of their own." },
+    ),
+    buys: Goods("What it buys, the most first."),
+    sells: Goods("What it sells, the most first."),
+  },
+  {
+    mood: Type.Array(
+      Type.Enum([
+        "proud",
+        "busy",
+        "fading",
+        "grieving",
+        "wary-of-strangers",
+        "divided",
+        "secretive",
+      ]),
+      { description: "How it could feel to a visitor, from what happened there lately." },
+    ),
+    placement: Type.Array(
+      Type.Object({
+        feature: Type.String(),
+        near: Type.String({ description: "Another feature, or a district." }),
+      }),
+      { description: "Where features could be." },
+    ),
+  },
+  Hiding,
+);
+export type SettlementBrief = Type.Static<typeof SettlementBrief>;
+
+const { customs, values } = Culture.properties;
+
+export const CommunityBrief = createBrief(
+  "community",
+  "What a generator of ordinary residents has to know. There is one for every settlement where people live.",
+  {
+    population: Population,
+    households: Households,
+    wealth: Wealth,
+    culture: Type.String({ description: "Its record has more about their ways." }),
+    customs,
+    values,
+    religion: Type.String({ description: "What most of them believe." }),
+    god: Type.String({ description: "The kind of god that they pray to, as in the ruleset." }),
+    families: Type.Array(
+      Type.Object({
+        people: Type.String({ description: "As named in the ruleset." }),
+        count: Type.Integer({ minimum: 1 }),
+        households: Households,
+        ages: Type.Object(
+          {
+            children: Type.Integer({ minimum: 0 }),
+            grown: Type.Integer({ minimum: 0 }),
+            old: Type.Integer({ minimum: 0 }),
+          },
+          { description: "How many are of each age." },
+        ),
+        adult: Type.Integer({ minimum: 1, description: "Age at which they count as grown up." }),
+        elder: Type.Integer({ minimum: 1, description: "Age from which they are counted as old." }),
+        children: Type.Number({ minimum: 0, description: "Children that a couple raises, on average." }),
+      }),
+      { minItems: 1, description: "How each people there lives, the largest first." },
+    ),
+    occupations: Type.Array(
+      Type.Object({
+        occupation: Type.String({ description: "As named in the ruleset." }),
+        count: Type.Integer({ minimum: 1 }),
+      }),
+      {
+        description:
+          "What the grown-ups do, old and young. Those who serve an organisation or hide are among them.",
+      },
+    ),
+    organisations: Type.Array(Type.String(), { description: "Those that are based there." }),
+    notable: Type.Array(Type.String(), {
+      description: "The ruler and generals who live there. They have briefs of their own.",
+    }),
+    tensions: Type.Array(
+      Type.Object({
+        kind: Type.String({
+          description:
+            "The relation of a local story, `foreign-rule` if its ruler took it by force, or `other-faith` if the capital believes something else.",
+        }),
+        since: Type.String({ description: "The event that began it." }),
+        story: Type.Optional(Type.String()),
+      }),
+      { description: "What divides people. Everybody there knows about it." },
+    ),
+    told: Type.Array(Type.String(), {
+      description: "The rumours and legends that people tell there. They are accounts, with briefs of their own.",
+    }),
+  },
+  {
+    speaksOf: Type.Array(Id, {
+      description: "The greatest events there that the oldest can remember.",
+    }),
+  },
+  Hiding,
+);
+export type CommunityBrief = Type.Static<typeof CommunityBrief>;
+
+const {
+  id: _ancient,
+  building: _built,
+  ruining: _ruining,
+  finding: _finding,
+  ...ancientPlan
+} = AncientSite.properties;
+
+export const AncientSiteBrief = createBrief(
+  "ancient-site",
+  "What a generator of tombs, dungeons and other places has to build, for a place that is older than the simulation.",
+  {
+    ...ancientPlan,
+    biome: Type.String({ description: "What grows around it, or the kind of sea above it." }),
+    rock: Type.String({ description: "The rock that lies below it." }),
+    god: Type.Optional(Type.String({ description: "The kind of the god that it belongs to." })),
+    magic: Type.Array(Type.String(), { description: "The sources of magic that are strong there." }),
+    tales: Type.Array(Type.String(), {
+      description: "What is true about it and the things in it, and what each people tells.",
+    }),
+  },
+  { depicts: Type.Array(Id, { description: "Events that it could show." }) },
+  {
+    tales: Type.Array(Type.String(), {
+      description: "Those tales whose truth nobody knows. The content can only tell their myths.",
+    }),
+  },
+);
+export type AncientSiteBrief = Type.Static<typeof AncientSiteBrief>;
+
+export type Brief =
+  | SiteBrief
+  | AccountBrief
+  | ArtifactBrief
+  | PersonBrief
+  | SettlementBrief
+  | CommunityBrief
+  | AncientSiteBrief;

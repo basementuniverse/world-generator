@@ -1,4 +1,11 @@
-import type { Brief, NamedThing } from "@world-generator/schemas";
+import type {
+  Brief,
+  CommunityBrief,
+  NamedThing,
+  Settlement,
+  SettlementBrief,
+  Story,
+} from "@world-generator/schemas";
 import { formatJsonLine } from "../basics/json.ts";
 import { findTexts } from "../legacy/briefs.ts";
 import type { Problem } from "./validate.ts";
@@ -9,6 +16,9 @@ export const BRIEFS = {
   account: "briefs/accounts.ndjson",
   artifact: "briefs/artifacts.ndjson",
   person: "briefs/people.ndjson",
+  settlement: "briefs/settlements.ndjson",
+  community: "briefs/communities.ndjson",
+  "ancient-site": "briefs/ancient-sites.ndjson",
 };
 
 /**
@@ -77,6 +87,58 @@ export function checkBriefs(
     if (kind === "person") continue;
     for (const subject of subjects.keys()) {
       problems.push({ path, message: `has no brief for ${subject}` });
+    }
+  }
+  return problems;
+}
+
+/** G2: what the briefs of a settlement and its people say has to fit together, and nothing is left out. */
+export function checkTowns(
+  settlements: readonly SettlementBrief[],
+  communities: readonly CommunityBrief[],
+  records: readonly Settlement[],
+  stories: readonly Story[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const towns = new Map(records.map((record) => [record.id, record]));
+  const people = new Map(communities.map((brief) => [brief.subject, brief]));
+  const sum = (counts: readonly number[]) => counts.reduce((total, count) => total + count, 0);
+  for (const { id, subject, must } of settlements) {
+    const report = (message: string) =>
+      problems.push({ path: BRIEFS.settlement, message: `${id} ${message}` });
+    const { features, districts, relations, population } = must;
+    const town = towns.get(subject);
+    const community = people.get(subject);
+    // Both are reported elsewhere.
+    if (!town || !community) continue;
+    const own = stories.filter(
+      ({ settlement, site }) => settlement === subject && site === undefined,
+    );
+    const known = new Map(features.map((feature) => [feature.id, feature]));
+    for (const { construction, kind } of town.buildings) {
+      if (!features.some((feature) => feature.event === construction && feature.kind === kind)) {
+        report(`has no ${kind}`);
+      }
+    }
+    for (const story of own) {
+      for (const feature of story.features) {
+        if (known.get(feature.id)?.story !== story.id) report(`leaves out ${feature.id}`);
+      }
+    }
+    for (const other of relations.flatMap(({ between }) => between)) {
+      if (!known.has(other)) report(`has no ${other}`);
+    }
+    if (population !== sum(Object.values(must.peoples))) report("has another number of people");
+    if (sum(districts.map(({ room }) => room)) < population) report("has too few homes");
+    const { families, occupations } = community.must;
+    const shared = ["population", "households", "wealth", "culture", "religion"] as const;
+    const isSame =
+      shared.every((name) => community.must[name] === must[name]) &&
+      sum(families.map(({ count }) => count)) === population;
+    if (!isSame) report("does not agree with the brief of its people");
+    const workers = sum(families.map(({ ages }) => ages.grown + ages.old));
+    if (sum(occupations.map(({ count }) => count)) !== workers) {
+      report("has another number of people at work");
     }
   }
   return problems;

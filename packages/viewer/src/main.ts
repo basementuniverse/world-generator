@@ -418,9 +418,15 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("records/sites.ndjson") as Site[],
     lines("records/organisations.ndjson") as Organisation[],
     lines("legacy/accounts.ndjson") as Account[],
-    ["sites", "accounts", "artifacts", "people"].flatMap(
-      (kind) => lines(`briefs/${kind}.ndjson`) as Brief[],
-    ),
+    [
+      "sites",
+      "accounts",
+      "artifacts",
+      "people",
+      "settlements",
+      "communities",
+      "ancient-sites",
+    ].flatMap((kind) => lines(`briefs/${kind}.ndjson`) as Brief[]),
     cultures,
     lines("languages/languages.ndjson") as Language[],
     religions,
@@ -598,8 +604,7 @@ function showEvents(): void {
 
 function showPage(): void {
   showRecord();
-  const brief = past.briefOf.get(chosen ?? "");
-  if (brief) page.append(createBriefView(brief));
+  for (const brief of past.briefsOf.get(chosen ?? "") ?? []) page.append(createBriefView(brief));
 }
 
 /** Shows whatever was chosen, without its brief. */

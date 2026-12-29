@@ -204,6 +204,11 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     "needs somebody who did it",
   ],
   [
+    "no work for everybody who is left over",
+    ({ occupations }) => occupations.pop(),
+    'occupations needs an entry without "when"',
+  ],
+  [
     "a ruin with a mural",
     ({ sites }) => (sites.find(({ purpose }) => purpose === "ruin")!.features[0]!.shows = "mural"),
     "cannot have inscriptions or murals",
