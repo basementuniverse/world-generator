@@ -2,7 +2,9 @@ import type { Deposit, HistoryEvent, Resource, Ruleset } from "@world-generator/
 import type { Random } from "../basics/random.ts";
 import { SEASONS, type Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
+import type { Forests } from "./forests.ts";
 import type { HistoryMap } from "./history-map.ts";
+import { Mines } from "./mines.ts";
 import type { Skills } from "./knowledge.ts";
 import type { Link, Network, Reached } from "./network.ts";
 import type { Population } from "./population.ts";
@@ -36,10 +38,11 @@ export interface Prospect {
 
 /** What settlements need to know about trade. */
 export interface Economy {
-  /** Deposits that people have found, and the events in which they did. */
+  /** Deposits that people have found and that are not empty, and the events in which they did. */
   found: ReadonlyMap<Deposit, HistoryEvent>;
   /** Loads that pass through each cell in a year. More people settle where there are more. */
   passing: Float64Array;
+  mines: Mines;
   prospects: () => Prospect[];
   /** Works out the trade of a year, once it is known who lives where. */
   plan: (season: Season, foodFor: (town: Town) => FoodPlan) => void;
@@ -61,17 +64,20 @@ interface Good {
 type Traded = Resource & { trade: NonNullable<Resource["trade"]> };
 
 export function createEconomy(
+  seed: string,
   map: HistoryMap,
   { peoples, resources }: Ruleset,
   population: Population,
   towns: Towns,
   network: Network,
   skills: Skills,
+  forests: Pick<Forests, "coverOf" | "fell">,
   log: EventLog,
   random: Random,
 ): Economy {
   const traded = resources.filter((resource): resource is Traded => resource.trade !== undefined);
-  const known = new Map<Deposit, HistoryEvent>();
+  const mines = new Mines(seed, log, random);
+  const { known } = mines;
   const passing = new Float64Array(map.land.length);
   const area = (map.cellSize * map.cellSize) / 1e6;
   const cellAt = ({ x, y }: { x: number; y: number }) =>
@@ -95,7 +101,7 @@ export function createEconomy(
 
   const discover = (season: Season) => {
     for (const deposit of map.deposits) {
-      if (known.has(deposit)) continue;
+      if (mines.isFound(deposit)) continue;
       const cell = cellAt(deposit);
       const near = Math.min(1, peopleNear(cell) / DISCOVERY.people);
       if (!random.chance(DISCOVERY.chance * near)) continue;
@@ -115,13 +121,18 @@ export function createEconomy(
       });
       known.set(deposit, event);
     }
+    mines.search(season, (deposit) => Math.min(1, peopleNear(cellAt(deposit)) / DISCOVERY.people));
   };
 
-  /** Loads of a good that each settlement could supply in a year, and whether they come from mines. */
+  /** Loads of a good that each settlement could supply in a year, and where they come from. */
   const findSupply = (resource: Traded) => {
     const supply = new Map<Town, number>();
-    const add = (town: Town | undefined, loads: number) => {
-      if (town) supply.set(town, (supply.get(town) ?? 0) + loads);
+    const sources: { town: Town; from: Deposit | number; share: number }[] = [];
+    /** Adds a source. `share` is how much of all that it could ever give in a year this is. */
+    const add = (town: Town | undefined, loads: number, from: Deposit | number, share = 1) => {
+      if (!town) return;
+      supply.set(town, (supply.get(town) ?? 0) + loads);
+      sources.push({ town, from, share });
     };
     if (resource.kind === "deposit") {
       for (const deposit of known.keys()) {
@@ -129,18 +140,18 @@ export function createEconomy(
         const cell = cellAt(deposit);
         if (towns.effort[cell]! <= MINE_REACH) {
           const loads = deposit.amount * resource.trade.output;
-          add(towns.market[cell], loads * skills.canUse(resource, cell));
+          const share = skills.canUse(resource, cell) * mines.outputOf(deposit);
+          add(towns.market[cell], loads * share, deposit, share);
         }
       }
-      return supply;
+      return { supply, sources };
     }
-    const cover = map.covers.get(resource.id)!;
     towns.market.forEach((town, cell) => {
-      if (town && cover[cell]! > 0) {
-        add(town, (cover[cell]! / 100) * area * resource.trade.output);
-      }
+      if (!town) return;
+      const cover = forests.coverOf(resource, cell);
+      if (cover > 0) add(town, cover * area * resource.trade.output, cell);
     });
-    return supply;
+    return { supply, sources };
   };
 
   /** Sends goods from those who have them to those who want them, over the shortest ways first. */
@@ -221,6 +232,7 @@ export function createEconomy(
 
   return {
     found: known,
+    mines,
     passing,
     plan: (season, foodFor) => {
       discover(season);
@@ -230,7 +242,8 @@ export function createEconomy(
       const got = new Map<Town, number>();
       for (const resource of traded) {
         const { need, labour, carry } = resource.trade;
-        const supply = findSupply(resource);
+        const { supply, sources } = findSupply(resource);
+        const offered = new Map(supply);
         const demand = new Map(
           towns.living.map((town) => [
             town,
@@ -248,6 +261,13 @@ export function createEconomy(
           from.trade.work += workers;
           if (resource.kind === "deposit") from.trade.mining += workers;
         });
+        for (const { town, from, share } of sources) {
+          const all = offered.get(town)!;
+          if (all <= 0) continue;
+          const sold = (1 - supply.get(town)! / all) * share;
+          if (typeof from !== "number") mines.dig(from, resource, sold, town, season);
+          else if (resource.kind === "cover" && resource.needsForest) forests.fell(from, sold);
+        }
         let missing = 0;
         for (const [town, loads] of total) {
           const left = demand.get(town)!;

@@ -139,6 +139,12 @@
             "minimum": 0.1,
             "type": "number"
           },
+          "trees": {
+            "description": "Share of the ground that is under trees before anybody clears it. Leave it out if there are none.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
           "when": {
             "additionalProperties": false,
             "description": "Every condition given here must hold.",
@@ -515,6 +521,218 @@
     },
     "description": {
       "type": "string"
+    },
+    "disasters": {
+      "items": {
+        "additionalProperties": false,
+        "description": "Something that the land does to those who live on it.",
+        "properties": {
+          "afterClearing": {
+            "description": "How much likelier it is where the trees are cleared, as a share. Leave it out if they make no difference.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "each": {
+            "description": "Years between two of them on 100,000 square km of such land.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "effects": {
+            "additionalProperties": false,
+            "description": "The harm that it does in its middle.",
+            "properties": {
+              "damage": {
+                "description": "Chance for each building that it is damaged.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "deaths": {
+                "description": "Share of the people who die.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "harvest": {
+                "description": "Share of the harvest of that year that is lost.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "trees": {
+                "description": "Share of the trees that are lost.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "deaths",
+              "damage",
+              "harvest",
+              "trees"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "reach": {
+            "description": "How far from its middle it does harm, in km. The harm is less farther away.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "season": {
+            "description": "When it strikes. If this is left out, it can be at any time.",
+            "enum": [
+              "spring",
+              "summer",
+              "autumn",
+              "winter"
+            ]
+          },
+          "where": {
+            "additionalProperties": false,
+            "description": "The land where it can strike. Everything given here must be true of a place.",
+            "properties": {
+              "biomes": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "fromSea": {
+                "additionalProperties": false,
+                "description": "Distance from the sea, in kilometres.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "height": {
+                "additionalProperties": false,
+                "description": "Metres above the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "places": {
+                "description": "Any of these natural places.",
+                "items": {
+                  "enum": [
+                    "harbour",
+                    "river-mouth",
+                    "confluence",
+                    "ford",
+                    "pass",
+                    "hill"
+                  ]
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "rocks": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "side": {
+                "description": "It is in this third of the world.",
+                "enum": [
+                  "north",
+                  "east",
+                  "south",
+                  "west"
+                ]
+              },
+              "temperature": {
+                "additionalProperties": false,
+                "description": "Average over the year, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "where",
+          "each",
+          "reach",
+          "effects"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "diseases": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A disease that begins in a settlement, and follows trade.",
+        "properties": {
+          "deaths": {
+            "description": "Share of the people in a settlement who die, on average.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "each": {
+            "description": "Years between two outbreaks for 100,000 people in settlements.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "remembered": {
+            "description": "Years until everybody can fall ill again after an outbreak.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "spread": {
+            "description": "How easily it goes from one settlement to another, for each 100 loads that they trade in a year.",
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "each",
+          "spread",
+          "deaths",
+          "remembered"
+        ],
+        "type": "object"
+      },
+      "type": "array"
     },
     "gods": {
       "items": {
@@ -1334,6 +1552,11 @@
                     "minimum": 0,
                     "type": "number"
                   },
+                  "lasts": {
+                    "description": "Years until a deposit is empty, if all that it gives is sold. Leave it out if it never runs out.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
                   "need": {
                     "additionalProperties": false,
                     "description": "Loads that 1,000 people want each year, for those on the land and those in settlements.",
@@ -1426,6 +1649,11 @@
                 "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
                 "type": "string"
               },
+              "needsForest": {
+                "const": true,
+                "description": "Whether there is less of it where the trees are cleared.",
+                "type": "boolean"
+              },
               "regions": {
                 "description": "Share of the suitable places that have it, gathered into regions. Low values make it something to trade.",
                 "exclusiveMinimum": 0,
@@ -1459,6 +1687,11 @@
                   "labour": {
                     "description": "Workers needed for each load a year.",
                     "minimum": 0,
+                    "type": "number"
+                  },
+                  "lasts": {
+                    "description": "Years until a deposit is empty, if all that it gives is sold. Leave it out if it never runs out.",
+                    "exclusiveMinimum": 0,
                     "type": "number"
                   },
                   "need": {
@@ -2132,7 +2365,9 @@
     "alignment",
     "gods",
     "tenets",
-    "religions"
+    "religions",
+    "disasters",
+    "diseases"
   ],
   "title": "World generator ruleset",
   "type": "object"

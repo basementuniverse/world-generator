@@ -2,6 +2,7 @@ import type {
   Account,
   AncientSite,
   Magic,
+  Mine,
   Tale,
   Artifact,
   Culture,
@@ -60,6 +61,7 @@ const ACCOUNTS = "legacy/accounts.ndjson";
 const ROADS = "records/roads.ndjson";
 const PLACES = "land/places.ndjson";
 const ANCIENT_SITES = "records/ancient-sites.ndjson";
+const MINES = "records/mines.ndjson";
 const TALES = "legacy/tales.ndjson";
 const MAGIC = "records/magic.ndjson";
 const NAMES = "names/names.ndjson";
@@ -99,6 +101,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const maps = read<MapEntry>(MAPS);
   const roads = read<Road>(ROADS);
   const ancientSites = read<AncientSite>(ANCIENT_SITES);
+  const mines = read<Mine>(MINES);
   const tales = read<Tale>(TALES);
   const magic = read<Magic>(MAGIC);
   const places = read<{ id: string }>(PLACES);
@@ -153,6 +156,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
       : []),
     ...(events && powers && ancientSites && magic && tales
       ? checkPast(events, powers, ancientSites, magic, tales)
+      : []),
+    ...(events && settlements && deposits && mines
+      ? checkLandChanges(events, settlements, deposits, mines)
       : []),
     ...(events && realms && wars ? checkWars(events, realms, wars) : []),
     ...(events && settlements && realms && people && treaties && wars
@@ -542,6 +548,45 @@ function checkBeginnings(
   }
   const missing = new Set(users.filter((id) => !known.has(id)));
   for (const id of missing) problems.push({ path, message: `has no record for ${id}` });
+  return problems;
+}
+
+/** Mines and damaged buildings agree with the events that changed them. */
+function checkLandChanges(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+  deposits: readonly Deposit[],
+  mines: readonly Mine[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = new Map(events.map((event) => [event.id, event]));
+  const places = new Set(deposits.map(({ id }) => id));
+  const homes = new Set(settlements.map(({ id }) => id));
+  for (const { id, deposit, settlements: workers, exhausted } of mines) {
+    const report = (message: string) => problems.push({ path: MINES, message: `${id} ${message}` });
+    if (!places.has(deposit)) report(`is in ${deposit}, which does not exist`);
+    for (const worker of workers) {
+      if (!homes.has(worker)) report(`was worked from ${worker}, which does not exist`);
+    }
+    for (const { from, event, to, reopening } of exhausted) {
+      if (!agrees(byId.get(event), "mine-exhausted", deposit, from)) {
+        report("does not agree with how it ran out");
+      }
+      if (to && !agrees(byId.get(reopening!), "new-vein", deposit, to)) {
+        report("does not agree with how it was opened again");
+      }
+    }
+  }
+  for (const { id, buildings } of settlements) {
+    for (const { kind, damaged = [] } of buildings) {
+      if (damaged.some(({ date, event }) => !agrees(byId.get(event), "disaster", id, date))) {
+        problems.push({
+          path: SETTLEMENTS,
+          message: `${id} does not agree with the damage to its ${kind}`,
+        });
+      }
+    }
+  }
   return problems;
 }
 

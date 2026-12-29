@@ -5,6 +5,7 @@ import { createAdoption } from "./adoption.ts";
 import type { Season } from "./calendar.ts";
 import type { Cultures } from "./cultures.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
+import { blowAt } from "./blows.ts";
 import type { Troubles } from "./famine.ts";
 import { type Group, mostIn } from "./followers.ts";
 import type { HistoryMap } from "./history-map.ts";
@@ -149,7 +150,8 @@ export function religionSystem(
 
   /** What made people in a settlement ready to listen to a prophet. */
   const findTrouble = (town: Town, year: number) => {
-    const famine = troubles.famineAt(town.cell, year);
+    // A disease or a disaster makes people ask the same questions as a famine.
+    const famine = troubles.famineAt(town.cell, year) ?? blowAt(town, year);
     const joined = log.find(town.record.owners.at(-1)!.event)!;
     const wrongs = [town.persecution, joined.type === "conquest" ? joined : undefined];
     const wrong = wrongs.find((event) => event && year - event.date.year <= PROPHET.years);

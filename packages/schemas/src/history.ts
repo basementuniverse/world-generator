@@ -25,7 +25,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change`, `culture-end`, `ancient` or `ancient-site-found`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change`, `culture-end`, `ancient`, `ancient-site-found`, `disaster`, `epidemic`, `forest-cleared`, `forest-return`, `mine-exhausted` or `new-vein`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -63,6 +63,40 @@ export const HistoryEvent = Type.Object(
   { title: "Event" },
 );
 export type HistoryEvent = Type.Static<typeof HistoryEvent>;
+
+export const Mine = Type.Object(
+  {
+    id: Id,
+    deposit: Type.String(),
+    resource: Type.String({ description: "The name of the resource in the ruleset." }),
+    x: Point.properties.x,
+    y: Point.properties.y,
+    region: Type.Optional(Type.String()),
+    discovery: Type.String({ description: "The event in which the deposit was found." }),
+    opened: Type.Integer({ description: "The first year in which people sold what they dug." }),
+    settlements: Type.Array(Type.String(), {
+      description: "The settlements whose people worked it, in order.",
+    }),
+    left: Type.Integer({
+      minimum: 0,
+      maximum: 100,
+      description: "How much is left of what people know how to reach, in percent.",
+    }),
+    exhausted: Type.Array(
+      Type.Object({
+        from: HistoryDate,
+        event: Type.String({ description: "The event in which it ran out." }),
+        to: Type.Optional(HistoryDate),
+        reopening: Type.Optional(
+          Type.String({ description: "The event in which people found more of it." }),
+        ),
+      }),
+      { description: "When there was nothing left to dig." },
+    ),
+  },
+  { title: "Mine", description: "A deposit that people dug, and sold." },
+);
+export type Mine = Type.Static<typeof Mine>;
 
 export const Culture = Type.Object(
   {
@@ -245,6 +279,15 @@ export const Settlement = Type.Object(
             description:
               "The settlement that supplied the material. If this is left out, it came from the land around.",
           }),
+        ),
+        damaged: Type.Optional(
+          Type.Array(
+            Type.Object({
+              date: HistoryDate,
+              event: Type.String({ description: "The disaster that did it." }),
+            }),
+            { description: "When it was damaged, and then repaired." },
+          ),
         ),
       }),
       { description: "What was built, in order." },

@@ -11,3 +11,4 @@ export * from "./names.ts";
 export * from "./published.ts";
 export * from "./ruleset.ts";
 export * from "./settings.ts";
+export * from "./where.ts";

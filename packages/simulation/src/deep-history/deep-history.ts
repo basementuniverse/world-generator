@@ -54,7 +54,7 @@ export function createPast(
 ): Past {
   const { seed } = settings;
   const { columns } = settings.size;
-  const rate = createRater(settings, land, map);
+  const rate = createRater(settings, land, map.sites);
   const dry = map.sites.flatMap((site, cell) => (site ? [cell] : []));
   const taken: number[] = [];
   const distance = (a: number, b: number) =>

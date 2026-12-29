@@ -10,7 +10,7 @@ export type Rate = (cell: number) => number;
 export function createRater(
   { size: { columns, rows }, cellSize }: Settings,
   { height, climate, surface, places }: Land,
-  { sites }: HistoryMap,
+  sites: HistoryMap["sites"],
 ): (where: Where | undefined) => Rate {
   const { info } = height;
   const kinds = new Map(places.map(({ id, kind }) => [id, kind]));

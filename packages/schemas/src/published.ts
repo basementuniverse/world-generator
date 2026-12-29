@@ -1,6 +1,6 @@
 import type { TSchema } from "typebox";
 import { AccountBrief, ArtifactBrief, PersonBrief, SiteBrief } from "./briefs.ts";
-import { Artifact, Culture, Grievance, HistoryEvent, Person, Power, Realm, Religion, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
+import { Artifact, Culture, Grievance, HistoryEvent, Mine, Person, Power, Realm, Religion, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
 import { Account, Organisation, Site } from "./legacy.ts";
 import { Area, Deposit, Lake, Place, River } from "./land.ts";
 import { AncientSite, DeepHistory, Magic, Tale } from "./deep-history.ts";
@@ -29,6 +29,7 @@ export const publishedSchemas: Record<string, TSchema> = {
   "magic.schema.json": Magic,
   "manifest.schema.json": Manifest,
   "map.schema.json": MapEntry,
+  "mine.schema.json": Mine,
   "name.schema.json": NamedThing,
   "organisation.schema.json": Organisation,
   "person-brief.schema.json": PersonBrief,
@@ -79,6 +80,7 @@ export const bundleLineSchemas: Record<string, TSchema> = {
   "records/artifacts.ndjson": Artifact,
   "records/cultures.ndjson": Culture,
   "records/magic.ndjson": Magic,
+  "records/mines.ndjson": Mine,
   "records/organisations.ndjson": Organisation,
   "records/people.ndjson": Person,
   "records/powers.ndjson": Power,

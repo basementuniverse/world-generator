@@ -1,20 +1,12 @@
 import Type, { type TProperties } from "typebox";
 import { Id, Point } from "./common.ts";
 import { HistoryDate } from "./history.ts";
-import { placeKinds } from "./land.ts";
+import { Where } from "./where.ts";
 
 // A deep history is written by people, so unknown properties are rejected, as in settings and rulesets.
 const strict = { additionalProperties: false };
 
 const Name = Type.String({ pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" });
-
-const Range = (description: string) =>
-  Type.Optional(
-    Type.Object(
-      { min: Type.Optional(Type.Number()), max: Type.Optional(Type.Number()) },
-      { ...strict, description },
-    ),
-  );
 
 /** What is true, whether anybody knows it, and what people say instead. */
 const telling = {
@@ -40,33 +32,11 @@ const telling = {
   ),
 };
 
-export const sides = ["north", "east", "south", "west"] as const;
-
-/** Where something is likely to be. */
-export const Where = Type.Object(
-  {
-    side: Type.Optional(
-      Type.Enum([...sides], { description: "It is in this third of the world." }),
-    ),
-    height: Range("Metres above the sea."),
-    temperature: Range("Average over the year, in °C."),
-    fromSea: Range("Distance from the sea, in kilometres."),
-    biomes: Type.Optional(Type.Array(Name, { minItems: 1, description: "Any of these." })),
-    rocks: Type.Optional(Type.Array(Name, { minItems: 1, description: "Any of these." })),
-    places: Type.Optional(
-      Type.Array(Type.Enum([...placeKinds]), {
-        minItems: 1,
-        description: "Any of these natural places.",
-      }),
-    ),
-  },
-  {
-    ...strict,
-    description:
-      "Where it is likely to be. If a world has no such place, it is where most of this is true.",
-  },
-);
-export type Where = Type.Static<typeof Where>;
+const LikelyPlace = {
+  ...Where,
+  description:
+    "Where it is likely to be. If a world has no such place, it is where most of this is true.",
+};
 
 const entry = <P extends TProperties>(properties: P, description: string) =>
   Type.Array(Type.Object({ ...properties, ...telling }, strict), { description });
@@ -99,7 +69,7 @@ export const DeepHistory = Type.Object(
         id: Name,
         title: Type.String({ minLength: 1, description: "Such as `The Long Night`." }),
         year: Type.Integer({ maximum: -1, description: "The simulation begins in year 0." }),
-        where: Type.Optional(Where),
+        where: Type.Optional(LikelyPlace),
         gods: Type.Optional(Type.Array(Name, { description: "The gods who took part." })),
         peoples: Type.Optional(Type.Array(Name, { description: "The peoples who took part." })),
         causes: Type.Optional(
@@ -118,7 +88,7 @@ export const DeepHistory = Type.Object(
             { ...strict, description: "How many there are. If this is left out, it is one." },
           ),
         ),
-        where: Type.Optional(Where),
+        where: Type.Optional(LikelyPlace),
         built: { ...Name, description: "The event in which it was made." },
         ruined: Type.Optional({ ...Name, description: "The event in which it fell." }),
         god: Type.Optional({
@@ -149,7 +119,7 @@ export const DeepHistory = Type.Object(
           description:
             "When they came to this land. Those who came before year 0 already live there when the simulation begins.",
         }),
-        where: Type.Optional(Where),
+        where: Type.Optional(LikelyPlace),
       },
       "How peoples came to the land. Those that are left out come in year 0, to any good land.",
     ),

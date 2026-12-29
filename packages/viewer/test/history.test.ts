@@ -139,6 +139,18 @@ test("events have short labels, even of a type that the viewer does not know", (
   expect(describeOutcome(famine)).toBe("1,200 deaths, lasted 1 year");
 });
 
+test("disasters and diseases say what they did", () => {
+  const say = (type: string, outcome: HistoryEvent["outcome"]) =>
+    describeOutcome(makeEvent("a", 1, { type, outcome }));
+  expect(say("disaster", { kind: "locusts", deaths: 0 })).toBe("nobody died");
+  expect(say("disaster", { kind: "flood", deaths: 1200, damaged: 1 })).toBe(
+    "1,200 died, 1 building damaged",
+  );
+  expect(say("epidemic", { kind: "plague", deaths: 30, settlements: 3 })).toBe(
+    "30 died, in 3 settlements",
+  );
+});
+
 test("things have the names of the time that is shown", () => {
   const place = { x: 0, y: 0, region: "region-a", settlement: "town" };
   const events = [

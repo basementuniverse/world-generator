@@ -27,6 +27,8 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     gods,
     tenets,
     religions,
+    disasters,
+    diseases,
   } = value;
   const problems: string[] = [];
 
@@ -72,6 +74,16 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
     }
     for (const id of usedBiomes) {
       if (!biomeNames.has(id)) problems.push(`the resource "${resource.id}" needs a biome "${id}"`);
+    }
+  }
+  checkNames("diseases", diseases);
+  checkNames("disasters", disasters);
+  for (const { id, where } of disasters) {
+    for (const rock of where.rocks ?? []) {
+      if (!rockNames.has(rock)) problems.push(`the disaster "${id}" needs a rock "${rock}"`);
+    }
+    for (const biome of where.biomes ?? []) {
+      if (!biomeNames.has(biome)) problems.push(`the disaster "${id}" needs a biome "${biome}"`);
     }
   }
   checkNames("buildings", buildings);

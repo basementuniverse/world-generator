@@ -1,6 +1,6 @@
 {
   "name": "general-fantasy",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Classic fantasy with no particular setting.",
   "rocks": [
     {
@@ -172,6 +172,7 @@
       },
       "area": "marsh",
       "soil": 0.35,
+      "trees": 0.1,
       "travel": 3.5
     },
     {
@@ -225,6 +226,7 @@
       },
       "area": "forest",
       "soil": 0.22,
+      "trees": 0.8,
       "travel": 2.2
     },
     {
@@ -252,6 +254,7 @@
       },
       "area": "grassland",
       "soil": 0.45,
+      "trees": 0.1,
       "travel": 1.1
     },
     {
@@ -267,6 +270,7 @@
       },
       "area": "forest",
       "soil": 0.45,
+      "trees": 0.95,
       "travel": 3
     },
     {
@@ -279,6 +283,7 @@
       },
       "area": "forest",
       "soil": 0.5,
+      "trees": 0.85,
       "travel": 2
     },
     {
@@ -291,6 +296,7 @@
       },
       "area": "forest",
       "soil": 0.65,
+      "trees": 0.85,
       "travel": 2
     },
     {
@@ -303,6 +309,7 @@
       },
       "area": "forest",
       "soil": 0.5,
+      "trees": 0.5,
       "travel": 1.6
     },
     {
@@ -310,6 +317,7 @@
       "colour": "#23713c",
       "area": "forest",
       "soil": 0.4,
+      "trees": 1,
       "travel": 3.5
     }
   ],
@@ -328,6 +336,7 @@
           "settlements": 25
         },
         "output": 750,
+        "lasts": 160,
         "labour": 0.35,
         "carry": 450
       },
@@ -400,6 +409,7 @@
           "settlements": 25
         },
         "output": 2200,
+        "lasts": 300,
         "labour": 0.16,
         "carry": 600
       },
@@ -415,6 +425,7 @@
         "mixed-forest": 0.4,
         "dry-woodland": 0.2
       },
+      "needsForest": true,
       "trade": {
         "need": {
           "land": 0,
@@ -437,6 +448,7 @@
         "mixed-forest": 0.6,
         "temperate-rainforest": 0.7
       },
+      "needsForest": true,
       "regions": 0.8,
       "regrows": true
     },
@@ -449,6 +461,7 @@
         "dry-woodland": 1,
         "rainforest": 0.3
       },
+      "needsForest": true,
       "regions": 0.3,
       "regrows": true
     },
@@ -460,6 +473,7 @@
       "biomes": {
         "rainforest": 1
       },
+      "needsForest": true,
       "regions": 0.6,
       "regrows": true
     },
@@ -473,6 +487,7 @@
         "tundra": 0.6,
         "mixed-forest": 0.3
       },
+      "needsForest": true,
       "regions": 0.5,
       "regrows": true
     },
@@ -3404,6 +3419,148 @@
         "nothing-remains",
         "born-to-it"
       ]
+    }
+  ],
+  "disasters": [
+    {
+      "id": "flood",
+      "where": {
+        "places": ["river-mouth", "confluence", "ford"],
+        "height": {
+          "max": 300
+        }
+      },
+      "each": 0.8,
+      "season": "spring",
+      "reach": 12,
+      "afterClearing": 1.5,
+      "effects": {
+        "deaths": 0.04,
+        "damage": 0.3,
+        "harvest": 0.5,
+        "trees": 0
+      }
+    },
+    {
+      "id": "earthquake",
+      "where": {
+        "rocks": ["granite", "marble", "basalt"]
+      },
+      "each": 35,
+      "reach": 35,
+      "effects": {
+        "deaths": 0.08,
+        "damage": 0.6,
+        "harvest": 0,
+        "trees": 0
+      }
+    },
+    {
+      "id": "eruption",
+      "where": {
+        "rocks": ["basalt"],
+        "height": {
+          "min": 300
+        }
+      },
+      "each": 50,
+      "reach": 30,
+      "effects": {
+        "deaths": 0.4,
+        "damage": 0.9,
+        "harvest": 0.9,
+        "trees": 0.7
+      }
+    },
+    {
+      "id": "storm-flood",
+      "where": {
+        "fromSea": {
+          "max": 10
+        },
+        "height": {
+          "max": 12
+        }
+      },
+      "each": 4,
+      "season": "autumn",
+      "reach": 15,
+      "effects": {
+        "deaths": 0.06,
+        "damage": 0.4,
+        "harvest": 0.3,
+        "trees": 0
+      }
+    },
+    {
+      "id": "wildfire",
+      "where": {
+        "biomes": ["boreal-forest", "dry-woodland", "savanna", "scrubland", "mixed-forest"]
+      },
+      "each": 20,
+      "season": "summer",
+      "reach": 18,
+      "effects": {
+        "deaths": 0.02,
+        "damage": 0.25,
+        "harvest": 0.4,
+        "trees": 0.7
+      }
+    },
+    {
+      "id": "landslide",
+      "where": {
+        "height": {
+          "min": 600
+        }
+      },
+      "each": 12,
+      "reach": 0,
+      "afterClearing": 2,
+      "effects": {
+        "deaths": 0.07,
+        "damage": 0.4,
+        "harvest": 0.2,
+        "trees": 0.3
+      }
+    },
+    {
+      "id": "locusts",
+      "where": {
+        "biomes": ["savanna", "steppe", "grassland", "scrubland"]
+      },
+      "each": 35,
+      "season": "summer",
+      "reach": 50,
+      "effects": {
+        "deaths": 0,
+        "damage": 0,
+        "harvest": 0.8,
+        "trees": 0
+      }
+    }
+  ],
+  "diseases": [
+    {
+      "id": "plague",
+      "each": 22,
+      "spread": 1.5,
+      "deaths": 0.25,
+      "remembered": 60
+    },
+    {
+      "id": "spotted-fever",
+      "each": 10,
+      "spread": 0.8,
+      "deaths": 0.1,
+      "remembered": 40
+    },
+    {
+      "id": "bloody-flux",
+      "each": 9,
+      "spread": 0.2,
+      "deaths": 0.07,
+      "remembered": 10
     }
   ]
 }

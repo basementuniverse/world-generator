@@ -56,6 +56,10 @@ const STORE = { wanted: 0.4, most: 0.75, spoils: 0.05 };
 const CHANGE = { grows: 0.06, shrinks: 0.05 };
 /** Share of people without any food who die, and who leave, each season. */
 const HUNGER = { dies: 0.1, leaves: 0.2 };
+/** What counts as the reason that a settlement ended: how many years ago, and how many had died. */
+const BLOW = { years: 15, share: 0.15 };
+/** Years after the last mine closed in which a settlement can still end because of it. */
+const EMPTIED = 60;
 /** A settlement with fewer people than this is abandoned. */
 const ABANDONED = 30;
 
@@ -214,7 +218,34 @@ export function settlementSystem(
     const { record, cell } = town;
     const famine = troubles.famineAt(cell, season.year);
     const isHungry = town.losses.hunger > town.losses.work;
-    const rival = isHungry ? undefined : towns.market[cell];
+    const { blow, emptied } = town;
+    const isStruck =
+      blow !== undefined &&
+      blow.share >= BLOW.share &&
+      blow.event.date.year >= season.year - BLOW.years;
+    const isEmpty =
+      !isStruck &&
+      !isHungry &&
+      emptied !== undefined &&
+      emptied.date.year >= season.year - EMPTIED &&
+      town.trade.mining === 0;
+    const reason = isStruck
+      ? blow.event.type === "epidemic"
+        ? "disease"
+        : "disaster"
+      : isEmpty
+        ? "no-ore"
+        : isHungry
+          ? "hunger"
+          : "no-work";
+    const cause = isStruck
+      ? blow.event
+      : isEmpty
+        ? emptied
+        : isHungry && famine && isAfter(famine, record.founded)
+          ? famine
+          : undefined;
+    const rival = reason !== "no-work" ? undefined : towns.market[cell];
     const event = log.add({
       type: "abandonment",
       date,
@@ -226,8 +257,8 @@ export function settlementSystem(
         ...(rival && rival !== town ? [{ id: rival.id, role: "rival" }] : []),
       ],
       peoples: mainPeoples(town),
-      causes: isHungry && famine && isAfter(famine, record.founded) ? [famine.id] : [],
-      outcome: { reason: isHungry ? "hunger" : "no-work", peak: record.peak.population },
+      causes: cause ? [cause.id] : [],
+      outcome: { reason, peak: record.peak.population },
       significance: 0.15 + record.peak.population / 2500,
     });
     ruin(town, event);

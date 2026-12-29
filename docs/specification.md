@@ -164,8 +164,10 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Customs | What people do in their own way, by kind, and which value leads to it. A culture has one of each kind |
 | Building styles | A method, such as cutting into rock or timber frames, the materials it prefers, and the shapes and ornaments that it can be recognised by |
 | Rocks | The kinds of rock, and where each occurs |
-| Biomes | Conditions in which each occurs, farming value, travel cost |
-| Resources and goods | Where each occurs, how it is extracted, its uses, whether it regrows |
+| Biomes | Conditions in which each occurs, farming value, travel cost, how much of it trees cover |
+| Resources and goods | Where each occurs, how it is extracted, its uses, whether it needs forest, how many years a deposit lasts |
+| Disasters | Where and when each strikes, how often, how far it reaches, and what it does to people, buildings, harvests and trees |
+| Diseases | How often each breaks out, how easily it travels with trade, how many die, and how long people who lived through it are safe |
 | Artifacts | Kinds of thing that are made for important people and remembered, and what they are made of. Each culture says how often it makes each kind |
 | Knowledge | Areas such as farming, metalworking, seafaring, writing and warfare, and what each level makes possible |
 | Organisations | Guilds, orders, temples and similar: why they form, which building they need, whether they write books, their ranks, what members gain access to |
@@ -273,7 +275,7 @@ Cultures matter for the rest of the history. People under a ruler with other way
 
 **Religions** also begin with one for each people, and spread in the same way as cultures. Rulers, trading partners and settlements count for more, and new religions attract more people for a while. A people that keeps to tradition, or whose religion bears no others, changes more slowly.
 
-- **Prophets found them.** In a large settlement, somebody can begin to preach for another god, whose nature suits what the people there value. It happens more often after a famine, a conquest or a persecution.
+- **Prophets found them.** In a large settlement, somebody can begin to preach for another god, whose nature suits what the people there value. It happens more often after a famine, a disease, a disaster, a conquest or a persecution.
 - **They part.** Where people have long lived under another ruler and with other ways than the heart of their religion, a reformer can lead them away. They keep the god, but teach something else.
 - **They are persecuted.** An intolerant ruler can go after a settlement that believes something else. Either it gives in, or it resents its ruler for years.
 - **They end** when nobody follows them any more.
@@ -283,6 +285,15 @@ Gods and religions have a place on the axes of alignment. The same god can be a 
 Realms think better of each other if they have the same religion or a similar alignment, and worse if these are far apart. This counts next to trade, marriage and old wrongs, so a shared enemy can still bring opposites together. Persecution and schisms leave grievances, and people under a ruler with another religion break away sooner.
 
 **Organisations** follow from what was built. The ruleset says which building each kind needs, and it is founded when that building is. Each has a purpose and ranks. An organisation that serves a religion closes when its settlement takes up another one, which then opens its own in the same building. A record says which older one it grew out of.
+
+**The land changes** too, because of nature and because of people:
+
+- **Disasters** strike the land that the ruleset says, such as floods beside rivers and eruptions near young volcanic rock. They kill people, damage buildings, spoil harvests and burn trees. A disaster where almost nobody lives has its effect, but no event. Some strike more often where the forest is gone, and then the clearing is a cause.
+- **Diseases** break out where many people live together, sooner after hunger and in ports. They travel from settlement to settlement with trade, one step each season. Those who lived through a disease are safe from it for a while, so the next outbreak is milder. Notable people can die of it, including rulers.
+- **Forests** are cleared where people live and where timber is sold, and there is less timber from then on. They grow back over generations when the people have gone. A region that loses half of its trees has an event, and another one if they return.
+- **Mines** run out, if the ruleset says how long a deposit lasts. A mine gives less when little is left. Now and then, people find more in an empty one. Each has a record of who dug there, when it was empty and how much is left.
+
+A settlement can be abandoned because its mine is empty, or because of a disease or a disaster, and its record says so.
 
 ### 7.4 Trade
 
@@ -467,9 +478,9 @@ my-world/
   land/                  height, climate, biome, resource and region maps, rivers, lakes, areas, useful places
   history/
     events.ndjson        one event per line
-    snapshots/           maps of population, culture and control over time
+    snapshots/           maps of population, culture, control and forest over time
   records/               geographic areas, settlements, realms, cultures, religions, organisations,
-                         people, treaties, wars, roads, routes, artifacts, sites, powers,
+                         people, treaties, wars, roads, routes, mines, artifacts, sites, powers,
                          ancient sites, magic
   legacy/                accounts, grievances, tales, hooks, eras
   briefs/                one file per kind of brief
@@ -535,7 +546,7 @@ A map can also be produced for an earlier year, showing the settlements, routes 
 
 The viewer is how we judge whether a history is any good, so it matters from the beginning. It can open a bundle or run a new simulation live. It needs:
 
-- a map with switchable layers: terrain, biome, population, culture, realms, trade and resources
+- a map with switchable layers: terrain, biome, population, culture, realms, trade, forests and resources
 - play, pause, speed and a timeline to move to any saved year
 - an event list that filters by type, place, participant, scope and significance
 - a page for each named thing, with its brief and links to related things and events

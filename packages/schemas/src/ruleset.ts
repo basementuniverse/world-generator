@@ -1,5 +1,6 @@
 import Type from "typebox";
 import { Version } from "./common.ts";
+import { Where } from "./where.ts";
 
 // Rulesets are written by people, so unknown properties are rejected, as in settings.
 const strict = { additionalProperties: false };
@@ -82,6 +83,11 @@ export const Biome = Type.Object(
           "What a large stretch of it is called, such as `forest`. Neighbouring biomes with the same name form one area.",
       }),
     ),
+    trees: Type.Optional({
+      ...Share,
+      description:
+        "Share of the ground that is under trees before anybody clears it. Leave it out if there are none.",
+    }),
     travel: Type.Number({
       minimum: 0.1,
       maximum: 100,
@@ -108,6 +114,13 @@ const Trade = Type.Object(
         "Loads a year from a typical deposit, or from each square km that is covered by it.",
     }),
     labour: Type.Number({ minimum: 0, description: "Workers needed for each load a year." }),
+    lasts: Type.Optional(
+      Type.Number({
+        exclusiveMinimum: 0,
+        description:
+          "Years until a deposit is empty, if all that it gives is sold. Leave it out if it never runs out.",
+      }),
+    ),
     carry: Type.Number({
       exclusiveMinimum: 0,
       description:
@@ -160,6 +173,9 @@ export const CoverResource = Type.Object(
     ),
     rocks: Type.Optional(
       Type.Record(Name, Share, { description: "How much of it each rock has, from 0 to 1." }),
+    ),
+    needsForest: Type.Optional(
+      Type.Literal(true, { description: "Whether there is less of it where the trees are cleared." }),
     ),
     regrows: Type.Boolean({ description: "Whether it comes back after it is used." }),
     feeds: Type.Optional(
@@ -898,6 +914,69 @@ export const People = Type.Object(
 );
 export type People = Type.Static<typeof People>;
 
+export const Disaster = Type.Object(
+  {
+    id: Name,
+    where: {
+      ...Where,
+      description: "The land where it can strike. Everything given here must be true of a place.",
+    },
+    each: Type.Number({
+      exclusiveMinimum: 0,
+      description: "Years between two of them on 100,000 square km of such land.",
+    }),
+    season: Type.Optional(
+      Type.Enum(["spring", "summer", "autumn", "winter"], {
+        description: "When it strikes. If this is left out, it can be at any time.",
+      }),
+    ),
+    reach: Type.Number({
+      minimum: 0,
+      description: "How far from its middle it does harm, in km. The harm is less farther away.",
+    }),
+    afterClearing: Type.Optional(
+      Type.Number({
+        minimum: 0,
+        description:
+          "How much likelier it is where the trees are cleared, as a share. Leave it out if they make no difference.",
+      }),
+    ),
+    effects: Type.Object(
+      {
+        deaths: { ...Share, description: "Share of the people who die." },
+        damage: { ...Share, description: "Chance for each building that it is damaged." },
+        harvest: { ...Share, description: "Share of the harvest of that year that is lost." },
+        trees: { ...Share, description: "Share of the trees that are lost." },
+      },
+      { ...strict, description: "The harm that it does in its middle." },
+    ),
+  },
+  { ...strict, description: "Something that the land does to those who live on it." },
+);
+export type Disaster = Type.Static<typeof Disaster>;
+
+export const Disease = Type.Object(
+  {
+    id: Name,
+    each: Type.Number({
+      exclusiveMinimum: 0,
+      description: "Years between two outbreaks for 100,000 people in settlements.",
+    }),
+    spread: Type.Number({
+      minimum: 0,
+      description:
+        "How easily it goes from one settlement to another, for each 100 loads that they trade in a year.",
+    }),
+    deaths: { ...Share, description: "Share of the people in a settlement who die, on average." },
+    remembered: Type.Integer({
+      minimum: 0,
+      description: "Years until everybody can fall ill again after an outbreak.",
+    }),
+  },
+  { ...strict, description: "A disease that begins in a settlement, and follows trade." },
+);
+export type Disease = Type.Static<typeof Disease>;
+
 export const Ruleset = Type.Object(
   {
     name: Name,
@@ -931,6 +1010,8 @@ export const Ruleset = Type.Object(
     gods: Type.Array(God),
     tenets: Type.Array(Tenet),
     religions: Type.Array(StartingReligion),
+    disasters: Type.Array(Disaster),
+    diseases: Type.Array(Disease),
   },
   {
     ...strict,

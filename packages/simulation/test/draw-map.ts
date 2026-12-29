@@ -12,6 +12,8 @@ export interface CellKind {
   wildFood?: number;
   /** How much better than usual it is for a settlement. */
   site?: number;
+  /** Share of it that is under trees. */
+  forest?: number;
   /** How much each resource covers of it, from 0 to 100. */
   covers?: Readonly<Record<string, number>>;
 }
@@ -23,7 +25,7 @@ export function drawMap(
   deposits: readonly Deposit[] = [],
 ): HistoryMap {
   const cells = [...lines.join("")].map((letter) => kinds[letter] ?? {});
-  const values = (name: "land" | "risk" | "wildFood") =>
+  const values = (name: "land" | "risk" | "wildFood" | "forest") =>
     Float64Array.from(cells, (kind) => kind[name] ?? 0);
   const peoples = Math.max(...cells.map(({ homes = [] }) => homes.length));
   const count = cells.length;
@@ -53,6 +55,8 @@ export function drawMap(
       return { x, y, height: 10, value: site, ...(site > 0 && { place: `place-${cell}` }) };
     }),
     deposits,
+    forest: values("forest"),
+    dangers: new Map(),
     covers: new Map(
       [...covered].map((id) => [id, cells.map(({ covers = {} }) => covers[id] ?? 0)] as const),
     ),
