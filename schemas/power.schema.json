@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A god that somebody worships. Whether it exists is not known to anybody.",
+  "properties": {
+    "alignment": {
+      "description": "The place on each axis of the ruleset, from -1 to 1.",
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "The god in the ruleset that it is.",
+      "type": "string"
+    },
+    "religion": {
+      "description": "The religion that worshipped it first.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "alignment",
+    "religion"
+  ],
+  "title": "Power",
+  "type": "object"
+}

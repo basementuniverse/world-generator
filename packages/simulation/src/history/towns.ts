@@ -1,8 +1,9 @@
-import type { People, Settlement } from "@world-generator/schemas";
+import type { HistoryEvent, People, Settlement } from "@world-generator/schemas";
 import type { Culture } from "./cultures.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Figure } from "./persons.ts";
 import type { Realm } from "./realms.ts";
+import type { Religion } from "./religions.ts";
 import type { Roads } from "./roads.ts";
 
 /**
@@ -54,6 +55,10 @@ export interface Town {
   founder: Figure | undefined;
   /** Whose ways most people in it follow. */
   culture: Culture;
+  /** What most people in it believe. */
+  religion: Religion;
+  /** The last time that its ruler went after those who believe something else. */
+  persecution?: HistoryEvent;
   /** How many of each people live in it, in the order of the ruleset. */
   people: Float64Array;
   /** Food in store. A person eats 1 in a year. */

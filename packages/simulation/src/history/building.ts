@@ -87,6 +87,7 @@ export function buildingSystem(
             materials,
             ({ id, weight }) => weight * (style.materials[id] ?? 1),
           );
+          const religion = building.sacred && town.religion.id;
           const event = log.add({
             type: "construction",
             date: dateOf(season),
@@ -94,6 +95,7 @@ export function buildingSystem(
             participants: [
               { id: town.id, role: "settlement" },
               ...(from ? [{ id: from.id, role: "supplier" }] : []),
+              ...(religion ? [{ id: religion, role: "religion" }] : []),
             ],
             outcome: { built: building.id, material, style: style.id },
             significance: 0.05 + sizeOf(town) / 8000,
@@ -104,6 +106,7 @@ export function buildingSystem(
             construction: event.id,
             style: style.id,
             material,
+            ...(religion && { religion }),
             ...(from && { from: from.id }),
           });
           // One at a time.

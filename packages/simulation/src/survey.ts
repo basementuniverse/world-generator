@@ -6,6 +6,7 @@ import type {
   Manifest,
   Person,
   Realm,
+  Religion,
   Settlement,
   Site,
   War,
@@ -20,6 +21,9 @@ export const measures = {
   peoples: "peoples that survive",
   cultures: "cultures at the end",
   "cultures-ended": "cultures that nobody has any more",
+  religions: "religions at the end",
+  "religions-ended": "religions that nobody follows any more",
+  "largest-religion": "% of all people in the largest religion",
   settlements: "settlements at the end",
   ruins: "ruins at the end",
   destroyed: "settlements destroyed by war",
@@ -80,6 +84,7 @@ export interface WorldMeasures {
 export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures {
   const read = <T>(path: string) => [...readLines(bundle.get(path)!)] as T[];
   const events = read<HistoryEvent>("history/events.ndjson");
+  const religions = read<Religion>("records/religions.ndjson");
   const cultures = read<Culture>("records/cultures.ndjson");
   const people = read<Person>("records/people.ndjson");
   const realms = read<Realm>("records/realms.ndjson");
@@ -140,6 +145,9 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
     if (attacker === undefined || defender === undefined) return [];
     return [{ winner, sizes: [attacker, defender] as const }];
   });
+  const believers = religions
+    .filter(({ ended }) => !ended)
+    .map(({ sizes }) => sizes.at(-1)?.people ?? 0);
   const percent = (count: number, of: number) => (of === 0 ? 0 : (count / of) * 100);
   const reasons: WorldMeasures["reasons"] = {};
   for (const { reason } of wars) reasons[reason] = (reasons[reason] ?? 0) + 1;
@@ -160,6 +168,12 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       peoples: peoples.filter((own) => own.people > 0).length,
       cultures: cultures.filter(({ ended }) => !ended).length,
       "cultures-ended": cultures.filter(({ ended }) => ended).length,
+      religions: believers.length,
+      "religions-ended": religions.length - believers.length,
+      "largest-religion": percent(
+        Math.max(0, ...believers),
+        believers.reduce((sum, people) => sum + people, 0),
+      ),
       settlements: towns.living,
       ruins: towns.ruined,
       destroyed: events.filter(({ type, outcome }) => {

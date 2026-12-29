@@ -1,6 +1,6 @@
 import Type from "typebox";
 import { Id, Point } from "./common.ts";
-import { cultureWays, Traits } from "./ruleset.ts";
+import { Alignment, cultureWays, Traits } from "./ruleset.ts";
 
 export const HistoryDate = Type.Object({
   year: Type.Integer({ description: "Year 0 is the start of the simulation." }),
@@ -25,7 +25,7 @@ export const HistoryEvent = Type.Object(
     id: Id,
     type: Type.String({
       description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `culture-split`, `culture-mixing`, `culture-change` or `culture-end`. More will be added.",
+        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `haunting`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change` or `culture-end`. More will be added.",
     }),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
@@ -104,6 +104,65 @@ export const Culture = Type.Object(
 );
 export type Culture = Type.Static<typeof Culture>;
 
+export const Power = Type.Object(
+  {
+    id: Id,
+    kind: Type.String({ description: "The god in the ruleset that it is." }),
+    alignment: Alignment,
+    religion: Type.String({ description: "The religion that worshipped it first." }),
+  },
+  {
+    title: "Power",
+    description: "A god that somebody worships. Whether it exists is not known to anybody.",
+  },
+);
+export type Power = Type.Static<typeof Power>;
+
+export const Religion = Type.Object(
+  {
+    id: Id,
+    people: Type.String({ description: "The people who had it first, as named in the ruleset." }),
+    god: Type.String({ description: "The power that it worships above all others." }),
+    parents: Type.Array(Type.String(), {
+      maxItems: 1,
+      description: "The religion that it parted from, if it did.",
+    }),
+    founder: Type.Optional(
+      Type.String({ description: "The person who began it. Nobody knows who began the oldest." }),
+    ),
+    began: HistoryDate,
+    beginning: Type.String({ description: "The event in which it began." }),
+    region: Type.String({ description: "The region where it began." }),
+    holy: Type.Optional(
+      Type.String({ description: "The settlement where it began, which is sacred to it." }),
+    ),
+    ended: Type.Optional(HistoryDate),
+    ending: Type.Optional(
+      Type.String({ description: "The event in which it lost the last who believed in it." }),
+    ),
+    tenets: Type.Array(Type.String(), {
+      description: "What it teaches, with one of each kind of tenet in the ruleset.",
+    }),
+    alignment: Alignment,
+    changes: Type.Array(Type.String(), {
+      description: "The kinds of tenets that set it apart from the religion that it parted from.",
+    }),
+    sizes: Type.Array(
+      Type.Object({
+        year: Type.Integer(),
+        people: Type.Integer({ minimum: 0 }),
+        settlements: Type.Integer({ minimum: 0 }),
+      }),
+      { description: "How many people had it at the start of every saved year." },
+    ),
+  },
+  {
+    title: "Religion",
+    description: "What people believe. It never changes by itself, but parts of it can go their own way.",
+  },
+);
+export type Religion = Type.Static<typeof Religion>;
+
 export const Settlement = Type.Object(
   {
     id: Id,
@@ -134,6 +193,14 @@ export const Settlement = Type.Object(
       }),
       { minItems: 1, description: "Whose ways it followed, in order. The last one is the latest." },
     ),
+    religions: Type.Array(
+      Type.Object({
+        religion: Type.String(),
+        from: HistoryDate,
+        event: Type.String({ description: "The event that brought it about." }),
+      }),
+      { minItems: 1, description: "What most people there believed, in order." },
+    ),
     abandoned: Type.Optional(HistoryDate),
     abandonment: Type.Optional(
       Type.String({ description: "The event in which it was abandoned. It is a ruin since then." }),
@@ -155,6 +222,9 @@ export const Settlement = Type.Object(
         construction: Type.String({ description: "The event in which it was built." }),
         style: Type.String({ description: "The way in which it was built, as in the ruleset." }),
         material: Type.String({ description: "The resource that it is mainly made of." }),
+        religion: Type.Optional(
+          Type.String({ description: "The religion that it was built for, if it is sacred." }),
+        ),
         from: Type.Optional(
           Type.String({
             description:
@@ -200,6 +270,11 @@ export const Realm = Type.Object(
     ended: Type.Optional(HistoryDate),
     ending: Type.Optional(Type.String({ description: "The event in which it ended." })),
     parent: Type.Optional(Type.String({ description: "The realm that it broke away from." })),
+    alignment: Type.Optional({
+      ...Alignment,
+      description:
+        "Where it is on each axis of the ruleset, from the religions of its people and the character of its ruler, in the last saved year.",
+    }),
     succession: Type.String({
       description: "How it finds its next ruler, as in the ruleset.",
     }),
@@ -241,6 +316,7 @@ export const Person = Type.Object(
     id: Id,
     people: Type.String({ description: "As named in the ruleset." }),
     culture: Type.String({ description: "The culture that they grew up in." }),
+    religion: Type.String({ description: "The religion that they grew up in." }),
     sex: Type.Enum(["female", "male"]),
     family: Type.String({
       description: "Shared by those who descend from the same founder. It has a name of its own.",
@@ -361,6 +437,8 @@ const grievanceReasons = [
   "conquest",
   "plunder",
   "destruction",
+  "persecution",
+  "schism",
 ] as const;
 
 export const Treaty = Type.Object(
@@ -392,7 +470,7 @@ export const Grievance = Type.Object(
       [...grievanceReasons],
       {
         description:
-          "`invasion` is an attack, `betrayal` is an ally who attacked or did not come to help, `misrule` is why a new realm broke away, and `passed-over` is a ruler who was next in line for the other realm.",
+          "`invasion` is an attack, `betrayal` is an ally who attacked or did not come to help, `misrule` is why a new realm broke away, `persecution` is bad treatment of those who share its religion, `schism` is a religion that split, and `passed-over` is a ruler who was next in line for the other realm.",
       },
     ),
     event: Type.String({ description: "The event that it is about." }),

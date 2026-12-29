@@ -16,7 +16,9 @@ import {
   presets,
   type River,
   type Culture,
+  type Power,
   type Realm,
+  type Religion,
   type Road,
   type Ruleset,
   type Settlement,
@@ -39,7 +41,7 @@ import {
   readHistory,
 } from "./history.ts";
 import {
-  findCultures,
+  findFollowed,
   type Grid,
   gridsAt,
   type Layer,
@@ -58,6 +60,7 @@ import {
   createEventPage,
   createPersonPage,
   createCulturePage,
+  createReligionPage,
   createRealmPage,
   createSettlementPage,
   createSitePage,
@@ -108,6 +111,7 @@ const nothing: World = {
   places: [],
   realms: [],
   cultures: [],
+  religions: [],
 };
 let world = nothing;
 const noHistory = readHistory(0, [], [], [], []);
@@ -179,13 +183,14 @@ map.onChoose = (position, metresPerPixel) => {
   if (!townsChoice.checked) return;
   const town = findTown(past, year, position, metresPerPixel);
   if (town) return actions.open(town.id);
-  if (layerChoice.value === "cultures") {
+  for (const kind of ["culture", "religion"] as const) {
+    if (layerChoice.value !== `${kind}s`) continue;
     const grids = gridsAt(world.grids, year);
     const peoples = world.ruleset!.peoples.map(({ id }) => id);
-    const { columns, spacing } = grids.get(`culture-${peoples[0]!}`)!.info;
+    const { columns, spacing } = grids.get(`${kind}-${peoples[0]!}`)!.info;
     const cell = Math.floor(position.y / spacing) * columns + Math.floor(position.x / spacing);
-    const culture = past.cultures[(findCultures(grids, peoples)[cell] ?? 0) - 1];
-    if (culture) actions.open(culture.id);
+    const followed = past[`${kind}s`][(findFollowed(grids, kind, peoples)[cell] ?? 0) - 1];
+    if (followed) actions.open(followed.id);
     return;
   }
   const control = layerChoice.value === "realms" && gridsAt(world.grids, year).get("control");
@@ -198,14 +203,14 @@ map.onChoose = (position, metresPerPixel) => {
 const actions: Actions = {
   open: (id) => {
     chosen = id;
-    const { personById, warById, artifactById, organisationById, accountById, cultureById } = past;
     const placeless = [
-      personById,
-      warById,
-      artifactById,
-      organisationById,
-      accountById,
-      cultureById,
+      past.personById,
+      past.warById,
+      past.artifactById,
+      past.organisationById,
+      past.accountById,
+      past.cultureById,
+      past.religionById,
     ];
     if (placeless.some((records) => records.has(id))) {
       openTab("page");
@@ -353,6 +358,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     places: lines("land/places.ndjson") as Place[],
     realms: [],
     cultures: [],
+    religions: [],
   };
   const events = lines("history/events.ndjson") as HistoryEvent[];
   const settlements = lines("records/settlements.ndjson") as Settlement[];
@@ -363,6 +369,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
   const routes = lines("records/routes.ndjson") as TradeLeg[];
   const realms = lines("records/realms.ndjson") as Realm[];
   const cultures = lines("records/cultures.ndjson") as Culture[];
+  const religions = lines("records/religions.ndjson") as Religion[];
   const persons = lines("records/people.ndjson") as Person[];
   past = readHistory(
     length,
@@ -386,9 +393,12 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     ),
     cultures,
     lines("languages/languages.ndjson") as Language[],
+    religions,
+    lines("records/powers.ndjson") as Power[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");
+  world.religions = religions.map(({ id }) => past.names.get(id) ?? "Unnamed");
   period = manifest?.settings.snapshotYears ?? 1;
   chosen = undefined;
   year = length;
@@ -574,9 +584,14 @@ function showRecord(): void {
     page.replaceChildren(...createCulturePage(culture, world.ruleset!, past, year, actions));
     return;
   }
+  const religion = past.religionById.get(chosen ?? "");
+  if (religion) {
+    page.replaceChildren(...createReligionPage(religion, world.ruleset!, past, year, actions));
+    return;
+  }
   const realm = past.realmById.get(chosen ?? "");
   if (realm) {
-    page.replaceChildren(...createRealmPage(realm, past, year, actions));
+    page.replaceChildren(...createRealmPage(realm, world.ruleset!, past, year, actions));
     return;
   }
   const settlement = past.settlementById.get(chosen ?? "");

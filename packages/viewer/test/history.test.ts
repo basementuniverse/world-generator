@@ -46,6 +46,7 @@ const makeSettlement = (id: string, x: number, more: Partial<Settlement> = {}): 
   founding: "event-a",
   owners: [{ from: { year: 14, day: 0 }, event: "event-a" }],
   cultures: [{ culture: "culture-a", from: { year: 14, day: 0 }, event: "event-a" }],
+  religions: [{ religion: "religion-a", from: { year: 14, day: 0 }, event: "event-a" }],
   peoples: {},
   character: [],
   buildings: [],
@@ -106,6 +107,12 @@ test("events have short labels, even of a type that the viewer does not know", (
     "Founding of New Harrowford by hill giants on the ruins of Harrowford",
   );
   expect(describeEvent(makeEvent("a", 1), none)).toBe("Founding of a settlement by hill giants");
+  const persecution = makeEvent("a", 1, {
+    type: "persecution",
+    outcome: { result: "resisted", people: 1200 },
+  });
+  expect(describeEvent(persecution, none)).toBe("Someone persecutes the religion in a settlement");
+  expect(describeOutcome(persecution)).toBe("1,200 people keep their religion");
   expect(describeEvent(makeEvent("a", 1, { type: "famine" }), names)).toBe("Famine in Westmark");
   expect(describeEvent(makeEvent("a", 1, { type: "royal-wedding" }), none)).toBe("Royal wedding");
   const participants = [{ id: "glass-making", role: "knowledge" }];

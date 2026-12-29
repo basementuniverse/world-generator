@@ -288,6 +288,10 @@
       "description": "The region that it is in.",
       "type": "string"
     },
+    "religion": {
+      "description": "The religion of the one who is buried there.",
+      "type": "string"
+    },
     "settlement": {
       "description": "The settlement that it was built near, if there was one.",
       "type": "string"
@@ -316,6 +320,7 @@
     "building",
     "people",
     "culture",
+    "religion",
     "style",
     "person",
     "features"

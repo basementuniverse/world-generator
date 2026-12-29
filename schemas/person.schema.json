@@ -178,6 +178,10 @@
       "description": "As named in the ruleset.",
       "type": "string"
     },
+    "religion": {
+      "description": "The religion that they grew up in.",
+      "type": "string"
+    },
     "sex": {
       "enum": [
         "female",
@@ -270,6 +274,7 @@
     "id",
     "people",
     "culture",
+    "religion",
     "sex",
     "family",
     "parents",

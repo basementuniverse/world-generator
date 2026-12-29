@@ -1,4 +1,5 @@
 import type {
+  Alignment,
   Account,
   Artifact,
   Brief,
@@ -11,8 +12,11 @@ import type {
   Organisation,
   Person,
   Place,
+  Power,
   Realm,
+  Religion,
   Road,
+  Ruleset,
   Settlement,
   Site,
   TradeLeg,
@@ -34,6 +38,10 @@ export interface History {
   /** In the order of their numbers on the maps of cultures. */
   cultures: readonly Culture[];
   cultureById: ReadonlyMap<string, Culture>;
+  /** In the order of their numbers on the maps of religions. Older worlds have none. */
+  religions: readonly Religion[];
+  religionById: ReadonlyMap<string, Religion>;
+  powerById: ReadonlyMap<string, Power>;
   personById: ReadonlyMap<string, Person>;
   /** The events that each event led to. */
   effectsOf: ReadonlyMap<string, readonly HistoryEvent[]>;
@@ -119,6 +127,8 @@ export function readHistory(
   briefs: readonly Brief[] = [],
   cultures: readonly Culture[] = [],
   languages: readonly Language[] = [],
+  religions: readonly Religion[] = [],
+  powers: readonly Power[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -148,6 +158,9 @@ export function readHistory(
     realmById: byId(realms),
     cultures,
     cultureById: byId(cultures),
+    religions,
+    religionById: byId(religions),
+    powerById: byId(powers),
     personById: byId(persons),
     eventsOf,
     effectsOf,
@@ -210,7 +223,16 @@ export function cultureIn(
   return latest(cultures, year)?.culture;
 }
 
-export function isCulture({ began, ended }: Culture, year: number): boolean {
+/** What most people in a settlement believed in one year. */
+export function religionIn(
+  { religions = [] }: Partial<Settlement>,
+  year: number,
+): string | undefined {
+  return latest(religions, year)?.religion;
+}
+
+/** Whether anybody follows a culture or a religion in a year. */
+export function isFollowed({ began, ended }: Culture | Religion, year: number): boolean {
   return began.year <= year && !(ended && ended.year <= year);
 }
 
@@ -275,6 +297,15 @@ export function describeValues(values: Culture["values"]): string {
     .sort((a, b) => strength(values[b]) - strength(values[a]))
     .map((name) => valueWords[name][values[name] > 0.5 ? 1 : 0])
     .join(", ");
+}
+
+/** Where something is on the axes of a ruleset, such as "lawful good". */
+export function describeAlignment(alignment: Alignment, axes: Ruleset["alignment"]): string {
+  const words = axes.flatMap(({ id, low, high }) => {
+    const place = alignment[id] ?? 0;
+    return Math.abs(place) < 1 / 3 ? [] : [place < 0 ? low : high];
+  });
+  return words.length > 0 ? words.join(" ") : axes.map(({ middle }) => middle)[0]!;
 }
 
 /** What sets someone apart, in words. It is empty for someone who is usual in every way. */
@@ -396,6 +427,11 @@ export const eventColours: Record<string, string> = {
   "culture-mixing": "#5a8f3c",
   "culture-change": "#b07aa1",
   "culture-end": "#54484a",
+  prophecy: "#d98e04",
+  schism: "#b5475d",
+  conversion: "#7c6fb0",
+  persecution: "#8c2f39",
+  "religion-end": "#4d4a5c",
   renaming: "#c08a2e",
 };
 
@@ -526,6 +562,16 @@ export function describeEvent(event: HistoryEvent, names: Names): string {
       return `${settlement} gets a new name`;
     case "culture-end":
       return `Nobody follows the ways of ${nameIn("culture", "a culture")} any more`;
+    case "prophecy":
+      return `${nameIn("founder", "Someone")} founds the ${nameIn("religion", "religion")} in ${settlement}`;
+    case "schism":
+      return `The ${nameIn("religion", "religion")} parts from the ${nameIn("parent", "others")}`;
+    case "conversion":
+      return `${settlement} takes up the ${nameIn("religion", "religion")}`;
+    case "persecution":
+      return `${nameIn("ruler", "Someone")} persecutes the ${nameIn("former-religion", "religion")} in ${settlement}`;
+    case "religion-end":
+      return `Nobody follows the ${nameIn("religion", "religion")} any more`;
     case "birth":
       return `Birth of ${nameIn("child", "someone")}`;
     case "death":
@@ -603,6 +649,10 @@ const reasons: Record<string, string> = {
   "shared-land": "they had long lived together",
   rulers: "as their rulers do",
   neighbours: "as the people around them do",
+  court: "as the court does",
+  belief: "ruled by people with another religion",
+  persecution: "persecuted for their religion",
+  schism: "over what to believe",
   "child-ruler": "ruled by a child",
   "poor-ruler": "badly ruled",
   size: "the realm grew too large",
@@ -644,6 +694,8 @@ const wrongs: Record<Grievance["reason"], string> = {
   plunder: "a plundered settlement",
   destruction: "a settlement that was destroyed",
   "passed-over": "an heir who was passed over",
+  persecution: "the persecution of those with the same religion",
+  schism: "what to believe",
 };
 
 /** What a grievance is about, in words. */
@@ -672,6 +724,10 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
     return `${toWords(outcome["made"])}, mainly ${toWords(outcome["material"])}`;
   if (type === "tomb-building" || type === "haunting") {
     return toWords(outcome["built"] ?? outcome["kind"]);
+  }
+  if (type === "persecution") {
+    const result = outcome["result"] === "converted" ? "give in" : "keep their religion";
+    return `${count("people")} people ${result}`;
   }
   if (type === "organisation-founding") return toWords(outcome["kind"]);
   if (type === "burial") return outcome["where"] === "battlefield" ? "where they fell" : "at home";

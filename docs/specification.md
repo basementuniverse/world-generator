@@ -24,7 +24,7 @@ Section 1 records what is decided. Section 2 lists smaller choices that can stil
 | Q2 Size | The RPG's world is a few thousand square kilometres in the game. Travel between realms should be a serious journey. |
 | Q3 Places | No layouts. The data states what a place must contain, and content generators design it. |
 | Q4 Ordinary people | Made by content generators, guided by population data, customs and naming data. |
-| Q5 Supernatural | The first histories are mostly mundane, with a few supernatural elements. Gods do not act. |
+| Q5 Supernatural | The first histories are mostly mundane, with a few supernatural elements. Gods act only in rare special events, which the event log marks and the ruleset can switch off. |
 | Q6 Text | The generator writes no prose. It describes what a text must say. |
 | Q7 Setting | Peoples and settings are data. The general shape is classic fantasy. |
 | Q8 Control | You choose the starting settings. Steering a history while it runs may come later. |
@@ -169,6 +169,10 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Artifacts | Kinds of thing that are made for important people and remembered, and what they are made of. Each culture says how often it makes each kind |
 | Knowledge | Areas such as farming, metalworking, seafaring, writing and warfare, and what each level makes possible |
 | Organisations | Guilds, orders, temples and similar: why they form, which building they need, whether they write books, their ranks, what members gain access to |
+| Alignment | The axes on which gods, religions and realms have a place, such as good and evil, and which traits of a ruler pull a realm along them. There can be none |
+| Gods | What each stands for, a range on each axis, and which values of a culture make people listen to its prophets |
+| Tenets | What a religion can teach, by kind, and how each shifts its alignment or how well it bears others. A religion teaches one of each kind |
+| Starting religions | One for each people: its god and its tenets |
 | Languages | Sounds, name stems, name structures and how languages change over time |
 | Places and features | Kinds of site and building, and what each can contain |
 | Tombs | Kinds of tomb, what each can contain. Each culture says which of them it builds |
@@ -212,7 +216,7 @@ This stage places facts that are older than the simulation. They come from a fil
 
 Each fact can be marked **secret**. Nobody in the world knows a secret fact, although their myths may contain a distorted version. Content generators can see the mark and avoid revealing it to players.
 
-Powers do not act during the simulation in version 1. They matter through the religions, sites and conflicts that surround them.
+Powers matter through the religions, sites and conflicts that surround them. They act during the simulation only in special events, such as a god who helps a devoted people that is about to lose a war. These are rare, the event log marks them, and the ruleset can switch them off. They come with step 8 of milestone 5, and until then no power acts.
 
 ## 7. Stage 3: history
 
@@ -228,7 +232,7 @@ Powers do not act during the simulation in version 1. They matter through the re
 | Settlement | Founding, population, goods, construction, damage, past names, owner |
 | Realm | Ruler, laws of succession, core land, relations, parent realm |
 | Culture, language and religion | Values, parent, spread, sacred places |
-| Organisation | Purpose, seat, ranks, leaders, rivals |
+| Organisation | Purpose, seat, ranks, religion, the ones that it grew out of, leaders, rivals |
 | Notable person | Birth, death, family, traits, deeds, offices, possessions, burial |
 | Route | Path, traffic by period, goods carried, road quality |
 | Artifact | Maker, materials, purpose, every owner, present location |
@@ -256,6 +260,19 @@ Each settlement keeps a construction record: what kind of thing was built, when,
 A culture never changes by itself, because a group whose ways change becomes a new one. So whatever a record says about a culture holds for as long as the culture lasts.
 
 Cultures matter for the rest of the history. People under a ruler with other ways are ruled less firmly and break away sooner, and a love of freedom adds to that. Realms with a similar culture think better of each other. What a culture values shifts what its people are like, and it decides how they build, bury their dead and make artifacts, and which ways of fighting are common.
+
+**Religions** also begin with one for each people, and spread in the same way as cultures. Rulers, trading partners and settlements count for more, and new religions attract more people for a while. A people that keeps to tradition, or whose religion bears no others, changes more slowly.
+
+- **Prophets found them.** In a large settlement, somebody can begin to preach for another god, whose nature suits what the people there value. It happens more often after a famine, a conquest or a persecution.
+- **They part.** Where people have long lived under another ruler and with other ways than the heart of their religion, a reformer can lead them away. They keep the god, but teach something else.
+- **They are persecuted.** An intolerant ruler can go after a settlement that believes something else. Either it gives in, or it resents its ruler for years.
+- **They end** when nobody follows them any more.
+
+Gods and religions have a place on the axes of alignment. The same god can be a little different in another world, because its place is chosen within the range in the ruleset. A realm is where its people's religions are, and the character of its ruler pulls it away from there, so a cruel ruler can have a kind people.
+
+Realms think better of each other if they have the same religion or a similar alignment, and worse if these are far apart. This counts next to trade, marriage and old wrongs, so a shared enemy can still bring opposites together. Persecution and schisms leave grievances, and people under a ruler with another religion break away sooner.
+
+**Organisations** follow from what was built. The ruleset says which building each kind needs, and it is founded when that building is. Each has a purpose and ranks. An organisation that serves a religion closes when its settlement takes up another one, which then opens its own in the same building. A record says which older one it grew out of.
 
 ### 7.4 Trade
 
@@ -540,7 +557,7 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - how many realms exist over time, and how long they last
 - the largest share of the world held by one realm
 - wars, collapses and foundings per century
-- how many peoples and cultures survive
+- how many peoples, cultures and religions survive, and how many people follow the largest religion
 - how common the commonest way of fighting is
 - how many events have a recorded cause, and how long the chains are
 - how often nudges were needed

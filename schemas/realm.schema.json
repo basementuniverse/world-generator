@@ -1,6 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "properties": {
+    "alignment": {
+      "description": "Where it is on each axis of the ruleset, from the religions of its people and the character of its ruler, in the last saved year.",
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
     "capitals": {
       "description": "Where it was ruled from, in order.",
       "items": {

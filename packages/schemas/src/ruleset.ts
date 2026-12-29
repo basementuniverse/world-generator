@@ -200,6 +200,11 @@ export const Building = Type.Object(
       description:
         "The use that its main material must have, such as `building`. It can be any resource with this use that is found nearby, or that the settlement buys.",
     }),
+    sacred: Type.Optional(
+      Type.Literal(true, {
+        description: "Whether it belongs to the religion that the settlement follows.",
+      }),
+    ),
     defence: AtLeast(
       "How much stronger it makes those who defend the settlement, as a share. Leave it out if it is no help.",
     ),
@@ -523,11 +528,130 @@ export const OrganisationKind = Type.Object(
     writes: Type.Optional(
       Type.Literal(true, { description: "Whether it writes books about what happened." }),
     ),
-    library: Type.Enum(["open", "members"], { description: "Who can read its books." }),
+    library: Type.Optional(
+      Type.Enum(["open", "members"], {
+        description: "Who can read its books. Leave it out if it has none.",
+      }),
+    ),
+    purpose: Type.String({ minLength: 1, description: "What its members do, in a few words." }),
+    religious: Type.Optional(
+      Type.Literal(true, {
+        description:
+          "Whether it serves the religion of the settlement. It closes when the settlement takes up another one, and parts from the others when its religion splits.",
+      }),
+    ),
+    members: { ...Share, description: "Share of the people in the settlement who belong to it." },
+    ranks: Type.Array(
+      Type.Object(
+        {
+          id: Name,
+          each: Type.Optional(
+            Type.Integer({
+              minimum: 1,
+              description:
+                "Members for each one of this rank. If this is left out, there is only one. The last rank has everyone else.",
+            }),
+          ),
+        },
+        strict,
+      ),
+      { minItems: 1, description: "From the highest to the lowest." },
+    ),
   },
   { ...strict, description: "A kind of organisation that people can join." },
 );
 export type OrganisationKind = Type.Static<typeof OrganisationKind>;
+
+const Pull = Type.Optional(Type.Number({ minimum: -1, maximum: 1 }));
+
+export const AlignmentAxis = Type.Object(
+  {
+    id: Name,
+    low: { ...Name, description: "What it is called at -1, such as `evil`." },
+    middle: { ...Name, description: "What it is called around 0." },
+    high: { ...Name, description: "What it is called at 1, such as `good`." },
+    traits: Type.Object(
+      { ambition: Pull, boldness: Pull, honour: Pull, warcraft: Pull, stewardship: Pull },
+      { ...strict, description: "How much the character of a ruler pulls their realm along it." },
+    ),
+  },
+  {
+    ...strict,
+    description:
+      "One direction in which gods, religions and realms can differ. A ruleset can have any number of them, or none.",
+  },
+);
+export type AlignmentAxis = Type.Static<typeof AlignmentAxis>;
+
+/** Where something is on each axis. */
+export const Alignment = Type.Record(Name, Type.Number({ minimum: -1, maximum: 1 }), {
+  description: "The place on each axis of the ruleset, from -1 to 1.",
+});
+export type Alignment = Type.Static<typeof Alignment>;
+
+export const God = Type.Object(
+  {
+    id: Name,
+    title: Type.String({ minLength: 1, description: "Such as `the Harvest Mother`." }),
+    domains: Type.Array(Name, { minItems: 1, description: "What people ask them for." }),
+    alignment: Type.Record(
+      Name,
+      Type.Object(
+        {
+          least: Type.Number({ minimum: -1, maximum: 1 }),
+          most: Type.Number({ minimum: -1, maximum: 1 }),
+        },
+        strict,
+      ),
+      { description: "The range on each axis in which they are. Each world picks a place in it." },
+    ),
+    suits: Type.Array(Type.Enum([...valueNames]), {
+      uniqueItems: true,
+      description: "Those who care for these values turn to them more often.",
+    }),
+  },
+  {
+    ...strict,
+    description:
+      "A kind of god that a world can have. Each world gives them names. They never act by themselves.",
+  },
+);
+export type God = Type.Static<typeof God>;
+
+export const Tenet = Type.Object(
+  {
+    id: Name,
+    kind: { ...Name, description: "A religion has one of each kind." },
+    description: Type.String({ minLength: 1 }),
+    alignment: Type.Optional(
+      Type.Record(Name, Type.Number({ minimum: -1, maximum: 1 }), {
+        description: "How far it moves a religion away from its god on some axes.",
+      }),
+    ),
+    tolerance: Type.Optional({
+      ...Share,
+      description:
+        "How well those who believe it bear other religions, from 0 to 1. It is 0.5 for a religion that says nothing about it.",
+    }),
+  },
+  { ...strict, description: "Something that a religion teaches." },
+);
+export type Tenet = Type.Static<typeof Tenet>;
+
+export const StartingReligion = Type.Object(
+  {
+    id: Name,
+    people: { ...Name, description: "The people who have it when the history begins." },
+    god: Name,
+    tenets: Type.Array(Name, { uniqueItems: true, description: "One of each kind." }),
+  },
+  {
+    ...strict,
+    description:
+      "Each people begins with one. Later ones are founded by prophets, or part from another.",
+  },
+);
+export type StartingReligion = Type.Static<typeof StartingReligion>;
 
 export const HauntingKind = Type.Object(
   {
@@ -636,7 +760,7 @@ export const RootLanguage = Type.Object(
       Type.Array(Type.String({ pattern: "^[^{}]*\\{\\}[^{}]*$" }), { minItems: 1 }),
       {
         description:
-          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
+          "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. An organisation that serves a religion takes the name of its god, and `[]` in its form is the name of its settlement. `god` is for gods, and `religion` takes the name of the god, or of the region where the religion began. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
       },
     ),
     persons: Type.Object(
@@ -803,6 +927,10 @@ export const Ruleset = Type.Object(
     weaknesses: Type.Array(Weakness),
     hauntings: Type.Array(HauntingKind),
     organisations: Type.Array(OrganisationKind),
+    alignment: Type.Array(AlignmentAxis),
+    gods: Type.Array(God),
+    tenets: Type.Array(Tenet),
+    religions: Type.Array(StartingReligion),
   },
   {
     ...strict,

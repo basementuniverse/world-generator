@@ -36,21 +36,10 @@ Small causes that we do not simulate can have large effects. Storylike advantage
 
 **What these need first:** religions, so that a people can be devoted to a god, and heroes whose fame lasts. The second one also needs undead rulers who do not age, and land that can be ruined.
 
-**This would change the specification.** Decision Q5 says that gods do not act, and section 6.2 says that powers do not act during the simulation in version 1. If these events are agreed, both would say instead that powers act only through special events, which are rare, marked in the event log, and can be switched off in the ruleset.
+**Decided on 28 December 2026:** gods may act, but only through special events, which are rare, marked in the event log, and can be switched off in the ruleset. The specification says so in Q5 and section 6.2. They are built in step 8 of milestone 5.
 
 ## Alignment
 
-_Recorded 26 December 2026._
+_Recorded 26 December 2026, and built in step 4 of milestone 5._
 
-**The idea:** an alignment chart like the one in Dungeons & Dragons, with good, neutral and evil on one axis, and lawful, neutral and chaotic on the other.
-
-- Each god has a position or a range on the chart.
-- The dominant religion of a group of people shapes the alignment of that group.
-- Realms of similar alignment form alliances more easily. Those of conflicting alignment oppose each other for a long time.
-
-### Suggestions, not agreed
-
-- Give a realm the alignment of its people, and let its ruler's character pull away from it. A cruel ruler of a kind people is a story by itself.
-- Let alignment change what realms think of each other, next to trade, marriage and old wrongs, instead of deciding it. A shared enemy can then still bring opposites together.
-- Let a realm that changes its religion, or splits over it, gain and lose friends.
-- Keep the chart in the ruleset, so that another setting can use other axes or none.
+An alignment chart like the one in Dungeons & Dragons, with good, neutral and evil on one axis, and lawful, neutral and chaotic on the other. Section 7.3 of the [specification](specification.md) says how it works.

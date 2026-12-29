@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "What people believe. It never changes by itself, but parts of it can go their own way.",
+  "properties": {
+    "alignment": {
+      "description": "The place on each axis of the ruleset, from -1 to 1.",
+      "patternProperties": {
+        "^[a-z0-9]+(-[a-z0-9]+)*$": {
+          "maximum": 1,
+          "minimum": -1,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "began": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "beginning": {
+      "description": "The event in which it began.",
+      "type": "string"
+    },
+    "changes": {
+      "description": "The kinds of tenets that set it apart from the religion that it parted from.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "ended": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "ending": {
+      "description": "The event in which it lost the last who believed in it.",
+      "type": "string"
+    },
+    "founder": {
+      "description": "The person who began it. Nobody knows who began the oldest.",
+      "type": "string"
+    },
+    "god": {
+      "description": "The power that it worships above all others.",
+      "type": "string"
+    },
+    "holy": {
+      "description": "The settlement where it began, which is sacred to it.",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "parents": {
+      "description": "The religion that it parted from, if it did.",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 1,
+      "type": "array"
+    },
+    "people": {
+      "description": "The people who had it first, as named in the ruleset.",
+      "type": "string"
+    },
+    "region": {
+      "description": "The region where it began.",
+      "type": "string"
+    },
+    "sizes": {
+      "description": "How many people had it at the start of every saved year.",
+      "items": {
+        "properties": {
+          "people": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "settlements": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "year": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "year",
+          "people",
+          "settlements"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tenets": {
+      "description": "What it teaches, with one of each kind of tenet in the ruleset.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "people",
+    "god",
+    "parents",
+    "began",
+    "beginning",
+    "region",
+    "tenets",
+    "alignment",
+    "changes",
+    "sizes"
+  ],
+  "title": "Religion",
+  "type": "object"
+}

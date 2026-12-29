@@ -10,6 +10,7 @@ import type { Cultures } from "./cultures.ts";
 import type { HistoryMap } from "./history-map.ts";
 import { spouseOf } from "./persons.ts";
 import type { Realm, Realms } from "./realms.ts";
+import type { Religions } from "./religions.ts";
 import type { Town } from "./towns.ts";
 
 /** Years after which people feel a grievance about a third as strongly. */
@@ -23,6 +24,10 @@ const OPINION = {
   loads: 1500,
   /** For having the same culture. */
   kin: 0.1,
+  /** For having the same religion, and for having another one. */
+  faith: { same: 0.08, other: -0.04 },
+  /** For being on the same side of good and evil and the like, or on opposite ones. */
+  alignment: 0.15,
   marriage: 0.25,
   alliance: 0.2,
   /** A border counts fully when it is this many cells long. */
@@ -95,10 +100,12 @@ export class Relations {
   readonly #truces = new Map<string, number>();
   readonly #seed: string;
   readonly #cultures: Cultures;
+  readonly #religions: Religions;
 
-  constructor(seed: string, cultures: Cultures) {
+  constructor(seed: string, cultures: Cultures, religions: Religions) {
     this.#seed = seed;
     this.#cultures = cultures;
+    this.#religions = religions;
   }
 
   /** Finds which realms meet or trade. */
@@ -265,6 +272,14 @@ export class Relations {
     const { loads = 0, border = 0 } = this.contactOf(of, about) ?? {};
     let result = OPINION.trade * Math.min(1, loads / OPINION.loads);
     result += OPINION.kin * this.#cultures.nearness(of.capital.culture, about.capital.culture);
+    const isSame = of.capital.religion === about.capital.religion;
+    result += isSame ? OPINION.faith.same : OPINION.faith.other;
+    result +=
+      OPINION.alignment *
+      this.#religions.agreement(
+        this.#religions.alignmentOf(of, year),
+        this.#religions.alignmentOf(about, year),
+      );
     if (this.areMarried(of, about)) result += OPINION.marriage;
     if (this.treatyOf("alliance", of, about)) result += OPINION.alliance;
     result -= OPINION.border * Math.min(1, border / OPINION.length) * 2 * of.ruler.traits.ambition;

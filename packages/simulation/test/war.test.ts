@@ -28,11 +28,11 @@ function makeEnemies(years: number) {
   for (let cell = 0; cell < people.length; cell++) {
     if (cell % 16 === 7 || cell % 16 === 8) people[cell] = 0;
   }
-  small.run(80);
+  small.run(60);
   const [a, b] = small.realms.living;
   const wrong = small.log.add({
     type: "border-dispute",
-    date: { year: 80, day: 0 },
+    date: { year: 60, day: 0 },
     place: { x: 0, y: 0, region: "region-test" },
     participants: [a!, b!].map(({ id }) => ({ id, role: "realm" })),
     significance: 0.2,

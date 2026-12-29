@@ -6,6 +6,7 @@ import { SEASONS, type Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { Troubles } from "./famine.ts";
 import type { Cultures } from "./cultures.ts";
+import type { Religions } from "./religions.ts";
 import type { HistoryMap } from "./history-map.ts";
 import type { Figure, Persons } from "./persons.ts";
 import type { Market, Population } from "./population.ts";
@@ -79,6 +80,7 @@ export function settlementSystem(
   market: Market,
   population: Population,
   cultures: Cultures,
+  religions: Religions,
   troubles: Troubles,
   economy: Economy,
   towns: Towns,
@@ -364,6 +366,7 @@ export function settlementSystem(
       realm: undefined,
       founder: undefined,
       culture: cultures.among(around)!,
+      religion: religions.among(around)!,
       people: new Float64Array(peoples.length),
       food: 0,
       served: 0,
@@ -373,7 +376,7 @@ export function settlementSystem(
       trade: noTrade(),
     };
     attract(town, count, around);
-    const { culture } = town;
+    const { culture, religion } = town;
     town.food = sizeOf(town) * STORE.wanted;
     const settlers = Math.round(sizeOf(town));
     const isFirst = towns.all.length === 0;
@@ -385,6 +388,7 @@ export function settlementSystem(
       participants: [
         ...(realm ? [{ id: realm.id, role: "realm" }] : []),
         { id: culture.id, role: "culture" },
+        { id: religion.id, role: "religion" },
         ...(previous ? [{ id: previous.id, role: "ruin" }] : []),
       ],
       peoples: mainPeoples(town),
@@ -410,6 +414,7 @@ export function settlementSystem(
       founding: event.id,
       owners: [],
       cultures: [],
+      religions: [],
       ...(previous && { previous: previous.id }),
       peoples: {},
       character: [],
@@ -420,6 +425,7 @@ export function settlementSystem(
     };
     realms.give(town, realm, event);
     cultures.give(town, culture, event);
+    religions.give(town, religion, event);
     const founder =
       relative ??
       persons.introduce({ people: mainPeople(town), home: town, date, why: `founds ${town.id}` });

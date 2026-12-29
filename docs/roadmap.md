@@ -125,11 +125,11 @@ We list what the test generator was missing, had to guess or did not use. The bu
 1. **Speed.** Measure and improve until Standard worlds are practical to run repeatedly.
 2. **Cultures.** Values, customs, building styles, mixing and splitting. This includes how a people builds, such as dwarves cutting rock, and a better balance between ways of fighting, because a few of them were far too common.
 3. **Languages.** Sounds, stems, dialect notes, names that change over time and place names from earlier inhabitants. Each culture has a language, which drifts away from the one it came from.
-4. **Religions and organisations.** Founding, spread, splits, ranks and libraries. *Proposed:* gods have a place on an [alignment chart](ideas.md#alignment), religions shape the alignment of peoples, and alignment affects diplomacy.
+4. **Religions and organisations.** Founding, spread, splits, ranks and libraries. Gods have a place on an alignment chart, religions shape the alignment of peoples, and alignment affects diplomacy.
 5. **Deep history file.** Powers, ancient sites, arrivals and secret facts, with one general fantasy example.
 6. **Changes to the land.** Disasters, disease, cleared forests and exhausted mines.
 7. **Long-term balance.** Collapse, recovery, eras and nudges. Minor events are trimmed from the bundle. *(H5)*
-8. **Special events.** *Proposed:* the [library of special events](ideas.md#special-events-library) in the ruleset, including the few in which a god takes part. This would change decision Q5 and section 6.2 of the specification, where gods do not act.
+8. **Special events.** The [library of special events](ideas.md#special-events-library) in the ruleset, including the few in which a god takes part. These are rare, marked in the event log, and can be switched off in the ruleset.
 9. **More peoples.** Orcs, elves, goblins and halflings, as data only. If this needs new code, the ruleset design has failed and is corrected here.
 
 **Done when** 1,000 years on a Standard world stays interesting to the end, and the survey ranges hold.
