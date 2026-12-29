@@ -66,6 +66,8 @@ export interface Realm {
   heroes: Figure[];
   /** How well it holds together, from 0 to 1. */
   unity: number;
+  /** What makes its armies stronger for a time, and the special event that did it. */
+  aid?: { times: number; event: HistoryEvent } | undefined;
 }
 
 /** Every realm, and what each of them holds. */

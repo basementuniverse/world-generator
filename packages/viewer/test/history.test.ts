@@ -206,6 +206,24 @@ test("a realm that falls apart and the eras of a history are put in words", () =
   expect(describeEra({ ...era, kind: "strife" }, { names })).toBe("A time of wars");
 });
 
+test("a special event is named after its entry in the ruleset, and what it is about", () => {
+  const event = makeEvent("a", 100, {
+    type: "special",
+    participants: [
+      { id: "realm-a", role: "realm" },
+      { id: "town-a", role: "settlement" },
+    ],
+    outcome: { special: "great-gate" },
+  });
+  const names = new Map([
+    ["realm-a", "Kingdom of Westmark"],
+    ["town-a", "Oakford"],
+  ]);
+  expect(describeEvent(event, names)).toBe("Great gate (Oakford)");
+  expect(describeOutcome(event)).toBe("");
+  expect(describeEvent(event, new Map())).toBe("Great gate");
+});
+
 test("the history links settlements with their events", () => {
   const events = [
     makeEvent("a", 1),

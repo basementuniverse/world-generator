@@ -175,6 +175,7 @@ test("a ruleset without gods to choose from has no prophets, and one without axe
   const plain = generateWorld(settings, {
     ...rulesetFile,
     alignment: [],
+    specialEvents: [],
     gods: rulesetFile.gods
       .filter(({ id }) => rulesetFile.religions.some(({ god }) => god === id))
       .map((god) => ({ ...god, alignment: {} })),

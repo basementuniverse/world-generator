@@ -58,6 +58,7 @@ import { settlementSystem } from "./settlements.ts";
 import { createTowns, finishRecords, saveSizes } from "./towns.ts";
 import { createEconomy } from "./trade.ts";
 import { Snapshots } from "./snapshots.ts";
+import { specialEventSystem } from "./special-events.ts";
 import type { System } from "./system.ts";
 import { Travel } from "./travel.ts";
 import { warSystem } from "./war.ts";
@@ -252,6 +253,32 @@ export function simulate(
     log,
     streams.open("history/ancient-sites"),
   );
+  const buildings = buildingSystem(
+    map,
+    ruleset,
+    towns,
+    skills,
+    forests,
+    network,
+    log,
+    streams.open("history/buildings"),
+  );
+  const special = specialEventSystem(
+    map,
+    ruleset,
+    weather,
+    famines,
+    towns,
+    realms,
+    relations,
+    religions,
+    persons,
+    rulerPart,
+    ancientSites,
+    buildings,
+    log,
+    streams.open("history/special-events"),
+  );
   const arrivalSystem: System = {
     name: "arrivals",
     run: (season) => {
@@ -270,6 +297,7 @@ export function simulate(
   const systems: System[] = [
     arrivalSystem,
     weatherSystem(map, weather, streams.open("history/weather")),
+    special.land,
     disasterSystem(
       map,
       ruleset,
@@ -300,16 +328,7 @@ export function simulate(
       streams.open("history/unrest"),
     ),
     diplomacySystem(map, realms, relations, persons, log, streams.open("history/diplomacy")),
-    buildingSystem(
-      map,
-      ruleset,
-      towns,
-      skills,
-      forests,
-      network,
-      log,
-      streams.open("history/buildings"),
-    ),
+    buildings,
     migrationSystem(
       map,
       peoples,
@@ -366,6 +385,7 @@ export function simulate(
       log,
       streams.open("history/wars"),
     ),
+    special.happening,
     // This comes last, because it looks at everything else that happened in the season.
     artifacts,
   ];

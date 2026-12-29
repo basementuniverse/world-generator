@@ -39,7 +39,7 @@ export class Blows {
     for (const person of this.#persons.living.filter(({ home }) => home === town)) {
       // Whether somebody dies never depends on who else lives there.
       const luck = new Random(`${event.id}/${person.record.id}`);
-      if (person.death || !luck.chance(share)) continue;
+      if (person.death || person.record.undying || !luck.chance(share)) continue;
       const death = this.#persons.die(person, dateOf(season), how, [event.id]);
       const realm = this.#realms.living.find(({ ruler }) => ruler === person);
       if (realm) this.#successions.succeed(realm, season, death);

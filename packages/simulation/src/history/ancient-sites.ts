@@ -20,6 +20,8 @@ const FINDING = {
 const HOLY = 4;
 
 export interface AncientSites extends System {
+  /** Those that people know of, in the order that they found them. */
+  found: readonly { record: AncientSite; cell: number; event: HistoryEvent }[];
   /** The gods whose sites have been found near a settlement, and when that was. */
   godsNear(town: Town): ReadonlyMap<string, HistoryEvent>;
 }
@@ -55,6 +57,7 @@ export function ancientSiteSystem(
 
   return {
     name: "ancient-sites",
+    found,
     run: (season) => {
       // In summer, when people travel.
       if (season.number !== 1) return;

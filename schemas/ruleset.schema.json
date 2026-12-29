@@ -291,6 +291,11 @@
             "description": "Whether it belongs to the religion that the settlement follows.",
             "type": "boolean"
           },
+          "special": {
+            "const": true,
+            "description": "Whether it is only built in a special event. Nothing else is needed then.",
+            "type": "boolean"
+          },
           "when": {
             "additionalProperties": false,
             "description": "What a settlement needs before it builds one, at least.",
@@ -737,7 +742,7 @@
     "gods": {
       "items": {
         "additionalProperties": false,
-        "description": "A kind of god that a world can have. Each world gives them names. They never act by themselves.",
+        "description": "A kind of god that a world can have. Each world gives them names. They act only in special events.",
         "properties": {
           "alignment": {
             "description": "The range on each axis in which they are. Each world picks a place in it.",
@@ -2217,6 +2222,296 @@
       },
       "type": "array"
     },
+    "specialEvents": {
+      "description": "Each year, they are looked at in this order.",
+      "items": {
+        "additionalProperties": false,
+        "description": "Something rare that the rest of the simulation would not do. It is a pattern: who and what it happens to depends on the world.",
+        "properties": {
+          "after": {
+            "additionalProperties": false,
+            "properties": {
+              "event": {
+                "description": "Another special event, in the same place or realm.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "years": {
+                "description": "Years since then, at least.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "event",
+              "years"
+            ],
+            "type": "object"
+          },
+          "apart": {
+            "description": "Fewest years between two of this kind in one world, so that it stays special.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "Chance each year, once everything else is so.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "description": {
+            "description": "What happens, for whoever reads about it. The bundle has only the name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "effects": {
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "army": {
+                "additionalProperties": false,
+                "description": "How many times stronger the armies of the realm are.",
+                "properties": {
+                  "lasts": {
+                    "anyOf": [
+                      {
+                        "description": "Until the war or the reign of the ruler ends.",
+                        "enum": [
+                          "war",
+                          "reign"
+                        ]
+                      },
+                      {
+                        "description": "Years.",
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "times": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 10,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "times",
+                  "lasts"
+                ],
+                "type": "object"
+              },
+              "builds": {
+                "description": "A building that the settlement, or the capital, puts up.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "ends": {
+                "const": "reign",
+                "description": "The ruler dies, even one who does not die.",
+                "type": "string"
+              },
+              "harvest": {
+                "additionalProperties": false,
+                "description": "The land bears less.",
+                "properties": {
+                  "lasts": {
+                    "anyOf": [
+                      {
+                        "description": "Until the war or the reign of the ruler ends.",
+                        "enum": [
+                          "war",
+                          "reign"
+                        ]
+                      },
+                      {
+                        "description": "Years.",
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "loses": {
+                    "description": "Share of each harvest that is lost.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "reach": {
+                    "description": "How far from the place, in km. If it is left out, it is all the land of the realm.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "loses",
+                  "lasts"
+                ],
+                "type": "object"
+              },
+              "purpose": {
+                "description": "What the settlement, or the capital, is for from then on.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "undying": {
+                "additionalProperties": false,
+                "description": "The most famous hero of the realm dies, comes back at once, rules it, and does not die of age, illness or wounds. These traits change.",
+                "properties": {
+                  "ambition": {
+                    "description": "How much they want more power and land.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "boldness": {
+                    "description": "How readily they take risks.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "honour": {
+                    "description": "How well they keep promises, and spare the weak.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "stewardship": {
+                    "description": "How well they govern.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "warcraft": {
+                    "description": "How well they lead in battle.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "unity": {
+                "description": "How united the realm is then.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wakes": {
+                "description": "Years for which the ancient site is a danger.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "god": {
+            "additionalProperties": false,
+            "description": "If this is there, a god takes part: the one of the religion in the capital or the settlement, or the one that the ancient site belongs to.",
+            "properties": {
+              "alignment": {
+                "description": "Where the god must be on some axes.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "least": {
+                        "maximum": 1,
+                        "minimum": -1,
+                        "type": "number"
+                      },
+                      "most": {
+                        "maximum": 1,
+                        "minimum": -1,
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "alignment"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "off": {
+            "description": "Switches it off.",
+            "type": "boolean"
+          },
+          "scene": {
+            "description": "What it is about: one side of a war, a realm, a settlement that belongs to a realm, or an ancient site that people know of.",
+            "enum": [
+              "war",
+              "realm",
+              "settlement",
+              "ancient-site"
+            ]
+          },
+          "significance": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "when": {
+            "description": "All of these must be so.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "above": {
+                  "type": "number"
+                },
+                "below": {
+                  "type": "number"
+                },
+                "measure": {
+                  "description": "`strength`: people on this side of the war, in % of the enemy's. `settlements-lost`: in this war. `war-years`: how long it has gone on. `heroes`: living ones who could still fight. `devotion`: people of the realm who have the religion of its capital, in %. `unity`: in %. `settlements`: in the realm. `undying`: years for which someone who does not die has ruled it. `danger`: km of easy travel to the nearest realm with such a ruler, or ancient site that has woken. It is very far if there is none. `people`: in the settlement. `attacks`: sieges of it in the last 100 years. `quiet-years`: since the last siege, or since it was founded. `distance-from-capital`: in km of easy travel. `years-known`: since people found the ancient site. `people-near`: in the nearest settlement to it.",
+                  "enum": [
+                    "strength",
+                    "settlements-lost",
+                    "war-years",
+                    "heroes",
+                    "devotion",
+                    "unity",
+                    "settlements",
+                    "undying",
+                    "danger",
+                    "people",
+                    "attacks",
+                    "quiet-years",
+                    "distance-from-capital",
+                    "years-known",
+                    "people-near"
+                  ]
+                }
+              },
+              "required": [
+                "measure"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "scene",
+          "when",
+          "chance",
+          "apart",
+          "effects",
+          "significance"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "styles": {
       "items": {
         "additionalProperties": false,
@@ -2448,7 +2743,8 @@
     "religions",
     "disasters",
     "diseases",
-    "nudges"
+    "nudges",
+    "specialEvents"
   ],
   "title": "World generator ruleset",
   "type": "object"

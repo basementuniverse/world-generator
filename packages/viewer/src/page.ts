@@ -150,6 +150,12 @@ export function createSettlementPage(
   }
   rows.push(...createNameRows(settlement, history, year, actions));
   const natural = place === undefined ? undefined : history.placeById.get(place);
+  const purpose = settlement.purposes?.findLast(({ from }) => from.year <= year);
+  if (purpose) {
+    const event = history.eventById.get(purpose.event)!;
+    const since = createLink(`since ${purpose.from.year}`, () => actions.openEvent(event));
+    rows.push(["Purpose", create("span", "", `${toSentence(purpose.purpose)}, `, since)]);
+  }
   if (natural) rows.push(["Built at", `a ${natural.kind.replaceAll("-", " ")}`]);
   const lived = Object.entries(peoples).filter(([, count]) => count > 0);
   if (lived.length > 0) {
@@ -350,6 +356,7 @@ export function createEventPage(
         ]
       : []),
     facts,
+    ...createSpecial(event, ruleset),
     ...(ruleset ? createTale(history.taleOf.get(id), ruleset, history) : []),
     create("h3", "", "Why?"),
     ...(causes.length > 0
@@ -366,6 +373,15 @@ export function createEventPage(
         ]
       : []),
   ];
+}
+
+/** What the ruleset says about a special event. */
+function createSpecial({ type, outcome }: HistoryEvent, ruleset: Ruleset | undefined): Node[] {
+  // Rulesets from before there were special events have no list of them.
+  const kind = ruleset?.specialEvents?.find(({ id }) => id === outcome["special"]);
+  if (type !== "special" || !kind) return [];
+  const mark = kind.god ? "A special event, in which a god takes part." : "A special event.";
+  return [create("p", "", kind.description), create("p", "note", mark)];
 }
 
 function describeUnity(unity: number): string {
@@ -420,6 +436,12 @@ export function createPersonPage(
     ...createCultureRow(person, history, actions),
     ...createReligionRow(person, history, actions),
   ];
+  const { undying } = person;
+  if (undying && undying.from.year <= year) {
+    const event = history.eventById.get(undying.event)!;
+    const when = createLink(describeDate(undying.from), () => actions.openEvent(event));
+    rows.push(["Back from the dead", when]);
+  }
   if (died) rows.push(["Died", describeDate(died)]);
   const tomb = person.burial?.site;
   if (tomb !== undefined) rows.push(["Buried", linkTo(tomb)]);

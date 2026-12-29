@@ -488,6 +488,7 @@ export const eventColours: Record<string, string> = {
   "forest-return": "#3f7d4e",
   ancient: "#8a6d1f",
   "ancient-site-found": "#c8860d",
+  special: "#7a1fa2",
 };
 
 export interface EventFilter {
@@ -647,6 +648,13 @@ export function describeEvent(event: HistoryEvent, names: Names): string {
       return `The forest${where} has grown back`;
     case "ancient":
       return "Something that nobody remembers";
+    case "special": {
+      const what = toSentence(toWords(outcome["special"]));
+      const who = ["returned", "settlement", "ancient-site", "realm"].find((role) =>
+        participants.some((other) => other.role === role && names.get(other.id) !== undefined),
+      );
+      return who === undefined ? what : `${what} (${nameIn(who, "")})`;
+    }
     case "ancient-site-found":
       return `${nameIn("culture", "People")} find ${nameIn("ancient-site", "an ancient site")}`;
     case "birth":
@@ -723,6 +731,8 @@ const reasons: Record<string, string> = {
   agreement: "by agreement",
   rebellion: "by rebellion",
   collapse: "as the realm fell apart",
+  return: "came back from the dead",
+  undone: "what kept them alive was undone",
   submission: "it had long paid tribute",
   distance: "too far from the capital",
   strangers: "ruled by people with other ways",
@@ -817,7 +827,7 @@ export function describeEra({ kind, realm }: Era, { names }: Pick<History, "name
 /** What came of an event, as a list of short facts. */
 export function describeOutcome({ type, outcome }: HistoryEvent): string {
   // Its label says it all.
-  if (["discovery", "turn-of-fortune", "ancient"].includes(type)) return "";
+  if (["discovery", "turn-of-fortune", "ancient", "special"].includes(type)) return "";
   if (type === "ancient-site-found") return `ancient ${toWords(outcome["found"])}`;
   if (type === "alliance" && outcome["reason"] === "family") return "between related families";
   const count = (name: string) => Number(outcome[name] ?? 0).toLocaleString("en-GB");

@@ -182,6 +182,7 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Supernatural | Which kinds of legend, monster and haunting exist, and how rare they are |
 | Deep history | Optional facts older than the simulation (section 6.2) |
 | Nudges | Optional corrections to the simulation (section 7.7) |
+| Special events | Rare things that the rest of the simulation would not do (section 7.9) |
 
 A people is a species or race. A culture is a way of life. They are separate, so one culture can include several peoples, and one people can have many cultures.
 
@@ -228,7 +229,7 @@ The repository has one example, `deep-histories/general-fantasy.json`. Magic is 
 
 Each fact can be marked **secret**. Nobody in the world knows a secret fact, although their myths may contain a distorted version. Content generators can see the mark and avoid revealing it to players.
 
-Powers matter through the religions, sites and conflicts that surround them. They act during the simulation only in special events, such as a god who helps a devoted people that is about to lose a war. These are rare, the event log marks them, and the ruleset can switch them off. They come with step 8 of milestone 5, and until then no power acts.
+Powers matter through the religions, sites and conflicts that surround them. They act during the simulation only in special events (section 7.9), such as a god who helps a devoted people that is about to lose a war. These are rare, the event log marks them, and the ruleset can switch them off.
 
 ## 7. Stage 3: history
 
@@ -354,6 +355,38 @@ The log is the most important output. Everything in stage 4 comes from it.
 - **H6.** The world can be exported as it stood in any simulated year. You could set a game just after a collapse, for example. It knows nothing of what came later, but everything has the same name as in the finished world.
 
 Year 0 is the start of the simulation, and day 0 is the spring equinox. Deep history uses negative years.
+
+### 7.9 Special events
+
+Some of the best parts of fictional worlds would hardly ever appear in a simulation. The ruleset has a library of them. Each is a pattern, not a finished event: who and what it happens to depends on the world. The same seed and ruleset still give the same world.
+
+A pattern has these parts:
+
+- **A scene:** one side of a war, a realm, a settlement, or an ancient site that people know of.
+- **Conditions:** limits for things that the simulation can measure in that scene, such as how often a settlement was attacked or how strong one side of a war is. It can also need another special event that happened there before, so that patterns can form a story over centuries.
+- **A god,** if one takes part, and where that god must be on the axes of alignment.
+- **A chance** each year once all of this is so, and the fewest years between two of the same kind in one world.
+- **Effects:** a realm is united or its armies are stronger for a time, a hero comes back from the dead to rule, a reign ends, the land bears less, an ancient site becomes a danger, or a settlement builds something and gets a new purpose.
+
+The event log marks each as a `special` event with the name of its pattern. It has causes like any other, and what it leads to names it as a cause. Each pattern can be switched off, and an empty list switches off all of them.
+
+The general fantasy ruleset has nine:
+
+| Event | What happens |
+| --- | --- |
+| Divine help | A god helps devoted people who are about to lose a war against a much stronger enemy |
+| Hero returns | All seems lost. A hero dies for a god who is not good, comes back at once, and takes the throne |
+| Withered land | After generations under a ruler who does not die, the land bears less |
+| Dark ruler undone | Somebody finds out how to end such a reign |
+| Border fortress | A settlement that was attacked again and again becomes a fortress |
+| Fortress outlived | The border has moved, and people live and trade between walls that were built for a war |
+| Great gate | People build a gate against a danger nearby that they cannot defeat |
+| Site wakes | Something in an ancient site begins to stir, and crops fail around it |
+| Miracle | A god answers a prayer at an ancient site, and pilgrims come |
+
+Someone who came back does not die of age, illness or wounds, but only lives as long as they rule: until their realm is conquered or falls, or a special event ends it.
+
+Sites that wake and miracles need ancient sites, so they only happen in worlds with a deep history.
 
 ## 8. Stage 4: legacy
 
@@ -587,7 +620,7 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - how many peoples, cultures and religions survive, and how many people follow the largest religion
 - how common the commonest way of fighting is
 - how many events have a recorded cause, and how long the chains are
-- the share of events that needed a nudge
+- the share of events that needed a nudge, how many special events there were, and in how many of them a god took part
 - how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet
 
 These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last two columns are for seeds 1 to 100. "Usual" leaves out the lowest and the highest tenth of the worlds.

@@ -232,6 +232,8 @@ export function diplomacySystem(
   const unite = ({ a, b }: Contact, season: Season) => {
     const { year } = season;
     const [strong, weak] = a.strength > b.strength ? [a, b] : [b, a];
+    // Those who do not die do not give up their realm either.
+    if (weak.ruler.record.undying) return;
     const tribute = relations.treatyOf("tribute", a, b);
     if (
       tribute?.between[1] === strong &&
