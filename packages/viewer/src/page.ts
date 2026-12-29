@@ -908,16 +908,16 @@ export function createHooks(id: string, history: History, year: number, actions:
     createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
   const linkToEvent = (event: string) => createLink("an event", () => actions.open(event));
   /** A feature, a story or a grievance has neither a name nor a page. */
-  const show = (other: string): Child => (history.names.has(other) ? linkTo(other) : "one side");
+  const show = (other: string): Child => (history.names.has(other) ? linkTo(other) : "One of them");
   const items = own.map(({ kind, about, sides, needs, clues }) =>
     create(
       "li",
       "",
-      tensions[kind],
+      create("strong", "", tensions[kind]),
       ...(history.names.has(about) && about !== id ? [": ", linkTo(about)] : []),
       create(
         "ul",
-        "plain",
+        "",
         ...sides.map(({ who, kind: group, wants }) =>
           create(
             "li",
