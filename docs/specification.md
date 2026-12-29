@@ -410,7 +410,7 @@ This stage turns the history into things a player might find, and describes them
 | Accounts: books, inscriptions, murals, rumours, legends | Events, as seen by somebody with a place, time and loyalty |
 | Lairs and hauntings | Abandoned places, violent or unresolved deaths |
 | Grudges, debts and claims | Unsettled grievances between families, realms and organisations |
-| Hooks | Unresolved tensions, missing artifacts, disputed land |
+| Hooks | Unresolved tensions, missing artifacts, disputed land, people who hide |
 
 **Sites.** A site is a place outside the settlements of today that somebody could visit. Each kind has a purpose, which every ruleset shares, and says what has to happen first:
 
@@ -450,7 +450,7 @@ Every site says how the land around it lies: how steep it is, which way it falls
 
 **Lives of the dead.** When a haunting begins and no book that is left tells how that person fought, the nearest chroniclers write a book about their life. If every such book is lost later, somebody writes another. A haunting therefore always has a clue, as long as anybody writes at all. If nobody does, the tomb's brief lists no clues, and the game has to place one itself.
 
-**Rumours.** A rumour begins within two years of what it is about, and ends when whoever moved in is gone. One about the dead says who walks where, but leaves out how to beat them, because nobody who tells it knows.
+**Rumours.** A rumour begins within two years of what it is about, and ends when whoever moved in is gone. One about the dead says who walks where, but leaves out how to beat them, because nobody who tells it knows. When somebody of a local story hides, a few people nearby have heard where.
 
 **Truth and accounts are kept apart.** The event log is always true. An account may be wrong, and the bundle records exactly how. A game can therefore let a player discover that two books disagree, and know which is right.
 
@@ -471,7 +471,26 @@ A story ends after some years, or when its settlement is abandoned or something 
 
 The first ruleset has rival taverns, feuding families, a healer under suspicion, bandits in a hidden part of a mine, smugglers below a tavern, believers in secret, and deserters. The brief of a mine lists the bandits among its occupants while they are there. The brief of a settlement has the features and relations of its stories, and names those who hide only under `hidden`.
 
-### 8.3 Briefs
+### 8.3 Hooks
+
+A **hook** is something that is still unresolved at the end of the history, and that could become a quest. `legacy/hooks.ndjson` lists them. Each one says who is involved, what each side wants, where somebody could first hear of it, what they have to know to do something about it, and where they can learn that.
+
+| Hook | What somebody has to know | Where to learn it |
+| --- | --- | --- |
+| One of the dead who haunts their tomb | How they fought in life | Books |
+| Somebody dangerous in an empty place | Who lives there | Rumours and legends |
+| An artifact that was lost | Where it was lost | Rumours and legends |
+| An artifact that was captured | Who has it | Anybody in the capital of its new owner |
+| Someone who is wanted | Where they hide | Rumours |
+| People who believe in secret | Where they meet | Rumours |
+| A quarrel in a settlement | What began it | Anybody there |
+| A grievance between two realms, if it is still felt | What was done | Anybody in the capital of those who hold it |
+| A settlement that was conquered within 60 years | Who took it | Anybody there |
+| A war that both sides tell differently | What one of the books gets wrong | Whatever tells it right |
+
+A tension becomes a hook only if every fact that it needs can still be found: in a copy that is not lost, in a place that people can reach. The generator does not decide how a hook ends, or which side is right.
+
+### 8.4 Briefs
 
 A **brief** is a set of instructions for one piece of content. It is how the generator says what must be true without designing the result. Every brief has:
 
@@ -502,6 +521,8 @@ A brief repeats what its record says, and the names of what it refers to, so tha
 It has no layout. The suggestions say which district or feature each one could be near, and what mood a visitor could find. Those who hide in a hidden feature are under `hidden`.
 
 **Communities.** The second brief is about ordinary people, whom the bundle never lists one by one. For each people it says how many households there are, how many children, grown-ups and old people, and at what age somebody counts as grown up or old. It also says how many people do each kind of work, which customs and values they have, what divides them, and which rumours and legends they tell. Both briefs of a settlement always agree with each other.
+
+**Hooks.** The brief of a hook lists the sides and what each wants. If everybody knows what it is about, that is under `must`. If somebody has to find it out, what they need and every clue are under `hidden`, and the facts are secret. It suggests rumours and books that could make a player curious without giving anything away, including those that are wrong.
 
 **Ancient sites.** These have a brief like other sites. It also lists the sources of magic that are strong there, and the tales about the place. Under `hidden`, it says which of those nobody knows the truth about, so the content can only tell the myths.
 
@@ -578,7 +599,7 @@ This is part of a brief for a settlement:
 - **G5.** A brief is complete enough to use by itself, by following the ids it contains. It never depends on another content generator running first.
 - **G6.** The number of legendary items and sites is limited, so that they remain special. Legends are at least as many years apart as the ruleset says.
 
-### 8.4 Languages and names
+### 8.5 Languages and names
 
 For each culture, the bundle has naming data: sounds, spelling patterns, stems with meanings, rules for people, families and places, and lists of sample names. The samples can train a Markov-chain name generator. Notes on dialect, such as forms of address, common sayings and borrowed words, help with writing dialogue.
 
@@ -742,7 +763,7 @@ A change to the simulation that leaves these ranges says so, and either corrects
 - the land stage, with maps of continents, regions and realms
 - deep history from a written file
 - the history stage as described in section 7, for Standard worlds
-- the legacy stage, with local stories and every kind of brief in section 8.3
+- the legacy stage, with local stories and every kind of brief in section 8.4
 - naming and dialect data
 - the bundle, its schemas, the command line and the viewer
 

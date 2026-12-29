@@ -13,6 +13,7 @@ import { isBefore } from "../history/event-log.ts";
 import type { History } from "../history/history.ts";
 import type { Land } from "../land/land.ts";
 import { distanceBetween, directionOf, Surroundings } from "./ground.ts";
+import { FOREIGN } from "./hooks.ts";
 import type { Legacy } from "./legacy.ts";
 
 /** What the briefs of a settlement and of its people say, before their names are added. */
@@ -31,8 +32,6 @@ const OLDEST = 1.2;
 const AT_HOME = 0.7;
 /** Years in which people still think of what happened. */
 const LATELY = 10;
-/** Years after a conquest in which the new ruler is still a foreign one. */
-const FOREIGN = 60;
 /** Most events that people there talk about. */
 const SUGGESTED = 5;
 
@@ -46,7 +45,7 @@ export function planTowns(
   ruleset: Ruleset,
   land: Land,
   history: History,
-  { stories, sites, organisations, accounts, persons }: Legacy,
+  { stories, sites, organisations, accounts, persons, hooks }: Legacy,
   eventsOf: (id: string) => readonly HistoryEvent[],
   kindOfLand: (place: Settlement) => { biome: string; rock: string },
 ): TownPlans[] {
@@ -210,6 +209,14 @@ export function planTowns(
                   .map((person) => person.id)
               : [],
           tensions,
+          knows: hooks.flatMap(({ needs, clues }) =>
+            needs.filter((fact) =>
+              clues.some(
+                (clue) =>
+                  clue.fact === fact.id && clue.settlement === id && clue.account === undefined,
+              ),
+            ),
+          ),
           told: accounts
             .filter(({ copies }) =>
               copies.some(

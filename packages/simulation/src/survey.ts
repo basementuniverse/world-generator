@@ -3,6 +3,7 @@ import type {
   Artifact,
   Culture,
   HistoryEvent,
+  Hook,
   Manifest,
   Person,
   Realm,
@@ -63,6 +64,8 @@ export const measures = {
   rumours: "rumours and legends",
   wrong: "% of accounts that get something wrong",
   stories: "local stories",
+  hooks: "hooks",
+  secrets: "of them, with something to find out",
   lives: "lives of the dead who haunt their tombs",
   famines: "famines, each century",
   events: "events",
@@ -110,6 +113,7 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
   const sites = read<Site>("records/sites.ndjson");
   const accounts = read<Account>("legacy/accounts.ndjson");
   const stories = read<Story>("legacy/stories.ndjson");
+  const hooks = read<Hook>("legacy/hooks.ndjson");
   const books = accounts.filter(({ kind }) => kind === "book");
   const count = (purpose: Site["purpose"]) =>
     sites.filter((site) => site.purpose === purpose).length;
@@ -246,6 +250,8 @@ export function measureWorld(bundle: Bundle, manifest: Manifest): WorldMeasures 
       rumours: accounts.filter(({ kind }) => kind === "rumour" || kind === "legend").length,
       wrong: percent(accounts.filter(({ errors }) => errors.length > 0).length, accounts.length),
       stories: stories.length,
+      hooks: hooks.length,
+      secrets: hooks.filter(({ open }) => !open).length,
       lives: accounts.filter(({ kind }) => kind === "life").length,
       famines: each("famine"),
       events: events.length,

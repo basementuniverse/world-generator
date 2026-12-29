@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Something that is unresolved at the end of the history, and could become a quest.",
+  "properties": {
+    "about": {
+      "description": "The site, artifact, story, grievance, settlement or war that it is about.",
+      "type": "string"
+    },
+    "clues": {
+      "description": "Where to learn it. Every fact has at least one that can still be reached.",
+      "items": {
+        "properties": {
+          "account": {
+            "description": "The account that says it. If this is left out, anybody who lives there knows it.",
+            "type": "string"
+          },
+          "fact": {
+            "description": "What it gives away.",
+            "type": "string"
+          },
+          "feature": {
+            "description": "Where it is in the site.",
+            "type": "string"
+          },
+          "organisation": {
+            "description": "Whose library it is in.",
+            "type": "string"
+          },
+          "settlement": {
+            "description": "Where it can be read or heard.",
+            "type": "string"
+          },
+          "site": {
+            "description": "The site that it is part of.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+      "type": "string"
+    },
+    "kind": {
+      "description": "What is unresolved. A `disputed-war` is one that the books of both sides tell differently.",
+      "enum": [
+        "haunting",
+        "lair",
+        "lost-artifact",
+        "captured-artifact",
+        "wanted",
+        "hidden-faith",
+        "quarrel",
+        "grievance",
+        "foreign-rule",
+        "disputed-war"
+      ]
+    },
+    "needs": {
+      "description": "What somebody has to know to do something about it, such as how one of the dead fought or where bandits hide.",
+      "items": {
+        "description": "Something that is true, and that others can know, write down or get wrong.",
+        "properties": {
+          "about": {
+            "description": "The person or other record that it is about.",
+            "type": "string"
+          },
+          "events": {
+            "description": "Where it showed, as far as this source knows.",
+            "items": {
+              "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z]+(-[a-z]+)*-[0-9a-z]{11}$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it says about them, such as `fighting`.",
+            "type": "string"
+          },
+          "value": {
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `hiding`, it is the kind of the hidden feature that `with` names, where somebody is. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+            "type": "string"
+          },
+          "with": {
+            "description": "What else it is about, such as a battle, an artifact, a person or a site.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "about",
+          "kind",
+          "value",
+          "events"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "open": {
+      "description": "Whether everybody there knows what it is about. Otherwise somebody has to find it out.",
+      "type": "boolean"
+    },
+    "settlement": {
+      "description": "Where somebody could first hear of it.",
+      "type": "string"
+    },
+    "sides": {
+      "description": "Who is involved, and what each of them wants.",
+      "items": {
+        "properties": {
+          "kind": {
+            "description": "Who they are, for a group in a local story.",
+            "type": "string"
+          },
+          "wants": {
+            "enum": [
+              "safety",
+              "rest",
+              "to-stay",
+              "its-return",
+              "to-find-it",
+              "to-keep-it",
+              "justice",
+              "to-stay-hidden",
+              "one-faith",
+              "to-believe",
+              "to-win",
+              "land",
+              "amends",
+              "to-forget",
+              "freedom",
+              "to-rule",
+              "to-be-believed"
+            ]
+          },
+          "who": {
+            "description": "A person, realm, settlement, religion, feature or story. For a `lair`, it is the site, for whoever lives there.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "who",
+          "wants"
+        ],
+        "type": "object"
+      },
+      "minItems": 2,
+      "type": "array"
+    },
+    "since": {
+      "properties": {
+        "day": {
+          "description": "Day 0 is the spring equinox.",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "year": {
+          "description": "Year 0 is the start of the simulation.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "year",
+        "day"
+      ],
+      "type": "object"
+    },
+    "strength": {
+      "description": "How dangerous those who are on the other side are, if somebody could fight them.",
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "about",
+    "settlement",
+    "since",
+    "sides",
+    "open",
+    "needs",
+    "clues"
+  ],
+  "title": "Hook",
+  "type": "object"
+}

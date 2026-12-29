@@ -2,7 +2,7 @@ import Type, { type TProperties } from "typebox";
 import { Id } from "./common.ts";
 import { AncientSite } from "./deep-history.ts";
 import { Artifact, Culture, HistoryDate, Person, Settlement } from "./history.ts";
-import { Account, Claim, Fact, Ground, Haunting, Lair, Site, Story } from "./legacy.ts";
+import { Account, Claim, Fact, Ground, Haunting, Hook, Lair, Site, Story } from "./legacy.ts";
 import { BuildingStyle, Weakness } from "./ruleset.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
@@ -439,6 +439,9 @@ export const CommunityBrief = createBrief(
       }),
       { description: "What divides people. Everybody there knows about it." },
     ),
+    knows: Type.Array(Fact, {
+      description: "What anybody there can tell, because it matters to them.",
+    }),
     told: Type.Array(Type.String(), {
       description: "The rumours and legends that people tell there. They are accounts, with briefs of their own.",
     }),
@@ -482,7 +485,28 @@ export const AncientSiteBrief = createBrief(
 );
 export type AncientSiteBrief = Type.Static<typeof AncientSiteBrief>;
 
+const { id: _hook, open: _open, needs, clues, ...hookPlan } = Hook.properties;
+
+export const HookBrief = createBrief(
+  "hook",
+  "What a generator of quests has to know.",
+  {
+    ...hookPlan,
+    facts: Type.Array(Fact, {
+      description: "What everybody there knows about it. If it is empty, somebody has to find out.",
+    }),
+  },
+  {
+    heard: Type.Array(Type.String(), {
+      description: "Accounts that could make somebody curious, but do not give it away.",
+    }),
+  },
+  { needs, clues },
+);
+export type HookBrief = Type.Static<typeof HookBrief>;
+
 export type Brief =
+  | HookBrief
   | SiteBrief
   | AccountBrief
   | ArtifactBrief

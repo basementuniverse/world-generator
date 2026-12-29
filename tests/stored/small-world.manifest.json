@@ -1,9 +1,9 @@
 {
   "files": [
     {
-      "bytes": 193119,
+      "bytes": 217329,
       "path": "briefs/accounts.ndjson",
-      "sha256": "a0e8fe063c91351c07205f138087f8e020381aa930bc41be49a591e01f059230"
+      "sha256": "9e7ad882a28c48c18a60cfa8475af8c1d712d1c42b83c3203e0ef67c212bc188"
     },
     {
       "bytes": 0,
@@ -16,9 +16,14 @@
       "sha256": "5e7e90d8f2ba505c6c0654a25aea93387c51cd74a50fd21eb3780bbcfba30f9e"
     },
     {
-      "bytes": 135350,
+      "bytes": 142991,
       "path": "briefs/communities.ndjson",
-      "sha256": "48413f76dd7e727b10e0bfe24ee0ca7048fb45be3e73b25b47e02c2509913793"
+      "sha256": "b62a5b83b2e12e9765e1a9c9527ada07ade507c50b4119003a91ffebf11866a3"
+    },
+    {
+      "bytes": 66089,
+      "path": "briefs/hooks.ndjson",
+      "sha256": "cfbb5557de1c9001b5261bc91a070992154a43b563ed8f2e060c927a52b20389"
     },
     {
       "bytes": 254414,
@@ -351,9 +356,9 @@
       "sha256": "1384f5fd1f0ebe2b129cb99af4233105a10280e7a6fdd9b6e936675dca001e24"
     },
     {
-      "bytes": 130639,
+      "bytes": 146798,
       "path": "legacy/accounts.ndjson",
-      "sha256": "6b2ec06a82f12155a7f65e2706c961ea8efbe8084d4d341fe8fe5fed006d3d7b"
+      "sha256": "7e8f6d95dd8a4e8bb66cc162ad49c400ee4d80a899604c79f92befe6bc50606b"
     },
     {
       "bytes": 1354,
@@ -364,6 +369,11 @@
       "bytes": 18137,
       "path": "legacy/grievances.ndjson",
       "sha256": "8a22875d5fd69b7958d8bee70a90465c70b020507c4ce3ee7629255a139f6096"
+    },
+    {
+      "bytes": 39628,
+      "path": "legacy/hooks.ndjson",
+      "sha256": "69a53e69d4df952381463d3bfdd5b0ec9ecfe5df1c79a6c13bedf8410ac33051"
     },
     {
       "bytes": 31595,
@@ -472,7 +482,7 @@
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.38.0",
+  "generatorVersion": "0.39.0",
   "grids": [
     {
       "columns": 64,
@@ -2124,5 +2134,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-pyugtrf5jx8"
+  "worldId": "world-uyiq80sr4sk"
 }

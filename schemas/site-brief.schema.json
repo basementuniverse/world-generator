@@ -802,7 +802,7 @@
             "type": "string"
           },
           "value": {
-            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
+            "description": "For `fighting`, it is the way that they fought, as named in the ruleset. For `remembered`, it is a `victory` or `defeat` in the battle that `with` names, or the `weapon` that it names. For `mark`, it is the mark of an artifact, and for `place` whether it is `lost` or `buried` at the site that `with` names. For `hiding`, it is the kind of the hidden feature that `with` names, where somebody is. For `deaths`, `people` and `count`, it is a number. For all others, it is what the event or record says.",
             "type": "string"
           },
           "with": {

@@ -7,6 +7,7 @@ import type {
   Organisation,
   Artifact,
   HistoryEvent,
+  Hook,
   Person,
   Power,
   Realm,
@@ -882,6 +883,77 @@ const reasonsToErr: Record<Account["omits"][number]["because"], string> = {
   hearsay: "nobody checked",
 };
 
+const tensions: Record<Hook["kind"], string> = {
+  haunting: "One of the dead does not rest",
+  lair: "Somebody dangerous moved in",
+  "lost-artifact": "Something precious was lost",
+  "captured-artifact": "Something precious was taken",
+  wanted: "Somebody is wanted",
+  "hidden-faith": "Some believe in secret",
+  quarrel: "A quarrel",
+  grievance: "A wrong that is not forgotten",
+  "foreign-rule": "A ruler nobody chose",
+  "disputed-war": "Two books that disagree",
+};
+
+/** What is still unresolved about something at the end of the history, and where to learn more. */
+export function createHooks(id: string, history: History, year: number, actions: Actions): Node[] {
+  if (year < history.years) return [];
+  const own = history.hooks.filter(
+    ({ about, settlement, sides }) =>
+      about === id || settlement === id || sides.some(({ who }) => who === id),
+  );
+  if (own.length === 0) return [];
+  const linkTo = (other: string) =>
+    createLink(history.names.get(other) ?? "unnamed", () => actions.open(other));
+  const linkToEvent = (event: string) => createLink("an event", () => actions.open(event));
+  /** A feature, a story or a grievance has neither a name nor a page. */
+  const show = (other: string): Child => (history.names.has(other) ? linkTo(other) : "one side");
+  const items = own.map(({ kind, about, sides, needs, clues }) =>
+    create(
+      "li",
+      "",
+      tensions[kind],
+      ...(history.names.has(about) && about !== id ? [": ", linkTo(about)] : []),
+      create(
+        "ul",
+        "plain",
+        ...sides.map(({ who, kind: group, wants }) =>
+          create(
+            "li",
+            "",
+            group ? toSentence(group) : show(who),
+            ` ${wants.startsWith("to-") ? "wants" : "wants:"} ${wants.replaceAll("-", " ")}`,
+          ),
+        ),
+        ...needs.map((fact) => {
+          const places = clues.filter((clue) => clue.fact === fact.id);
+          return create(
+            "li",
+            "",
+            ...describeFact(fact, linkTo, linkToEvent),
+            ". Known from ",
+            ...places
+              .slice(0, 3)
+              .flatMap(({ account, settlement, site }, i): Child[] => [
+                i > 0 ? ", " : "",
+                account === undefined ? "people" : linkToAccount(account),
+                " in ",
+                linkTo(settlement ?? site!),
+              ]),
+          );
+        }),
+      ),
+    ),
+  );
+  return [create("h3", "", "Unresolved"), create("ul", "plain", ...items)];
+
+  function linkToAccount(account: string) {
+    const known = history.accountById.get(account)!;
+    return createLink(nameAccount(known, history), () => actions.open(account));
+  }
+}
+
 /** The brief for a content generator, just as it is in the bundle. */
 export function createBriefView(brief: Brief): HTMLElement {
   return create(
@@ -920,6 +992,16 @@ function describeFact(
       return ["What people know ", it, ` by: ${words}`];
     case "place":
       return [it, value === "buried" ? " is in the grave at " : " was lost at ", linkTo(other!)];
+    case "hiding":
+      return [`Somebody hides in a ${words} at `, it];
+    case "quarrel":
+      return ["What people in ", it, ` quarrel about: ${words}`];
+    case "grievance":
+      return ["What ", it, " holds against ", linkTo(other!), `: ${words}`];
+    case "taken":
+      return [linkTo(other!), " took ", it, " by force"];
+    case "owner":
+      return [linkTo(other!), " has ", it, `, which they ${words}`];
     case "haunted":
       return ["The dead ", linkTo(other!), ` walks at `, it, `, as a ${words}`];
     case "dwellers":
