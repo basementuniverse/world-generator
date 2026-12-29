@@ -80,6 +80,7 @@ export function generateWorld(
     "languages/languages.ndjson": languages,
     "legacy/accounts.ndjson": legacy.accounts,
     "legacy/eras.ndjson": legacy.eras,
+    "legacy/stories.ndjson": legacy.stories,
     "legacy/grievances.ndjson": history.grievances,
     "legacy/tales.ndjson": history.tales,
     "records/ancient-sites.ndjson": history.ancientSites,

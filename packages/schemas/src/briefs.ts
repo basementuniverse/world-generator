@@ -1,7 +1,7 @@
 import Type, { type TProperties } from "typebox";
 import { Id } from "./common.ts";
 import { Artifact, HistoryDate, Person } from "./history.ts";
-import { Account, Claim, Fact, Haunting, Lair, Site } from "./legacy.ts";
+import { Account, Claim, Fact, Haunting, Lair, Site, Story } from "./legacy.ts";
 import { BuildingStyle, Weakness } from "./ruleset.ts";
 
 /** What every brief has. What it must and may say depends on the kind of thing that it describes. */
@@ -96,13 +96,17 @@ export const SiteBrief = createBrief(
     ),
     occupants: Type.Array(
       Type.Object({
-        kind: Type.String({ description: "As named in the ruleset, under `hauntings` or `dwellers`." }),
+        kind: Type.String({ description: "As named in the ruleset, under `hauntings`, `dwellers` or `stories`." }),
         sort: Type.Enum(["haunting", "people", "beast", "monster"]),
         person: Type.Optional(Haunting.properties.person),
         since: HistoryDate,
         count: Lair.properties.count,
         strength: Haunting.properties.strength,
         wields: Haunting.properties.wields,
+        story: Type.Optional(
+          Type.String({ description: "The local story that they belong to, if they hide there." }),
+        ),
+        wanted: Story.properties.groups.items.properties.wanted,
       }),
       { description: "Whoever or whatever is in it, apart from the dead who rest." },
     ),

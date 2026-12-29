@@ -28,6 +28,7 @@ import {
   type Settlement,
   type Organisation,
   type Site,
+  type Story,
   type Tale,
   type TradeLeg,
   type Treaty,
@@ -429,6 +430,7 @@ function showWorld(bundle: Bundle, manifest: Manifest | undefined): void {
     lines("legacy/tales.ndjson") as Tale[],
     lines("records/mines.ndjson") as Mine[],
     lines("legacy/eras.ndjson") as Era[],
+    lines("legacy/stories.ndjson") as Story[],
   );
   world.realms = realms.map(({ id }) => past.names.get(id) ?? "Unnamed");
   world.cultures = cultures.map(({ id }) => past.names.get(id) ?? "Unnamed");

@@ -141,10 +141,11 @@ test("an earlier year has the same sites, but nothing that came later", () => {
   expect(validateBundle(earlier).problems).toEqual([]);
   const expected = all
     .filter(({ built }) => built.year < YEAR)
-    .map(({ haunting, lair, legend, ended, ...site }) => {
+    .map(({ haunting, lair, legend, ended, features, ...site }) => {
       const { until, ...own } = lair ?? {};
       return {
         ...site,
+        features: features.filter(({ added }) => !added || added.year < YEAR),
         ...(ended && ended.year < YEAR && { ended }),
         ...(haunting && haunting.since.year < YEAR && { haunting }),
         ...(lair &&

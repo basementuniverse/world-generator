@@ -805,6 +805,105 @@ export const DwellerKind = Type.Object(
 );
 export type DwellerKind = Type.Static<typeof DwellerKind>;
 
+export const StoryKind = Type.Object(
+  {
+    id: Name,
+    begins: Type.Enum(["quarrel", "crime", "secret"], {
+      description:
+        "What sort of thing begins it. A `crime` makes its groups wanted, and nobody else knows of a `secret`.",
+    }),
+    in: Type.Enum(["settlement", "mine"], {
+      description: "Where its places are. If it is a `mine`, a settlement nearby is part of it.",
+    }),
+    after: Type.Array(Name, {
+      minItems: 1,
+      uniqueItems: true,
+      description:
+        "The types of world event that can lead to it, such as `famine`. It is in the same settlement, or somewhere in the same region.",
+    }),
+    later: Count("Years until it begins."),
+    lasts: Count("Years until it is over. What was built for it stays."),
+    people: Type.Optional(
+      Type.Object(
+        { least: Type.Integer({ minimum: 1 }), most: Type.Optional(Type.Integer({ minimum: 1 })) },
+        { ...strict, description: "How many people the settlement has to have." },
+      ),
+    ),
+    building: Type.Optional({ ...Name, description: "A building that it has to have." }),
+    chance: { ...Share, description: "How often such an event leads to it." },
+    apart: Type.Integer({
+      minimum: 0,
+      description: "Fewest years between two of this kind in one world.",
+    }),
+    what: Type.Array(
+      Type.Object(
+        {
+          id: Name,
+          description: Type.String({ minLength: 1, description: "What happened, in one sentence." }),
+          after: Type.Optional(
+            Type.Array(Name, {
+              minItems: 1,
+              description: "The only types of event that it fits. If this is left out, it fits all.",
+            }),
+          ),
+        },
+        strict,
+      ),
+      { minItems: 1, description: "What can begin it. One of them did." },
+    ),
+    features: Type.Array(
+      Type.Object(
+        {
+          id: { ...Name, description: "Its part in the story, such as `newer`." },
+          kind: { ...Name, description: "What it is, such as `tavern`." },
+          size: Type.Enum([...featureSizes]),
+          hidden: Type.Optional(
+            Type.Literal(true, { description: "Whether most people do not know that it is there." }),
+          ),
+          from: Type.Optional({
+            ...Name,
+            description: "The feature of this story that it is reached from.",
+          }),
+          closed: Type.Optional(Type.Array(Closure, { minItems: 1 })),
+        },
+        strict,
+      ),
+      { minItems: 1, description: "Places that have to exist because of it." },
+    ),
+    groups: Type.Optional(
+      Type.Array(
+        Type.Object(
+          {
+            kind: { ...Name, description: "Who they are, such as `smugglers`." },
+            in: { ...Name, description: "The feature of this story where they are." },
+            count: Count("How many there are."),
+            strength: Strengths,
+          },
+          strict,
+        ),
+      ),
+    ),
+    relation: Type.Optional(
+      Type.Object(
+        {
+          kind: { ...Name, description: "Such as `rivalry`." },
+          between: Type.Array(Name, {
+            minItems: 2,
+            maxItems: 2,
+            description: "Two features of this story.",
+          }),
+        },
+        strict,
+      ),
+    ),
+  },
+  {
+    ...strict,
+    description: "A pattern for something small that happens in one place, and never changes the wider history.",
+  },
+);
+export type StoryKind = Type.Static<typeof StoryKind>;
+
 export const ArtifactKind = Type.Object(
   {
     id: Name,
@@ -1305,6 +1404,7 @@ export const Ruleset = Type.Object(
     buildings: Type.Array(Building),
     artifacts: Type.Array(ArtifactKind),
     sites: Type.Array(SiteKind),
+    stories: Type.Array(StoryKind),
     marks: Type.Array(Mark),
     weaknesses: Type.Array(Weakness),
     hauntings: Type.Array(HauntingKind),

@@ -7,6 +7,7 @@ import type {
   Person,
   Ruleset,
   Site,
+  Story,
 } from "@world-generator/schemas";
 import { RandomStreams } from "../basics/random.ts";
 import { isBefore } from "../history/event-log.ts";
@@ -23,6 +24,7 @@ import { markArtifacts } from "./marks.ts";
 import { foundOrganisations } from "./organisations.ts";
 import { spreadRumours } from "./rumours.ts";
 import { buildSites } from "./sites.ts";
+import { tellStories } from "./stories.ts";
 import { writeOnWalls } from "./walls.ts";
 
 /** What a history left behind. */
@@ -36,6 +38,7 @@ export interface Legacy {
   organisations: Organisation[];
   accounts: Account[];
   eras: Era[];
+  stories: Story[];
 }
 
 /**
@@ -60,6 +63,7 @@ export function createLegacy(
   const known = [...history.events, ...built, ...haunted, ...settled];
   const byId = new Map(known.map((event) => [event.id, event]));
   findLegends(ruleset, history, sites, byId);
+  const local = tellStories(seed, years, ruleset, history, sites, streams);
   const { organisations, events: founded } = foundOrganisations(seed, ruleset, history);
   const library = createLibrary(seed, ruleset, history, organisations);
   const books = writeAccounts(seed, years, history, library, streams);
@@ -97,6 +101,7 @@ export function createLegacy(
       ...settled,
       ...books.events,
       ...lives.events,
+      ...local.events,
     ]),
     artifacts: history.artifacts.map((artifact) => {
       const { whereabouts } = artifact;
@@ -115,6 +120,7 @@ export function createLegacy(
     organisations,
     accounts: [...books.accounts, ...lives.accounts, ...walls, ...told],
     eras: findEras(seed, years, history),
+    stories: local.stories,
   };
 }
 

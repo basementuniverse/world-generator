@@ -2752,6 +2752,350 @@
       },
       "type": "array"
     },
+    "stories": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A pattern for something small that happens in one place, and never changes the wider history.",
+        "properties": {
+          "after": {
+            "description": "The types of world event that can lead to it, such as `famine`. It is in the same settlement, or somewhere in the same region.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "apart": {
+            "description": "Fewest years between two of this kind in one world.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "begins": {
+            "description": "What sort of thing begins it. A `crime` makes its groups wanted, and nobody else knows of a `secret`.",
+            "enum": [
+              "quarrel",
+              "crime",
+              "secret"
+            ]
+          },
+          "building": {
+            "description": "A building that it has to have.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "chance": {
+            "description": "How often such an event leads to it.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "features": {
+            "description": "Places that have to exist because of it.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "closed": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "opens": {
+                        "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                        "enum": [
+                          "force",
+                          "mechanism",
+                          "search"
+                        ]
+                      },
+                      "strength": {
+                        "additionalProperties": false,
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "with": {
+                        "description": "What closes the way, such as `stone-slab`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "with",
+                      "opens",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "from": {
+                  "description": "The feature of this story that it is reached from.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "hidden": {
+                  "const": true,
+                  "description": "Whether most people do not know that it is there.",
+                  "type": "boolean"
+                },
+                "id": {
+                  "description": "Its part in the story, such as `newer`.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "What it is, such as `tavern`.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "size": {
+                  "enum": [
+                    "small",
+                    "medium",
+                    "large"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "size"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "count": {
+                  "additionalProperties": false,
+                  "description": "How many there are.",
+                  "properties": {
+                    "least": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "most": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "type": "object"
+                },
+                "in": {
+                  "description": "The feature of this story where they are.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "Who they are, such as `smugglers`.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "strength": {
+                  "additionalProperties": false,
+                  "description": "How strong it can be, compared with others in the same world.",
+                  "properties": {
+                    "least": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "most": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "kind",
+                "in",
+                "count",
+                "strength"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "in": {
+            "description": "Where its places are. If it is a `mine`, a settlement nearby is part of it.",
+            "enum": [
+              "settlement",
+              "mine"
+            ]
+          },
+          "lasts": {
+            "additionalProperties": false,
+            "description": "Years until it is over. What was built for it stays.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "later": {
+            "additionalProperties": false,
+            "description": "Years until it begins.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "people": {
+            "additionalProperties": false,
+            "description": "How many people the settlement has to have.",
+            "properties": {
+              "least": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least"
+            ],
+            "type": "object"
+          },
+          "relation": {
+            "additionalProperties": false,
+            "properties": {
+              "between": {
+                "description": "Two features of this story.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "kind": {
+                "description": "Such as `rivalry`.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "between"
+            ],
+            "type": "object"
+          },
+          "what": {
+            "description": "What can begin it. One of them did.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "after": {
+                  "description": "The only types of event that it fits. If this is left out, it fits all.",
+                  "items": {
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "description": {
+                  "description": "What happened, in one sentence.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "id": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "description"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "begins",
+          "in",
+          "after",
+          "later",
+          "lasts",
+          "chance",
+          "apart",
+          "what",
+          "features"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
     "styles": {
       "items": {
         "additionalProperties": false,
@@ -2974,6 +3318,7 @@
     "buildings",
     "artifacts",
     "sites",
+    "stories",
     "marks",
     "weaknesses",
     "hauntings",

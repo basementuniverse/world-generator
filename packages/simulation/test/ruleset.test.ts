@@ -189,6 +189,21 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
     `needs a kind of artifact "teapot"`,
   ],
   [
+    "a rivalry with something that is not in the story",
+    ({ stories }) => (stories[0]!.relation!.between[1] = "harbour"),
+    `needs a feature "harbour"`,
+  ],
+  [
+    "a story in which nothing fits what led to it",
+    ({ stories }) => stories[0]!.after.push("eclipse"),
+    `nothing that can happen after "eclipse"`,
+  ],
+  [
+    "a crime that nobody committed",
+    ({ stories }) => (stories.find(({ begins }) => begins === "crime")!.groups = []),
+    "needs somebody who did it",
+  ],
+  [
     "a ruin with a mural",
     ({ sites }) => (sites.find(({ purpose }) => purpose === "ruin")!.features[0]!.shows = "mural"),
     "cannot have inscriptions or murals",

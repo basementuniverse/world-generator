@@ -23,6 +23,7 @@ import type {
   Ruleset,
   Settlement,
   Site,
+  Story,
   Tale,
   TradeLeg,
   Treaty,
@@ -54,6 +55,7 @@ export interface History {
   magic: readonly Magic[];
   mines: readonly Mine[];
   eras: readonly Era[];
+  stories: readonly Story[];
   /** The truth about something, and what people say, by what it is about. */
   taleOf: ReadonlyMap<string, Tale>;
   personById: ReadonlyMap<string, Person>;
@@ -168,6 +170,7 @@ export function readHistory(
   tales: readonly Tale[] = [],
   mines: readonly Mine[] = [],
   eras: readonly Era[] = [],
+  stories: readonly Story[] = [],
 ): History {
   const eventsOf = new Map<string, HistoryEvent[]>();
   for (const event of events) {
@@ -205,6 +208,7 @@ export function readHistory(
     magic,
     mines,
     eras,
+    stories,
     taleOf: new Map(tales.map((tale) => [tale.about, tale])),
     personById: byId(persons),
     eventsOf,
@@ -634,6 +638,10 @@ export function describeEvent(event: HistoryEvent, names: Names): string {
       return `${nameIn("site", "A road")} is no longer used`;
     case "lair":
       return `${toSentence(outcome["kind"])} move into ${nameIn("site", "an empty place")}`;
+    case "quarrel":
+    case "crime":
+    case "secret":
+      return `${toSentence(outcome["story"])} in ${nameIn("settlement", "a settlement")}`;
     case "haunting":
       return `${nameIn("person", "Someone")} begins to haunt their tomb`;
     case "organisation-founding":
@@ -861,6 +869,7 @@ export function describeOutcome({ type, outcome }: HistoryEvent): string {
   // Its label says it all.
   if (["discovery", "turn-of-fortune", "ancient", "special", "lair", "road-loss"].includes(type))
     return "";
+  if (["quarrel", "crime", "secret"].includes(type)) return toWords(outcome["what"]);
   if (type === "ancient-site-found") return `ancient ${toWords(outcome["found"])}`;
   if (type === "alliance" && outcome["reason"] === "family") return "between related families";
   const count = (name: string) => Number(outcome[name] ?? 0).toLocaleString("en-GB");

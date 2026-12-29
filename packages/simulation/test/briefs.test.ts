@@ -116,9 +116,9 @@ test("the brief of a site has everything that its record says about the place", 
     expect(must.legend).toEqual(legend);
     if (haunting) continue;
     const living = lair && !lair.until ? [lair] : [];
-    expect(must.occupants.map(({ kind, count }) => ({ kind, count }))).toEqual(
-      living.map(({ kind, count }) => ({ kind, count })),
-    );
+    expect(
+      must.occupants.filter(({ story }) => !story).map(({ kind, count }) => ({ kind, count })),
+    ).toEqual(living.map(({ kind, count }) => ({ kind, count })));
     if (living.length === 0) continue;
     expect(must.condition).toBe("occupied");
     expect(may.placement.map(({ kind }) => kind)).toContain(lair!.kind);

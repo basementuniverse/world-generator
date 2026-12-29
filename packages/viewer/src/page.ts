@@ -14,6 +14,7 @@ import type {
   Ruleset,
   Settlement,
   Site,
+  Story,
   Tale,
   Treaty,
   War,
@@ -244,6 +245,7 @@ export function createSettlementPage(
     (kind === "rumour" || kind === "legend") &&
     copies.some(({ settlement, lost }) => settlement === id && !(lost && lost.year <= year));
   rows.push(...createToldRow(isTalk, history, year, actions));
+  rows.push(...createStoryRow((story) => story.settlement === id, history, year, actions));
   const seated = history.organisations.filter(
     ({ seat, founded }) => seat === id && founded.year <= year,
   );
@@ -524,6 +526,9 @@ export function createSitePage(
   const list = (items: readonly Child[][]) =>
     create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
   const haunting = site.haunting && site.haunting.since.year <= year ? site.haunting : undefined;
+  const hidden = history.stories
+    .filter((own) => own.site === id && own.began.year <= year)
+    .find((own) => !(own.ended && own.ended.year <= year))?.groups[0];
   const state =
     built.year > year
       ? `Not there until year ${built.year}`
@@ -533,7 +538,9 @@ export function createSitePage(
           ? `Haunted since year ${haunting.since.year}`
           : hasLair(site, year)
             ? `${toSentence(lair!.kind)} live here since year ${lair!.since.year}`
-            : "Nothing stirs here";
+            : hidden
+              ? `${toSentence(hidden.kind.replaceAll("-", " "))} hide here`
+              : "Nothing stirs here";
   // Nobody builds a battlefield or a den.
   const isBuilt = site.style !== undefined || person !== undefined;
   const rows: [string, Child][] = [
@@ -594,11 +601,13 @@ export function createSitePage(
       ),
     ]);
   }
+  const ownFeatures = features.filter(({ added }) => !added || added.year <= year);
   rows.push([
     "Has",
     list(
-      features.map(({ kind, count, closed, trap, holds }) => [
+      ownFeatures.map(({ kind, count, closed, trap, holds, added }) => [
         count > 1 ? `${toSentence(kind)} (${count})` : toSentence(kind),
+        ...(added ? [` from year ${added.year}`] : []),
         ...(closed ? [`, closed by: ${closed.with.replaceAll("-", " ")}`] : []),
         ...(trap ? [`, with a trap: ${trap.does.replaceAll("-", " ")}`] : []),
         ...holds.flatMap((other, i) => [i === 0 ? ", with " : " and ", linkTo(other)]),
@@ -608,6 +617,7 @@ export function createSitePage(
   const isAboutIt = ({ about, copies }: Account) =>
     about === id || copies.some((copy) => copy.site === id);
   rows.push(...createToldRow(isAboutIt, history, year, actions));
+  rows.push(...createStoryRow((story) => story.site === id, history, year, actions, true));
   if (lair && lair.since.year <= year) {
     const until = lair.until && lair.until.year <= year ? ` until year ${lair.until.year}` : "";
     rows.push([
@@ -736,6 +746,43 @@ function createToldRow(
     ),
   );
   return [["What people say", create("ul", "plain", ...items)]];
+}
+
+/** The local stories of a place, for its page, with the places and people that they add. */
+function createStoryRow(
+  isHere: (story: Story) => boolean,
+  history: History,
+  year: number,
+  actions: Actions,
+  isSite = false,
+): [string, Child][] {
+  const told = history.stories.filter((story) => isHere(story) && story.began.year <= year);
+  if (told.length === 0) return [];
+  const items = told.map(({ kind, beginning, began, ended, features, groups, site }) => {
+    const event = history.eventById.get(beginning)!;
+    const isOver = ended !== undefined && ended.year <= year;
+    const what = String(event.outcome["what"]).replaceAll("-", " ");
+    const kinds = features.map((own) => own.kind.replaceAll("-", " "));
+    const places = [...new Set(kinds)].map((own) => {
+      const count = kinds.filter((other) => other === own).length;
+      return count > 1 ? `${own} (${count})` : own;
+    });
+    const who = groups.map(
+      (group) =>
+        `, ${group.count} ${group.kind.replaceAll("-", " ")}${group.wanted ? " who are wanted" : ""}`,
+    );
+    return create(
+      "li",
+      "",
+      createLink(toSentence(kind), () => actions.openEvent(event)),
+      `: ${what}, year ${began.year}${isOver ? ` to ${ended.year}` : ""}. ${toSentence(places.join(", "))}`,
+      ...(isOver ? [] : who),
+      ...(site === undefined || isSite
+        ? []
+        : [", in ", createLink(history.names.get(site) ?? "a mine", () => actions.open(site))]),
+    );
+  });
+  return [["Local stories", create("ul", "plain", ...items)]];
 }
 
 /** Everything that is known about a book, an inscription or a rumour. */

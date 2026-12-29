@@ -3,6 +3,7 @@ import type {
   AncientSite,
   Magic,
   Mine,
+  Story,
   Tale,
   Artifact,
   Culture,
@@ -64,6 +65,7 @@ const ROADS = "records/roads.ndjson";
 const PLACES = "land/places.ndjson";
 const ANCIENT_SITES = "records/ancient-sites.ndjson";
 const MINES = "records/mines.ndjson";
+const STORIES = "legacy/stories.ndjson";
 const ERAS = "legacy/eras.ndjson";
 const TALES = "legacy/tales.ndjson";
 const MAGIC = "records/magic.ndjson";
@@ -107,6 +109,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
   const mines = read<Mine>(MINES);
   const tales = read<Tale>(TALES);
   const eras = read<Era>(ERAS);
+  const stories = read<Story>(STORIES);
   const magic = read<Magic>(MAGIC);
   const places = read<{ id: string }>(PLACES);
   return [
@@ -188,6 +191,9 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
     ...(events && settlements && people && artifacts && sites && mines
       ? checkSites(events, settlements, people, artifacts, sites, mines)
       : []),
+    ...(events && settlements && sites && stories
+      ? checkStories(events, settlements, sites, stories)
+      : []),
     ...(events && settlements && organisations
       ? checkOrganisations(events, settlements, organisations)
       : []),
@@ -220,6 +226,7 @@ export function checkRequirements(bundle: Bundle, manifest: Manifest): Problem[]
             ...(lakes ?? []),
             ...(mines ?? []),
             ...(powers ?? []),
+            ...(stories ?? []),
             ...accounts,
           ].map(({ id }) => id),
           names,
@@ -990,6 +997,70 @@ function checkSites(
   }
   for (const other of inside) {
     problems.push({ path: SITES, message: `holds ${other.replace(" ", ", which is not in ")}` });
+  }
+  return problems;
+}
+
+/** Stories happen where somebody lives, for a reason, and what they add to a site is there. */
+export function checkStories(
+  events: readonly HistoryEvent[],
+  settlements: readonly Settlement[],
+  sites: readonly Site[],
+  stories: readonly Story[],
+): Problem[] {
+  const problems: Problem[] = [];
+  const byId = mapOf(events);
+  const towns = mapOf(settlements);
+  const places = mapOf(sites);
+  const added = new Map(
+    sites.flatMap(({ id, features }) =>
+      features.flatMap((own) =>
+        own.added ? [[own.id, { site: id, date: own.added }] as const] : [],
+      ),
+    ),
+  );
+  for (const { id, settlement, site, began, ended, features, groups, ...own } of stories) {
+    const report = (message: string) =>
+      problems.push({ path: STORIES, message: `${id} ${message}` });
+    const event = byId.get(own.beginning);
+    const isAgreed =
+      event?.scope === "local" &&
+      event.causes.length > 0 &&
+      isSameDate(event.date, began) &&
+      event.place.settlement === settlement &&
+      event.place.site === site;
+    if (!isAgreed) report("does not agree with its beginning");
+    const town = towns.get(settlement);
+    if (!town || isBefore(began, town.founded)) report(`is in ${settlement} before anybody was`);
+    const last = town?.abandoned;
+    if (last && (!ended || isBefore(last, ended))) report(`goes on when ${settlement} is a ruin`);
+    if (ended && !isBefore(began, ended)) report("was over before it began");
+    if (site !== undefined && !places.has(site)) report(`is in ${site}, which does not exist`);
+    const known = new Set(features.map((feature) => feature.id));
+    for (const { id: feature, from } of features) {
+      const { site: other, date } = added.get(feature) ?? {};
+      added.delete(feature);
+      if (other !== site || (site !== undefined && !isSameDate(date, began))) {
+        report(`does not have ${feature} where it is`);
+      }
+      const isThere =
+        from === undefined ||
+        known.has(from) ||
+        places.get(site ?? "")?.features.some((way) => way.id === from);
+      if (!isThere) report(`has no way to ${feature}`);
+    }
+    for (const place of [
+      ...groups.map(({ feature }) => feature),
+      ...(own.relation?.between ?? []),
+    ]) {
+      if (!known.has(place)) report(`has no ${place}`);
+    }
+    for (const { wanted } of groups) {
+      if (wanted && !byId.has(wanted.for)) report("has somebody who is wanted for nothing");
+    }
+  }
+  for (const [feature, { site }] of added) {
+    problems.push({ path: SITES, message: `${site} has ${feature}, which belongs to no story` });
   }
   return problems;
 }

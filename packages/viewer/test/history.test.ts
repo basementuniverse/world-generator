@@ -229,6 +229,17 @@ test("a special event is named after its entry in the ruleset, and what it is ab
   expect(describeEvent(event, new Map())).toBe("Great gate");
 });
 
+test("a local story is named after its entry in the ruleset, and what began it", () => {
+  const event = makeEvent("a", 100, {
+    type: "quarrel",
+    scope: "local",
+    participants: [{ id: "town-a", role: "settlement" }],
+    outcome: { story: "rival-taverns", what: "stolen-cook" },
+  });
+  expect(describeEvent(event, new Map([["town-a", "Oakford"]]))).toBe("Rival taverns in Oakford");
+  expect(describeOutcome(event)).toBe("stolen cook");
+});
+
 test("the history links settlements with their events", () => {
   const events = [
     makeEvent("a", 1),
