@@ -1,99 +1,159 @@
 {
   "files": [
     {
-      "bytes": 79971,
+      "bytes": 69566,
       "path": "briefs/accounts.ndjson",
-      "sha256": "f85d931b4b1b89cbd07ff65639ea6de5ede31edc8f9c15d970720f7d11d5ea5b"
+      "sha256": "4140ee3147f2a488eb655e5c7ed83349c45a15493f34fcc987b95c3a7c2e3e37"
     },
     {
-      "bytes": 39599,
+      "bytes": 52632,
       "path": "briefs/artifacts.ndjson",
-      "sha256": "3992d14de57393549eef2e4d638ee64e8bb4da426c0cd4c1e15a180634871394"
+      "sha256": "93a943da07e262b8b35f5acc9726f95d5da96b430196daee84e59db98c77f3f5"
     },
     {
-      "bytes": 267883,
+      "bytes": 282009,
       "path": "briefs/people.ndjson",
-      "sha256": "10233cd35b886e27dbad671137e7850e02a31fb3b98b1791985066976a8b2e65"
+      "sha256": "33ed197a5437c71facdfc0f3396e9319415333c36111bec4afdf7687154d9bdc"
     },
     {
-      "bytes": 49072,
+      "bytes": 65416,
       "path": "briefs/sites.ndjson",
-      "sha256": "7607db9b019f5b72d2e3895f2c6c7f68c43e8a37dc32f8224de4ca753159a4e2"
+      "sha256": "6546a9f341ae4b4b100edbc4e627408ec21815b708bcee37890e6daf709adf7a"
     },
     {
-      "bytes": 1037986,
+      "bytes": 1086120,
       "path": "history/events.ndjson",
-      "sha256": "d4a5cc1cbdf003489a0f077d92e35a70db08cda5b005a7a7c44801286ae1483a"
+      "sha256": "3ecded8f493a69fecc5b6e511f9bd30f8a02ad9276b0a71ce46631b66534191f"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/control.bin",
-      "sha256": "6173b0334e23085ee79fe8a834a9110a4fab0c55d6af6627f5be8c3da75fdd31"
+      "sha256": "5b4742b3a98e69ed23336405354bc1167850a65c2b5ce4662a727354c124e0ba"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/culture-dwarves.bin",
-      "sha256": "997a1e662f80d03c69c80cbcb248a87d4a8f05ba805999b4fe02e1510797f1af"
+      "sha256": "c3d3829341902b2280459897de5fd4ea395b71cbea36833eade9e410ba1f4947"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/culture-elves.bin",
+      "sha256": "c3d572a3b3f8aabc8cbf7d8ce5c07f9fb0bde4f3f2e633c8a43e8be225d17d86"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/culture-goblins.bin",
+      "sha256": "905c4c6f3198d5d22b1837c5eaf6044cf5906f23960a0190f9cfb289a6a45272"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/culture-halflings.bin",
+      "sha256": "b7ca8c7a7a9e0a480b9123e261fcbf2ba95d1ed1e57a8af3e3165608817a3e82"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/culture-humans.bin",
-      "sha256": "5e85ec0c008cd3f35efb871737dee59e9334fe7fd0d7c4f5cfaeab4f95041684"
+      "sha256": "e540e9a57cb1eb8199a34c63bec3eacac3106d97ba28e10fb83345c71ad1a88f"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/culture-orcs.bin",
+      "sha256": "30c6108e93e31f45e5d1e2a67d60be4191bdb2baf2c10257ccd093d331793d18"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/forest.bin",
-      "sha256": "0211e699cb865d7a4a1378da796561418dc5c5ee7537fdc1d29021e47552e5cc"
+      "sha256": "29ae8700b5a21c53cabe67e0c3343ec145042f0c1f51752c0ae7d263b05fdbf9"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/harvest.bin",
-      "sha256": "381560d7f16a6399b1afafc6257464e3e6599dbf3638892327523679418c7cf3"
+      "sha256": "9db5a8e423ff269d5a0827b1a12f0b8fc2b82c0bde62fa252678b254c82386aa"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/hunger.bin",
-      "sha256": "ab46825a81dd12611b0b59dc196d1188f212b6e39a8df93673ed514e9a58c056"
+      "sha256": "671fe418f850b04ed31612b5e19e19ac5f3e4075c959bac6640e4f5e22303eaf"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-farming.bin",
-      "sha256": "d4615626a5823dd128f1a6fb7475e3a425932986092526903ab658476dfbc531"
+      "sha256": "d6f34785861691c7f62b7db059a7a3e7169b8b39a50fa5effa41205bd788890f"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-masonry.bin",
-      "sha256": "16886692d47af3e08dcfc4a016b399c59dec1588013dc388a411167423eb7154"
+      "sha256": "8c386552e28334eacfd2041cf8424736feaebbbb523d072be6081dbd289b358f"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-metalworking.bin",
-      "sha256": "689d39eb49d142d49ca1e7b71d72d9c980fc3d2a80bf4a44f1baea912edf3f67"
+      "sha256": "df1d5563e99efa1891e0291b3b1fa606834ce4bb93e80d78fe03e32491c5207e"
     },
     {
       "bytes": 126976,
       "path": "history/snapshots/knowledge-seafaring.bin",
-      "sha256": "e856f85a24eac14603b001fdaaf7373caf2ff27423aacefde40cfe1319c4ffb8"
+      "sha256": "3f4627c73eb8994acb13cdb4aecbae800e6413e33403f8c50bd64ad70a38e3e8"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-dwarves.bin",
-      "sha256": "265250585d74fa92e7a7539a22f25adf05cfede0e6acb211e1c11e007bfb4657"
+      "sha256": "0f9cbabcd26ae835779334844b24dfe03efac0298efc75f17834ee546849af01"
+    },
+    {
+      "bytes": 507904,
+      "path": "history/snapshots/population-elves.bin",
+      "sha256": "5d5876d20264e1c8add0856a0ba16d0b551d9e0e2f0572b5f1a38ec48ce76ae3"
+    },
+    {
+      "bytes": 507904,
+      "path": "history/snapshots/population-goblins.bin",
+      "sha256": "d794507ed0e32e5a8d83c10d7ca96360ff02b61d8f9add087b102901b3e50eaf"
+    },
+    {
+      "bytes": 507904,
+      "path": "history/snapshots/population-halflings.bin",
+      "sha256": "9cf1f6426a097ab54993b2f58df5b1ee56d50735585c22aaae0944a955014830"
     },
     {
       "bytes": 507904,
       "path": "history/snapshots/population-humans.bin",
-      "sha256": "ff55b9660ca3ecf02573f8d0e30d18d2982d7d264a6ca511c1b387e96afbfc65"
+      "sha256": "b302c8654596bd495b32e7ba2d44241464e7c9db588a2edb21034dcff75e4f37"
+    },
+    {
+      "bytes": 507904,
+      "path": "history/snapshots/population-orcs.bin",
+      "sha256": "e8c095bb67e88987e140aaf56717783893dd682f6c510a5aac7b23ef7aa21bab"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/religion-dwarves.bin",
-      "sha256": "fc0143774d351e9cb85617af8b479c154dae952b07aff98d0375fcd59d715c35"
+      "sha256": "3967d9c652a6c40fae36e2db4a6436728f6f09d1a543f37eab9c13c939e618c9"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/religion-elves.bin",
+      "sha256": "eaf856e9a4460f680668369df9eb72e2a90d6c43fc18b20407c0605ff32bac50"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/religion-goblins.bin",
+      "sha256": "a044268b7eb968b905365f9270860b032f8356e9ddd3fc359d87a0766d17a844"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/religion-halflings.bin",
+      "sha256": "910e798fc960b6238c87473aeaab27f7c0cdd8d4a224f859211a40bf904e65ee"
     },
     {
       "bytes": 253952,
       "path": "history/snapshots/religion-humans.bin",
-      "sha256": "1f4688932a550f41874a2553c4c6377d7e6266b54d6521a986d39cb4cc758f38"
+      "sha256": "d1998987c4fb60c255b2c6310ca4cdfd29304f87825dfd88beb7c9febd0ddd43"
+    },
+    {
+      "bytes": 253952,
+      "path": "history/snapshots/religion-orcs.bin",
+      "sha256": "f1267864573a0721f78185036396225139dbcd6c5c081e22da57ff4d49647e31"
     },
     {
       "bytes": 148706,
@@ -122,8 +182,28 @@
     },
     {
       "bytes": 4096,
+      "path": "land/homes/elves.bin",
+      "sha256": "ad1af6cdf323a200a7a29505730380da541ed2a0551bc3c53258947068165405"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/homes/goblins.bin",
+      "sha256": "581ffccbdb0928cb80012c75220b13f2a91cb700888232259daefea3a0f77c24"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/homes/halflings.bin",
+      "sha256": "ea0905dd219f54ec926d5a983f0994e30e6c401bcda631779dddf8d0fdec9790"
+    },
+    {
+      "bytes": 4096,
       "path": "land/homes/humans.bin",
       "sha256": "838852335ff203f76de3bed2b50cc6242da8fadf2696f35a4846c2d78a8ba3de"
+    },
+    {
+      "bytes": 4096,
+      "path": "land/homes/orcs.bin",
+      "sha256": "a5e282e866223b062e7c302afd3c9967df2543679c80f1b54c40fc3264f65ee4"
     },
     {
       "bytes": 44376,
@@ -251,24 +331,24 @@
       "sha256": "211d55ce623f25d51ed6d8569c6c955e009797abe5baeb559d95c8c488906aae"
     },
     {
-      "bytes": 35481,
+      "bytes": 41980,
       "path": "languages/languages.ndjson",
-      "sha256": "3ce6507c38ec2e3acff5fd7b9902e6e0c2c0944dab1cb10b6082c128e8f29536"
+      "sha256": "17d01f764c7ccf4a30254518097fc26c08d4d57e8ac8db86e07fe4bedb50b599"
     },
     {
-      "bytes": 52415,
+      "bytes": 45670,
       "path": "legacy/accounts.ndjson",
-      "sha256": "beb804a9c2a2d3c48bf8c57f98cea8847db78aaf41d5013193f513834518a935"
+      "sha256": "438c00c975ddef926fa7bae45b61d370f7eca8de4257ed20c15e92c51e173304"
     },
     {
-      "bytes": 524,
+      "bytes": 277,
       "path": "legacy/eras.ndjson",
-      "sha256": "60de5e5823e4678eb369c8cdfd2ea19acab18c3116d726d27b85528147b2c805"
+      "sha256": "c39dd53de285d51af9a8a29ad219cdbaf22a81337b9c70e5e47d267b0d3adbb6"
     },
     {
-      "bytes": 26668,
+      "bytes": 21501,
       "path": "legacy/grievances.ndjson",
-      "sha256": "1a7a5d03d3e7c2122f5cb30efa053396a056d6cc7f58127f9b78b915b51c6695"
+      "sha256": "f9816b1b3d1a83aaca94afeee334a2d88e208da34903cb6af066acdf21d521d6"
     },
     {
       "bytes": 0,
@@ -276,14 +356,14 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "bytes": 385700,
+      "bytes": 364786,
       "path": "maps/index.ndjson",
-      "sha256": "755bebb1626d48c26182540a47da6f570d100c867b25462e37d6730f44b15d88"
+      "sha256": "62a9ccb92efe9541081105c83d2b726dcf93a860b733df64846a98b821f5c58d"
     },
     {
-      "bytes": 150008,
+      "bytes": 152943,
       "path": "names/names.ndjson",
-      "sha256": "1b12c593c1b566802a4b2c40c1eab16b037655841c07bf7d9c5dac3f212d450d"
+      "sha256": "21417fd21f78af10971c7ed48ca98be28886f7f232bdba7b8f0d3cc134e2343d"
     },
     {
       "bytes": 0,
@@ -291,14 +371,14 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "bytes": 21344,
+      "bytes": 27993,
       "path": "records/artifacts.ndjson",
-      "sha256": "e56b14b9fdc8ba8886d0da54ec0bce72f413a237d5d38fce0a460fdcf609285a"
+      "sha256": "1e1a719edec6c3486f38dc1eeda4540e61c726d8dee9bd351a2e75e52e11dc53"
     },
     {
-      "bytes": 7654,
+      "bytes": 13315,
       "path": "records/cultures.ndjson",
-      "sha256": "c741bb58e8aaed08bc30d5941d1aa526bdfebea7ad06eb7a1e7dbab4991c73e1"
+      "sha256": "70b93762dc68b1ac750b8f42e5d827d2b365965f4663330b87af4dce1e670e36"
     },
     {
       "bytes": 0,
@@ -306,73 +386,73 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "bytes": 1263,
+      "bytes": 996,
       "path": "records/mines.ndjson",
-      "sha256": "85821597959ebbfd46b99eedf89f3e4896338605b73370cab3602ce696141bef"
+      "sha256": "06b4102b908500794fa2b54c279054d386272286b9d0ddd083d7e3efe62f78c7"
     },
     {
-      "bytes": 16749,
+      "bytes": 8619,
       "path": "records/organisations.ndjson",
-      "sha256": "727efca5aef4e52b9283512509f1f96498ffc2cd383d1bbe8900b0806ba8925d"
+      "sha256": "93a9e9341ce780a43fa864a041ba8f4a491b97cb7c96eae7056e7a22a708cd5c"
     },
     {
-      "bytes": 310795,
+      "bytes": 332838,
       "path": "records/people.ndjson",
-      "sha256": "7a9da69831ca65ddacdaef0ad5a055538443f4c0854c7d91cf745cfea783f85f"
+      "sha256": "2de2d8c8c50266983e496e9b2c378838273d39a07fefffa4bf93f4cdaaf9408f"
     },
     {
-      "bytes": 415,
+      "bytes": 828,
       "path": "records/powers.ndjson",
-      "sha256": "523b2dc4323e488057e8d0e626b79c7f2798afe00b5be0aa59368af5421717a5"
+      "sha256": "05dfd6428921386f5b62b6cbcd4b230cedf74f4d38033ccda075aeab40436b57"
     },
     {
-      "bytes": 34071,
+      "bytes": 30268,
       "path": "records/realms.ndjson",
-      "sha256": "20845c1fc41a3637d1bad900845bd79f486284bd8f753da1e886dedd05cb3c67"
+      "sha256": "173bf547619c405478c1a677a62d055b332ee07aa7c1c0bc75fbf90626afb68c"
     },
     {
-      "bytes": 4015,
+      "bytes": 10216,
       "path": "records/religions.ndjson",
-      "sha256": "02e0abbce0de68872ac86e6017961085f453034044d49e482e59ab743768a321"
+      "sha256": "47b31b49867e06c488c6d57569901967671afce0e25eeaed75d6f5955820dace"
     },
     {
-      "bytes": 71415,
+      "bytes": 58015,
       "path": "records/roads.ndjson",
-      "sha256": "68c078d089a1b4ce5dbe7e0317ff7921a15c6eb38ebcacd220b34c7cfec55c77"
+      "sha256": "1d6baa53976109741a196d0165d3c19fb6a0086988510f49477474b56452253b"
     },
     {
-      "bytes": 157036,
+      "bytes": 213002,
       "path": "records/routes.ndjson",
-      "sha256": "94d69283471fdd9cf3eabb29669293452feb1987324fe591d2706bfb7bda0b88"
+      "sha256": "17991fe5bae2c03144cae95cba89939ad6102f41a1216b847223e72ebd1e90b9"
     },
     {
-      "bytes": 190851,
+      "bytes": 159552,
       "path": "records/settlements.ndjson",
-      "sha256": "6e252825ae802646097e465beaf12815680ebc6157194fa212ce570124a6fd6a"
+      "sha256": "032faa6558d7eff149467841a30842631754d99e61dafc85208a8ed0c410cadc"
     },
     {
-      "bytes": 25331,
+      "bytes": 34300,
       "path": "records/sites.ndjson",
-      "sha256": "a805918147f7821f7d547f8728a835df0101bc044a46503921f3140cd475afc3"
+      "sha256": "6d40d817456b7e07bcff7d03a3f824c1647ce30aca45ac1143cf8413944258af"
     },
     {
-      "bytes": 8487,
+      "bytes": 4524,
       "path": "records/treaties.ndjson",
-      "sha256": "073b770e8cefeb6f1815c61789fedb3af521be52f8a5d0cb8b86d171dbad2f8f"
+      "sha256": "a696b239601a3fa8daa5ce60744135898fbad4a0ce8b93b00f2b9fbfe3840307"
     },
     {
-      "bytes": 21129,
+      "bytes": 22105,
       "path": "records/wars.ndjson",
-      "sha256": "d90fd465abe8939c7c37075cbe3f5453a3f6e7d42fae970c0f3befe136148aa1"
+      "sha256": "ac4f5e59744683a1c2601a98f58cc22a2ae06bdb28972f43cfbb6caf6a5737a3"
     },
     {
-      "bytes": 90192,
+      "bytes": 146232,
       "path": "ruleset.json",
-      "sha256": "318cd746170bf42d073f794c97cbd7af9ed1762bbf038d2f5421106dbd574f27"
+      "sha256": "02080f64fb58ad0930fba080becfbf209f9c81d8914da46e78f514a3eb91c5f1"
     }
   ],
   "formatVersion": 0,
-  "generatorVersion": "0.32.0",
+  "generatorVersion": "0.33.0",
   "grids": [
     {
       "columns": 64,
@@ -468,6 +548,144 @@
     },
     {
       "columns": 64,
+      "layer": "culture-elves",
+      "meaning": "The culture of this people in the history cell, as a line in `records/cultures.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/culture-elves.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "culture-goblins",
+      "meaning": "The culture of this people in the history cell, as a line in `records/cultures.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/culture-goblins.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "culture-halflings",
+      "meaning": "The culture of this people in the history cell, as a line in `records/cultures.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/culture-halflings.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
       "layer": "culture-humans",
       "meaning": "The culture of this people in the history cell, as a line in `records/cultures.ndjson`, counted from 1. It is 0 where none of them live.",
       "numberType": "uint16",
@@ -476,6 +694,52 @@
         "y": 5000
       },
       "path": "history/snapshots/culture-humans.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "culture-orcs",
+      "meaning": "The culture of this people in the history cell, as a line in `records/cultures.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/culture-orcs.bin",
       "rows": 64,
       "spacing": 10000,
       "years": [
@@ -889,6 +1153,144 @@
     },
     {
       "columns": 64,
+      "layer": "population-elves",
+      "meaning": "The number of this people in the history cell.",
+      "numberType": "uint32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/population-elves.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "population-goblins",
+      "meaning": "The number of this people in the history cell.",
+      "numberType": "uint32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/population-goblins.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "population-halflings",
+      "meaning": "The number of this people in the history cell.",
+      "numberType": "uint32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/population-halflings.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
       "layer": "population-humans",
       "meaning": "The number of this people in the history cell.",
       "numberType": "uint32",
@@ -897,6 +1299,52 @@
         "y": 5000
       },
       "path": "history/snapshots/population-humans.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "population-orcs",
+      "meaning": "The number of this people in the history cell.",
+      "numberType": "uint32",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/population-orcs.bin",
       "rows": 64,
       "spacing": 10000,
       "years": [
@@ -981,6 +1429,144 @@
     },
     {
       "columns": 64,
+      "layer": "religion-elves",
+      "meaning": "The religion of this people in the history cell, as a line in `records/religions.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/religion-elves.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "religion-goblins",
+      "meaning": "The religion of this people in the history cell, as a line in `records/religions.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/religion-goblins.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "religion-halflings",
+      "meaning": "The religion of this people in the history cell, as a line in `records/religions.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/religion-halflings.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
       "layer": "religion-humans",
       "meaning": "The religion of this people in the history cell, as a line in `records/religions.ndjson`, counted from 1. It is 0 where none of them live.",
       "numberType": "uint16",
@@ -989,6 +1575,52 @@
         "y": 5000
       },
       "path": "history/snapshots/religion-humans.bin",
+      "rows": 64,
+      "spacing": 10000,
+      "years": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        170,
+        180,
+        190,
+        200,
+        210,
+        220,
+        230,
+        240,
+        250,
+        260,
+        270,
+        280,
+        290,
+        300
+      ]
+    },
+    {
+      "columns": 64,
+      "layer": "religion-orcs",
+      "meaning": "The religion of this people in the history cell, as a line in `records/religions.ndjson`, counted from 1. It is 0 where none of them live.",
+      "numberType": "uint16",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "history/snapshots/religion-orcs.bin",
       "rows": 64,
       "spacing": 10000,
       "years": [
@@ -1089,6 +1721,45 @@
     },
     {
       "columns": 64,
+      "layer": "home-elves",
+      "meaning": "How well this people could live in the history cell, from 0 to 100. From 50, it is good land for them.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/homes/elves.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "home-goblins",
+      "meaning": "How well this people could live in the history cell, from 0 to 100. From 50, it is good land for them.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/homes/goblins.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "home-halflings",
+      "meaning": "How well this people could live in the history cell, from 0 to 100. From 50, it is good land for them.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/homes/halflings.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
       "layer": "home-humans",
       "meaning": "How well this people could live in the history cell, from 0 to 100. From 50, it is good land for them.",
       "numberType": "uint8",
@@ -1097,6 +1768,19 @@
         "y": 5000
       },
       "path": "land/homes/humans.bin",
+      "rows": 64,
+      "spacing": 10000
+    },
+    {
+      "columns": 64,
+      "layer": "home-orcs",
+      "meaning": "How well this people could live in the history cell, from 0 to 100. From 50, it is good land for them.",
+      "numberType": "uint8",
+      "origin": {
+        "x": 5000,
+        "y": 5000
+      },
+      "path": "land/homes/orcs.bin",
       "rows": 64,
       "spacing": 10000
     },
@@ -1420,5 +2104,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-u4n91cmmntj"
+  "worldId": "world-tkpgoqc9b60"
 }

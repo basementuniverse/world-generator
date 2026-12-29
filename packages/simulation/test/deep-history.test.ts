@@ -127,7 +127,11 @@ test("a people can come before or after the history begins", () => {
   const own = linesOf<HistoryEvent>("history/events.ndjson", later);
   const arrivals = own.filter(({ type }) => type === "arrival");
   expect(arrivals.map(({ peoples, date }) => [peoples[0], date.year])).toEqual([
+    ["goblins", -2600],
+    ["elves", -1150],
     ["dwarves", -640],
+    ["orcs", -180],
+    ["halflings", -28],
     ["humans", 60],
   ]);
   const foundings = own.filter(
@@ -137,12 +141,12 @@ test("a people can come before or after the history begins", () => {
   for (const { date } of foundings) expect(date.year).toBeGreaterThanOrEqual(60);
   const about = (from: Bundle) =>
     linesOf<Tale>(TALES, from).filter(({ kind }) => kind === "arrival");
-  expect(about(later)).toHaveLength(2);
+  expect(about(later)).toHaveLength(6);
 
   // In an earlier year, nobody knows that they will come.
   const earlier = make(50);
   expect(validateBundle(earlier).problems).toEqual([]);
-  expect(about(earlier)).toHaveLength(1);
+  expect(about(earlier)).toHaveLength(5);
   const religions = linesOf<Religion>("records/religions.ndjson", earlier);
   expect(religions.some(({ people }) => people === "humans")).toBe(false);
 });

@@ -213,9 +213,11 @@ function problemsWith<T>(path: string, change: (values: T[]) => void): string {
 
 test("realms that disagree with the rest of the history are reported", () => {
   expect(problemsWith(REALMS, () => {})).toBe("");
-  expect(problemsWith<Realm>(REALMS, ([first]) => first!.settlements.pop())).toContain(
-    "who rules its settlements",
-  );
+  expect(
+    problemsWith<Realm>(REALMS, (realms) => {
+      realms.find(({ settlements }) => settlements.length > 0)!.settlements.pop();
+    }),
+  ).toContain("who rules its settlements");
   expect(
     problemsWith<Realm>(REALMS, ([first]) => {
       first!.rulers[0]!.to = { year: 1, day: 0 };

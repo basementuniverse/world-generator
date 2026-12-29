@@ -54,7 +54,7 @@ test("people increase until the land is full, and then stay about the same", () 
   run(50, grow);
   const young = population.people[0]![0]!;
   // Close to the fastest that this people can grow.
-  expect(young).toBeGreaterThan(100 * 1.015 ** 50);
+  expect(young).toBeGreaterThan(100 * (1 + people.growth * 0.95) ** 50);
   run(600, grow);
   const full = population.people[0]![0]!;
   expect(full).toBeLessThan(living.limit(0, 0));
@@ -129,7 +129,7 @@ test("travel finds the easiest way, and stops at the limit", () => {
 });
 
 test("each people starts together on land that suits it", () => {
-  const both = rulesetFile.peoples as unknown as People[];
+  const both = rulesetFile.peoples.slice(0, 2) as unknown as People[];
   const map = drawMap(
     Array.from({ length: 12 }, () => "gggggg~~mmmmmm"),
     {
@@ -151,7 +151,7 @@ test("each people starts together on land that suits it", () => {
 });
 
 test("two peoples who like the same land do not begin in the same place", () => {
-  const both = rulesetFile.peoples as unknown as People[];
+  const both = rulesetFile.peoples.slice(0, 2) as unknown as People[];
   const map = drawMap(["gggg"], { g: { land: 1, homes: [1, 1] } });
   for (const seed of ["a", "b", "c", "d", "e", "f"]) {
     const { population, living, travel } = prepare(map, both);
