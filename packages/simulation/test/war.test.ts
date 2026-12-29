@@ -71,6 +71,17 @@ test("a realm that has fought does not begin the same war again soon", () => {
   expect(second.record.began.year - first!.record.ended!.year).toBeGreaterThanOrEqual(12);
 });
 
+test("the years of peace are counted from the end of the last war", () => {
+  const { relations, a, b } = makeEnemies(12);
+  const [war] = warsBetween(relations.allWars, a, b);
+  expect(relations.wars.includes(war!)).toBe(false);
+  const ends = relations.allWars
+    .filter(({ attackers, defenders }) => [...attackers.members, ...defenders.members].includes(b))
+    .flatMap(({ record }) => record.ended?.year ?? []);
+  expect(relations.peaceOf(b, 200)).toBe(200 - Math.max(...ends));
+  expect(relations.peaceOf({ ...b }, 200)).toBe(Infinity);
+});
+
 const WARS = "records/wars.ndjson";
 const lines = <T>(path: string) => [...readLines(bundle.get(path)!)] as T[];
 let bundle: Bundle;

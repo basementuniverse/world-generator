@@ -96,6 +96,8 @@ export class Relations {
   readonly allWars: War[] = [];
   /** Those that go on. */
   wars: War[] = [];
+  /** The year in which each realm last stopped fighting. */
+  readonly #peaces = new Map<Realm, number>();
   /** The year in which each truce ends. */
   readonly #truces = new Map<string, number>();
   readonly #seed: string;
@@ -197,6 +199,9 @@ export class Relations {
     record.ending = event.id;
     record.winner = winner!;
     this.wars = this.wars.filter((other) => other !== war);
+    for (const realm of [...attackers.members, ...defenders.members]) {
+      this.#peaces.set(realm, event.date.year);
+    }
     for (const { id: one } of attackers.members) {
       for (const { id: other } of defenders.members) this.#truces.set(pairOf(one, other), until);
     }
@@ -207,6 +212,11 @@ export class Relations {
       ({ attackers, defenders }) =>
         attackers.members.includes(realm) || defenders.members.includes(realm),
     );
+  }
+
+  /** The years since a realm last fought in a war. */
+  peaceOf(realm: Realm, year: number): number {
+    return year - (this.#peaces.get(realm) ?? -Infinity);
   }
 
   areAtWar(a: Realm, b: Realm): boolean {

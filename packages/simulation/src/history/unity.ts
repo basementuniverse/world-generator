@@ -6,6 +6,11 @@ import type { System } from "./system.ts";
 
 /** How united a realm is that nothing happens to, under a poor and under a good ruler. */
 const USUAL = { least: 0.15, most: 0.5, hungry: 0.15 };
+/**
+ * What laws and officials add to the usual unity of a realm that has lasted. They begin to count after
+ * the first of these years, and count fully after the second.
+ */
+const LASTING = { unity: 0.3, years: [100, 250] } as const;
 /** Share of the difference from what is usual that goes each year. */
 const FADES = 0.018;
 /** What a war does to those who win and lose it, if both were as strong. */
@@ -24,11 +29,20 @@ export function unitySystem(realms: Realms, persons: Persons, troubles: Troubles
         const skill = persons.isAdult(ruler, dateOf(season)) ? ruler.traits.stewardship : 0;
         const isHungry = troubles.famineAt(capital.cell, season.year) !== undefined;
         const usual =
-          USUAL.least + (USUAL.most - USUAL.least) * skill - (isHungry ? USUAL.hungry : 0);
+          USUAL.least +
+          (USUAL.most - USUAL.least) * skill +
+          LASTING.unity * lastingOf(realm, season.year) -
+          (isHungry ? USUAL.hungry : 0);
         realm.unity += (usual - realm.unity) * FADES;
       }
     },
   };
+}
+
+/** How well the laws and officials of a realm have grown over time, from 0 to 1. */
+export function lastingOf({ record }: Realm, year: number): number {
+  const [from, to] = LASTING.years;
+  return Math.min(1, Math.max(0, (year - record.founded.year - from) / (to - from)));
 }
 
 /** Those who win a war together stay together, above all if the enemy was strong. */

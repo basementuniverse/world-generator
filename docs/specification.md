@@ -307,11 +307,11 @@ Settlements with a surplus supply those with a need, limited by travel cost. Tra
 
 ### 7.5 Realms, war and peace
 
-A realm's influence spreads from its settlements and weakens with distance, difficult land and cultural difference. A border lies where influences balance. Realms can ally, trade, marry, demand tribute, fight, conquer, split, unite and collapse.
+A realm's influence spreads from its settlements and weakens with distance, difficult land and cultural difference. A border lies where influences balance. Realms can ally, trade, marry, demand tribute, fight, conquer, split, unite and collapse. After a war, a realm needs about 50 years until its people are as ready for another as before, so having many neighbours does not mean endless war. A small realm that has paid tribute for 40 years can quietly become part of the one that it pays.
 
 The stronger side usually wins a battle, but not always. A surprise attack, a storm, sickness, a quarrel between allies, a last stand or a careless commander can let the weaker side win. The event log records which one it was, as a cause of the victory. A realm that is all but conquered can sometimes live on by paying tribute.
 
-Each realm has a unity, from 0 to 100%. Winning a war raises it, above all against a strong enemy, and so does having fought to be free. Losing a war or the capital lowers it. In years when nothing happens it fades towards what the ruler can keep together. A united realm reaches farther, fights better, keeps its people content and can absorb those who pay it tribute. That is how great realms arise. When their unity has faded, a large realm can collapse: it falls apart at once into several, and each settlement goes with the place nearest to it. Its last part keeps the name and can rise again.
+Each realm has a unity, from 0 to 100%. Winning a war raises it, above all against a strong enemy, and so does having fought to be free. Losing a war or the capital lowers it. In years when nothing happens it fades towards what the ruler can keep together. A united realm reaches farther, fights better, keeps its people content and can absorb those who pay it tribute. A realm that has lasted for more than 100 years slowly gains laws and officials, which make it more united and let it keep an eye on more settlements. That is how great realms arise. When their unity has faded, a large realm can collapse: it falls apart at once into several, and each settlement goes with the place nearest to it. Its last part keeps the name and can rise again.
 
 Wars must have causes in the simulation, such as land, resources, succession, religion or an old grievance. Every conquest, betrayal and broken treaty leaves a grievance that can outlast the people involved.
 
@@ -628,18 +628,18 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - the share of events that needed a nudge, how many special events there were, and in how many of them a god took part
 - how many worlds contain each of the situations in section 3.2, as far as the simulation can produce them yet
 
-These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last three columns are for seeds 1 to 100. The first two of them had two peoples, and the last has six. "Usual" leaves out the lowest and the highest tenth of the worlds.
+These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last four columns are for seeds 1 to 100. The first two of them had two peoples, and the others have six. "Usual" leaves out the lowest and the highest tenth of the worlds.
 
-| Measure | Acceptable range | Version 0.18.0 | Version 0.31.0 | Version 0.33.0 |
-| --- | --- | --- | --- | --- |
-| Realms at the end | usual within 4 to 20 | 8 to 17 | 8 to 16 | 6 to 16 |
-| Wars each century | usual within 2 to 20 | 6.3 to 16 | 5 to 14.7 | 8.3 to 18 |
-| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 | 0 to 2 | 0 to 3 |
-| Longest chain of causes, in events | usual at least 10 | 19 to 39 | 20 to 47 | 21 to 50 |
-| Share of all people in the largest realm | usual below 60% | 27 to 56% | 24 to 51% | 21 to 50% |
-| Wars won by the attackers | middle between 50 and 75% | 64% | 64% | 57% |
-| Years that a fallen realm lasted | middle at least 30 | 35 | 37 | 41 |
-| Worlds with only one realm after 200 years | below 5% of worlds | 2% | 1% | 1% |
+| Measure | Acceptable range | Version 0.18.0 | Version 0.31.0 | Version 0.33.0 | Version 0.34.0 |
+| --- | --- | --- | --- | --- | --- |
+| Realms at the end | usual within 4 to 20 | 8 to 17 | 8 to 16 | 6 to 16 | 5 to 13 |
+| Wars each century | usual within 2 to 20 | 6.3 to 16 | 5 to 14.7 | 8.3 to 18 | 5 to 10.3 |
+| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 | 0 to 2 | 0 to 3 | 0 to 2 |
+| Longest chain of causes, in events | usual at least 10 | 19 to 39 | 20 to 47 | 21 to 50 | 18 to 44 |
+| Share of all people in the largest realm | usual below 60% | 27 to 56% | 24 to 51% | 21 to 50% | 26 to 59% |
+| Wars won by the attackers | middle between 50 and 75% | 64% | 64% | 57% | 55% |
+| Years that a fallen realm lasted | middle at least 30 | 35 | 37 | 41 | 44 |
+| Worlds with only one realm after 200 years | below 5% of worlds | 2% | 1% | 1% | 4% |
 
 A change to the simulation that leaves these ranges says so, and either corrects it or proposes a new range. You remain the judge of whether the histories are worth reading.
 
