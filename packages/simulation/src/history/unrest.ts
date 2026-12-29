@@ -11,7 +11,7 @@ import type { Relations } from "./relations.ts";
 import { findRelatives } from "./rulers.ts";
 import type { System } from "./system.ts";
 import { mainPeople, sizeOf, type Town } from "./towns.ts";
-import { byUnity } from "./unity.ts";
+import { byUnity, lastingOf } from "./unity.ts";
 
 /** What a settlement needs to break away from its realm. Efforts are in km of easy travel. */
 const REBELS = { people: 130, served: 1000, effort: 90 };
@@ -35,6 +35,8 @@ const PRESSURE = {
   /** For each settlement beyond those that a divided and a united realm can keep an eye on. */
   size: 0.025,
   easy: [4, 32],
+  /** How many more a realm can keep an eye on once it has laws and officials, as a share. */
+  lasting: 1.5,
   /** A new ruler, a new family, and the years for which that matters. */
   succession: 0.08,
   newFamily: 0.35,
@@ -110,7 +112,8 @@ export function unrestSystem(
     add(PRESSURE.poorRuler * (0.6 - ruler.traits.stewardship), "poor-ruler", crowned.event);
     const famine = troubles.famineAt(town.cell, year);
     if (famine) add(PRESSURE.hunger, "hunger", famine.id);
-    add(PRESSURE.size * (realm.towns.length - byUnity(realm, PRESSURE.easy)), "size", joined.event);
+    const easy = byUnity(realm, PRESSURE.easy) * (1 + PRESSURE.lasting * lastingOf(realm, year));
+    add(PRESSURE.size * (realm.towns.length - easy), "size", joined.event);
     if (record.rulers.length > 1 && year - crowned.from.year <= PRESSURE.recent) {
       const isNew = ruler.record.family !== realm.formerFamily;
       add(

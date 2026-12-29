@@ -24,7 +24,7 @@ import { runSmall } from "./small-history.ts";
 const ruleset = rulesetFile as unknown as Ruleset;
 const RELIGIONS = "records/religions.ndjson";
 const settings = resolveSettings({
-  seed: "8",
+  seed: "1",
   size: { columns: 64, rows: 64 },
   terrainSpacing: 2500,
   years: 300,
@@ -129,6 +129,10 @@ function makeNeighbours() {
 
 test("realms think better of those who are close to them in religion and alignment", () => {
   const { religions, relations, log, a, b } = makeNeighbours();
+  // Rulers who pull their realms neither way, so that only religion makes a difference.
+  for (const { traits } of [a.ruler, b.ruler]) {
+    for (const trait of Object.keys(traits)) traits[trait as keyof typeof traits] = 0.5;
+  }
   const [arrival] = log.events;
   const { people } = religions.startOf(0).record;
   const opinions = ["maker", "whisperer"].map((god, i) => {

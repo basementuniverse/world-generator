@@ -25,17 +25,20 @@ import { byUnity, loseCapital, shareVictory } from "./unity.ts";
 const MOTIVE = {
   /** Everything together must be above this. */
   least: 0.15,
-  /** Something in the ground that the realm has none of. */
+  /** Something in the ground that the realm has none of. After enough years, it is nothing new. */
   riches: 0.2,
+  known: { years: 100, riches: 0.1 },
   hunger: 0.15,
   /** A child or a new family in power is a chance, but never a reason. */
   weakness: 0.15,
   friendship: 0.6,
 };
 /** Chance each year for every 1 of motive, for a usual ruler who is sure to win. */
-const CHANCE = 0.45;
+const CHANCE = 0.85;
 /** How much likelier a divided and a united realm are to begin one. */
 const EAGER = [0.8, 2.2] as const;
+/** Years after a war until people are as ready for another as they ever were. */
+const RECOVERY = 50;
 /** How strong a careful and a bold ruler want to be, compared with the enemy. */
 const ODDS = { careful: 1.4, bold: 0.6 };
 /** How wrong rulers can be about them. */
@@ -117,7 +120,11 @@ export function warSystem(
       motives.push({ strength: relations.feltIn(grievance, year), reason: record.reason, event });
     }
     const riches = findRiches(realm, other);
-    if (riches) motives.push({ strength: MOTIVE.riches, reason: "riches", event: riches });
+    if (riches) {
+      const isOld = year - riches.date.year > MOTIVE.known.years;
+      const strength = isOld ? MOTIVE.known.riches : MOTIVE.riches;
+      motives.push({ strength, reason: "riches", event: riches });
+    }
     const famine = troubles.famineAt(realm.capital.cell, year);
     if (famine && year - famine.date.year <= 3) {
       motives.push({ strength: MOTIVE.hunger, reason: "hunger", event: famine });
@@ -160,8 +167,14 @@ export function warSystem(
     const alliance = relations.treatyOf("alliance", realm, other);
     // Few break their word.
     const doubt = alliance ? 0.3 * (1 - honour) : 1;
+    const recovered = Math.min(1, relations.peaceOf(realm, year) / RECOVERY);
     const chance =
-      CHANCE * motive * (0.3 + ambition + boldness * 0.4) * doubt * byUnity(realm, EAGER);
+      CHANCE *
+      motive *
+      (0.3 + ambition + boldness * 0.4) *
+      doubt *
+      recovered *
+      byUnity(realm, EAGER);
     const luck = nudges.chance(random, chance, "war", realm);
     if (!luck) return;
     const causes = motives.slice(0, 2).map(({ event }) => event.id);

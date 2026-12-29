@@ -19,15 +19,18 @@ const MARRIAGE = { opinion: 0, chance: 0.12 };
 const TRIBUTE = {
   stronger: 2.5,
   lasts: 1.6,
-  chance: 0.05,
+  chance: 0.08,
   resented: 0.2,
   refused: 0.35,
   again: 15,
 };
 /** How much stronger a realm must be for another to join it by choice, and what that one must think. */
-const UNION = { stronger: 4, opinion: 0.35, chance: 0.03 };
-/** How united and strong a realm must be to make those who pay tribute part of it, and the chance each year. */
-const ABSORBS = { unity: 0.55, stronger: 2.5, chance: 0.2 };
+const UNION = { stronger: 4, opinion: 0.25, chance: 0.06 };
+/**
+ * How united and strong a realm must be to make those who pay tribute part of it, and the chance each
+ * year. After enough years of tribute, few remember that it was ever different.
+ */
+const ABSORBS = { unity: 0.55, stronger: 2.5, chance: 0.2, years: 40, later: 0.05 };
 
 /** Lets realms quarrel, marry, form alliances, demand tribute and unite. */
 export function diplomacySystem(
@@ -237,9 +240,14 @@ export function diplomacySystem(
     const tribute = relations.treatyOf("tribute", a, b);
     if (
       tribute?.between[1] === strong &&
-      strong.unity >= ABSORBS.unity &&
       strong.strength >= weak.strength * ABSORBS.stronger &&
-      random.chance(ABSORBS.chance * strong.unity * strong.unity)
+      random.chance(
+        strong.unity >= ABSORBS.unity
+          ? ABSORBS.chance * strong.unity * strong.unity
+          : year - tribute.record.from.year >= ABSORBS.years
+            ? ABSORBS.later
+            : 0,
+      )
     ) {
       const causes = [tribute.record.event];
       uniteRealms(log, realms, relations, weak, strong, season, causes, "submission");

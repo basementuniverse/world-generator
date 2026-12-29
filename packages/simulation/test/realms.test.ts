@@ -16,8 +16,9 @@ import {
   resolveSettings,
   validateBundle,
 } from "../src/index.ts";
+import { Random } from "../src/basics/random.ts";
 import { checkRequirements } from "../src/bundle/requirements.ts";
-import { uniteRealms } from "../src/history/diplomacy.ts";
+import { diplomacySystem, uniteRealms } from "../src/history/diplomacy.ts";
 import type { Figure } from "../src/history/persons.ts";
 import { findHeir, findRelatives } from "../src/history/rulers.ts";
 import { runSmall } from "./small-history.ts";
@@ -126,6 +127,49 @@ test("a grievance makes a realm think worse of another, and fades with the years
   relations.fade(year + 200);
   expect(relations.resentment(a, b, year + 200)).toBe(0);
   expect(relations.finish(year + 200).grievances.at(-1)!.left).toBe(0);
+});
+
+test("a realm that paid tribute for long enough becomes part of the other", () => {
+  const { map, persons, relations, realms, log, population, run } = runSmall(
+    Array.from({ length: 16 }, () => "g".repeat(30)),
+    kinds,
+  );
+  population.people[0]!.fill(300);
+  run(120);
+  const season = { year: 120, number: 0, day: 0 };
+  // One realm holds everything, except for the smallest one next to it.
+  const [large, ...others] = [...realms.living].sort((a, b) => b.towns.length - a.towns.length);
+  const small = others.findLast((other) => relations.contactOf(large!, other))!;
+  for (const other of others) {
+    if (other === small) continue;
+    uniteRealms(
+      log,
+      realms,
+      relations,
+      other,
+      large!,
+      season,
+      [other.record.founding],
+      "agreement",
+    );
+  }
+  for (const treaty of [...relations.treaties]) relations.cancel(treaty, large!.founding);
+  const event = log.add({ ...large!.founding, date: { year: 120, day: 0 }, causes: [] });
+  relations.agree("tribute", small, large!, event);
+  // It is never united enough to take the other in at once.
+  large!.unity = 0.4;
+  small.strength = large!.strength / 5;
+  // Without wars, only diplomacy can bring them together.
+  const diplomacy = diplomacySystem(map, realms, relations, persons, log, new Random("tribute"));
+  let union: HistoryEvent | undefined;
+  for (let year = 121; year < 400 && !union; year++) {
+    small.ruler.traits.boldness = 0;
+    diplomacy.run({ year, number: 3, day: 270 });
+    union = log.events.find(({ type, causes }) => type === "union" && causes.includes(event.id));
+  }
+  expect(union!.participants[0]!.id).toBe(small.id);
+  expect(union!.outcome["reason"]).toBe("submission");
+  expect(union!.date.year).toBeGreaterThanOrEqual(160);
 });
 
 test("a realm that joins another brings its settlements and its grievances", () => {

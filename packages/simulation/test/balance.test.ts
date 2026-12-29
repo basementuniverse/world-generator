@@ -6,7 +6,7 @@ import { checkRequirements } from "../src/bundle/requirements.ts";
 import { uniteRealms } from "../src/history/diplomacy.ts";
 import { nudgeSystem } from "../src/history/nudges.ts";
 import type { Realm as Living, Realms } from "../src/history/realms.ts";
-import { byUnity, loseCapital, shareVictory } from "../src/history/unity.ts";
+import { byUnity, lastingOf, loseCapital, shareVictory } from "../src/history/unity.ts";
 import {
   type Bundle,
   formatNdjson,
@@ -71,6 +71,14 @@ test("unity fades when nothing happens", () => {
   run(20);
   expect(empire.unity).toBeLessThan(0.95);
   expect(empire.unity).toBeGreaterThan(0.5);
+});
+
+test("a realm that lasts for centuries grows stronger from within", () => {
+  const { empire } = makeEmpire();
+  const { year } = empire.record.founded;
+  expect(lastingOf(empire, year + 100)).toBe(0);
+  expect(lastingOf(empire, year + 175)).toBeCloseTo(0.5);
+  expect(lastingOf(empire, year + 900)).toBe(1);
 });
 
 test("a large realm that nothing holds together falls apart at once", () => {

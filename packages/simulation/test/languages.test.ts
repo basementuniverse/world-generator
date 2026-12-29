@@ -24,7 +24,7 @@ import { changeWord, createLanguages, findChangesSince } from "../src/names/lang
 const ruleset = rulesetFile as unknown as Ruleset;
 const NAMES = "names/names.ndjson";
 const settings = resolveSettings({
-  seed: "1",
+  seed: "2",
   size: { columns: 64, rows: 64 },
   terrainSpacing: 2500,
   years: 300,
