@@ -14,6 +14,7 @@
     "viewer": "vite packages/viewer",
     "viewer:build": "vite build packages/viewer",
     "schemas": "node scripts/write-schemas.ts",
+    "release": "node scripts/release/build.ts",
     "stored": "node scripts/update-stored.ts",
     "test": "vitest run",
     "typecheck": "tsc -p packages/schemas && tsc -p packages/simulation && tsc -p packages/cli && tsc -p packages/viewer && tsc -p tsconfig.tests.json",
