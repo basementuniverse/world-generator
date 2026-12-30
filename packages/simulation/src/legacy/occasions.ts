@@ -1,12 +1,13 @@
-import type {
-  HistoryDate,
-  HistoryEvent,
-  Mine,
-  Point,
-  Realm,
-  Ruleset,
-  Settlement,
-  SitePurpose,
+import {
+  type HistoryDate,
+  type HistoryEvent,
+  type Mine,
+  type Point,
+  type Realm,
+  type Ruleset,
+  type Settlement,
+  type SitePurpose,
+  siteReasons,
 } from "@world-generator/schemas";
 import type { RandomStreams } from "../basics/random.ts";
 import { isBefore } from "../history/event-log.ts";
@@ -227,25 +228,9 @@ export function findOccasions(
 }
 
 /** Events that people build monuments and shrines for, if the ruleset has some that fit. */
-const REMEMBERED = new Set([
-  "peace",
-  "heroic-deed",
-  "disaster",
-  "epidemic",
-  "famine",
-  "prophecy",
-  "special",
-]);
+const REMEMBERED: ReadonlySet<string> = new Set([...siteReasons.monument, "special"]);
 /** Events that drive people, or beasts, into the wild. */
-const DISPLACING = new Set([
-  "battle",
-  "plunder",
-  "conquest",
-  "famine",
-  "peace",
-  "forest-return",
-  "persecution",
-]);
+const DISPLACING: ReadonlySet<string> = new Set(siteReasons.lair);
 
 function isLivedIn({ founded, abandoned }: Settlement, date: HistoryDate): boolean {
   return !isBefore(date, founded) && !(abandoned && !isBefore(date, abandoned));

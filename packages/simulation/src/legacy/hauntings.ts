@@ -27,9 +27,9 @@ export function findHauntings(
 
   const candidates = tombs.flatMap((site) => {
     const { manner, death } = people.get(site.person!)!;
-    const reason = String(byId.get(death!)!.outcome["reason"]);
+    const reason = byId.get(death!)!.outcome["reason"];
     const random = streams.open(`legacy/${site.id}/haunting`);
-    const kind = kinds.find(({ deaths }) => deaths.includes(reason));
+    const kind = kinds.find(({ deaths }) => deaths.some((own) => own === reason));
     const weakness = weaknesses.get(manner.fighting ?? "");
     if (!kind || weakness === undefined || !random.chance(kind.chance)) return [];
     const { least, most } = kind.after;

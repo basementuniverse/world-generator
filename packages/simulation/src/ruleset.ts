@@ -1,4 +1,4 @@
-import { eventMeasures, Ruleset } from "@world-generator/schemas";
+import { eventMeasures, Ruleset, siteReasons } from "@world-generator/schemas";
 import { assertMatches } from "./bundle/check.ts";
 import { FOOD } from "./history/trade.ts";
 
@@ -178,7 +178,23 @@ export function assertUsableRuleset(value: unknown): asserts value is Ruleset {
   checkNames("organisations", organisations);
   for (const { id, building } of organisations) checkKnown(id, building, buildings, "building");
   checkNames("sites", sites);
-  for (const { id, purpose, material, features } of sites) {
+  const special = specialEvents.map((event) => event.id);
+  const reasonsFor: Record<string, readonly string[]> = {
+    ...siteReasons,
+    monument: [...siteReasons.monument, ...special],
+    shrine: [...siteReasons.shrine, ...special],
+    mine: resources.filter(({ kind }) => kind === "deposit").map((deposit) => deposit.id),
+  };
+  for (const { id, purpose, when, material, features } of sites) {
+    // An empty list switches off all special events, so sites that remember one can stay.
+    const canBeSpecial = purpose === "monument" || purpose === "shrine";
+    const isOff = canBeSpecial && specialEvents.length === 0;
+    // Otherwise a misspelt word would only mean that the site never appears.
+    for (const reason of when?.because ?? []) {
+      if (!isOff && !reasonsFor[purpose]?.includes(reason)) {
+        problems.push(`the site "${id}" can never come from "${reason}"`);
+      }
+    }
     checkNames(`the site "${id}"`, features);
     if (material !== undefined && !resources.some(({ uses }) => uses.includes(material))) {
       problems.push(`the site "${id}" needs a resource that is used for "${material}"`);

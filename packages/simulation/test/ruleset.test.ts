@@ -195,8 +195,25 @@ test.each<[string, (ruleset: Ruleset) => void, string]>([
   ],
   [
     "a story in which nothing fits what led to it",
-    ({ stories }) => stories[0]!.after.push("eclipse"),
-    `nothing that can happen after "eclipse"`,
+    ({ stories }) =>
+      stories.find(({ what }) => what.every(({ after }) => after))!.after.push("marriage"),
+    `nothing that can happen after "marriage"`,
+  ],
+  [
+    "a story that comes after an unknown kind of event",
+    ({ stories }) => Object.assign(stories[0]!, { after: ["famin"] }),
+    "stories.0.after.0 must be one of arrival, failed-harvest, famine,",
+  ],
+  [
+    "a ruin that people leave for an unknown reason",
+    ({ sites }) =>
+      (sites.find(({ purpose }) => purpose === "ruin")!.when = { because: ["boredom"] }),
+    `can never come from "boredom"`,
+  ],
+  [
+    "a haunting after an unknown way to die",
+    ({ hauntings }) => Object.assign(hauntings[0]!, { deaths: ["batle"] }),
+    "must be one of old-age,",
   ],
   [
     "a crime that nobody committed",

@@ -33,7 +33,7 @@ export function tellStories(
   const found: { kind: StoryKind; cause: HistoryEvent; began: HistoryDate; random: Random }[] = [];
   for (const cause of events) {
     for (const kind of kinds) {
-      if (!kind.after.includes(cause.type)) continue;
+      if (!kind.after.some((type) => type === cause.type)) continue;
       const random = streams.open(`legacy/${kind.id}/${cause.id}`);
       if (!random.chance(kind.chance)) continue;
       const year = cause.date.year + random.integer(kind.later.least, kind.later.most);
@@ -109,7 +109,9 @@ export function tellStories(
   ): { story: Story; event: HistoryEvent } {
     const id = createId("story", seed, { kind: kind.id, cause: cause.id });
     const idOf = (feature: string) => createId("feature", seed, { story: id, feature });
-    const what = random.pick(kind.what.filter(({ after }) => !after || after.includes(cause.type)));
+    const what = random.pick(
+      kind.what.filter(({ after }) => !after || after.some((type) => type === cause.type)),
+    );
     const realm = town.owners.findLast(({ from }) => !isBefore(began, from))?.realm;
     const { x, y, region } = site ?? town;
     // A mine can have tunnels that something new leads off, or be only a pit.

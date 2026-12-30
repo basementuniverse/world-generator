@@ -1,4 +1,5 @@
 import {
+  type DeathReason,
   type HistoryDate,
   type HistoryEvent,
   type Manner,
@@ -10,7 +11,7 @@ import {
 import { createId } from "../basics/ids.ts";
 import type { Random } from "../basics/random.ts";
 import { SEASONS, type Season } from "./calendar.ts";
-import { dateOf, type EventLog, isBefore } from "./event-log.ts";
+import { dateOf, type EventLog, isBefore, type NewEvent } from "./event-log.ts";
 import type { Realm } from "./realms.ts";
 import type { Town } from "./towns.ts";
 
@@ -169,7 +170,7 @@ export class Persons {
       isPast = false,
     }: { realms?: Realm[]; causes?: string[]; isPast?: boolean } = {},
   ): HistoryEvent | undefined {
-    const event = {
+    const event: NewEvent = {
       type: "marriage",
       date,
       place: placeOf(person.home, date),
@@ -210,7 +211,7 @@ export class Persons {
   die(
     person: Figure,
     date: HistoryDate,
-    reason: string,
+    reason: DeathReason,
     causes: string[] = [],
     place = placeOf(person.home, date),
   ): HistoryEvent {

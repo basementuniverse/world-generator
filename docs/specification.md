@@ -187,6 +187,8 @@ Both are JSON files with published schemas, and both are recorded in the bundle.
 | Nudges | Optional corrections to the simulation (section 7.7) |
 | Special events | Rare things that the rest of the simulation would not do (section 7.9) |
 
+A [guide](guides/ruleset.md) shows how to write one. Where a ruleset uses a word that the generator defines, such as a type of event, a wrong one is an error and not something that silently never happens.
+
 A people is a species or race. A culture is a way of life. They are separate, so one culture can include several peoples, and one people can have many cultures.
 
 The code must not mention any particular people, resource or biome. The included ruleset has six peoples: humans, dwarves, elves, orcs, goblins and halflings. The last four were added as data alone, once the simulation was balanced for the first two. To add a people, a ruleset needs:
@@ -233,7 +235,7 @@ Peoples who came before year 0 already live in the land when the simulation begi
 
 Nobody knows of an ancient site at first. The more people live nearby, the likelier it is that they find it, and whoever does gives it a name. If it belongs to a god, more prophets appear near it afterwards, and most of them speak for that god.
 
-The repository has one example, `deep-histories/general-fantasy.json`. Magic is recorded for content generators, but nothing in the simulation uses it. Briefs for ancient sites come with the other briefs in milestone 6.
+The repository has one example, `deep-histories/general-fantasy.json`, and a [guide](guides/deep-history.md) to writing another. Magic is recorded for content generators, but nothing in the simulation uses it. Briefs for ancient sites come with the other briefs in milestone 6.
 
 Each fact can be marked **secret**. Nobody in the world knows a secret fact, although their myths may contain a distorted version. Content generators can see the mark and avoid revealing it to players.
 
@@ -625,7 +627,7 @@ Named records, such as realms, settlements, notable people and artifacts, also r
 
 ## 9. The world bundle
 
-The bundle is the contract between this project and everything that uses it. It is a folder, which can also be zipped.
+The bundle is the contract between this project and everything that uses it. A [guide](guides/bundle.md) shows how to read one. It is a folder, which can also be zipped.
 
 ```
 my-world/

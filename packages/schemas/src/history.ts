@@ -1,6 +1,7 @@
 import Type from "typebox";
 import { Id, OpenList, Point } from "./common.ts";
 import { Alignment, cultureWays, Traits } from "./ruleset.ts";
+import { eventTypes } from "./words.ts";
 
 export const HistoryDate = Type.Object({
   year: Type.Integer({ description: "Year 0 is the start of the simulation." }),
@@ -23,10 +24,7 @@ export const Spot = Type.Object({
 export const HistoryEvent = Type.Object(
   {
     id: Id,
-    type: Type.String({
-      description:
-        "`arrival`, `failed-harvest`, `famine`, `founding`, `discovery`, `construction`, `invention`, `adoption`, `loss`, `abandonment`, `realm-founding`, `joining`, `capital-move`, `realm-end`, `birth`, `death`, `marriage`, `appointment`, `succession`, `split`, `collapse`, `union`, `border-dispute`, `alliance`, `alliance-end`, `tribute`, `tribute-refused`, `tribute-end`, `war`, `war-joined`, `alliance-broken`, `turn-of-fortune`, `battle`, `siege`, `heroic-deed`, `conquest`, `plunder`, `peace`, `making`, `inheritance`, `capture`, `artifact-loss`, `burial`, `tomb-building`, `monument-building`, `shrine-building`, `mine-opening`, `road-loss`, `haunting`, `lair`, `quarrel`, `crime`, `secret`, `organisation-founding`, `writing`, `renaming`, `prophecy`, `schism`, `conversion`, `persecution`, `religion-end`, `culture-split`, `culture-mixing`, `culture-change`, `culture-end`, `ancient`, `ancient-site-found`, `disaster`, `epidemic`, `forest-cleared`, `forest-return`, `mine-exhausted`, `new-vein` or `special`. More will be added.",
-    }),
+    type: OpenList(eventTypes),
     scope: Type.Enum(["world", "local"], {
       description: "Local events are small ones that never changed the wider history.",
     }),
