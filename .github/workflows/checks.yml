@@ -49,3 +49,5 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run viewer:build
+      # Also makes worlds with the finished program
+      - run: npm run release

@@ -482,7 +482,7 @@
     }
   ],
   "formatVersion": 1,
-  "generatorVersion": "0.41.0",
+  "generatorVersion": "1.0.0",
   "grids": [
     {
       "columns": 64,
@@ -2134,5 +2134,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-nfg4grwjy31"
+  "worldId": "world-6q9koqf220y"
 }

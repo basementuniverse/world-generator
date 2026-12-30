@@ -1,11 +1,11 @@
 {
   "name": "@world-generator/viewer",
-  "version": "0.41.0",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@world-generator/schemas": "0.41.0",
-    "@world-generator/simulation": "0.41.0"
+    "@world-generator/schemas": "1.0.0",
+    "@world-generator/simulation": "1.0.0"
   }
 }

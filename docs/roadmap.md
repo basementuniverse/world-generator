@@ -1,6 +1,6 @@
 # World generator roadmap
 
-**Status:** approved, 25 December 2026. Milestones 0 to 6 are finished, and both checkpoints are passed. Milestone 7 is in progress.
+**Status:** approved, 25 December 2026. All milestones are finished, and version 1.0.0 is the first release. Section 4 has what could come next.
 
 This is the order of work for version 1 of the world generator, as described in the [specification](specification.md). Codes such as L1 or H3 refer to its requirements.
 
@@ -151,7 +151,7 @@ We list what the test generator was missing, had to guess or did not use. The bu
 2. **Second kind of user.** Make something small that is not the RPG from the same bundle, such as a page of notes for a tabletop campaign. This tests that the format favours no single game.
 3. **Guides.** How to write a ruleset, write a deep history and read a bundle.
 4. **Final tuning.** Survey ranges, speed and default settings.
-5. **Release.** A versioned GitHub release with the command line, schemas and example worlds.
+5. **Release.** A versioned GitHub release with the command line, schemas and example worlds. Unpacked, it runs without installing anything else but Node.
 
 **Done when** somebody who has never seen the project can generate a world and use its data by following the guides.
 
