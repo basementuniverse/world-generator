@@ -6,6 +6,7 @@ export * from "./basics/sha256.ts";
 export * from "./basics/text.ts";
 export * from "./bundle/bundle.ts";
 export * from "./bundle/grid.ts";
+export { findFormatVersion, migrateBundle } from "./bundle/migrate.ts";
 export * from "./bundle/validate.ts";
 export * from "./generate.ts";
 export * from "./history/summary.ts";

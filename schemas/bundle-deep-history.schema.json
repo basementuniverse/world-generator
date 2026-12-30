@@ -1,0 +1,734 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Facts that are older than the simulation. The same file fits any world, because it says what kind of place things are in.",
+  "properties": {
+    "arrivals": {
+      "description": "How peoples came to the land. Those that are left out come in year 0, to any good land.",
+      "items": {
+        "properties": {
+          "myths": {
+            "description": "What a people tells about it. It can be wrong. Names in braces work here too.",
+            "items": {
+              "properties": {
+                "people": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "people",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "people": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "secret": {
+            "description": "Whether nobody in the world knows the truth. Content must then not tell it, but can tell the myths.",
+            "type": "boolean"
+          },
+          "truth": {
+            "description": "What really happened, or what it really is. The id of a god or a site in braces, such as `{maker}`, stands for its name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "where": {
+            "description": "Where it is likely to be. If a world has no such place, it is where most of this is true.",
+            "properties": {
+              "biomes": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "fromSea": {
+                "description": "Distance from the sea, in kilometres.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "height": {
+                "description": "Metres above the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "places": {
+                "description": "Any of these natural places.",
+                "items": {
+                  "examples": [
+                    "harbour",
+                    "river-mouth",
+                    "confluence",
+                    "ford",
+                    "pass",
+                    "hill"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "rocks": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "side": {
+                "description": "It is in this third of the world.",
+                "examples": [
+                  "north",
+                  "east",
+                  "south",
+                  "west"
+                ],
+                "type": "string"
+              },
+              "temperature": {
+                "description": "Average over the year, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "year": {
+            "description": "When they came to this land. Those who came before year 0 already live there when the simulation begins.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "people",
+          "year",
+          "truth"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": {
+      "type": "string"
+    },
+    "events": {
+      "description": "What happened before the simulation begins. An event is where the first site that began or fell in it is, unless it says something else.",
+      "items": {
+        "properties": {
+          "causes": {
+            "description": "Earlier events in this file that led to it.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "gods": {
+            "description": "The gods who took part.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "myths": {
+            "description": "What a people tells about it. It can be wrong. Names in braces work here too.",
+            "items": {
+              "properties": {
+                "people": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "people",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "peoples": {
+            "description": "The peoples who took part.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "secret": {
+            "description": "Whether nobody in the world knows the truth. Content must then not tell it, but can tell the myths.",
+            "type": "boolean"
+          },
+          "title": {
+            "description": "Such as `The Long Night`.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "truth": {
+            "description": "What really happened, or what it really is. The id of a god or a site in braces, such as `{maker}`, stands for its name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "where": {
+            "description": "Where it is likely to be. If a world has no such place, it is where most of this is true.",
+            "properties": {
+              "biomes": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "fromSea": {
+                "description": "Distance from the sea, in kilometres.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "height": {
+                "description": "Metres above the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "places": {
+                "description": "Any of these natural places.",
+                "items": {
+                  "examples": [
+                    "harbour",
+                    "river-mouth",
+                    "confluence",
+                    "ford",
+                    "pass",
+                    "hill"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "rocks": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "side": {
+                "description": "It is in this third of the world.",
+                "examples": [
+                  "north",
+                  "east",
+                  "south",
+                  "west"
+                ],
+                "type": "string"
+              },
+              "temperature": {
+                "description": "Average over the year, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "year": {
+            "description": "The simulation begins in year 0.",
+            "maximum": -1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "year",
+          "truth"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "magic": {
+      "description": "Sources of magic. Nothing in the simulation uses them yet, but content can.",
+      "items": {
+        "properties": {
+          "gods": {
+            "description": "The gods that it comes from.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "myths": {
+            "description": "What a people tells about it. It can be wrong. Names in braces work here too.",
+            "items": {
+              "properties": {
+                "people": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "people",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "peoples": {
+            "description": "Who can use it. If this is left out, anybody could learn it.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "resources": {
+            "description": "Materials that hold it, as in the ruleset.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "secret": {
+            "description": "Whether nobody in the world knows the truth. Content must then not tell it, but can tell the myths.",
+            "type": "boolean"
+          },
+          "sites": {
+            "description": "Where it is strong.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "truth": {
+            "description": "What really happened, or what it really is. The id of a god or a site in braces, such as `{maker}`, stands for its name.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "truth"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "name": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "powers": {
+      "description": "Gods or similar beings, and what they really are.",
+      "items": {
+        "properties": {
+          "god": {
+            "description": "The god in the ruleset.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "interests": {
+            "description": "What it wants, such as `to be freed`.",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "myths": {
+            "description": "What a people tells about it. It can be wrong. Names in braces work here too.",
+            "items": {
+              "properties": {
+                "people": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "people",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "relations": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "description": "What that one is to it, such as `enemy`.",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "to": {
+                  "description": "Another god in the ruleset.",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "to",
+                "kind"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "secret": {
+            "description": "Whether nobody in the world knows the truth. Content must then not tell it, but can tell the myths.",
+            "type": "boolean"
+          },
+          "truth": {
+            "description": "What really happened, or what it really is. The id of a god or a site in braces, such as `{maker}`, stands for its name.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "god",
+          "interests",
+          "relations",
+          "truth"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "sites": {
+      "description": "Places from before the simulation. Nobody knows of them until people live nearby.",
+      "items": {
+        "properties": {
+          "built": {
+            "description": "The event in which it was made.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "count": {
+            "description": "How many there are. If this is left out, it is one.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "features": {
+            "description": "What a generator of places should build, such as `sealed-door`.",
+            "items": {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "god": {
+            "description": "The god that it belongs to. Prophets near a site that has been found often speak for its god.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Such as `sunken-city`.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "myths": {
+            "description": "What a people tells about it. It can be wrong. Names in braces work here too.",
+            "items": {
+              "properties": {
+                "people": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "people",
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "objects": {
+            "description": "Ancient things that are still there. If there are several such sites, they are in the first one.",
+            "items": {
+              "properties": {
+                "id": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "Such as `crown`.",
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "material": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "myths": {
+                  "description": "What a people tells about it. It can be wrong. Names in braces work here too.",
+                  "items": {
+                    "properties": {
+                      "people": {
+                        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                        "type": "string"
+                      },
+                      "text": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "people",
+                      "text"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "secret": {
+                  "description": "Whether nobody in the world knows the truth. Content must then not tell it, but can tell the myths.",
+                  "type": "boolean"
+                },
+                "truth": {
+                  "description": "What really happened, or what it really is. The id of a god or a site in braces, such as `{maker}`, stands for its name.",
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "truth"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "ruined": {
+            "description": "The event in which it fell.",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "secret": {
+            "description": "Whether nobody in the world knows the truth. Content must then not tell it, but can tell the myths.",
+            "type": "boolean"
+          },
+          "truth": {
+            "description": "What really happened, or what it really is. The id of a god or a site in braces, such as `{maker}`, stands for its name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "where": {
+            "description": "Where it is likely to be. If a world has no such place, it is where most of this is true.",
+            "properties": {
+              "biomes": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "fromSea": {
+                "description": "Distance from the sea, in kilometres.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "height": {
+                "description": "Metres above the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "places": {
+                "description": "Any of these natural places.",
+                "items": {
+                  "examples": [
+                    "harbour",
+                    "river-mouth",
+                    "confluence",
+                    "ford",
+                    "pass",
+                    "hill"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "rocks": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "side": {
+                "description": "It is in this third of the world.",
+                "examples": [
+                  "north",
+                  "east",
+                  "south",
+                  "west"
+                ],
+                "type": "string"
+              },
+              "temperature": {
+                "description": "Average over the year, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "built",
+          "features",
+          "truth"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "description",
+    "powers",
+    "events",
+    "sites",
+    "arrivals",
+    "magic"
+  ],
+  "title": "World generator deep history",
+  "type": "object"
+}

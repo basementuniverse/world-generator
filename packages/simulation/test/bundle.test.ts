@@ -62,7 +62,7 @@ test("validation finds damaged bundles", () => {
     expect.stringContaining("world id"),
   ]);
   expect(problemsAfter((b) => editManifest(b, (m) => (m.formatVersion = 99)))).toEqual([
-    "manifest.json uses format version 99, but this program reads 0",
+    "manifest.json uses format version 99, but this program only reads up to 1. Use a newer version of the world generator",
   ]);
   expect(problemsAfter((b) => editManifest(b, (m) => (m.files[0].path = "../secrets")))).toEqual([
     expect.stringContaining("files.0.path"),

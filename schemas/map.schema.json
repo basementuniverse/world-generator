@@ -111,12 +111,14 @@
       "type": "string"
     },
     "kind": {
-      "enum": [
+      "description": "More can be added, so skip one that you do not know.",
+      "examples": [
         "world",
         "continent",
         "region",
         "realm"
-      ]
+      ],
+      "type": "string"
     },
     "neighbours": {
       "description": "What it borders on: realms for a realm, regions for a region, and seas for a continent.",

@@ -10,13 +10,14 @@
           "items": {
             "properties": {
               "because": {
-                "description": "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked.",
-                "enum": [
+                "description": "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked. More can be added, so skip one that you do not know.",
+                "examples": [
                   "loyalty",
                   "pride",
                   "fear",
                   "hearsay"
-                ]
+                ],
+                "type": "string"
               },
               "says": {
                 "description": "Something that is said, but is not true. It is written like a fact.",
@@ -101,13 +102,14 @@
           "items": {
             "properties": {
               "because": {
-                "description": "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked.",
-                "enum": [
+                "description": "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked. More can be added, so skip one that you do not know.",
+                "examples": [
                   "loyalty",
                   "pride",
                   "fear",
                   "hearsay"
-                ]
+                ],
+                "type": "string"
               },
               "fact": {
                 "description": "Something that is true, and that others can know, write down or get wrong.",
@@ -178,8 +180,8 @@
       "description": "Suggestions, which can be ignored.",
       "properties": {
         "tone": {
-          "description": "How its side would tell it: `proud` of a victory or a hero, `bitter` after a defeat, `weary` after a war nobody won, `fearful` of someone or something dangerous, `mournful` for the dead, `devout` about a god, and `wondering` about something old.",
-          "enum": [
+          "description": "How its side would tell it: `proud` of a victory or a hero, `bitter` after a defeat, `weary` after a war nobody won, `fearful` of someone or something dangerous, `mournful` for the dead, `devout` about a god, and `wondering` about something old. More can be added, so skip one that you do not know.",
+          "examples": [
             "proud",
             "bitter",
             "weary",
@@ -187,7 +189,8 @@
             "mournful",
             "devout",
             "wondering"
-          ]
+          ],
+          "type": "string"
         }
       },
       "required": [
@@ -337,15 +340,16 @@
           "type": "array"
         },
         "kind": {
-          "description": "A `book` is about a war, and a `life` about someone who haunts their tomb. An `inscription` or a `mural` is part of a site. People tell each other a `rumour`, which few have heard, and a `legend`, which everybody has.",
-          "enum": [
+          "description": "A `book` is about a war, and a `life` about someone who haunts their tomb. An `inscription` or a `mural` is part of a site. People tell each other a `rumour`, which few have heard, and a `legend`, which everybody has. More can be added, so skip one that you do not know.",
+          "examples": [
             "book",
             "life",
             "inscription",
             "mural",
             "rumour",
             "legend"
-          ]
+          ],
+          "type": "string"
         },
         "people": {
           "description": "The people whose way of writing or telling it shows.",

@@ -91,7 +91,7 @@ export class Religions extends Followers<Religion> {
 
   /** The kind of god that a religion worships, as in the ruleset. */
   godOf({ record }: Religion): string {
-    return this.powers.find(({ id }) => id === record.god)!.kind;
+    return this.powers.find(({ id }) => id === record.power)!.kind;
   }
 
   createId(why: object): string {
@@ -189,7 +189,7 @@ export class Religions extends Followers<Religion> {
       record: {
         id,
         people,
-        god: power.id,
+        power: power.id,
         parents: [],
         began: { year: 0, day: 0 },
         beginning: "",

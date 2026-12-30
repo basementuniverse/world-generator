@@ -18,8 +18,8 @@
       "type": "string"
     },
     "kind": {
-      "description": "What stands out in it: people settle an empty land, there are many more of them, one realm holds a large part of the world, there are more or fewer wars than usual, hunger and disease kill more people than are born, or none of these.",
-      "enum": [
+      "description": "What stands out in it: people settle an empty land, there are many more of them, one realm holds a large part of the world, there are more or fewer wars than usual, hunger and disease kill more people than are born, or none of these. More can be added, so skip one that you do not know.",
+      "examples": [
         "settling",
         "growth",
         "great-power",
@@ -27,7 +27,8 @@
         "peace",
         "dying",
         "balance"
-      ]
+      ],
+      "type": "string"
     },
     "people": {
       "description": "Everyone in the world.",

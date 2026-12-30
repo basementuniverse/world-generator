@@ -22,6 +22,7 @@ npm run worldgen -- generate --seed hello --at 180 --out worlds/then  # the same
 npm run worldgen -- generate --seed hello --deep-history deep-histories/general-fantasy.json  # with facts from before year 0
 npm run worldgen -- land --seed hello --out worlds/land  # create only the land, and describe it
 npm run worldgen -- validate worlds/hello               # check it
+npm run worldgen -- migrate worlds/old                  # bring a world of an older format to the present one
 npm run worldgen -- map worlds/hello --all              # draw maps of the world, and of every continent, region and realm
 npm run worldgen -- survey --worlds 20                  # make many worlds, and compare their histories
 npm run worldgen -- help                                # every option
@@ -41,6 +42,7 @@ The viewer can generate a world itself, or open a folder that `generate` created
 | `deep-histories`      | An example of what happened before year 0                     |
 | `schemas`             | JSON Schemas for other programs, written by `npm run schemas` |
 | `tests/stored`        | Results that generated worlds are compared with               |
+| `tests/samples`       | A small world in every version of the bundle format           |
 
 - `npm run check` runs everything that a pull request must pass, except for building the viewer.
 - **The same inputs must give the same bytes on every computer.** In `packages/simulation`, use its own `math`, `RandomStreams` and `createId` instead of functions such as `Math.sin` or `Math.random`. A test looks for the unsafe ones.

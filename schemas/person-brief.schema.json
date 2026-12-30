@@ -224,10 +224,12 @@
                 "type": "object"
               },
               "office": {
-                "enum": [
+                "description": "More can be added, so skip one that you do not know.",
+                "examples": [
                   "ruler",
                   "general"
-                ]
+                ],
+                "type": "string"
               },
               "realm": {
                 "type": "string"

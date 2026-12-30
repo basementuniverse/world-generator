@@ -102,7 +102,7 @@ test("a god who takes part is named, and is the one of the settlement's religion
   small.run(60);
   const [event] = specialIn(small);
   const power = event!.participants.find(({ role }) => role === "power")!;
-  expect(power.id).toBe(small.religions.all[0]!.record.god);
+  expect(power.id).toBe(small.religions.all[0]!.record.power);
 });
 
 test("a hero who comes back rules for as long as nobody ends it", () => {

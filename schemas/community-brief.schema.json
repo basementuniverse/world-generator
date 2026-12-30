@@ -284,12 +284,12 @@
           "description": "What divides people. Everybody there knows about it.",
           "items": {
             "properties": {
-              "kind": {
-                "description": "The relation of a local story, `foreign-rule` if its ruler took it by force, or `other-faith` if the capital believes something else.",
+              "event": {
+                "description": "The event that began it.",
                 "type": "string"
               },
-              "since": {
-                "description": "The event that began it.",
+              "kind": {
+                "description": "The relation of a local story, `foreign-rule` if its ruler took it by force, or `other-faith` if the capital believes something else.",
                 "type": "string"
               },
               "story": {
@@ -298,7 +298,7 @@
             },
             "required": [
               "kind",
-              "since"
+              "event"
             ],
             "type": "object"
           },

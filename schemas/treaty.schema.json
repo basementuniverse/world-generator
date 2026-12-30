@@ -41,11 +41,12 @@
       "type": "string"
     },
     "kind": {
-      "description": "Allies help each other. With tribute, the first realm pays the second.",
-      "enum": [
+      "description": "Allies help each other. With tribute, the first realm pays the second. More can be added, so skip one that you do not know.",
+      "examples": [
         "alliance",
         "tribute"
-      ]
+      ],
+      "type": "string"
     },
     "to": {
       "properties": {

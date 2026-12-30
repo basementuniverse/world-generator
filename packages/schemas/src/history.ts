@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { Id, Point } from "./common.ts";
+import { Id, OpenList, Point } from "./common.ts";
 import { Alignment, cultureWays, Traits } from "./ruleset.ts";
 
 export const HistoryDate = Type.Object({
@@ -171,7 +171,7 @@ export const Religion = Type.Object(
   {
     id: Id,
     people: Type.String({ description: "The people who had it first, as named in the ruleset." }),
-    god: Type.String({ description: "The power that it worships above all others." }),
+    power: Type.String({ description: "The god that it worships above all others." }),
     parents: Type.Array(Type.String(), {
       maxItems: 1,
       description: "The religion that it parted from, if it did.",
@@ -260,7 +260,7 @@ export const Settlement = Type.Object(
     peoples: Type.Record(Type.String(), Type.Integer({ minimum: 0 }), {
       description: "How many of each people lived in it at the end of the history.",
     }),
-    character: Type.Array(Type.Enum(["port", "crossroads", "mining"]), {
+    character: Type.Array(OpenList(["port", "crossroads", "mining"]), {
       description:
         "What it lived from at the end, or when it was abandoned: ships, travellers or mines. Many settlements have none of these. It is worked out from trade, and never decides anything.",
     }),
@@ -415,7 +415,7 @@ export const Person = Type.Object(
     ),
     offices: Type.Array(
       Type.Object({
-        office: Type.Enum(["ruler", "general"]),
+        office: OpenList(["ruler", "general"]),
         realm: Type.String(),
         from: HistoryDate,
         to: Type.Optional(HistoryDate),
@@ -485,7 +485,7 @@ export const Artifact = Type.Object(
       Type.Object({
         person: Type.String(),
         from: HistoryDate,
-        how: Type.Enum(["made", "inherited", "returned", "captured"], {
+        how: OpenList(["made", "inherited", "returned", "captured"], {
           description:
             "`made` is for the one it was made for, and `returned` is a ruler who got it back from someone without an heir.",
         }),
@@ -535,7 +535,7 @@ const grievanceReasons = [
 export const Treaty = Type.Object(
   {
     id: Id,
-    kind: Type.Enum(["alliance", "tribute"], {
+    kind: OpenList(["alliance", "tribute"], {
       description: "Allies help each other. With tribute, the first realm pays the second.",
     }),
     between: Type.Array(Type.String(), {
@@ -557,7 +557,7 @@ export const Grievance = Type.Object(
     id: Id,
     holder: Type.String({ description: "The realm that was wronged, or thinks so." }),
     against: Type.String({ description: "The realm that it blames." }),
-    reason: Type.Enum(
+    reason: OpenList(
       [...grievanceReasons],
       {
         description:
@@ -584,7 +584,7 @@ const Member = Type.Object({
 export const War = Type.Object(
   {
     id: Id,
-    reason: Type.Enum([...grievanceReasons, "riches", "hunger"], {
+    reason: OpenList([...grievanceReasons, "riches", "hunger"], {
       description:
         "What it was mainly about: a grievance, as in `legacy/grievances.ndjson`, `riches` in the ground of the other realm, or `hunger` at home.",
     }),

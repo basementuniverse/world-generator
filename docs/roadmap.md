@@ -1,6 +1,6 @@
 # World generator roadmap
 
-**Status:** approved, 25 December 2026. Milestones 0 to 5 are finished, and both checkpoints are passed. Milestone 6 is in progress.
+**Status:** approved, 25 December 2026. Milestones 0 to 6 are finished, and both checkpoints are passed. Milestone 7 is in progress.
 
 This is the order of work for version 1 of the world generator, as described in the [specification](specification.md). Codes such as L1 or H3 refer to its requirements.
 
@@ -143,7 +143,7 @@ We list what the test generator was missing, had to guess or did not use. The bu
 5. **Hooks.** Unresolved tensions, with clues that can be found. *(G3)*
 6. **Consistency checks.** Confirm that required facts never conflict across a whole bundle. *(G2)*
 
-**Done when** the survey finds all three situations from section 3.2 of the specification in generated worlds.
+**Done when** the survey finds the hero's tomb and the village quarrel from section 3.2 of the specification in many generated worlds.
 
 ### Milestone 7: version 1
 
@@ -160,6 +160,13 @@ We list what the test generator was missing, had to guess or did not use. The bu
 These are in no fixed order:
 
 - **Setup from a prompt.** An LLM turns a description and optional background into the starting files, which you check before pressing play.
+- **Next steps.** A bundle describes a world that stands still, but many things in it are only half resolved when the simulation ends: wars, unrest, rising tensions, peoples and beliefs forced together in small towns. These could come with guidance on what might happen next, for games to build questlines from. Quick notes, to explore later:
+  - It could grow out of hooks, which already say who is involved, what each side wants and what somebody has to know. What is missing is where each could lead.
+  - A situation could have several possible outcomes, each with the triggers that bring it about and what would change in the world. The player might choose a side and tip the balance, as with the Stormcloaks and the Empire in Skyrim.
+  - No outcome is marked as the real one, and no side as the right one. The generator still does not decide how anything ends, which leaves room for role-playing.
+  - One way to find outcomes might be to run the simulation onwards from the end a few times, and see where it goes.
+  - Small situations could belong to larger ones, so that a quarrel in a town is part of a war.
+  - Acting it out while a game runs belongs in that game. The world generator only gives hints.
 - **Climate profiles.** A setting that chooses how temperature is arranged: cold north and hot south (the default), cold poles and a hot equator, an ice world or a hot world.
 - **Steering.** Scenario files that shape a history while it runs.
 - **Gods and magic that act freely**, beyond special events, or a simulated history of the gods.

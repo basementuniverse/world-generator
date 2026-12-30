@@ -225,15 +225,16 @@
           "type": "string"
         },
         "condition": {
-          "description": "`worked` is for a mine where people dig, `avoided` for a haunted place, `occupied` for one where somebody dangerous lives, `gone` for one that others built over, and `forgotten` for one that nobody looks after.",
-          "enum": [
+          "description": "`worked` is for a mine where people dig, `avoided` for a haunted place, `occupied` for one where somebody dangerous lives, `gone` for one that others built over, and `forgotten` for one that nobody looks after. More can be added, so skip one that you do not know.",
+          "examples": [
             "tended",
             "worked",
             "avoided",
             "occupied",
             "forgotten",
             "gone"
-          ]
+          ],
+          "type": "string"
         },
         "culture": {
           "description": "The culture whose way of building it shows. If nobody built it, it is that of the people who named it.",
@@ -611,12 +612,14 @@
                 "type": "object"
               },
               "sort": {
-                "enum": [
+                "description": "More can be added, so skip one that you do not know.",
+                "examples": [
                   "haunting",
                   "people",
                   "beast",
                   "monster"
-                ]
+                ],
+                "type": "string"
               },
               "story": {
                 "description": "The local story that they belong to, if they hide there.",
@@ -675,8 +678,8 @@
           "type": "string"
         },
         "purpose": {
-          "description": "What it is: a `tomb`, the `ruin` of a settlement, a `battlefield`, a `monument` or `shrine` that people built to remember something, a `mine`, a place on an `old-road` that nobody uses any more, or a `lair` in the wild.",
-          "enum": [
+          "description": "What it is: a `tomb`, the `ruin` of a settlement, a `battlefield`, a `monument` or `shrine` that people built to remember something, a `mine`, a place on an `old-road` that nobody uses any more, or a `lair` in the wild. More can be added, so skip one that you do not know.",
+          "examples": [
             "tomb",
             "ruin",
             "battlefield",
@@ -685,7 +688,8 @@
             "mine",
             "old-road",
             "lair"
-          ]
+          ],
+          "type": "string"
         },
         "region": {
           "description": "The region that it is in.",

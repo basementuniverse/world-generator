@@ -127,10 +127,8 @@
       "type": "array"
     },
     "settings": {
-      "additionalProperties": false,
       "properties": {
         "calendar": {
-          "additionalProperties": false,
           "description": "Day 0 of each year is the spring equinox.",
           "properties": {
             "daysPerYear": {
@@ -152,7 +150,6 @@
           "type": "integer"
         },
         "latitude": {
-          "additionalProperties": false,
           "description": "Latitudes of the north and south edges, in degrees, which decide the climate. Those south of the equator are below 0. They do not need to match the size of the world.",
           "properties": {
             "north": {
@@ -185,7 +182,6 @@
           "type": "string"
         },
         "size": {
-          "additionalProperties": false,
           "description": "Size of the world in history cells, west to east and north to south.",
           "properties": {
             "columns": {

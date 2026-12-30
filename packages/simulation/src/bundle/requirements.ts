@@ -800,8 +800,8 @@ function checkGods(
 ): Problem[] {
   const gods = new Set(powers.map(({ id }) => id));
   const persons = new Set(people.map(({ id }) => id));
-  return religions.flatMap(({ id, god, founder }) => [
-    ...(gods.has(god) ? [] : [{ path: RELIGIONS, message: `${id} has a god without a record` }]),
+  return religions.flatMap(({ id, power, founder }) => [
+    ...(gods.has(power) ? [] : [{ path: RELIGIONS, message: `${id} has a god without a record` }]),
     ...(founder === undefined || persons.has(founder)
       ? []
       : [{ path: RELIGIONS, message: `${id} has a founder without a record` }]),

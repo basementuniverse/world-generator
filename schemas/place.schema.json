@@ -10,15 +10,16 @@
       "type": "string"
     },
     "kind": {
-      "description": "A sheltered harbour, the mouth of a river, a meeting of two rivers, a place to cross a river on foot, a way through mountains, or a hill that is easy to defend.",
-      "enum": [
+      "description": "A sheltered harbour, the mouth of a river, a meeting of two rivers, a place to cross a river on foot, a way through mountains, or a hill that is easy to defend. More can be added, so skip one that you do not know.",
+      "examples": [
         "harbour",
         "river-mouth",
         "confluence",
         "ford",
         "pass",
         "hill"
-      ]
+      ],
+      "type": "string"
     },
     "region": {
       "description": "The region that it is in.",

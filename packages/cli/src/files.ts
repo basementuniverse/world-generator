@@ -1,6 +1,11 @@
 import { mkdir, readdir, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import { type Bundle, MANIFEST_PATH, validateBundle } from "@world-generator/simulation";
+import {
+  type Bundle,
+  MANIFEST_PATH,
+  migrateBundle,
+  validateBundle,
+} from "@world-generator/simulation";
 
 /** Reads every file in a folder. Paths use forward slashes on every system. */
 export async function readBundle(folder: string): Promise<Bundle> {
@@ -35,7 +40,7 @@ export async function writeBundle(folder: string, bundle: Bundle, replace: boole
 
 async function removeBundle(folder: string): Promise<void> {
   const old = await readBundle(folder);
-  const { manifest } = validateBundle(old);
+  const { manifest } = validateBundle(asPresent(old));
   if (!manifest) throw new Error(`${folder} does not hold a world that can be replaced.`);
   const known = new Set([MANIFEST_PATH, ...manifest.files.map((file) => file.path)]);
   const others = [...old.keys()].filter((path) => !known.has(path));
@@ -52,6 +57,15 @@ async function removeBundle(folder: string): Promise<void> {
     .sort((a, b) => b.length - a.length);
   for (const path of folders) await rmdir(path);
   await rm(join(folder, MANIFEST_PATH));
+}
+
+/** A world of an older format as it would be now, or as it is if it cannot be converted. */
+function asPresent(bundle: Bundle): Bundle {
+  try {
+    return migrateBundle(bundle);
+  } catch {
+    return bundle;
+  }
 }
 
 export async function readJson(file: string): Promise<unknown> {

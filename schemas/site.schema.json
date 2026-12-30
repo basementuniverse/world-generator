@@ -419,11 +419,13 @@
           "type": "object"
         },
         "sort": {
-          "enum": [
+          "description": "More can be added, so skip one that you do not know.",
+          "examples": [
             "people",
             "beast",
             "monster"
-          ]
+          ],
+          "type": "string"
         },
         "strength": {
           "description": "How dangerous one of them is. 1 is the most.",
@@ -522,8 +524,8 @@
       "type": "string"
     },
     "purpose": {
-      "description": "What it is: a `tomb`, the `ruin` of a settlement, a `battlefield`, a `monument` or `shrine` that people built to remember something, a `mine`, a place on an `old-road` that nobody uses any more, or a `lair` in the wild.",
-      "enum": [
+      "description": "What it is: a `tomb`, the `ruin` of a settlement, a `battlefield`, a `monument` or `shrine` that people built to remember something, a `mine`, a place on an `old-road` that nobody uses any more, or a `lair` in the wild. More can be added, so skip one that you do not know.",
+      "examples": [
         "tomb",
         "ruin",
         "battlefield",
@@ -532,7 +534,8 @@
         "mine",
         "old-road",
         "lair"
-      ]
+      ],
+      "type": "string"
     },
     "region": {
       "description": "The region that it is in.",

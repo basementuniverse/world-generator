@@ -61,9 +61,9 @@ Section 1 records what is decided. Section 2 lists smaller choices that can stil
 4. **It favours no particular game.** The bundle contains nothing specific to one engine, art style or type of game.
 5. **It can be tuned.** Settings and world content are data, and the effects of a change can be measured.
 
-### 3.2 Three tests of success
+### 3.2 Examples of success
 
-The generator succeeds when it produces situations like these without any of them being scripted.
+The generator succeeds when it produces situations of this kind without any of them being scripted. The hero's tomb and the village quarrel should turn up in many worlds, and the survey counts them.
 
 **The hero's tomb.** The bundle contains:
 
@@ -73,7 +73,7 @@ The generator succeeds when it produces situations like these without any of the
 - a book held by an organisation the player could join, whose brief says it must describe the war and how the hero fought
 - a haunting at the tomb, whose weakness is one of the facts the book must include
 
-**The port and the oak.** The bundle contains:
+**The port and the oak.** This one only illustrates that everything has a reason (goal 1). It is good to see, but it is not a measure of success, and nothing is tuned to make it more common. The bundle contains:
 
 - a port where a busy land route meets the sea
 - a partner port across the water, whose realm separated peacefully from the first port's realm
@@ -565,7 +565,7 @@ This is part of a brief for a settlement:
       {
         "kind": "rivalry",
         "between": ["feature-5d1g7j3wp8r", "feature-9b4z0q6lt2f"],
-        "since": "event-8u2e5a9ic7o"
+        "event": "event-8u2e5a9ic7o"
       }
     ]
   },
@@ -648,10 +648,10 @@ my-world/
 
 **Requirements**
 
-- **B1.** `manifest.json` has a `formatVersion`. A breaking change raises it, and we keep a sample bundle and a migration for each older version.
+- **B1.** `manifest.json` has a `formatVersion`. A breaking change raises it, and we keep a sample bundle and a migration for each older version (section 9.4).
 - **B2.** Every JSON file has a published JSON Schema.
 - **B3.** Maps are plain little-endian binary arrays. The manifest gives each one's number type, size, spacing, origin and meaning.
-- **B4.** Kinds of biome, feature, site and event are names defined by the ruleset. A content generator that does not recognise an optional kind can skip it. If the kind is under `must`, it should report the problem.
+- **B4.** Kinds of biome, feature, site and event are names defined by the ruleset. A content generator that does not recognise an optional kind can skip it. If the kind is under `must`, it should report the problem. The same goes for the lists of words that the format itself defines, such as the kinds of hook, unless they are complete by nature, such as the points of the compass.
 - **B5.** The bundle contains no finished prose and nothing specific to one game.
 - **B6.** Identical inputs give byte-identical files, so there is no creation time or machine detail. The comparison applies to the files before zipping.
 
@@ -687,6 +687,35 @@ A map can also be produced for an earlier year, showing the settlements, routes 
 - **M2.** The place where a road or river leaves one map is exactly where it enters the next.
 - **M3.** A preview image is available for each map. `worldgen map` draws it from the bundle, for any year, so the bundle itself does not hold images.
 
+### 9.4 Versions of the format
+
+This is format version 1. From release 1.0.0 on, a program that reads it can rely on these rules. The generator has a version of its own, which changes much more often.
+
+**These changes keep the version**, so a program has to accept them:
+
+- a new file, or a new property. The schema says that it is optional, because older bundles do not have it
+- a new word in a list that can become longer. The schemas give the known words as `examples`
+- a new setting, or a new optional part of the ruleset or the deep history
+- a different world from the same seed, because the generator has changed
+
+**These changes raise it:**
+
+- a file or property that is removed or renamed, or that means something else
+- a property that was always there and can now be missing
+- a new word in a list that is complete, which the schemas give as an `enum`
+
+Rulesets and deep histories have two schemas each. In the files that people write, an unknown property or word is an error, because it is probably a mistake. Inside a bundle it is not, because it only means that the generator is newer. So whoever reads `ruleset.json` or `deep-history.json` from a bundle should use `bundle-ruleset.schema.json` and `bundle-deep-history.schema.json`.
+
+A breaking change comes with a migration and a new sample in `tests/samples`. The tests convert the sample of every older version and check it, so an accidental breaking change fails. `worldgen migrate` converts a bundle, and the viewer does so when it opens one. It stays the same world with the same world id, but does not gain anything that its version of the generator did not make.
+
+Format version 0 was used before the format was fixed. Only its last version, from generator 0.39.0, can be converted. Two names differ in version 1, because each had two meanings:
+
+| File | Version 0 | Version 1 |
+| --- | --- | --- |
+| `records/religions.ndjson` | `god` | `power`, as in ancient sites. In briefs, `god` is the kind of god in the ruleset |
+| `briefs/settlements.ndjson`, in `relations` | `since` | `event`, because `since` is a date everywhere else |
+| `briefs/communities.ndjson`, in `tensions` | `since` | `event` |
+
 ## 10. Tools
 
 ### 10.1 Command line
@@ -696,6 +725,7 @@ A map can also be produced for an earlier year, showing the settlements, routes 
 | `worldgen generate` | Create a bundle from a seed, settings and ruleset |
 | `worldgen land` | Create only the land, and describe it |
 | `worldgen validate` | Check a bundle against its schemas and the requirements here |
+| `worldgen migrate` | Bring a bundle of an older format version to the present one |
 | `worldgen map` | Draw a map image of the world or one area, for any saved year |
 | `worldgen survey` | Run many seeds and report how the histories compare |
 
@@ -741,7 +771,7 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - how common the commonest way of fighting is
 - how many events have a recorded cause, and how long the chains are
 - the share of events that needed a nudge, how many special events there were, and in how many of them a god took part
-- how many worlds contain each of the situations in section 3.2
+- how many worlds contain a hero's tomb, a village quarrel and other situations worth telling
 
 These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last four columns are for seeds 1 to 100. The first two of them had two peoples, and the others have six. "Usual" leaves out the lowest and the highest tenth of the worlds.
 

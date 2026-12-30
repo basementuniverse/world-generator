@@ -109,7 +109,7 @@ export function specialEventSystem(
       realm,
       town: realm.capital,
       causes: [realm.record.rulers.at(-1)!.event],
-      god: realm.capital.religion.record.god,
+      god: realm.capital.religion.record.power,
     });
     if (scene === "realm") return realms.living.map(castOf);
     if (scene === "war") {
@@ -132,7 +132,9 @@ export function specialEventSystem(
         if (!realm) return [];
         const attack = sieges.get(id)?.at(-1);
         const causes = [attack?.id ?? record.founding];
-        return [{ id, cell, place: placeOf(town), realm, town, causes, god: religion.record.god }];
+        return [
+          { id, cell, place: placeOf(town), realm, town, causes, god: religion.record.power },
+        ];
       });
     }
     return ancientSites.found.map(({ record, cell, event }) => {

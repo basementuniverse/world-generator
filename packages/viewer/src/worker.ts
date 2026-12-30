@@ -4,6 +4,7 @@ import {
   type Bundle,
   generateLand,
   generateWorld,
+  migrateBundle,
   NotEnoughLandError,
   resolveSettings,
   validateBundle,
@@ -22,7 +23,10 @@ export type Reply =
 addEventListener("message", ({ data }: MessageEvent<Request>) => {
   let reply: Reply;
   try {
-    reply = "files" in data ? check(data.files) : generate(data.settings, data.deepHistory);
+    reply =
+      "files" in data
+        ? check(migrateBundle(data.files))
+        : generate(data.settings, data.deepHistory);
   } catch (error) {
     reply = { error: error instanceof Error ? error.message : String(error) };
   }

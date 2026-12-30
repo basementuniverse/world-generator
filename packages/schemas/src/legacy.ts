@@ -1,7 +1,7 @@
 import Type from "typebox";
-import { Id, Point } from "./common.ts";
+import { Id, OpenList, Point } from "./common.ts";
 import { HistoryDate } from "./history.ts";
-import { Closure, DwellerKind, featurePlaces, featureSizes, sitePurposes, TrapKind } from "./ruleset.ts";
+import { Closure, featurePlaces, featureSizes, sitePurposes, TrapKind } from "./ruleset.ts";
 
 /** Something that is true in the world, which content can be required to say. */
 export const Fact = Type.Object(
@@ -32,7 +32,7 @@ export const Claim = Type.Object(
 );
 export type Claim = Type.Static<typeof Claim>;
 
-const Because = Type.Enum(["loyalty", "pride", "fear", "hearsay"], {
+const Because = OpenList(["loyalty", "pride", "fear", "hearsay"], {
   description:
     "Why: `loyalty` to its side, `pride` that makes something look better, `fear` that makes it look worse, or `hearsay` that nobody checked.",
 });
@@ -114,7 +114,7 @@ export type Ground = Type.Static<typeof Ground>;
 export const Lair = Type.Object(
   {
     kind: Type.String({ description: "Who lives there, as named in the ruleset, such as `bandits`." }),
-    sort: DwellerKind.properties.sort,
+    sort: OpenList(["people", "beast", "monster"]),
     since: HistoryDate,
     event: Type.String({ description: "The event in which they came, whose causes say why." }),
     until: Type.Optional({
@@ -132,7 +132,7 @@ export const Site = Type.Object(
   {
     id: Id,
     kind: Type.String({ description: "As named in the ruleset, such as `barrow`." }),
-    purpose: Type.Enum([...sitePurposes], {
+    purpose: OpenList([...sitePurposes], {
       description:
         "What it is: a `tomb`, the `ruin` of a settlement, a `battlefield`, a `monument` or `shrine` that people built to remember something, a `mine`, a place on an `old-road` that nobody uses any more, or a `lair` in the wild.",
     }),
@@ -313,7 +313,7 @@ export type Organisation = Type.Static<typeof Organisation>;
 export const Account = Type.Object(
   {
     id: Id,
-    kind: Type.Enum([...accountKinds], { description: "A `book` is about a war, and a `life` about someone who haunts their tomb. An `inscription` or a `mural` is part of a site. People tell each other a `rumour`, which few have heard, and a `legend`, which everybody has." }),
+    kind: OpenList([...accountKinds], { description: "A `book` is about a war, and a `life` about someone who haunts their tomb. An `inscription` or a `mural` is part of a site. People tell each other a `rumour`, which few have heard, and a `legend`, which everybody has." }),
     about: Type.String({ description: "The war, person, settlement, god, site or artifact that it is about." }),
     written: { ...HistoryDate, description: "When it was written, made or first told." },
     writing: Type.Optional(Type.String({ description: "The event in which it was written or made. If this is left out, people only tell it." })),
@@ -457,7 +457,7 @@ export type Story = Type.Static<typeof Story>;
 export const Hook = Type.Object(
   {
     id: Id,
-    kind: Type.Enum(
+    kind: OpenList(
       [
         "haunting",
         "lair",
@@ -486,7 +486,7 @@ export const Hook = Type.Object(
         kind: Type.Optional(
           Type.String({ description: "Who they are, for a group in a local story." }),
         ),
-        wants: Type.Enum([
+        wants: OpenList([
           "safety",
           "rest",
           "to-stay",
@@ -543,7 +543,7 @@ export type Hook = Type.Static<typeof Hook>;
 export const Era = Type.Object(
   {
     id: Id,
-    kind: Type.Enum(["settling", "growth", "great-power", "strife", "peace", "dying", "balance"], {
+    kind: OpenList(["settling", "growth", "great-power", "strife", "peace", "dying", "balance"], {
       description:
         "What stands out in it: people settle an empty land, there are many more of them, one realm holds a large part of the world, there are more or fewer wars than usual, hunger and disease kill more people than are born, or none of these.",
     }),

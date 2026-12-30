@@ -1,12 +1,12 @@
 import Type from "typebox";
-import { FilePath, Id, Point, Version } from "./common.ts";
+import { asFoundInBundle, FilePath, Id, Point, Version } from "./common.ts";
 import { Settings } from "./settings.ts";
 
 /**
- * Raised by every breaking change to the bundle. It stays at 0 until version 1 of the format, and
- * bundles with format version 0 come with no promise of compatibility.
+ * Raised by every breaking change to the bundle, together with a migration in
+ * `packages/simulation/src/bundle/migrate.ts`. Section 9.4 of the specification says what counts.
  */
-export const FORMAT_VERSION = 0;
+export const FORMAT_VERSION = 1;
 
 /** Bytes used by each type of number a map can hold. */
 export const numberTypes = {
@@ -20,6 +20,7 @@ export const numberTypes = {
 export type NumberType = keyof typeof numberTypes;
 
 // Objects written by the generator allow unknown properties, so adding one is not a breaking change.
+// It has to be optional, because older bundles do not have it.
 
 export const BundleFile = Type.Object({
   path: FilePath,
@@ -65,7 +66,7 @@ export const Manifest = Type.Object(
     formatVersion: Type.Integer({ minimum: 0 }),
     generatorVersion: Version,
     worldId: Id,
-    settings: Settings,
+    settings: asFoundInBundle(Settings),
     year: Type.Optional(
       Type.Integer({
         minimum: 1,

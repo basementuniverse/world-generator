@@ -11,14 +11,16 @@
       "type": "string"
     },
     "kind": {
-      "enum": [
+      "description": "More can be added, so skip one that you do not know.",
+      "examples": [
         "event",
         "arrival",
         "power",
         "site",
         "object",
         "magic"
-      ]
+      ],
+      "type": "string"
     },
     "myths": {
       "description": "What a people tells about it, which can be wrong.",

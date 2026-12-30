@@ -40,7 +40,7 @@ const eventById = new Map(events.map((event) => [event.id, event]));
 test("each people arrives with its religion, and later ones have a founder", () => {
   const godOf = new Map(powers.map(({ id, kind }) => [id, kind]));
   const first = religions.filter(({ beginning }) => eventById.get(beginning)!.type === "arrival");
-  expect(first.map(({ people, god }) => [people, godOf.get(god)])).toEqual(
+  expect(first.map(({ people, power }) => [people, godOf.get(power)])).toEqual(
     ruleset.religions.map(({ people, god }) => [people, god]),
   );
   expect(religions.length).toBeGreaterThan(first.length);
@@ -105,7 +105,7 @@ test("religions that disagree with the events are reported", () => {
   expect(problemsWith(() => {})).toBe("");
   expect(problemsWith(([first]) => (first!.began.year += 1))).toContain("its beginning");
   expect(problemsWith((all) => all.shift())).toContain("has no record for");
-  expect(problemsWith(([first]) => (first!.god = "power-x"))).toContain("a god without a record");
+  expect(problemsWith(([first]) => (first!.power = "power-x"))).toContain("a god without a record");
   expect(problemsWith((all) => (all.at(-1)!.founder = "person-x"))).toContain("a founder without");
 });
 
@@ -156,7 +156,7 @@ test("a religion that parts from another keeps its god, but teaches something el
   const from = religions.startOf(0);
   for (let i = 0; i < 20; i++) {
     const { record } = religions.part(`religion-${i}`, from, new RandomStreams(`${i}`).open("t"));
-    expect(record.god).toBe(from.record.god);
+    expect(record.power).toBe(from.record.power);
     expect(record.changes.length).toBeGreaterThan(0);
     expect(record.tenets).not.toEqual(from.record.tenets);
   }

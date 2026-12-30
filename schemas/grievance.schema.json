@@ -24,8 +24,8 @@
       "type": "number"
     },
     "reason": {
-      "description": "`invasion` is an attack, `betrayal` is an ally who attacked or did not come to help, `misrule` is why a new realm broke away, `persecution` is bad treatment of those who share its religion, `schism` is a religion that split, and `passed-over` is a ruler who was next in line for the other realm.",
-      "enum": [
+      "description": "`invasion` is an attack, `betrayal` is an ally who attacked or did not come to help, `misrule` is why a new realm broke away, `persecution` is bad treatment of those who share its religion, `schism` is a religion that split, and `passed-over` is a ruler who was next in line for the other realm. More can be added, so skip one that you do not know.",
+      "examples": [
         "border",
         "rebellion",
         "misrule",
@@ -39,7 +39,8 @@
         "destruction",
         "persecution",
         "schism"
-      ]
+      ],
+      "type": "string"
     },
     "strength": {
       "description": "How strongly it was felt at first.",

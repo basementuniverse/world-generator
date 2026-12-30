@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { Id, Point } from "./common.ts";
+import { Id, OpenList, Point } from "./common.ts";
 
 const importance = Type.Number({
   minimum: 0,
@@ -32,7 +32,7 @@ const Line = Type.Object({
 export const MapEntry = Type.Object(
   {
     id: Id,
-    kind: Type.Enum(["world", "continent", "region", "realm"]),
+    kind: OpenList(["world", "continent", "region", "realm"]),
     of: Type.Optional(
       Type.String({ description: "The area or realm that it shows. A map of the world has none." }),
     ),

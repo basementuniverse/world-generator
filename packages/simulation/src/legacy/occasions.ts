@@ -58,7 +58,7 @@ export function findOccasions(
   const towns = new Map(settlements.map((settlement) => [settlement.id, settlement]));
   const lands = new Map(realms.map((realm) => [realm.id, realm]));
   const conflicts = new Map(wars.map((war) => [war.id, war]));
-  const godOf = new Map(religions.map(({ id, god }) => [id, god]));
+  const godOf = new Map(religions.map(({ id, power }) => [id, power]));
   /** The settlement that stands on each ruin. */
   const later = new Map(settlements.map((settlement) => [settlement.previous, settlement]));
   const purposes = new Set(kinds.map(({ purpose }) => purpose));
