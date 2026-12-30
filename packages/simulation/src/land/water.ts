@@ -177,6 +177,11 @@ function findRivers(
       .reverse()
       .map((i) => ({ ...place(i), height: round(surface[i]!, 1000), ...measure(i) }));
     if (source) {
+      // Water leaves a wide lake over its least fall, which can be a few millimetres above its surface.
+      for (const point of points) {
+        if (point.height <= source.surface) break;
+        point.height = source.surface;
+      }
       points.unshift({
         ...between(above, course[0]!),
         height: source.surface,

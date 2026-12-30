@@ -67,6 +67,9 @@ export function spreadRumours(
       .sort((a, b) => distanceBetween(a, place) - distanceBetween(b, place))
       .slice(0, TOLD[kind]);
 
+  /** The place of each event in the history. */
+  const rank = new Map([...events.keys()].map((id, i) => [id, i]));
+
   const tell = (
     kind: Kind,
     about: string,
@@ -96,7 +99,7 @@ export function spreadRumours(
       about,
       written,
       people: ways.get(waysAt(tellers[0]!, written))!.people,
-      events: [...events.values()].filter(({ id }) => known.has(id)).map(({ id }) => id),
+      events: [...known].filter((id) => rank.has(id)).sort((a, b) => rank.get(a)! - rank.get(b)!),
       facts,
       errors,
       omits,

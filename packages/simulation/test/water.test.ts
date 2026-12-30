@@ -30,6 +30,13 @@ test.each(Object.entries(worlds))(
   },
 );
 
+test("a river does not rise as it leaves a wide lake", () => {
+  const seed = "1153";
+  const file = { seed, size: { columns: 20, rows: 20 }, terrainSpacing: 2500 };
+  const land = createLand(resolveSettings(file), ruleset, new RandomStreams(seed));
+  checkWater(land.height.info, land.height.values, land.lakes, land.rivers);
+});
+
 /** Checks requirement L1, and that the height map agrees with the lakes and rivers. */
 function checkWater(info: GridInfo, height: Float32Array, lakes: Lake[], rivers: River[]): void {
   const sampleAt = ({ x, y }: { x: number; y: number }) =>
