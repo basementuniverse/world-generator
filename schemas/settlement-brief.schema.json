@@ -586,6 +586,24 @@
               "road": {
                 "type": "string"
               },
+              "to": {
+                "description": "The next settlement on the way. If this is left out, there is none where people live.",
+                "properties": {
+                  "distance": {
+                    "description": "Metres along the road.",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "settlement": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "settlement",
+                  "distance"
+                ],
+                "type": "object"
+              },
               "towards": {
                 "description": "The way there from the middle of the settlement.",
                 "enum": [

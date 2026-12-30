@@ -39,6 +39,7 @@ The viewer can generate a world itself, or open a folder that `generate` created
 | `packages/cli`        | The `worldgen` command                                        |
 | `packages/viewer`     | The viewer                                                    |
 | `rulesets`            | The general fantasy ruleset                                   |
+| `examples`            | Programs that use a bundle, and nothing else from here        |
 | `deep-histories`      | An example of what happened before year 0                     |
 | `schemas`             | JSON Schemas for other programs, written by `npm run schemas` |
 | `tests/stored`        | Results that generated worlds are compared with               |

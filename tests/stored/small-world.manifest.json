@@ -31,9 +31,9 @@
       "sha256": "a17becd370ddb0aa937c232a05bd3887336bf2f4640806f42464ceca97abc9d0"
     },
     {
-      "bytes": 193777,
+      "bytes": 209192,
       "path": "briefs/settlements.ndjson",
-      "sha256": "33098289630e10e1e4ee694aacb6eee55d391ae4a2062da770518df8402ed094"
+      "sha256": "85b867f59ed56d1764d81108fc75c4cfc8465be2e666b2d6c65b78ee0e08956a"
     },
     {
       "bytes": 191327,
@@ -482,7 +482,7 @@
     }
   ],
   "formatVersion": 1,
-  "generatorVersion": "0.40.0",
+  "generatorVersion": "0.41.0",
   "grids": [
     {
       "columns": 64,
@@ -2134,5 +2134,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-rlegmoe40en"
+  "worldId": "world-nfg4grwjy31"
 }

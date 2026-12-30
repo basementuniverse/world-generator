@@ -342,6 +342,18 @@ export const SettlementBrief = createBrief(
         road: Type.String(),
         quality: Type.Enum(["track", "road"]),
         towards: Towards,
+        to: Type.Optional(
+          Type.Object(
+            {
+              settlement: Type.String(),
+              distance: Type.Integer({ minimum: 0, description: "Metres along the road." }),
+            },
+            {
+              description:
+                "The next settlement on the way. If this is left out, there is none where people live.",
+            },
+          ),
+        ),
       }),
       { description: "The roads that leave it, and which way each of them goes." },
     ),

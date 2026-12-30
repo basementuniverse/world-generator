@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"], "rootDir": "." },
-  "include": ["packages/*/test", "scripts", "vitest.config.ts"]
+  "include": ["packages/*/test", "examples", "scripts", "vitest.config.ts"]
 }

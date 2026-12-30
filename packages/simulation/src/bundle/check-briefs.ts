@@ -129,6 +129,9 @@ export function checkTowns(
     for (const other of relations.flatMap(({ between }) => between)) {
       if (!known.has(other)) report(`has no ${other}`);
     }
+    for (const { road, to } of must.roads) {
+      if (to && !people.has(to.settlement)) report(`has ${road} to a place where nobody lives`);
+    }
     if (population !== sum(Object.values(must.peoples))) report("has another number of people");
     if (sum(districts.map(({ room }) => room)) < population) report("has too few homes");
     const { families, occupations } = community.must;
