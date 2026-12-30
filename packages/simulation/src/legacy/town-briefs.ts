@@ -105,14 +105,14 @@ export function planTowns(
       streams.open(`briefs/${id}/ground`),
     );
     const relations = inTown.flatMap(({ relation, beginning }) =>
-      relation ? [{ ...relation, since: beginning }] : [],
+      relation ? [{ ...relation, event: beginning }] : [],
     );
     const groups = inTown.flatMap(({ id: story, groups }) =>
       groups.map((group) => ({ story, ...group })),
     );
     const tensions = [
       ...inTown.flatMap(({ id: story, relation, beginning }) =>
-        relation ? [{ kind: relation.kind, since: beginning, story }] : [],
+        relation ? [{ kind: relation.kind, event: beginning, story }] : [],
       ),
       ...findTensions(town, capital),
     ];
@@ -131,7 +131,7 @@ export function planTowns(
       town.religions.at(-1)!.event,
       ...features.map(({ event }) => event),
       ...(purposes ?? []).map(({ event }) => event),
-      ...tensions.map(({ since }) => since),
+      ...tensions.map(({ event }) => event),
     ]);
 
     return {
@@ -195,7 +195,7 @@ export function planTowns(
           customs: culture.customs,
           values: culture.values,
           religion,
-          god: gods.get(faiths.get(religion)!.god)!.kind,
+          god: gods.get(faiths.get(religion)!.power)!.kind,
           families,
           occupations: countWorkers(town, population, families, features),
           organisations: seated.map((organisation) => organisation.id),
@@ -251,8 +251,8 @@ export function planTowns(
             )
         : undefined;
     return [
-      ...(isTaken ? [{ kind: "foreign-rule", since: event }] : []),
-      ...(apart ? [{ kind: "other-faith", since: apart.id }] : []),
+      ...(isTaken ? [{ kind: "foreign-rule", event }] : []),
+      ...(apart ? [{ kind: "other-faith", event: apart.id }] : []),
     ];
   }
 

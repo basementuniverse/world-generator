@@ -1,5 +1,5 @@
 import Type, { type TProperties } from "typebox";
-import { Id, Point } from "./common.ts";
+import { Id, OpenList, Point } from "./common.ts";
 import { HistoryDate } from "./history.ts";
 import { Where } from "./where.ts";
 
@@ -203,7 +203,7 @@ export const Tale = Type.Object(
     about: Type.String({
       description: "The event, god, ancient site, ancient object or source of magic.",
     }),
-    kind: Type.Enum(["event", "arrival", "power", "site", "object", "magic"]),
+    kind: OpenList(["event", "arrival", "power", "site", "object", "magic"]),
     title: Type.Optional(Type.String({ description: "What an event is called." })),
     truth: Type.String({
       description: "What is true. An id in braces stands for the name of that thing.",

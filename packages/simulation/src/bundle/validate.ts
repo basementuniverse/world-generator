@@ -19,6 +19,7 @@ import {
 import { findMismatches } from "./check.ts";
 import { checkRequirements } from "./requirements.ts";
 import { gridBytes } from "./grid.ts";
+import { describeVersion } from "./migrate.ts";
 
 export interface Problem {
   path: string;
@@ -50,7 +51,7 @@ export function validateBundle(bundle: Bundle): ValidationResult {
     // A different format version explains any mismatch better than a list of properties.
     const version = path === MANIFEST_PATH ? formatVersionOf(value) : undefined;
     if (version !== undefined && version !== FORMAT_VERSION) {
-      report(path, `uses format version ${version}, but this program reads ${FORMAT_VERSION}`);
+      report(path, describeVersion(version));
       return undefined;
     }
     const schema = Object.hasOwn(bundleFileSchemas, path) ? bundleFileSchemas[path] : undefined;

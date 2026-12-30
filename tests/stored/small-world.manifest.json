@@ -18,7 +18,7 @@
     {
       "bytes": 142991,
       "path": "briefs/communities.ndjson",
-      "sha256": "b62a5b83b2e12e9765e1a9c9527ada07ade507c50b4119003a91ffebf11866a3"
+      "sha256": "440a84da208da5e1e85bf8c6116c58e5b030ffcbd4574d9b99a66b654362f9d3"
     },
     {
       "bytes": 66089,
@@ -33,7 +33,7 @@
     {
       "bytes": 193777,
       "path": "briefs/settlements.ndjson",
-      "sha256": "402a55513c09a1dc8bd1f230287da60c6a839abb3a86bd97433ecced83c25a7d"
+      "sha256": "33098289630e10e1e4ee694aacb6eee55d391ae4a2062da770518df8402ed094"
     },
     {
       "bytes": 191327,
@@ -441,9 +441,9 @@
       "sha256": "6fa45ef2acdda3a6c4abe9edcde696f9a94da396ff7c620d65b6d31bb2770d58"
     },
     {
-      "bytes": 10232,
+      "bytes": 10244,
       "path": "records/religions.ndjson",
-      "sha256": "f6588b5be02460499e0f5712fb966a0c3814bf61575222085be10be378c99fe9"
+      "sha256": "26c9e0d833e68d94674626f2270f520926e76e0e45611a773dcbcd362f4cba00"
     },
     {
       "bytes": 62689,
@@ -481,8 +481,8 @@
       "sha256": "4830df87dc3afc69222af31b6bdcf3890a83acb46e86af147ee0d9780421dd8d"
     }
   ],
-  "formatVersion": 0,
-  "generatorVersion": "0.39.0",
+  "formatVersion": 1,
+  "generatorVersion": "0.40.0",
   "grids": [
     {
       "columns": 64,
@@ -2134,5 +2134,5 @@
     "terrainSpacing": 625,
     "years": 300
   },
-  "worldId": "world-uyiq80sr4sk"
+  "worldId": "world-rlegmoe40en"
 }

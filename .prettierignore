@@ -6,3 +6,4 @@ worlds/
 # Written by scripts, in the generator's own format
 schemas/
 tests/stored/
+tests/samples/

@@ -153,8 +153,8 @@
       "type": "object"
     },
     "reason": {
-      "description": "What it was mainly about: a grievance, as in `legacy/grievances.ndjson`, `riches` in the ground of the other realm, or `hunger` at home.",
-      "enum": [
+      "description": "What it was mainly about: a grievance, as in `legacy/grievances.ndjson`, `riches` in the ground of the other realm, or `hunger` at home. More can be added, so skip one that you do not know.",
+      "examples": [
         "border",
         "rebellion",
         "misrule",
@@ -170,7 +170,8 @@
         "schism",
         "riches",
         "hunger"
-      ]
+      ],
+      "type": "string"
     },
     "winner": {
       "enum": [

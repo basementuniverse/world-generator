@@ -136,6 +136,20 @@ test("a world is replaced only when asked, and never together with other files",
   expect(checked.output).toContain("notes.txt is not listed");
 });
 
+test("a world of an older format can be converted, and is left as it was", async () => {
+  const old = fileURLToPath(new URL("../../../tests/samples/format-0", import.meta.url));
+  const refused = await worldgen("validate", old);
+  expect(refused.code).toBe(1);
+  expect(refused.output).toContain("Convert it with worldgen migrate");
+
+  const converted = await worldgen("migrate", old, "--out", "new");
+  expect(converted.code, converted.output).toBe(0);
+  expect(converted.output).toContain("from format version 0 to 1, in new");
+  expect((await worldgen("validate", "new")).code).toBe(0);
+  expect((await worldgen("migrate", "new")).output).toContain("already has the present format");
+  expect((await worldgen("migrate", old, "--out", "new")).output).toContain("is not empty");
+});
+
 test("maps of a world are drawn as images", async () => {
   const world = join(folder, "world");
   const made = await worldgen("generate", "--preset", "small", "--years", "60", "--out", world);

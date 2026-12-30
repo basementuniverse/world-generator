@@ -1,4 +1,5 @@
 import type { TSchema } from "typebox";
+import { asFoundInBundle } from "./common.ts";
 import { AccountBrief, AncientSiteBrief, ArtifactBrief, CommunityBrief, HookBrief, PersonBrief, SettlementBrief, SiteBrief } from "./briefs.ts";
 import { Artifact, Culture, Grievance, HistoryEvent, Mine, Person, Power, Realm, Religion, Road, Settlement, TradeLeg, Treaty, War } from "./history.ts";
 import { Account, Era, Hook, Organisation, Site, Story } from "./legacy.ts";
@@ -11,6 +12,9 @@ import { NamedThing } from "./names.ts";
 import { Ruleset } from "./ruleset.ts";
 import { SettingsFile } from "./settings.ts";
 
+const BundleRuleset = asFoundInBundle(Ruleset);
+const BundleDeepHistory = asFoundInBundle(DeepHistory);
+
 /** The schemas written to `schemas/`, by file name. */
 export const publishedSchemas: Record<string, TSchema> = {
   "account-brief.schema.json": AccountBrief,
@@ -18,6 +22,8 @@ export const publishedSchemas: Record<string, TSchema> = {
   "area.schema.json": Area,
   "artifact-brief.schema.json": ArtifactBrief,
   "artifact.schema.json": Artifact,
+  "bundle-deep-history.schema.json": BundleDeepHistory,
+  "bundle-ruleset.schema.json": BundleRuleset,
   "culture.schema.json": Culture,
   "ancient-site.schema.json": AncientSite,
   "deep-history.schema.json": DeepHistory,
@@ -60,9 +66,9 @@ export const publishedSchemas: Record<string, TSchema> = {
 
 /** The schema that each JSON file in a bundle follows, by path. */
 export const bundleFileSchemas: Record<string, TSchema> = {
-  "deep-history.json": DeepHistory,
+  "deep-history.json": BundleDeepHistory,
   "manifest.json": Manifest,
-  "ruleset.json": Ruleset,
+  "ruleset.json": BundleRuleset,
 };
 
 /** The schema that each line follows, for files in a bundle that hold one JSON value per line. */

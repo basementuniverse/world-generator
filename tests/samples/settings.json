@@ -1,0 +1,7 @@
+{
+  "seed": "sample-10",
+  "size": { "columns": 20, "rows": 20 },
+  "terrainSpacing": 5000,
+  "years": 150,
+  "snapshotYears": 50
+}

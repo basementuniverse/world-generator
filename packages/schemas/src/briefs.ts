@@ -1,5 +1,5 @@
 import Type, { type TProperties } from "typebox";
-import { Id } from "./common.ts";
+import { Id, OpenList } from "./common.ts";
 import { AncientSite } from "./deep-history.ts";
 import { Artifact, Culture, HistoryDate, Person, Settlement } from "./history.ts";
 import { Account, Claim, Fact, Ground, Haunting, Hook, Lair, Site, Story } from "./legacy.ts";
@@ -71,7 +71,7 @@ export const SiteBrief = createBrief(
       }),
     ),
     age: Type.Integer({ minimum: 0, description: "Years since it was built." }),
-    condition: Type.Enum(["tended", "worked", "avoided", "occupied", "forgotten", "gone"], {
+    condition: OpenList(["tended", "worked", "avoided", "occupied", "forgotten", "gone"], {
       description:
         "`worked` is for a mine where people dig, `avoided` for a haunted place, `occupied` for one where somebody dangerous lives, `gone` for one that others built over, and `forgotten` for one that nobody looks after.",
     }),
@@ -98,7 +98,7 @@ export const SiteBrief = createBrief(
     occupants: Type.Array(
       Type.Object({
         kind: Type.String({ description: "As named in the ruleset, under `hauntings`, `dwellers` or `stories`." }),
-        sort: Type.Enum(["haunting", "people", "beast", "monster"]),
+        sort: OpenList(["haunting", "people", "beast", "monster"]),
         person: Type.Optional(Haunting.properties.person),
         since: HistoryDate,
         count: Lair.properties.count,
@@ -165,7 +165,7 @@ export const AccountBrief = createBrief(
     }),
   },
   {
-    tone: Type.Enum(["proud", "bitter", "weary", "fearful", "mournful", "devout", "wondering"], {
+    tone: OpenList(["proud", "bitter", "weary", "fearful", "mournful", "devout", "wondering"], {
       description:
         "How its side would tell it: `proud` of a victory or a hero, `bitter` after a defeat, `weary` after a war nobody won, `fearful` of someone or something dangerous, `mournful` for the dead, `devout` about a god, and `wondering` about something old.",
     }),
@@ -333,7 +333,7 @@ export const SettlementBrief = createBrief(
       Type.Object({
         kind: Type.String({ description: "Such as `rivalry`, as in the ruleset." }),
         between: Type.Array(Type.String(), { minItems: 2, maxItems: 2, description: "Features." }),
-        since: Type.String({ description: "The event that began it." }),
+        event: Type.String({ description: "The event that began it." }),
       }),
       { description: "What is still going on between them." },
     ),
@@ -358,7 +358,7 @@ export const SettlementBrief = createBrief(
   },
   {
     mood: Type.Array(
-      Type.Enum([
+      OpenList([
         "proud",
         "busy",
         "fading",
@@ -434,7 +434,7 @@ export const CommunityBrief = createBrief(
           description:
             "The relation of a local story, `foreign-rule` if its ruler took it by force, or `other-faith` if the capital believes something else.",
         }),
-        since: Type.String({ description: "The event that began it." }),
+        event: Type.String({ description: "The event that began it." }),
         story: Type.Optional(Type.String()),
       }),
       { description: "What divides people. Everybody there knows about it." },

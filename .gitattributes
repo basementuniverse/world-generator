@@ -2,3 +2,5 @@
 * text=auto eol=lf
 *.bin binary
 *.png binary
+# Whole worlds, which nobody edits or reviews
+tests/samples/format-*/** linguist-generated -diff

@@ -17,6 +17,8 @@ import {
   type HistorySummary,
   indexMaps,
   type LandSummary,
+  findFormatVersion,
+  migrateBundle,
   readLines,
   readMapSource,
   readSavedMap,
@@ -53,6 +55,9 @@ export const usage = `Usage:
 
   worldgen validate <folder>     Check a world bundle
 
+  worldgen migrate <folder>      Bring a world of an older format to the present one, in a new folder
+    --out <folder>               Where to write it (default: beside the world)
+
   worldgen map <folder> [options]  Draw a map of the world in a folder, as an SVG image
     --of <name>                  A continent, region or realm (default: the whole world)
     --all                        Draw every map
@@ -80,6 +85,8 @@ export async function run(args: string[], print: (line: string) => void): Promis
       return generate(rest, print, true);
     case "validate":
       return validate(rest, print);
+    case "migrate":
+      return migrate(rest, print);
     case "map":
       return map(rest, print);
     case "survey":
@@ -287,6 +294,35 @@ async function validate(args: string[], print: (line: string) => void): Promise<
   return 0;
 }
 
+async function migrate(args: string[], print: (line: string) => void): Promise<number> {
+  const { positionals, values: options } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: { out: { type: "string" } },
+  });
+  const [folder] = positionals;
+  if (folder === undefined || positionals.length > 1) {
+    throw new Error("Give one folder with a world, such as: worldgen migrate worlds/1");
+  }
+  const old = await readBundle(folder);
+  const bundle = migrateBundle(old);
+  if (bundle === old) {
+    print(`${folder} already has the present format`);
+    return 0;
+  }
+  const { manifest, problems } = validateBundle(bundle);
+  for (const { path, message } of problems) print(`${path} ${message}`);
+  if (!manifest || problems.length > 0) {
+    throw new Error(`${folder} could not be converted, and nothing was written.`);
+  }
+  const out = options.out ?? `${normalize(join(folder, "."))}-format-${manifest.formatVersion}`;
+  await writeBundle(out, bundle, false);
+  print(
+    `Converted ${manifest.worldId} from format version ${findFormatVersion(old)} to ${manifest.formatVersion}, in ${out}`,
+  );
+  return 0;
+}
+
 async function map(args: string[], print: (line: string) => void): Promise<number> {
   const { positionals, values: options } = parseArgs({
     args,
@@ -302,7 +338,7 @@ async function map(args: string[], print: (line: string) => void): Promise<numbe
   if (folder === undefined || positionals.length > 1) {
     throw new Error("Give one folder with a world, such as: worldgen map worlds/1");
   }
-  const bundle = await readBundle(folder);
+  const bundle = migrateBundle(await readBundle(folder));
   const { manifest, problems } = validateBundle(bundle);
   if (!manifest || problems.length > 0) {
     throw new Error(`${folder} does not hold a valid world. Use worldgen validate to see why.`);

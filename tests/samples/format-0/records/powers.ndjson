@@ -1,0 +1,10 @@
+{"alignment":{"good-and-evil":-0.35,"law-and-chaos":0.29},"id":"power-el9gyrkmpgg","interests":["to be dug free","to be remembered"],"kind":"old-one-below","relations":[{"kind":"jailer","power":"power-sff1sqziamp"},{"kind":"enemy","power":"power-a2dfdot54mw"},{"kind":"child","power":"power-s58q2b4jj9g"}]}
+{"alignment":{"good-and-evil":0.03,"law-and-chaos":0.35},"id":"power-sff1sqziamp","interests":["to keep the door shut","to see good work done"],"kind":"maker","relations":[{"kind":"prisoner","power":"power-el9gyrkmpgg"},{"kind":"ally","power":"power-a2dfdot54mw"}],"religion":"religion-llsif3laqdt"}
+{"alignment":{"good-and-evil":0.92,"law-and-chaos":0.5},"id":"power-a2dfdot54mw","interests":["that nothing stays hidden","that nobody asks about the door"],"kind":"father-of-light","relations":[{"kind":"enemy","power":"power-el9gyrkmpgg"},{"kind":"ally","power":"power-sff1sqziamp"}]}
+{"alignment":{"good-and-evil":-0.66,"law-and-chaos":0.69},"id":"power-s58q2b4jj9g","interests":["to be worshipped by every realm","to find the door"],"kind":"hungry-king","relations":[{"kind":"parent","power":"power-el9gyrkmpgg"}]}
+{"alignment":{"good-and-evil":0.16,"law-and-chaos":-0.98},"id":"power-1ny206mvarm","kind":"storm-bringer"}
+{"alignment":{"good-and-evil":0.71,"law-and-chaos":0.2},"id":"power-67ir07igl7w","kind":"harvest-mother","religion":"religion-zgsrj4acdml"}
+{"alignment":{"good-and-evil":0.34,"law-and-chaos":-0.13},"id":"power-7w9gtz8o3im","kind":"lady-of-the-moon","religion":"religion-5pzkxzyxoec"}
+{"alignment":{"good-and-evil":-0.07,"law-and-chaos":-0.21},"id":"power-lzsex59u6xy","kind":"battle-lord","religion":"religion-v3ukxhxqsvi"}
+{"alignment":{"good-and-evil":-0.74,"law-and-chaos":-0.5},"id":"power-snrpy1rzafj","kind":"whisperer","religion":"religion-8x86pdoavtu"}
+{"alignment":{"good-and-evil":0.1,"law-and-chaos":-0.68},"id":"power-k7c3q8lq183","kind":"wanderer","religion":"religion-fr4ali5sgki"}

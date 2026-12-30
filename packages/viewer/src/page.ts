@@ -1176,7 +1176,9 @@ export function createPowerPage(
     createLink(capitalise(nameAncient(other, history, ruleset)), () => actions.open(other));
   const list = (items: readonly Child[][]) =>
     create("ul", "plain", ...items.map((item) => create("li", "", ...item)));
-  const religions = history.religions.filter(({ god, began }) => god === id && began.year <= year);
+  const religions = history.religions.filter(
+    ({ power, began }) => power === id && began.year <= year,
+  );
   const rows: [string, Child][] = [
     ["Known as", toSentence(title)],
     ["Stands for", domains.map(toWords).join(", ")],
@@ -1267,7 +1269,18 @@ export function createReligionPage(
   year: number,
   actions: Actions,
 ): Node[] {
-  const { id, god, parents, founder, began, ended, holy, tenets, changes, alignment } = religion;
+  const {
+    id,
+    power: god,
+    parents,
+    founder,
+    began,
+    ended,
+    holy,
+    tenets,
+    changes,
+    alignment,
+  } = religion;
   const nameOf = (other: string) => history.names.get(other) ?? "unnamed";
   const linkTo = (other: string) => createLink(nameOf(other), () => actions.open(other));
   const list = (items: readonly Child[][]) =>

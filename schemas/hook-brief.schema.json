@@ -172,8 +172,8 @@
           "type": "array"
         },
         "kind": {
-          "description": "What is unresolved. A `disputed-war` is one that the books of both sides tell differently.",
-          "enum": [
+          "description": "What is unresolved. A `disputed-war` is one that the books of both sides tell differently. More can be added, so skip one that you do not know.",
+          "examples": [
             "haunting",
             "lair",
             "lost-artifact",
@@ -184,7 +184,8 @@
             "grievance",
             "foreign-rule",
             "disputed-war"
-          ]
+          ],
+          "type": "string"
         },
         "settlement": {
           "description": "Where somebody could first hear of it.",
@@ -199,7 +200,8 @@
                 "type": "string"
               },
               "wants": {
-                "enum": [
+                "description": "More can be added, so skip one that you do not know.",
+                "examples": [
                   "safety",
                   "rest",
                   "to-stay",
@@ -217,7 +219,8 @@
                   "freedom",
                   "to-rule",
                   "to-be-believed"
-                ]
+                ],
+                "type": "string"
               },
               "who": {
                 "description": "A person, realm, settlement, religion, feature or story. For a `lair`, it is the site, for whoever lives there.",

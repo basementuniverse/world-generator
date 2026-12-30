@@ -85,7 +85,8 @@
         "mood": {
           "description": "How it could feel to a visitor, from what happened there lately.",
           "items": {
-            "enum": [
+            "description": "More can be added, so skip one that you do not know.",
+            "examples": [
               "proud",
               "busy",
               "fading",
@@ -93,7 +94,8 @@
               "wary-of-strangers",
               "divided",
               "secretive"
-            ]
+            ],
+            "type": "string"
           },
           "type": "array"
         },
@@ -160,11 +162,13 @@
         "character": {
           "description": "What it lived from at the end, or when it was abandoned: ships, travellers or mines. Many settlements have none of these. It is worked out from trade, and never decides anything.",
           "items": {
-            "enum": [
+            "description": "More can be added, so skip one that you do not know.",
+            "examples": [
               "port",
               "crossroads",
               "mining"
-            ]
+            ],
+            "type": "string"
           },
           "type": "array"
         },
@@ -547,19 +551,19 @@
                 "minItems": 2,
                 "type": "array"
               },
-              "kind": {
-                "description": "Such as `rivalry`, as in the ruleset.",
+              "event": {
+                "description": "The event that began it.",
                 "type": "string"
               },
-              "since": {
-                "description": "The event that began it.",
+              "kind": {
+                "description": "Such as `rivalry`, as in the ruleset.",
                 "type": "string"
               }
             },
             "required": [
               "kind",
               "between",
-              "since"
+              "event"
             ],
             "type": "object"
           },

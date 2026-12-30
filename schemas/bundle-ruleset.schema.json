@@ -1,0 +1,3323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Describes a kind of world. It can be shared between worlds.",
+  "properties": {
+    "alignment": {
+      "items": {
+        "description": "One direction in which gods, religions and realms can differ. A ruleset can have any number of them, or none.",
+        "properties": {
+          "high": {
+            "description": "What it is called at 1, such as `good`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "low": {
+            "description": "What it is called at -1, such as `evil`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "middle": {
+            "description": "What it is called around 0.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "traits": {
+            "description": "How much the character of a ruler pulls their realm along it.",
+            "properties": {
+              "ambition": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "boldness": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "honour": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "stewardship": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              },
+              "warcraft": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "low",
+          "middle",
+          "high",
+          "traits"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "artifacts": {
+      "items": {
+        "description": "A kind of thing that can be made for a ruler, general or hero, and be remembered.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "material": {
+            "description": "The use that its material must have, such as `weapons`. It can be any resource with this use that is found near the maker, or that their settlement buys.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "What it is for, such as `weapon`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "material"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "biomes": {
+      "description": "The first one whose conditions hold is used. Land, lake and sea must each have one without conditions, after the others.",
+      "items": {
+        "properties": {
+          "area": {
+            "description": "What a large stretch of it is called, such as `forest`. Neighbouring biomes with the same name form one area.",
+            "pattern": "^[a-z]+(-[a-z]+)*$",
+            "type": "string"
+          },
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "on": {
+            "description": "Where it occurs. The default is land.",
+            "examples": [
+              "land",
+              "lake",
+              "sea"
+            ],
+            "type": "string"
+          },
+          "soil": {
+            "description": "How well crops grow on flat ground here. Rivers improve it, unless it is 0, when nothing can grow.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "travel": {
+            "description": "Effort of crossing it on foot, or by boat on water. Open, dry ground is 1.",
+            "maximum": 100,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "trees": {
+            "description": "Share of the ground that is under trees before anybody clears it. Leave it out if there are none.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "when": {
+            "description": "Every condition given here must hold.",
+            "properties": {
+              "coldest": {
+                "description": "Average in the middle of winter, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "height": {
+                "description": "Metres above the sea. Below 0, it is the depth of the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "rainfall": {
+                "description": "Millimetres a year.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "slope": {
+                "description": "Metres of climb for each metre along.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "temperature": {
+                "description": "Average over the year, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "variation": {
+                "description": "A random value from 0 to 1 that changes gradually from place to place. It gives variety where nothing else differs.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "warmest": {
+                "description": "Average in the middle of summer, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "wetness": {
+                "description": "Rainfall as a multiple of what could evaporate. Deserts are below about 0.2, and forests are usually above 0.7.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "colour",
+          "soil",
+          "travel"
+        ],
+        "type": "object"
+      },
+      "minItems": 3,
+      "type": "array"
+    },
+    "buildings": {
+      "items": {
+        "description": "Something that settlements build, once each.",
+        "properties": {
+          "defence": {
+            "description": "How much stronger it makes those who defend the settlement, as a share. Leave it out if it is no help.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "material": {
+            "description": "The use that its main material must have, such as `building`. It can be any resource with this use that is found nearby, or that the settlement buys.",
+            "type": "string"
+          },
+          "sacred": {
+            "const": true,
+            "description": "Whether it belongs to the religion that the settlement follows.",
+            "type": "boolean"
+          },
+          "special": {
+            "const": true,
+            "description": "Whether it is only built in a special event. Nothing else is needed then.",
+            "type": "boolean"
+          },
+          "when": {
+            "description": "What a settlement needs before it builds one, at least.",
+            "properties": {
+              "loads": {
+                "description": "Loads of goods that pass through it in a year.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "mining": {
+                "description": "People there who live from mines.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "people": {
+                "description": "People in the settlement.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "roads": {
+                "description": "Tracks and roads that meet there.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "shipped": {
+                "description": "Loads that are moved to or from ships there in a year.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "when",
+          "material"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "cultures": {
+      "items": {
+        "description": "A way of life. Each people begins with one. Later ones grow out of them, by parting from each other and by mixing.",
+        "properties": {
+          "customs": {
+            "description": "One of each kind of custom in the ruleset.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "fights": {
+            "description": "How common each way of fighting is among them, compared with 1 for any that is left out. It counts together with what someone is like.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "graves": {
+            "description": "The kinds of site that they build for their dead.",
+            "properties": {
+              "battlefield": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "home": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "home",
+              "battlefield"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "language": {
+            "description": "What they speak, as one of the languages in the ruleset.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "makes": {
+            "description": "How often they make each kind of artifact, from 0 to 1. It is 0 for any left out.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "people": {
+            "description": "The people who have it when the history begins.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "style": {
+            "description": "How they build, as one of the building styles in the ruleset.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "values": {
+            "properties": {
+              "freedom": {
+                "description": "Ruling themselves. Settlements break away more easily.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "glory": {
+                "description": "Winning fame in battle. It makes people bold and ambitious.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "honour": {
+                "description": "Keeping promises and sparing the weak. It makes people honourable.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "openness": {
+                "description": "Welcoming strangers and what they bring.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "tradition": {
+                "description": "Keeping to the old ways. It takes longer to change them, or to part from others.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wealth": {
+                "description": "Work, trade and good order. It makes people better stewards.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "honour",
+              "glory",
+              "wealth",
+              "tradition",
+              "openness",
+              "freedom"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "people",
+          "language",
+          "values",
+          "customs",
+          "style",
+          "fights",
+          "makes",
+          "graves"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "customs": {
+      "items": {
+        "description": "Something that the people of a culture do in their own way.",
+        "properties": {
+          "description": {
+            "description": "What people do, for whoever makes a game. It is not in the bundle's records.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "What it is about, such as `greeting` or `feast`. Every culture has one custom of each kind.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value that leads to it. If this is left out, it suits everybody.",
+            "examples": [
+              "honour",
+              "glory",
+              "wealth",
+              "tradition",
+              "openness",
+              "freedom"
+            ],
+            "type": "string"
+          },
+          "when": {
+            "description": "Whether they have much or little of it.",
+            "examples": [
+              "high",
+              "low"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "description": {
+      "type": "string"
+    },
+    "disasters": {
+      "items": {
+        "description": "Something that the land does to those who live on it.",
+        "properties": {
+          "afterClearing": {
+            "description": "How much likelier it is where the trees are cleared, as a share. Leave it out if they make no difference.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "each": {
+            "description": "Years between two of them on 100,000 square km of such land.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "effects": {
+            "description": "The harm that it does in its middle.",
+            "properties": {
+              "damage": {
+                "description": "Chance for each building that it is damaged.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "deaths": {
+                "description": "Share of the people who die.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "harvest": {
+                "description": "Share of the harvest of that year that is lost.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "trees": {
+                "description": "Share of the trees that are lost.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "deaths",
+              "damage",
+              "harvest",
+              "trees"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "reach": {
+            "description": "How far from its middle it does harm, in km. The harm is less farther away.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "season": {
+            "description": "When it strikes. If this is left out, it can be at any time.",
+            "examples": [
+              "spring",
+              "summer",
+              "autumn",
+              "winter"
+            ],
+            "type": "string"
+          },
+          "where": {
+            "description": "The land where it can strike. Everything given here must be true of a place.",
+            "properties": {
+              "biomes": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "fromSea": {
+                "description": "Distance from the sea, in kilometres.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "height": {
+                "description": "Metres above the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "places": {
+                "description": "Any of these natural places.",
+                "items": {
+                  "examples": [
+                    "harbour",
+                    "river-mouth",
+                    "confluence",
+                    "ford",
+                    "pass",
+                    "hill"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "rocks": {
+                "description": "Any of these.",
+                "items": {
+                  "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "side": {
+                "description": "It is in this third of the world.",
+                "examples": [
+                  "north",
+                  "east",
+                  "south",
+                  "west"
+                ],
+                "type": "string"
+              },
+              "temperature": {
+                "description": "Average over the year, in °C.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "where",
+          "each",
+          "reach",
+          "effects"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "diseases": {
+      "items": {
+        "description": "A disease that begins in a settlement, and follows trade.",
+        "properties": {
+          "deaths": {
+            "description": "Share of the people in a settlement who die, on average.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "each": {
+            "description": "Years between two outbreaks for 100,000 people in settlements.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "remembered": {
+            "description": "Years until everybody can fall ill again after an outbreak.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "spread": {
+            "description": "How easily it goes from one settlement to another, for each 100 loads that they trade in a year.",
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "each",
+          "spread",
+          "deaths",
+          "remembered"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "dwellers": {
+      "description": "Each site gets the first of them that comes.",
+      "items": {
+        "description": "Those who live in places that others have left, and make them dangerous.",
+        "properties": {
+          "after": {
+            "description": "Years until they come, after people have left.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "apart": {
+            "description": "Fewest years between two groups of this kind in one world.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "How often such a site gets them.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "count": {
+            "description": "How many there are.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "in": {
+            "description": "The kinds of site where they can live. A mine has to be empty first.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "sort": {
+            "examples": [
+              "people",
+              "beast",
+              "monster"
+            ],
+            "type": "string"
+          },
+          "strength": {
+            "description": "How strong it can be, compared with others in the same world.",
+            "properties": {
+              "least": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "most": {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "sort",
+          "in",
+          "chance",
+          "after",
+          "count",
+          "strength",
+          "apart"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "gods": {
+      "items": {
+        "description": "A kind of god that a world can have. Each world gives them names. They act only in special events.",
+        "properties": {
+          "alignment": {
+            "description": "The range on each axis in which they are. Each world picks a place in it.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "properties": {
+                  "least": {
+                    "maximum": 1,
+                    "minimum": -1,
+                    "type": "number"
+                  },
+                  "most": {
+                    "maximum": 1,
+                    "minimum": -1,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "least",
+                  "most"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          },
+          "domains": {
+            "description": "What people ask them for.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "suits": {
+            "description": "Those who care for these values turn to them more often.",
+            "items": {
+              "examples": [
+                "honour",
+                "glory",
+                "wealth",
+                "tradition",
+                "openness",
+                "freedom"
+              ],
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "title": {
+            "description": "Such as `the Harvest Mother`.",
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "domains",
+          "alignment",
+          "suits"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "hauntings": {
+      "items": {
+        "description": "A way in which the dead haunt their tombs. They fight as they did in life, so whoever knows how they fought can work out their weakness.",
+        "properties": {
+          "after": {
+            "description": "Years until they do.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "apart": {
+            "description": "Fewest years between two of this kind in one world, so that it stays special.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "How often someone who died like that comes back.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "deaths": {
+            "description": "The ways to die that can lead to it, such as `battle` or `executed`.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "wields": {
+            "description": "The purpose of the artifacts that it fights with, such as `weapon`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "deaths",
+          "chance",
+          "after",
+          "apart"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "knowledge": {
+      "items": {
+        "description": "Something useful that people can work out, teach to others, and lose again.",
+        "properties": {
+          "begins": {
+            "properties": {
+              "chance": {
+                "description": "Chance each year that people in such a cell work it out for themselves.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "people": {
+                "description": "People who must live in a history cell and those around it.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "people",
+              "chance"
+            ],
+            "type": "object"
+          },
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "effects": {
+            "description": "What changes for those who know it. Resources and buildings can need it as well.",
+            "properties": {
+              "food": {
+                "description": "Extra people that the land can feed, as a share of those it feeds without any knowledge.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "sea": {
+                "description": "Share of the effort of travelling at sea that it saves.",
+                "maximum": 0.95,
+                "minimum": 0,
+                "type": "number"
+              },
+              "war": {
+                "description": "How much better an army fights, as a share.",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "keptBy": {
+            "description": "People in a history cell and those around it who are needed to keep it alive. With fewer, it is slowly forgotten.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "needs": {
+            "description": "Where it is of use. Elsewhere, nobody learns it, and those who know it forget it. Leave this out if it is useful everywhere.",
+            "properties": {
+              "resources": {
+                "description": "Resources to work with. One of them, found nearby or bought, is enough.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "shore": {
+                "const": true,
+                "description": "The sea or a large lake.",
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
+          "spread": {
+            "description": "How quickly people learn it from neighbours and traders, from 0 to 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "colour",
+          "begins",
+          "spread",
+          "keptBy",
+          "effects"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "languages": {
+      "items": {
+        "description": "A language that a starting culture speaks. Later cultures have languages that grow out of it.",
+        "properties": {
+          "address": {
+            "description": "What they call each other, for whoever writes dialogue.",
+            "properties": {
+              "elder": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "friend": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ruler": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "stranger": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "stranger",
+              "friend",
+              "elder",
+              "ruler"
+            ],
+            "type": "object"
+          },
+          "forms": {
+            "description": "How to make a name from a stem, which takes the place of `{}`, for each kind of thing. The kinds are `settlement`, `family`, `river`, `lake`, and the kinds of natural place and area, such as `harbour`, `sea` or `forest`. A settlement at a natural place uses the forms for that place or for any settlement. `renewed` is for a settlement built on a ruin, and takes the name of the ruin. `realm` takes the name of the region or settlement that the realm began in. An artifact uses the forms for its kind and for `artifact`. A tomb uses the forms for its kind, or `grave`, and takes the name of the one who is buried there. An organisation uses the forms for its kind, or `organisation`, with the name of its settlement. A book uses `book`, with the name of the war. An organisation that serves a religion takes the name of its god, and `[]` in its form is the name of its settlement. `god` is for gods, and `religion` takes the name of the god, or of the region where the religion began. A culture uses `culture`, with the name of the region where it began. The life of someone uses `life`, with their name. `other` is used for anything left out.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "items": {
+                  "pattern": "^[^{}]*\\{\\}[^{}]*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "persons": {
+            "description": "Names that they give to their children.",
+            "properties": {
+              "female": {
+                "items": {
+                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "male": {
+                "items": {
+                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array",
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "female",
+              "male"
+            ],
+            "type": "object"
+          },
+          "sayings": {
+            "description": "What people often say.",
+            "items": {
+              "properties": {
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The value of a culture that it fits. If this is left out, it fits all.",
+                  "examples": [
+                    "honour",
+                    "glory",
+                    "wealth",
+                    "tradition",
+                    "openness",
+                    "freedom"
+                  ],
+                  "type": "string"
+                },
+                "when": {
+                  "description": "Whether they have much or little of it.",
+                  "examples": [
+                    "high",
+                    "low"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "stems": {
+            "description": "The first part of every name, and what it means.",
+            "items": {
+              "properties": {
+                "form": {
+                  "description": "Such as `Harrow`.",
+                  "pattern": "^\\p{Lu}[\\p{L}'’-]*\\p{L}$",
+                  "type": "string"
+                },
+                "meaning": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "form",
+                "meaning"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "stems",
+          "forms",
+          "persons",
+          "address",
+          "sayings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "legends": {
+      "description": "Limits how many places everybody has heard of.",
+      "properties": {
+        "apart": {
+          "description": "Fewest years between two sites that become legendary.",
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "apart"
+      ],
+      "type": "object"
+    },
+    "manners": {
+      "items": {
+        "description": "A way of ruling or fighting that someone can be known for.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "of": {
+            "examples": [
+              "ruling",
+              "fighting"
+            ],
+            "type": "string"
+          },
+          "trait": {
+            "description": "The trait that leads to it.",
+            "examples": [
+              "ambition",
+              "boldness",
+              "honour",
+              "warcraft",
+              "stewardship"
+            ],
+            "type": "string"
+          },
+          "weakness": {
+            "description": "For a way of fighting: which of the weaknesses defeats someone who fights like this, and still does so after their death.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "when": {
+            "description": "Whether they have much or little of it.",
+            "examples": [
+              "high",
+              "low"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "of",
+          "trait",
+          "when"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "marks": {
+      "items": {
+        "description": "Something that people know an artifact by. Two of the same kind only share one when all are in use.",
+        "properties": {
+          "description": {
+            "description": "What it looks like, in one sentence.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "names": {
+            "description": "For an inscription: whether it names the first owner or the maker.",
+            "examples": [
+              "owner",
+              "maker"
+            ],
+            "type": "string"
+          },
+          "on": {
+            "description": "The kinds of artifact that can have it.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "on"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "name": {
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "nudges": {
+      "items": {
+        "description": "A limited correction to the simulation. Every event that would not have happened without it is marked.",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "effect": {
+            "properties": {
+              "on": {
+                "description": "Whether settlements break away from the largest realm, or realms begin wars.",
+                "examples": [
+                  "unrest",
+                  "war"
+                ],
+                "type": "string"
+              },
+              "times": {
+                "description": "How much likelier.",
+                "exclusiveMinimum": 1,
+                "maximum": 10,
+                "type": "number"
+              }
+            },
+            "required": [
+              "on",
+              "times"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "off": {
+            "description": "Switches it off.",
+            "type": "boolean"
+          },
+          "when": {
+            "description": "When the simulation has been stuck for so long that it needs help.",
+            "properties": {
+              "above": {
+                "type": "number"
+              },
+              "below": {
+                "type": "number"
+              },
+              "measure": {
+                "description": "The share of all people in realms who live in the largest one, in %, the number of realms, or the wars that began in the last year.",
+                "examples": [
+                  "largest-share",
+                  "realms",
+                  "wars"
+                ],
+                "type": "string"
+              },
+              "years": {
+                "description": "How long it must have been so, without a break.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "measure",
+              "years"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "when",
+          "effect"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "occupations": {
+      "items": {
+        "description": "What ordinary people do. The last one is for everyone who is left over.",
+        "properties": {
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "runs": {
+            "description": "A kind of place in a local story, such as `tavern`. Somebody does this for each one, wherever it is.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "share": {
+            "description": "Share of the grown-ups who do this.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "when": {
+            "description": "Where people do this. Leave it out for the work of all others.",
+            "properties": {
+              "building": {
+                "description": "A building that it has to have.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "character": {
+                "description": "What the settlement has to live from.",
+                "examples": [
+                  "port",
+                  "crossroads",
+                  "mining"
+                ],
+                "type": "string"
+              },
+              "people": {
+                "description": "People in the settlement.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "share"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "organisations": {
+      "items": {
+        "description": "A kind of organisation that people can join.",
+        "properties": {
+          "building": {
+            "description": "The building that it needs. A settlement with one also has the organisation.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "library": {
+            "description": "Who can read its books. Leave it out if it has none.",
+            "examples": [
+              "open",
+              "members"
+            ],
+            "type": "string"
+          },
+          "members": {
+            "description": "Share of the people in the settlement who belong to it.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "purpose": {
+            "description": "What its members do, in a few words.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "ranks": {
+            "description": "From the highest to the lowest.",
+            "items": {
+              "properties": {
+                "each": {
+                  "description": "Members for each one of this rank. If this is left out, there is only one. The last rank has everyone else.",
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "id": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "religious": {
+            "const": true,
+            "description": "Whether it serves the religion of the settlement. It closes when the settlement takes up another one, and parts from the others when its religion splits.",
+            "type": "boolean"
+          },
+          "writes": {
+            "const": true,
+            "description": "Whether it writes books about what happened.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "building",
+          "purpose",
+          "members",
+          "ranks"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "peoples": {
+      "items": {
+        "properties": {
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "density": {
+            "description": "People that each square km of the best land can feed, with the simplest way of life.",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "growth": {
+            "description": "Share by which they increase each year when they have plenty of food.",
+            "maximum": 0.1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "home": {
+            "description": "The land that suits them.",
+            "properties": {
+              "biomes": {
+                "description": "How well they live in each biome, from 0 to 1. It is 0 for any left out.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "least": {
+                "description": "Good history cells that a world must have for them.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mountains": {
+                "description": "How much they depend on mountains. At 1 they cannot live anywhere else.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "soil": {
+                "description": "How much they depend on good soil. At 1 they cannot live on barren land, and at 0 it makes no difference.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "biomes",
+              "soil",
+              "mountains",
+              "least"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "knows": {
+            "description": "What all of them know at the beginning.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "life": {
+            "description": "How long they live, in years.",
+            "properties": {
+              "adult": {
+                "description": "Age at which they count as grown up.",
+                "minimum": 1,
+                "type": "integer"
+              },
+              "children": {
+                "description": "Children who survive their first years, for each couple, on average.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "old": {
+                "description": "Age that many of them reach. Few live more than a fifth longer.",
+                "minimum": 2,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "adult",
+              "old",
+              "children"
+            ],
+            "type": "object"
+          },
+          "restlessness": {
+            "description": "How readily they leave for better land, from 0 to 1.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "start": {
+            "description": "Who there is at the beginning. They all live in one homeland.",
+            "properties": {
+              "people": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "reach": {
+                "description": "How far from the middle of their first homeland they may live, in km of easy travel.",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "people",
+              "reach"
+            ],
+            "type": "object"
+          },
+          "succession": {
+            "description": "How their realms find the next ruler. `eldest` is the eldest child of the last one, and `chosen` is any grown-up relative that the others agree on.",
+            "examples": [
+              "eldest",
+              "chosen"
+            ],
+            "type": "string"
+          },
+          "temperament": {
+            "description": "What they are usually like in their first culture. Each person differs from it, and so do later cultures.",
+            "properties": {
+              "ambition": {
+                "description": "How much they want more power and land.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "boldness": {
+                "description": "How readily they take risks.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "honour": {
+                "description": "How well they keep promises, and spare the weak.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "stewardship": {
+                "description": "How well they govern.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "warcraft": {
+                "description": "How well they lead in battle.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "ambition",
+              "boldness",
+              "honour",
+              "warcraft",
+              "stewardship"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "colour",
+          "home",
+          "life",
+          "succession",
+          "temperament",
+          "growth",
+          "density",
+          "restlessness",
+          "start"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "religions": {
+      "items": {
+        "description": "Each people begins with one. Later ones are founded by prophets, or part from another.",
+        "properties": {
+          "god": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "people": {
+            "description": "The people who have it when the history begins.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "tenets": {
+            "description": "One of each kind.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "id",
+          "people",
+          "god",
+          "tenets"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "resources": {
+      "items": {
+        "anyOf": [
+          {
+            "description": "Found in particular spots, where it can be mined.",
+            "properties": {
+              "colour": {
+                "description": "For maps that people look at, such as `#4a7c3f`.",
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "density": {
+                "description": "Deposits for each 100,000 square km of land. Every world has at least one.",
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "id": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "deposit",
+                "type": "string"
+              },
+              "knowledge": {
+                "description": "What people must know to dig it, or to build with it. Those who do not know it buy little of it.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "regions": {
+                "description": "Share of the suitable places that have it, gathered into regions. Low values make it something to trade.",
+                "exclusiveMinimum": 0,
+                "maximum": 1,
+                "type": "number"
+              },
+              "rocks": {
+                "description": "The rocks that it is found in.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "trade": {
+                "description": "Leave this out for a resource that is not traded yet.",
+                "properties": {
+                  "carry": {
+                    "description": "Farthest that it is worth carrying, in km of easy travel. Ships and roads make travel easier.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "labour": {
+                    "description": "Workers needed for each load a year.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "lasts": {
+                    "description": "Years until a deposit is empty, if all that it gives is sold. Leave it out if it never runs out.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "need": {
+                    "description": "Loads that 1,000 people want each year, for those on the land and those in settlements.",
+                    "properties": {
+                      "land": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "settlements": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "land",
+                      "settlements"
+                    ],
+                    "type": "object"
+                  },
+                  "output": {
+                    "description": "Loads a year from a typical deposit, or from each square km that is covered by it.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "need",
+                  "output",
+                  "labour",
+                  "carry"
+                ],
+                "type": "object"
+              },
+              "uses": {
+                "description": "What it is good for, such as `tools`, `fuel`, `building` `luxury` or `war`. Realms fight over anything good for `weapons` or `money`.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "colour",
+              "uses",
+              "regions",
+              "kind",
+              "rocks",
+              "density"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Spread over the land or sea, such as timber, fish or building stone. If it has both biomes and rocks, a place needs both.",
+            "properties": {
+              "biomes": {
+                "description": "How much of it each biome has, from 0 to 1.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "colour": {
+                "description": "For maps that people look at, such as `#4a7c3f`.",
+                "pattern": "^#[0-9a-f]{6}$",
+                "type": "string"
+              },
+              "feeds": {
+                "description": "People that each square km of it feeds, for those who live beside it. It does not depend on harvests.",
+                "minimum": 0,
+                "type": "number"
+              },
+              "id": {
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "cover",
+                "type": "string"
+              },
+              "knowledge": {
+                "description": "What people must know to dig it, or to build with it. Those who do not know it buy little of it.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "needsForest": {
+                "const": true,
+                "description": "Whether there is less of it where the trees are cleared.",
+                "type": "boolean"
+              },
+              "regions": {
+                "description": "Share of the suitable places that have it, gathered into regions. Low values make it something to trade.",
+                "exclusiveMinimum": 0,
+                "maximum": 1,
+                "type": "number"
+              },
+              "regrows": {
+                "description": "Whether it comes back after it is used.",
+                "type": "boolean"
+              },
+              "rocks": {
+                "description": "How much of it each rock has, from 0 to 1.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "trade": {
+                "description": "Leave this out for a resource that is not traded yet.",
+                "properties": {
+                  "carry": {
+                    "description": "Farthest that it is worth carrying, in km of easy travel. Ships and roads make travel easier.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "labour": {
+                    "description": "Workers needed for each load a year.",
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "lasts": {
+                    "description": "Years until a deposit is empty, if all that it gives is sold. Leave it out if it never runs out.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "need": {
+                    "description": "Loads that 1,000 people want each year, for those on the land and those in settlements.",
+                    "properties": {
+                      "land": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "settlements": {
+                        "minimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "land",
+                      "settlements"
+                    ],
+                    "type": "object"
+                  },
+                  "output": {
+                    "description": "Loads a year from a typical deposit, or from each square km that is covered by it.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "need",
+                  "output",
+                  "labour",
+                  "carry"
+                ],
+                "type": "object"
+              },
+              "uses": {
+                "description": "What it is good for, such as `tools`, `fuel`, `building` `luxury` or `war`. Realms fight over anything good for `weapons` or `money`.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "id",
+              "colour",
+              "uses",
+              "regions",
+              "kind",
+              "regrows"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "type": "array"
+    },
+    "rocks": {
+      "description": "The first one whose conditions hold is used, so the last must have none.",
+      "items": {
+        "properties": {
+          "colour": {
+            "description": "For maps that people look at, such as `#4a7c3f`.",
+            "pattern": "^#[0-9a-f]{6}$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "when": {
+            "description": "Every condition given here must hold.",
+            "properties": {
+              "height": {
+                "description": "Metres above the sea.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "oldMountains": {
+                "description": "The same for ranges that wore down long ago.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "rift": {
+                "description": "How strongly plates pull apart, from 0 to about 1.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "variation": {
+                "description": "A random value from 0 to 1 that changes gradually from place to place. It gives variety where nothing else differs.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "youngMountains": {
+                "description": "How strongly plates push the ground up today, from 0 to about 1.",
+                "properties": {
+                  "max": {
+                    "type": "number"
+                  },
+                  "min": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "colour"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "sites": {
+      "items": {
+        "description": "A kind of place that history leaves behind. Content generators decide what it looks like.",
+        "properties": {
+          "apart": {
+            "description": "Fewest years between two of this kind in one world, so that they stay special. Not for tombs.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "How often it is there when it fits. If this is left out, it always is. Not for tombs.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "features": {
+            "description": "What it can have, from the outside in. In a tomb, one must hold the grave.",
+            "items": {
+              "properties": {
+                "chance": {
+                  "description": "How often it is there. At 1, it always is.",
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "closed": {
+                  "description": "What can close the way into it.",
+                  "items": {
+                    "properties": {
+                      "opens": {
+                        "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                        "examples": [
+                          "force",
+                          "mechanism",
+                          "search"
+                        ],
+                        "type": "string"
+                      },
+                      "strength": {
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "with": {
+                        "description": "What closes the way, such as `stone-slab`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "with",
+                      "opens",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "count": {
+                  "description": "How many there are. If this is left out, there is one.",
+                  "properties": {
+                    "least": {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "most": {
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "type": "object"
+                },
+                "hides": {
+                  "description": "What can close the way on from it, for something that hides the rest.",
+                  "items": {
+                    "properties": {
+                      "opens": {
+                        "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                        "examples": [
+                          "force",
+                          "mechanism",
+                          "search"
+                        ],
+                        "type": "string"
+                      },
+                      "strength": {
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "with": {
+                        "description": "What closes the way, such as `stone-slab`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "with",
+                      "opens",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "holdsGrave": {
+                  "const": true,
+                  "description": "Whether the dead and what they own lie there. Only tombs have it.",
+                  "type": "boolean"
+                },
+                "holdsLost": {
+                  "const": true,
+                  "description": "Whether an artifact that was lost there can be found in it. For a `battlefield`.",
+                  "type": "boolean"
+                },
+                "id": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "place": {
+                  "description": "`open` stands in the open. `way` is on the way to the grave or to the innermost place, `side` is a dead end beside it, and `inside` is a thing that stands in a room. The last two belong to the last `way` before them.",
+                  "examples": [
+                    "way",
+                    "side",
+                    "inside",
+                    "open"
+                  ],
+                  "type": "string"
+                },
+                "shows": {
+                  "description": "Whether it has words or pictures of what happened. Only `tomb`, `monument` and `shrine` can have them.",
+                  "examples": [
+                    "inscription",
+                    "mural"
+                  ],
+                  "type": "string"
+                },
+                "size": {
+                  "examples": [
+                    "small",
+                    "medium",
+                    "large"
+                  ],
+                  "type": "string"
+                },
+                "trap": {
+                  "description": "What can be in it. One of them is.",
+                  "items": {
+                    "properties": {
+                      "does": {
+                        "description": "What happens then, such as `arrows`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      },
+                      "strength": {
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "trigger": {
+                        "description": "What sets it off, such as `tripwire`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "trigger",
+                      "does",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "id",
+                "chance",
+                "place",
+                "size"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "material": {
+            "description": "The use that its material must have, such as `building`. Leave it out for something made of earth and loose stone.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "purpose": {
+            "description": "What it is. Cultures choose their own kinds of `tomb`. For all others, the kinds are looked at in the order of the ruleset, and the first one that fits is used.",
+            "examples": [
+              "tomb",
+              "ruin",
+              "battlefield",
+              "monument",
+              "shrine",
+              "mine",
+              "old-road",
+              "lair"
+            ],
+            "type": "string"
+          },
+          "ruined": {
+            "const": true,
+            "description": "For a `ruin`: what is left of every building of the settlement is one of its features.",
+            "type": "boolean"
+          },
+          "stands": {
+            "description": "Which ground it is on, if it can be anywhere near: where it can be seen from afar, where it is level, or in a hollow. Tombs stand high.",
+            "examples": [
+              "high",
+              "level",
+              "low"
+            ],
+            "type": "string"
+          },
+          "when": {
+            "description": "Not for tombs. If this is left out, it always fits.",
+            "minProperties": 1,
+            "properties": {
+              "because": {
+                "description": "What it can come from. For a `ruin`, it is why people left, such as `hunger`. For a `mine`, it is the resource, and for an `old-road`, it is `track` or `road`. For others, it is a type of event, such as `siege`, or the name of a special event. If this is left out, anything fits.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "least": {
+                "description": "The least size. For a `ruin`, it is the most people that it ever had, for a `battlefield` the soldiers who fought, for an `old-road` its length in km, and for others how many died.",
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "features"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "soundChanges": {
+      "items": {
+        "description": "One way in which languages change. Each new language takes up a few that make a difference to it, but not to most of its words.",
+        "properties": {
+          "from": {
+            "pattern": "^[a-z]+$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "to": {
+            "pattern": "^[a-z]*$",
+            "type": "string"
+          },
+          "where": {
+            "description": "The place in a word.",
+            "examples": [
+              "start",
+              "end",
+              "anywhere"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "from",
+          "to",
+          "where"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "specialEvents": {
+      "description": "Each year, they are looked at in this order.",
+      "items": {
+        "description": "Something rare that the rest of the simulation would not do. It is a pattern: who and what it happens to depends on the world.",
+        "properties": {
+          "after": {
+            "properties": {
+              "event": {
+                "description": "Another special event, in the same place or realm.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "years": {
+                "description": "Years since then, at least.",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "event",
+              "years"
+            ],
+            "type": "object"
+          },
+          "apart": {
+            "description": "Fewest years between two of this kind in one world, so that it stays special.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "chance": {
+            "description": "Chance each year, once everything else is so.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "description": {
+            "description": "What happens, for whoever reads about it. The bundle has only the name.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "effects": {
+            "minProperties": 1,
+            "properties": {
+              "army": {
+                "description": "How many times stronger the armies of the realm are.",
+                "properties": {
+                  "lasts": {
+                    "anyOf": [
+                      {
+                        "description": "Until the war or the reign of the ruler ends.",
+                        "examples": [
+                          "war",
+                          "reign"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "description": "Years.",
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "times": {
+                    "exclusiveMinimum": 0,
+                    "maximum": 10,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "times",
+                  "lasts"
+                ],
+                "type": "object"
+              },
+              "builds": {
+                "description": "A building that the settlement, or the capital, puts up.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "ends": {
+                "const": "reign",
+                "description": "The ruler dies, even one who does not die.",
+                "type": "string"
+              },
+              "harvest": {
+                "description": "The land bears less.",
+                "properties": {
+                  "lasts": {
+                    "anyOf": [
+                      {
+                        "description": "Until the war or the reign of the ruler ends.",
+                        "examples": [
+                          "war",
+                          "reign"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "description": "Years.",
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    ]
+                  },
+                  "loses": {
+                    "description": "Share of each harvest that is lost.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "reach": {
+                    "description": "How far from the place, in km. If it is left out, it is all the land of the realm.",
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "loses",
+                  "lasts"
+                ],
+                "type": "object"
+              },
+              "purpose": {
+                "description": "What the settlement, or the capital, is for from then on.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "undying": {
+                "description": "The most famous hero of the realm dies, comes back at once, rules it, and does not die of age, illness or wounds. These traits change.",
+                "properties": {
+                  "ambition": {
+                    "description": "How much they want more power and land.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "boldness": {
+                    "description": "How readily they take risks.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "honour": {
+                    "description": "How well they keep promises, and spare the weak.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "stewardship": {
+                    "description": "How well they govern.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "warcraft": {
+                    "description": "How well they lead in battle.",
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              "unity": {
+                "description": "How united the realm is then.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "wakes": {
+                "description": "Years for which the ancient site is a danger.",
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "type": "object"
+          },
+          "god": {
+            "description": "If this is there, a god takes part: the one of the religion in the capital or the settlement, or the one that the ancient site belongs to.",
+            "properties": {
+              "alignment": {
+                "description": "Where the god must be on some axes.",
+                "patternProperties": {
+                  "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                    "properties": {
+                      "least": {
+                        "maximum": 1,
+                        "minimum": -1,
+                        "type": "number"
+                      },
+                      "most": {
+                        "maximum": 1,
+                        "minimum": -1,
+                        "type": "number"
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "alignment"
+            ],
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "off": {
+            "description": "Switches it off.",
+            "type": "boolean"
+          },
+          "scene": {
+            "description": "What it is about: one side of a war, a realm, a settlement that belongs to a realm, or an ancient site that people know of.",
+            "examples": [
+              "war",
+              "realm",
+              "settlement",
+              "ancient-site"
+            ],
+            "type": "string"
+          },
+          "significance": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "when": {
+            "description": "All of these must be so.",
+            "items": {
+              "properties": {
+                "above": {
+                  "type": "number"
+                },
+                "below": {
+                  "type": "number"
+                },
+                "measure": {
+                  "description": "`strength`: people on this side of the war, in % of the enemy's. `settlements-lost`: in this war. `war-years`: how long it has gone on. `heroes`: living ones who could still fight. `devotion`: people of the realm who have the religion of its capital, in %. `unity`: in %. `settlements`: in the realm. `undying`: years for which someone who does not die has ruled it. `danger`: km of easy travel to the nearest realm with such a ruler, or ancient site that has woken. It is very far if there is none. `people`: in the settlement. `attacks`: sieges of it in the last 100 years. `quiet-years`: since the last siege, or since it was founded. `distance-from-capital`: in km of easy travel. `years-known`: since people found the ancient site. `people-near`: in the nearest settlement to it.",
+                  "examples": [
+                    "strength",
+                    "settlements-lost",
+                    "war-years",
+                    "heroes",
+                    "devotion",
+                    "unity",
+                    "settlements",
+                    "undying",
+                    "danger",
+                    "people",
+                    "attacks",
+                    "quiet-years",
+                    "distance-from-capital",
+                    "years-known",
+                    "people-near"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "measure"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "scene",
+          "when",
+          "chance",
+          "apart",
+          "effects",
+          "significance"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "stories": {
+      "items": {
+        "description": "A pattern for something small that happens in one place, and never changes the wider history.",
+        "properties": {
+          "after": {
+            "description": "The types of world event that can lead to it, such as `famine`. It is in the same settlement, or somewhere in the same region.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "apart": {
+            "description": "Fewest years between two of this kind in one world.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "begins": {
+            "description": "What sort of thing begins it. A `crime` makes its groups wanted, and nobody else knows of a `secret`.",
+            "examples": [
+              "quarrel",
+              "crime",
+              "secret"
+            ],
+            "type": "string"
+          },
+          "building": {
+            "description": "A building that it has to have.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "chance": {
+            "description": "How often such an event leads to it.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "features": {
+            "description": "Places that have to exist because of it.",
+            "items": {
+              "properties": {
+                "closed": {
+                  "items": {
+                    "properties": {
+                      "opens": {
+                        "description": "How to get past it: by breaking it, by working something nearby, or by finding it first, because it is hidden.",
+                        "examples": [
+                          "force",
+                          "mechanism",
+                          "search"
+                        ],
+                        "type": "string"
+                      },
+                      "strength": {
+                        "description": "How strong it can be, compared with others in the same world.",
+                        "properties": {
+                          "least": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          },
+                          "most": {
+                            "maximum": 1,
+                            "minimum": 0,
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "least",
+                          "most"
+                        ],
+                        "type": "object"
+                      },
+                      "weight": {
+                        "description": "How common it is.",
+                        "exclusiveMinimum": 0,
+                        "type": "number"
+                      },
+                      "with": {
+                        "description": "What closes the way, such as `stone-slab`.",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "with",
+                      "opens",
+                      "strength",
+                      "weight"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "from": {
+                  "description": "The feature of this story that it is reached from.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "hidden": {
+                  "const": true,
+                  "description": "Whether most people do not know that it is there.",
+                  "type": "boolean"
+                },
+                "id": {
+                  "description": "Its part in the story, such as `newer`.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "What it is, such as `tavern`.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "size": {
+                  "examples": [
+                    "small",
+                    "medium",
+                    "large"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "size"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "groups": {
+            "items": {
+              "properties": {
+                "count": {
+                  "description": "How many there are.",
+                  "properties": {
+                    "least": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "most": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "type": "object"
+                },
+                "in": {
+                  "description": "The feature of this story where they are.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "kind": {
+                  "description": "Who they are, such as `smugglers`.",
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "strength": {
+                  "description": "How strong it can be, compared with others in the same world.",
+                  "properties": {
+                    "least": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "most": {
+                      "maximum": 1,
+                      "minimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "least",
+                    "most"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "kind",
+                "in",
+                "count",
+                "strength"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "in": {
+            "description": "Where its places are. If it is a `mine`, a settlement nearby is part of it.",
+            "examples": [
+              "settlement",
+              "mine"
+            ],
+            "type": "string"
+          },
+          "lasts": {
+            "description": "Years until it is over. What was built for it stays.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "later": {
+            "description": "Years until it begins.",
+            "properties": {
+              "least": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least",
+              "most"
+            ],
+            "type": "object"
+          },
+          "people": {
+            "description": "How many people the settlement has to have.",
+            "properties": {
+              "least": {
+                "minimum": 1,
+                "type": "integer"
+              },
+              "most": {
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "least"
+            ],
+            "type": "object"
+          },
+          "relation": {
+            "properties": {
+              "between": {
+                "description": "Two features of this story.",
+                "items": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "kind": {
+                "description": "Such as `rivalry`.",
+                "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "between"
+            ],
+            "type": "object"
+          },
+          "what": {
+            "description": "What can begin it. One of them did.",
+            "items": {
+              "properties": {
+                "after": {
+                  "description": "The only types of event that it fits. If this is left out, it fits all.",
+                  "items": {
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                    "type": "string"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "description": {
+                  "description": "What happened, in one sentence.",
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "id": {
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "description"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "begins",
+          "in",
+          "after",
+          "later",
+          "lasts",
+          "chance",
+          "apart",
+          "what",
+          "features"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "styles": {
+      "items": {
+        "description": "A way of building that somebody can recognise.",
+        "properties": {
+          "description": {
+            "description": "What it looks like, for whoever makes a game.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "materials": {
+            "description": "How much they prefer each resource, compared with 1 for one that is left out. A new culture chooses a style whose materials it has.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "method": {
+            "description": "How they build, such as `cut-into-rock`, `dressed-stone` or `timber-frame`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "ornaments": {
+            "description": "How they decorate what they build.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "shapes": {
+            "description": "Shapes that are typical of it.",
+            "items": {
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "stonework": {
+            "description": "How they work stone, such as `cut-into-rock`, `dressed-blocks` or `rough-stones`. It also holds for the tombs of those who build of something else.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "method",
+          "stonework",
+          "materials",
+          "shapes",
+          "ornaments"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tenets": {
+      "items": {
+        "description": "Something that a religion teaches.",
+        "properties": {
+          "alignment": {
+            "description": "How far it moves a religion away from its god on some axes.",
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "maximum": 1,
+                "minimum": -1,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "description": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "kind": {
+            "description": "A religion has one of each kind.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "tolerance": {
+            "description": "How well those who believe it bear other religions, from 0 to 1. It is 0.5 for a religion that says nothing about it.",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "description"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "version": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "weaknesses": {
+      "items": {
+        "description": "How to defeat someone who fights in a certain way, as a condition and its effect.",
+        "properties": {
+          "description": {
+            "description": "What it means, for whoever makes a game. It is not in the bundle.",
+            "minLength": 1,
+            "type": "string"
+          },
+          "does": {
+            "description": "What they have to do or be, such as `brings-light`.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "lasts": {
+            "description": "Whether it is weaker only as long as this is so, or from then on.",
+            "examples": [
+              "meanwhile",
+              "whole-fight"
+            ],
+            "type": "string"
+          },
+          "loses": {
+            "description": "How much weaker it is then.",
+            "minProperties": 1,
+            "properties": {
+              "attack": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "defence": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "hostility": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "senses": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              "speed": {
+                "description": "How much of it is lost. At 1, nothing is left.",
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "type": "object"
+          },
+          "when": {
+            "description": "When they have to do it, such as `before-its-first-blow`. If this is left out, any time counts.",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "who": {
+            "description": "Whose behaviour matters: whoever fights it, all of them together, or its own.",
+            "examples": [
+              "opponent",
+              "all-opponents",
+              "itself"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "who",
+          "does",
+          "lasts",
+          "loses"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "rocks",
+    "biomes",
+    "resources",
+    "knowledge",
+    "peoples",
+    "cultures",
+    "languages",
+    "soundChanges",
+    "customs",
+    "styles",
+    "manners",
+    "buildings",
+    "artifacts",
+    "sites",
+    "stories",
+    "occupations",
+    "marks",
+    "weaknesses",
+    "hauntings",
+    "dwellers",
+    "legends",
+    "organisations",
+    "alignment",
+    "gods",
+    "tenets",
+    "religions",
+    "disasters",
+    "diseases",
+    "nudges",
+    "specialEvents"
+  ],
+  "title": "World generator ruleset",
+  "type": "object"
+}

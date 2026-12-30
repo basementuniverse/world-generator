@@ -103,13 +103,14 @@
             "type": "object"
           },
           "how": {
-            "description": "`made` is for the one it was made for, and `returned` is a ruler who got it back from someone without an heir.",
-            "enum": [
+            "description": "`made` is for the one it was made for, and `returned` is a ruler who got it back from someone without an heir. More can be added, so skip one that you do not know.",
+            "examples": [
               "made",
               "inherited",
               "returned",
               "captured"
-            ]
+            ],
+            "type": "string"
           },
           "person": {
             "type": "string"

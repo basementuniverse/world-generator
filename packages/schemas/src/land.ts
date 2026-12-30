@@ -1,5 +1,5 @@
 import Type from "typebox";
-import { Id, Point } from "./common.ts";
+import { Id, OpenList, Point } from "./common.ts";
 
 /** What a river ends in. */
 export const RiverEnd = Type.Object({
@@ -106,7 +106,7 @@ export const placeKinds = [
 export const Place = Type.Object(
   {
     id: Id,
-    kind: Type.Enum([...placeKinds], {
+    kind: OpenList([...placeKinds], {
       description:
         "A sheltered harbour, the mouth of a river, a meeting of two rivers, a place to cross a river on foot, a way through mountains, or a hill that is easy to defend.",
     }),

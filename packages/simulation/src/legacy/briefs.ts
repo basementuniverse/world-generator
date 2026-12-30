@@ -68,7 +68,7 @@ export function writeBriefs(
   const nameOf = new Map(names.map(({ id, name }) => [id, name]));
   const people = new Map(persons.map((person) => [person.id, person]));
   const kindOfGod = new Map(powers.map(({ id, kind }) => [id, kind]));
-  const godOf = new Map(religions.map(({ id, god }) => [id, kindOfGod.get(god)!]));
+  const godOf = new Map(religions.map(({ id, power }) => [id, kindOfGod.get(power)!]));
   const causeOf = ({ death }: Person) => String(byId.get(death!)!.outcome["reason"]);
   /** What nobody should read outside the books, by the person whom it is about. */
   const secrets = new Map(

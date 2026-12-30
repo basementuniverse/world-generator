@@ -280,14 +280,14 @@ export function createNames(
     add(id, finders, [kind, "ancient-site"]);
   }
   for (const religion of religions) {
-    const { id, god, region, holy, founder, began } = religion;
+    const { id, power, region, holy, founder, began } = religion;
     const culture = languageOf(religion);
     const { forms } = styles.get(culture)!;
     const shuffled = streams
       .open(`names/${id}`)
       .shuffle([...(forms["religion"] ?? forms["other"]!)]);
     // The first of a god is named after it. Those that part from it are known by where they began.
-    const bases = [god, region, holy, founder].filter((base) => base !== undefined);
+    const bases = [power, region, holy, founder].filter((base) => base !== undefined);
     const choices = (religion.parents.length > 0 ? bases.slice(1) : bases).flatMap((base) =>
       shuffled.map((form) => join(form, nameOf(base, began))),
     );
@@ -344,7 +344,7 @@ export function createNames(
     const { forms } = styles.get(culture)!;
     const own = [kind, "organisation", "other"].find((kind) => Object.hasOwn(forms, kind))!;
     const form = streams.open(`names/${id}`).pick(forms[own]!);
-    const god = nameOf(faiths.get(religion)!.god);
+    const god = nameOf(faiths.get(religion)!.power);
     const name = join(form.replace("[]", nameOf(seat, founded)), god);
     give(
       id,

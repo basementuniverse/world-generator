@@ -119,11 +119,13 @@
     "character": {
       "description": "What it lived from at the end, or when it was abandoned: ships, travellers or mines. Many settlements have none of these. It is worked out from trade, and never decides anything.",
       "items": {
-        "enum": [
+        "description": "More can be added, so skip one that you do not know.",
+        "examples": [
           "port",
           "crossroads",
           "mining"
-        ]
+        ],
+        "type": "string"
       },
       "type": "array"
     },
