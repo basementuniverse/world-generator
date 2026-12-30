@@ -88,7 +88,7 @@ test("a survey compares several worlds", async () => {
   const { code, output } = await survey("--worlds", "3", "--from", "4", "--out", "survey.json");
   expect(code, output).toBe(0);
   expect(output).toMatch(/realms at the end( +\d+){5}/);
-  expect(output).toMatch(/ports that trade.* \d+%/);
+  expect(output).toMatch(/building of material from far away.* \d+%/);
   const { worlds } = JSON.parse(await readFile(join(folder, "survey.json"), "utf8"));
   // They are in the order of their seeds, whichever was ready first.
   expect(worlds.map(({ seed }: { seed: string }) => seed)).toEqual(["4", "5", "6"]);

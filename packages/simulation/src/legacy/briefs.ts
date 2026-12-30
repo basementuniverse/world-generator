@@ -278,6 +278,15 @@ export function writeBriefs(
     } as const) satisfies ArtifactBrief;
   };
 
+  const childrenOf = new Map<string, string[]>();
+  for (const { id, parents } of persons) {
+    for (const parent of parents) {
+      const known = childrenOf.get(parent);
+      if (known) known.push(id);
+      else childrenOf.set(parent, [id]);
+    }
+  }
+
   const describePerson = (person: Person) => {
     const { id, birth: _birth, death, ...plan } = person;
     const secret = secrets.get(id);
@@ -301,7 +310,7 @@ export function writeBriefs(
         manner: secret ? others : plan.manner,
         ...(death !== undefined && { cause: causeOf(person) }),
         age: until.year - born.year - (until.day < born.day ? 1 : 0),
-        children: persons.filter(({ parents }) => parents.includes(id)).map((child) => child.id),
+        children: childrenOf.get(id) ?? [],
         deeds: [...deeds.values()],
         made: artifacts.filter(({ maker }) => maker === id).map((artifact) => artifact.id),
         owned: artifacts

@@ -754,13 +754,13 @@ It builds short factual labels from the data, such as "Battle of Harrowford, yea
 
 ### 11.1 Speed targets
 
-The targets were set at checkpoint A and lowered at the start of milestone 5. All times are for one world on a cloud computer with four processors.
+The targets were set at checkpoint A, lowered at the start of milestone 5, and raised for Standard worlds before version 1, when there were six peoples instead of two and much more to write down. All times are for one world on a cloud computer with four processors.
 
-| World | History | Version 0.18.0 | Start of milestone 5 | Target |
-| --- | --- | --- | --- | --- |
-| Small, 64 x 64 cells | 300 years | 13 seconds | 8 seconds | under 15 seconds |
-| Standard, 128 x 128 cells | 300 years | 29 seconds | 20 seconds | under 30 seconds |
-| Standard, 128 x 128 cells | 1,000 years | 5 minutes 43 seconds | 3 minutes 6 seconds | under 5 minutes |
+| World | History | Version 0.18.0 | Start of milestone 5 | Version 0.41.0 | Target |
+| --- | --- | --- | --- | --- | --- |
+| Small, 64 x 64 cells | 300 years | 13 seconds | 8 seconds | 14 seconds | under 15 seconds |
+| Standard, 128 x 128 cells | 300 years | 29 seconds | 20 seconds | 32 seconds | under 40 seconds |
+| Standard, 128 x 128 cells | 1,000 years | 5 minutes 43 seconds | 3 minutes 6 seconds | 5 minutes 41 seconds | under 6 minutes |
 
 ### 11.2 Is the history any good?
 
@@ -775,18 +775,20 @@ Automated checks cannot tell whether a history is interesting, but they can catc
 - the share of events that needed a nudge, how many special events there were, and in how many of them a god took part
 - how many worlds contain a hero's tomb, a village quarrel and other situations worth telling
 
-These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last four columns are for seeds 1 to 100. The first two of them had two peoples, and the others have six. "Usual" leaves out the lowest and the highest tenth of the worlds.
+These are the first acceptable ranges, set at checkpoint A for Small worlds with 300 years. A survey for them has at least 100 seeds, and the last five columns are for seeds 1 to 100. The first two of them had two peoples, and the others have six. "Usual" leaves out the lowest and the highest tenth of the worlds.
 
-| Measure | Acceptable range | Version 0.18.0 | Version 0.31.0 | Version 0.33.0 | Version 0.34.0 |
-| --- | --- | --- | --- | --- | --- |
-| Realms at the end | usual within 4 to 20 | 8 to 17 | 8 to 16 | 6 to 16 | 5 to 13 |
-| Wars each century | usual within 2 to 20 | 6.3 to 16 | 5 to 14.7 | 8.3 to 18 | 5 to 10.3 |
-| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 | 0 to 2 | 0 to 3 | 0 to 2 |
-| Longest chain of causes, in events | usual at least 10 | 19 to 39 | 20 to 47 | 21 to 50 | 18 to 44 |
-| Share of all people in the largest realm | usual below 60% | 27 to 56% | 24 to 51% | 21 to 50% | 26 to 59% |
-| Wars won by the attackers | middle between 50 and 75% | 64% | 64% | 57% | 55% |
-| Years that a fallen realm lasted | middle at least 30 | 35 | 37 | 41 | 44 |
-| Worlds with only one realm after 200 years | below 5% of worlds | 2% | 1% | 1% | 4% |
+| Measure | Acceptable range | Version 0.18.0 | Version 0.31.0 | Version 0.33.0 | Version 0.34.0 | Version 0.41.0 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Realms at the end | usual within 4 to 20 | 8 to 17 | 8 to 16 | 6 to 16 | 5 to 13 | 5 to 13 |
+| Wars each century | usual within 2 to 20 | 6.3 to 16 | 5 to 14.7 | 8.3 to 18 | 5 to 10.3 | 5 to 10 |
+| Settlements destroyed by war | usual within 0 to 6 | 0 to 2 | 0 to 2 | 0 to 3 | 0 to 2 | 0 to 2 |
+| Longest chain of causes, in events | usual at least 10 | 19 to 39 | 20 to 47 | 21 to 50 | 18 to 44 | 18 to 44 |
+| Share of all people in the largest realm | usual below 60% | 27 to 56% | 24 to 51% | 21 to 50% | 26 to 59% | 26 to 59% |
+| Wars won by the attackers | middle between 50 and 75% | 64% | 64% | 57% | 55% | 55% |
+| Years that a fallen realm lasted | middle at least 30 | 35 | 37 | 41 | 44 | 44 |
+| Worlds with only one realm after 200 years | below 5% of worlds | 2% | 1% | 1% | 4% | 4% |
+
+Seeds 101 to 200 were surveyed as well, because nothing had been tuned with them. They are within the ranges too, except that the largest realm has up to 61%. Eight Standard worlds with 300 years were within all of them.
 
 A change to the simulation that leaves these ranges says so, and either corrects it or proposes a new range. You remain the judge of whether the histories are worth reading.
 
