@@ -82,7 +82,7 @@ test("the log refuses events in the wrong order", () => {
   const log = new EventLog("test");
   const place = { x: 0, y: 0 };
   const event = (year: number, causes: string[] = []) => ({
-    type: "test",
+    type: "war" as const,
     date: { year, day: 0 },
     place,
     causes,

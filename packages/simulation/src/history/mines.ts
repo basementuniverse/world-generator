@@ -1,4 +1,4 @@
-import type { Deposit, HistoryEvent, Mine, Resource } from "@world-generator/schemas";
+import type { Deposit, EventType, HistoryEvent, Mine, Resource } from "@world-generator/schemas";
 import { createId } from "../basics/ids.ts";
 import type { Random } from "../basics/random.ts";
 import type { Season } from "./calendar.ts";
@@ -113,7 +113,7 @@ export class Mines {
     }));
   }
 
-  #describe({ record: { x, y, region } }: Pit, type: string, season: Season) {
+  #describe({ record: { x, y, region } }: Pit, type: EventType, season: Season) {
     return {
       type,
       date: dateOf(season),

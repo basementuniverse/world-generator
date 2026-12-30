@@ -1,5 +1,6 @@
 import type {
   Artifact,
+  EventType,
   HistoryDate,
   HistoryEvent,
   Person,
@@ -34,7 +35,7 @@ const SIZES = { medium: 300, large: 1500 };
 const CARRIED = 60_000;
 
 /** The type of the event in which each comes about, if the history has none for it. */
-const BUILDING: Partial<Record<SitePurpose, string>> = {
+const BUILDING: Partial<Record<SitePurpose, EventType>> = {
   monument: "monument-building",
   shrine: "shrine-building",
   mine: "mine-opening",

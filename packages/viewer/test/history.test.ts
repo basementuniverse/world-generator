@@ -1,4 +1,5 @@
 import type {
+  EventType,
   HistoryEvent,
   NamedThing,
   Power,
@@ -129,7 +130,9 @@ test("events have short labels, even of a type that the viewer does not know", (
   expect(describeEvent(persecution, none)).toBe("Someone persecutes the religion in a settlement");
   expect(describeOutcome(persecution)).toBe("1,200 people keep their religion");
   expect(describeEvent(makeEvent("a", 1, { type: "famine" }), names)).toBe("Famine in Westmark");
-  expect(describeEvent(makeEvent("a", 1, { type: "royal-wedding" }), none)).toBe("Royal wedding");
+  expect(describeEvent(makeEvent("a", 1, { type: "royal-wedding" as EventType }), none)).toBe(
+    "Royal wedding",
+  );
   const participants = [{ id: "glass-making", role: "knowledge" }];
   expect(describeEvent(makeEvent("a", 1, { type: "adoption", participants }), names)).toBe(
     "Glass making becomes common in Westmark",
@@ -146,7 +149,7 @@ test("events have short labels, even of a type that the viewer does not know", (
 });
 
 test("disasters and diseases say what they did", () => {
-  const say = (type: string, outcome: HistoryEvent["outcome"]) =>
+  const say = (type: EventType, outcome: HistoryEvent["outcome"]) =>
     describeOutcome(makeEvent("a", 1, { type, outcome }));
   expect(say("disaster", { kind: "locusts", deaths: 0 })).toBe("nobody died");
   expect(say("disaster", { kind: "flood", deaths: 1200, damaged: 1 })).toBe(
@@ -353,7 +356,7 @@ test("treaties are found while they last, and described with both realms", () =>
     ["realm-c", "Halls of Cole"],
   ]);
   const participants = ["realm-a", "realm-b"].map((id) => ({ id, role: "realm" }));
-  const say = (type: string) => describeEvent(makeEvent("a", 1, { type, participants }), names);
+  const say = (type: EventType) => describeEvent(makeEvent("a", 1, { type, participants }), names);
   expect(say("tribute")).toBe("The Realm of Ash begins to pay tribute to the Kingdom of Birch");
   participants[0]!.id = "realm-c";
   expect(say("tribute")).toBe("The Halls of Cole begin to pay tribute to the Kingdom of Birch");

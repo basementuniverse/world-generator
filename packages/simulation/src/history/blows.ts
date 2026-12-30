@@ -1,4 +1,4 @@
-import type { HistoryEvent } from "@world-generator/schemas";
+import type { DeathReason, HistoryEvent } from "@world-generator/schemas";
 import { Random } from "../basics/random.ts";
 import type { Season } from "./calendar.ts";
 import { dateOf } from "./event-log.ts";
@@ -28,7 +28,13 @@ export class Blows {
   }
 
   /** Kills a share of the people in a settlement, who can include its ruler, and returns how many. */
-  strikeTown(town: Town, share: number, event: HistoryEvent, season: Season, how: string): number {
+  strikeTown(
+    town: Town,
+    share: number,
+    event: HistoryEvent,
+    season: Season,
+    how: DeathReason,
+  ): number {
     let deaths = 0;
     for (let p = 0; p < town.people.length; p++) {
       const dying = town.people[p]! * share;

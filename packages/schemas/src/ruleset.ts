@@ -1,6 +1,7 @@
 import Type from "typebox";
 import { Version } from "./common.ts";
 import { Where } from "./where.ts";
+import { deathReasons, simulatedEvents } from "./words.ts";
 
 // Rulesets are written by people, so unknown properties are rejected, as in settings.
 const strict = { additionalProperties: false };
@@ -517,7 +518,7 @@ export const SiteKind = Type.Object(
             Type.Array(Name, {
               minItems: 1,
               description:
-                "What it can come from. For a `ruin`, it is why people left, such as `hunger`. For a `mine`, it is the resource, and for an `old-road`, it is `track` or `road`. For others, it is a type of event, such as `siege`, or the name of a special event. If this is left out, anything fits.",
+                "What it can come from. For a `ruin`, it is why people left: `hunger`, `no-work`, `no-ore`, `disease`, `disaster` or `destroyed`. For a `mine`, it is the resource, and for an `old-road`, it is `track` or `road`. For a `battlefield`, it is `battle` or `siege`. For a `monument` or a `shrine`, it is `peace`, `heroic-deed`, `disaster`, `epidemic`, `famine`, `prophecy` or the name of a special event. For a `lair`, it is `battle`, `plunder`, `conquest`, `famine`, `peace`, `forest-return` or `persecution`. If this is left out, anything fits.",
             }),
           ),
           least: Type.Optional(
@@ -749,9 +750,9 @@ export type StartingReligion = Type.Static<typeof StartingReligion>;
 export const HauntingKind = Type.Object(
   {
     id: Name,
-    deaths: Type.Array(Name, {
+    deaths: Type.Array(Type.Enum([...deathReasons]), {
       minItems: 1,
-      description: "The ways to die that can lead to it, such as `battle` or `executed`.",
+      description: "The ways to die that can lead to it.",
     }),
     chance: { ...Share, description: "How often someone who died like that comes back." },
     after: Type.Object(
@@ -815,7 +816,7 @@ export const StoryKind = Type.Object(
     in: Type.Enum(["settlement", "mine"], {
       description: "Where its places are. If it is a `mine`, a settlement nearby is part of it.",
     }),
-    after: Type.Array(Name, {
+    after: Type.Array(Type.Enum([...simulatedEvents]), {
       minItems: 1,
       uniqueItems: true,
       description:
@@ -841,7 +842,7 @@ export const StoryKind = Type.Object(
           id: Name,
           description: Type.String({ minLength: 1, description: "What happened, in one sentence." }),
           after: Type.Optional(
-            Type.Array(Name, {
+            Type.Array(Type.Enum([...simulatedEvents]), {
               minItems: 1,
               description: "The only types of event that it fits. If this is left out, it fits all.",
             }),

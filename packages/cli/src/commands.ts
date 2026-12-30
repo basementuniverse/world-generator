@@ -78,6 +78,10 @@ export const usage = `Usage:
 /** Runs one command and returns the exit code. */
 export async function run(args: string[], print: (line: string) => void): Promise<number> {
   const [command, ...rest] = args;
+  if (rest.includes("--help") || rest.includes("-h")) {
+    print(usage);
+    return 0;
+  }
   switch (command) {
     case "generate":
       return generate(rest, print, false);

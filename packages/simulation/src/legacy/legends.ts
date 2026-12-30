@@ -56,7 +56,7 @@ export function findLegends(
     }
     if (type === "shrine-building") {
       const reason = events.get(causes[0]!)!.type;
-      const fame = { special: FAME.special, prophecy: FAME.prophecy }[reason] ?? 0;
+      const fame = reason === "special" || reason === "prophecy" ? FAME[reason] : 0;
       consider(fame, built, building);
     }
   }

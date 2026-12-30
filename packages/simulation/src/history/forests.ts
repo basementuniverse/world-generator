@@ -1,4 +1,4 @@
-import type { HistoryEvent, Resource } from "@world-generator/schemas";
+import type { EventType, HistoryEvent, Resource } from "@world-generator/schemas";
 import type { Season } from "./calendar.ts";
 import { dateOf, type EventLog } from "./event-log.ts";
 import type { HistoryMap } from "./history-map.ts";
@@ -50,7 +50,7 @@ export function forestSystem(
   });
   const cleared = new Map<number, HistoryEvent>();
 
-  const record = (type: string, r: number, share: number, causes: string[], season: Season) => {
+  const record = (type: EventType, r: number, share: number, causes: string[], season: Season) => {
     const { x, y, id } = regions[r]!;
     return log.add({
       type,

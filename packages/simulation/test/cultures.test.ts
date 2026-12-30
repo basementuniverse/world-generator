@@ -135,8 +135,8 @@ function setUp(rows: readonly string[], rulers: readonly string[]) {
   const place = { x: 0, y: 0, region: map.regions[0]!.id };
   ruleset.peoples.forEach((_, p) => {
     const participants = [{ id: ways.startOf(p).id, role: "culture" }];
-    const event = { type: "arrival", date: { year: 0, day: 0 }, place, participants };
-    ways.arrive(p, log.add({ ...event, significance: 1 }));
+    const event = { date: { year: 0, day: 0 }, place, participants, significance: 1 };
+    ways.arrive(p, log.add({ type: "arrival", ...event }));
   });
   [...rows.join("")].forEach((letter, cell) => {
     if (letter === "h") population.people[0]![cell] = 1000;

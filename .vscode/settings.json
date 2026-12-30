@@ -1,0 +1,6 @@
+{
+  "json.schemas": [
+    { "fileMatch": ["/rulesets/*.json"], "url": "./schemas/ruleset.schema.json" },
+    { "fileMatch": ["/deep-histories/*.json"], "url": "./schemas/deep-history.schema.json" }
+  ]
+}

@@ -9,7 +9,12 @@ export function findMismatches(schema: TSchema, value: unknown): string[] {
     // Each unknown property is reported by itself as "boolean", then all of them again together.
     if (error.keyword === "additionalProperties") continue;
     const where = error.instancePath.slice(1).replaceAll("/", ".");
-    const message = error.keyword === "boolean" ? "is not a known property" : error.message;
+    const message =
+      error.keyword === "boolean"
+        ? "is not a known property"
+        : error.keyword === "enum"
+          ? `must be one of ${error.params.allowedValues.join(", ")}`
+          : error.message;
     found.add(where ? `${where} ${message}` : message);
   }
   // Never let a value that failed the check look as if it passed.

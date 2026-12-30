@@ -181,5 +181,6 @@ test("mistakes are explained", async () => {
   expect((await worldgen("validate", "nowhere")).code).toBe(2);
   expect((await worldgen("explode")).output).toContain('no command "explode"');
   expect((await worldgen("help")).code).toBe(0);
+  expect(await worldgen("map", "--help")).toEqual(await worldgen("help"));
   expect(await readdir(folder)).toEqual([]);
 });
