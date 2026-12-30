@@ -513,7 +513,7 @@ A brief repeats what its record says, and the names of what it refers to, so tha
 **Settlements.** Every settlement where people live has two briefs with the same subject: one for whoever builds the place, and one for whoever fills it with people. A ruin has the brief of a site instead. The first lists what the settlement must have:
 
 - its people, how many homes they live in, how rich it is compared with others, and who rules it
-- the land around it, the roads that leave it and which way each one goes, and the sites nearby
+- the land around it, the roads that leave it, with the way each one goes and the next settlement on it, and the sites nearby
 - its districts, each with the year in which it was needed and how many people it was built for. If fewer live there now, some homes are empty
 - its features: every building that its history mentions and every place in a local story, each with an id and the event that says why it is there
 - what is still going on between features, such as a rivalry

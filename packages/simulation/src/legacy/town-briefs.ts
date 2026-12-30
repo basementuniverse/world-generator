@@ -15,6 +15,7 @@ import type { Land } from "../land/land.ts";
 import { distanceBetween, directionOf, Surroundings } from "./ground.ts";
 import { FOREIGN } from "./hooks.ts";
 import type { Legacy } from "./legacy.ts";
+import { createSignposts } from "./signposts.ts";
 
 /** What the briefs of a settlement and of its people say, before their names are added. */
 export interface TownPlans {
@@ -62,6 +63,7 @@ export function planTowns(
   const living = settlements.filter(
     ({ abandoned, peoples }) => !abandoned && Object.values(peoples).some((count) => count > 0),
   );
+  const roadsFrom = createSignposts(roads, living);
   const isLate = (date: HistoryDate, years: number) => date.year >= year - years;
 
   /** Loads that each settlement buys and sells for each person, and how much it has built. */
@@ -165,7 +167,7 @@ export function planTowns(
           districts,
           features,
           relations,
-          roads: findRoads(town),
+          roads: roadsFrom(town),
           sites: sites
             .filter(({ settlement, ended }) => settlement === id && !ended)
             .map((site) => ({
@@ -261,25 +263,6 @@ export function planTowns(
     return [...new Set(ids)].sort((a, b) =>
       isBefore(order(a), order(b)) ? -1 : isBefore(order(b), order(a)) ? 1 : 0,
     );
-  }
-
-  function findRoads({ x, y }: Settlement): SettlementBrief["must"]["roads"] {
-    return roads.flatMap(({ id: road, quality, points, abandoned }) => {
-      if (abandoned !== undefined) return [];
-      const [first, second] = points as [Settlement, Settlement];
-      const half = Math.max(Math.abs(first.x - second.x), Math.abs(first.y - second.y)) / 2;
-      const at = points.findIndex(
-        (point) => Math.abs(point.x - x) <= half && Math.abs(point.y - y) <= half,
-      );
-      if (at < 0) return [];
-      const here = points[at]!;
-      const ends = new Set(
-        [points[at - 1], points[at + 1]].flatMap((next) =>
-          next ? [directionOf(next.x - here.x, next.y - here.y)] : [],
-        ),
-      );
-      return [...ends].map((towards) => ({ road, quality, towards }));
-    });
   }
 
   function countFamilies(peoples: Settlement["peoples"]): CommunityBrief["must"]["families"] {
